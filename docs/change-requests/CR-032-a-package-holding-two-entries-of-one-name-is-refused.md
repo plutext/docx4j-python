@@ -16,6 +16,8 @@ duplicate before reading anything, `DuplicateEntryException` naming each; `dupli
 with `TextWarning.detail`, and `duplicate_entries` by name in `TextOptions`; 67 tests, full suite 9,900 passed.
 **Phase B done 2026-11-04** (section 10: the records). **Complete** (no Word check, Q8). **Amended 2026-11-07** for WD 0.100: more than one `officeDocument` relationship is refused too, the same switch reading the last (section 11). **Amended 2026-11-08** for WD 0.102: an `External` one beside an internal one is refused, as Word refuses it, at every `repair` but `all`, which reads the internal target (section 11.5, with `LoadOptions(repair=)`).
 
+**`duplicate_entries` is to be dropped** (CR-033 Q13 and Phase C, decided 2026-11-09): it is unreleased, and `repair="word"` reads the first copy and the last of two main relationships as it does. Sections 10 and 11 describe it as built until then.
+
 **Depends on:** nothing in another repository. The statement is the WD's REQ-206 at 0.77
 (`../docx4j-portfolio/docs/text_extraction_specification_wd.md`). docx4j and core-ts each build their own, and since
 the code and the option are the WD's, no separate agreement is needed. The repair policy

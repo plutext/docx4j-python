@@ -4,6 +4,8 @@
 
 *The number:* CR-030 is the latest CR here, drafted beside this one the same day.
 
+**Under `repair="word"` two of these refusals are to give way** (CR-033 Phases C and D, decided 2026-11-09): a relationships part in a wrong namespace read by local name (section 13), and one not well formed read as far as its error (D5). Each refusal stands at `refuse`.
+
 **Depends on:**
 - **docx4j CR-065 D1** (accepted 2026-10-26; phase 1 `9ea65238a`): a part whose content cannot be read is never
   mended or replaced, the load returns, an untouched save keeps its bytes. Its section 9 (`4fdd80063`, 17.3.6,

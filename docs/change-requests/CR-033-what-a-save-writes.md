@@ -1,37 +1,35 @@
-# CR-033: What a save writes --- the session's findings warned on every save (repair policy P6), a save that would lose content refused unless `repair: word` (R1), and a relationships part read as far as its error
+# CR-033: What a save writes --- the session's findings recorded on every save (repair policy P6), a save that would lose what Word's save keeps refused unless the caller accepts the loss, and Word's repairs of a relationships part read under `repair: word`
 
-**Status:** Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"). It builds python's half of the repair
-policy (`../docx4j-portfolio/docs/repair_policy_across_ports.md`), whose P1 to P6 the user decided as recommended on
-2026-11-04 (section 4.1 there, portfolio `6085a74`):
+**Status:** Decided 2026-11-09, every question as recommended (the user: "update CR-033 as per your
+recommendations, including the portfolio-wide context"), after the user had the question of section 3.3 put to docx4j,
+core-ts and the portfolio ("regarding 'Which repair value lets a save go ahead when content was skipped' ask the other
+engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 0.103 and for those three views.
+Nothing built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+(the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
+and Q5 (its switch).
+
+What this CR now builds, in seven phases (section 6, about 2¾ days):
 - **P6.** The default save runs the validator's walk over the parts it re-marshals and records what the session
-  introduced on `last_save`, where today it records nothing. `save(check=True)` still refuses.
-- **P2 as R1, with the gate at `save()`.** A save that would lose content is refused, naming the part, unless the
-  switch is on. An untouched save of the source bytes stays allowed.
-- **Optionally, WD 0.76 (3).** A relationships part not well formed is read as the relationships parsed before the
-  error. The WD allows it and no longer requires it, so CR-031's refusal stays conforming.
-
-Four phases (section 6); C is optional. About 1⅛ days without C, 1⅝ with it (section 9). The questions are in section
-8, Q1 being the repair policy's open P7. Nothing built. **Decided in part 2026-11-05** (the user: "decisions as recommend"):
-Q1 yes, Q5 as recommended, and two new ones after core-ts's CR-025 (`5c75758`), Q8 and Q9; Q2 to Q4, Q6 and Q7 are still open,
-with P4's name. A part read and not changed is copied (section 4.3), and `part.skipped` is the shared code.
-
-**WD 0.102 (2026-11-08) changes the switch; this CR is not yet rewritten for it.** REQ-207's `repair` takes
-`refuse`, `word` and `all` and acts at the load, `word` implying `duplicate_entries: first` and `all` adding an
-engine's own repairs, so P4 is answered and section 4.4's `none | word`, read only by the save, is superseded.
-`LoadOptions(repair=)` exists since CR-032 section 11.5, for the load's readings alone: the `External` repair under
-`all`, and `word`'s two readings through `duplicate_entries`. Still this CR's: `word`'s third reading (a relationships
-part in a wrong namespace by local name, `package.relationships_namespace`), the save gate, and two new questions,
-which value opens the gate for skipped content (`all` recommended: Q1 calls the drop the engine's own repair) and
-whether an element `mc:Ignorable` properly covers is a loss (not recommended: `ui-06` is silent in Word, which drops it
-too). The estimate sent to the portfolio was about 1⅞ days without Phase C, 2⅜ with it; with `repair` and the `External` repair built, about 1¾ and 2¼.
+  introduced on `last_save.introduced`, where today it records nothing. `save(check=True)` still refuses.
+- **The save gate, measured against Word's save.** What a lenient load skipped and Word's own save also drops is
+  written without it and recorded (`last_save.dropped`), never refused. What Word's save keeps, or what has no Word
+  reading, is refused (`SaveLossError`, `save.content_lost`) unless the caller accepts the loss with
+  `pkg.check_loss_on_save = False`, core-ts's switch (`last_save.lost`).
+- **`repair` reads, and never opens the gate.** `duplicate_entries`, unreleased, is dropped: `repair="word"` takes its
+  readings. Under `word` a relationships part in a wrong namespace is read by local name, and one not well formed as
+  far as its error, each saved as Word's repaired save holds it.
+- **`repair="word"` as the default,** with `strict=True` keeping every refusal, once the WD's table says so.
+- **A Word round** on the repeated children REQ-322 doesn't measure, such as a second `w:tcPr`.
 
 **Depends on:**
-- **CR-032**, for `TextWarning.detail` (Phase C's count kept) and for the repair policy's carve-out: a duplicate entry is
-  refused in every operation, so this gate never sees one.
-- **The repair policy's P7** (open, the user's): whether R1's gate covers content a lenient load skipped. Phase B is
-  written for "yes", the document's recommendation.
-- **P4** (open): the switch's name. `repair: none | word` is the recommended WD option, which becomes the WD's when the
-  first engine builds it, as this CR would.
+- **CR-032** (complete): `LoadOptions(repair=)`, the `External` repair under `all`, and `duplicate_entries`, which
+  Phase C drops.
+- **CR-031** (complete): a relationships part in a wrong namespace or not well formed refuses the load. Phases C and D
+  read both under `word`; the refusal stays at `refuse`.
+- **The WD**, for Phase E alone: REQ-207's table gives `refuse` as the default. The user has the same question for
+  core-ts's CR-031, asked of the engines on 2026-11-09 (section 3.6). Phases 0 to D and F wait on nothing.
+- **The repair policy's P7**, amended for python by this decision (section 3.2): the gate covers what a lenient load
+  skipped, except what Word's own save also drops. The portfolio records it.
 
 ## 1. Why
 
@@ -61,72 +59,201 @@ one loaded package with its main part re-marshalled):
 - **Per operation:** across a whole load, edit and save, that is about 6% on 50 pages and 8% on `Symbols.docx`.
 - **A document that already holds a finding doubles its save.** One `w:ind w:left="7205001"` in the source took the
   50-page save from 57.9 to 119.3 ms, and `Symbols.docx` from 255.3 to 509.1 ms. To tell what the session introduced
-  from what the file held, `check_for_save` (`validator.py:850`) parses the part's source again
-  (`XmlPart.source_tree`, `xml_part.py:363`) on every save.
+  from what the file held, `check_for_save` (`validator.py:864`) parses the part's source again
+  (`XmlPart.source_tree`, `xml_part.py:381`) on every save.
 - **None of the 16 samples holds a finding.**
 
-### 1.2 A save that loses content (R1)
+### 1.2 A save that drops what the load skipped
 
-Measured at `94c52db` (scratchpad `cr033/skipped.py`): a `w:unknownThing` in a paragraph, loaded leniently.
+Probed 2026-11-09 at `4e4bcb0`. Each item below lands in `part.skipped`, and a save that re-marshals the part drops it
+with nothing said:
 
-| | `part.skipped` | the save keeps it | `last_save` says |
-|---|---|---|---|
-| the part never read | — | yes, byte for byte | nothing, and nothing needed |
-| the part read, so re-marshalled | 1 | **no** | nothing |
+| The part holds | `part.skipped` | Word 365 |
+|---|---|---|
+| `zz:x` in a `w:p` or a `w:pPr`, or `zz:a` on a `w:p`, `zz` in `mc:Ignorable` | `x`, `a` | Opens it with no message; its save drops it (check 76) |
+| `w:madeUp` holding a run, in a `w:p` | `madeUp` (its tags; the run stays, CR-037) | The same |
+| `zz:x` in a `w:p`, `zz` not ignorable | `x` | Can't open the file (check 76's `76e`) |
+| A second `w:tcPr` in a `w:tc` | `tcPr` (the first kept) | Unmeasured |
 
-The load logs the skip at WARNING and keeps it in `part.skipped`. The save drops it and records nothing. Under R1 that
-is a lossy write, refused by default. It is the only one python makes today:
-- CR-032 refuses duplicate entries in every operation.
-- A part not well formed is either written byte for byte or refused when consulted (CR-031).
-- CR-030's repaired form is Word's own save of it (tier 1).
-- `mc_load_mode="word"` writes Word's save, by the caller's choice at load.
+As first drafted, this CR refused all four by default, and Q1 called every such drop the engine's own repair. Check 76
+has since shown that Word's own save drops the first two with no message (section 3.2). A gate refusing them refuses a
+save Word makes without asking.
 
-### 1.3 A relationships part cut short (WD 0.76 (3), optional)
+### 1.3 A relationships part Word reads only through its repair
 
-CR-031 refuses the load of a package whose relationships part is not well formed (D5). Text extraction of such a file
-therefore returns nothing, where Word, after its repair prompt, keeps every relationship before the break. Ruled on
-2026-11-04 at WD 0.76: an implementation MAY refuse; one that doesn't reads the relationships parsed before the error,
-raises `part.not_read` naming the relationships part with the count kept, and reads as absent the parts that only a lost
-relationship named.
+CR-031 refuses the load of a package whose relationships part is in a wrong namespace (its section 13), or isn't well
+formed (its D5). Text extraction of such a file returns nothing. Word repairs both after its prompt:
+- **A wrong namespace:** every `Relationship` read by its local name, element by element (the portfolio's
+  `rels-namespace` round, read by docx4j, `rn-02` to `rn-07`; WD section 8's NOTE). REQ-207 makes it one of `word`'s three readings,
+  `package.relationships_namespace`, and docx4j built it at `598fe9212`. This package doesn't read it yet, so under
+  `word` it still refuses where the WD says to read.
+- **Not well formed:** every relationship before the break kept (WD 0.76 (3), which allows a refusal too). lxml gives
+  that prefix (scratchpad `wd073/prefix.py`): on docx4j's hand-off file, a `document.xml.rels` cut after its third
+  relationship, an `iterparse` keeps `rId1` to `rId3` and stops at "Premature end of data in tag Relationships", as
+  Word does.
 
-lxml gives exactly that prefix (scratchpad `wd073/prefix.py`). On docx4j's hand-off file, a `document.xml.rels` cut
-after its third relationship, an `iterparse` keeps `rId1` to `rId3` (styles, numbering, settings) and stops at
-"Premature end of data in tag Relationships", as Word does.
+### 1.4 `duplicate_entries` and `repair` say the same thing twice
 
-Reading the prefix is safe only with R1's gate in place: a save that rewrites the relationships from the prefix drops
-the parts the lost ones reached.
+`LoadOptions(duplicate_entries="first")` reads the first of two entries of one name and the last of two `officeDocument`
+relationships (`follows_word_repairs`, `load.py:302`), which is what `repair="word"` reads. Both options are unreleased.
+The WD only allows an implementation to offer `duplicate_entries`; docx4j 17.3.6 has `RepairMode` alone; core-ts's CR-031
+drops its `duplicateEntries` (section 3.4).
 
-## 2. What exists here (measured 2026-11-04 at `94c52db`)
+## 2. What exists here (measured 2026-11-09 at `4e4bcb0`)
 
-- **`save_package`** (`openpackaging/save.py:100`):
-  - runs `check_before_save` first;
-  - then writes the core times and runs the save hooks;
-  - then writes inside `normalised_package`.
-  - It records the check's carried findings in `last_save.findings`, and `checked` whether it ran.
-  - `OpcPackage.save` runs the check before it opens the sink (`opc_package.py:505`).
-- **`check_for_save`** (`validator.py:850`) walks `_xml_parts(package, unmarshalled_only=True)`:
-  - A misplaced finding is always the session's: a parse never produces one.
-  - Any other finding is matched against the source's, by key, from `part_findings(part, part.source_tree())`.
-  - It raises `SaveCheckError` for what the session introduced, and returns what the source held.
+- **`save_package`** (`openpackaging/save.py:102`) runs `check_before_save` (`save.py:88`) first, then writes the core
+  times and runs the save hooks, then writes inside `normalised_package`. It records the check's carried findings in
+  `last_save.findings`, and `checked` whether it ran. `OpcPackage.save` runs the check before it opens the sink.
+- **`check_for_save`** (`validator.py:864`) walks the unmarshalled parts. A misplaced finding is always the session's;
+  any other is matched against the source's, by key, from `part_findings(part, part.source_tree())`. It raises
+  `SaveCheckError` for what the session introduced, and returns what the source held.
+- **`XmlPart.source_tree()`** (`xml_part.py:381`) parses the part's source bytes through the part's own `_read_root`
+  and `_parse`, with `_parse_settings()`: the passes of CR-030, CR-037 and CR-039 included, so it reads the source as the
+  first read did.
 - **`checking()`** (`save.py:69`) is the context variable that sets the default for `check=None`, off outside the test
   suite.
 - **`SaveReport`** (`normalise.py:237`) has `normalise`, `normalised`, `added`, `checked`, `findings`, `times`, and
   `out_of_range` derived.
-- **`part.skipped`** is per part, and `package.skipped` gathers it (`opc_package.py:397`). Nothing in `save.py` reads it.
-- **A relationships part not well formed refuses the load.** The load reads each relationships part's contents
-  (`RelationshipsPart.relationships`, `relationships_part.py:151`). For a part not well formed, `XmlPart`'s refusal
-  (`xml_part.py:358`, "Problem with part ...: <lxml's message>") ends the load (CR-031 D5; `load.py:145` documents it).
+- **`part.skipped`** is per part, and `package.skipped` gathers it (`opc_package.py:417`). Each item is the fork's
+  `SkippedNode` (`kind`, `qname`, `parent_qname`, `path`, `line`). The passes make theirs with `breaks.skipped_node`
+  (`breaks.py:443`): CR-030's rule 2, CR-037's read-through and CR-039's merges and roots. Nothing in `save.py` reads
+  `part.skipped`.
+- **`LoadOptions`** (`load.py:286`) has `duplicate_entries` (`refuse`, `first`) and `repair` (`refuse`, `word`, `all`),
+  with `follows_word_repairs` for the duplicate and two-main-parts checks; `TextOptions` names both (29 options).
+  `strict=True` doesn't refuse what the switch reads.
+- **`RelationshipsPart`** (`relationships_part.py:104` and `:116`) refuses a root not in the relationships namespace,
+  and a `Relationship` child in a wrong one, from the fork's skipped report (CR-031 section 13). A part not well formed
+  refuses the load through `XmlPart`'s refusal (CR-031 D5).
 
-## 3. The policy, as it reaches python
+## 3. The portfolio's context
 
-Section 3 of the repair policy records python's position (`21674d7`, `4c4a1b7`), and R1 is restated around it:
-- **A read-only operation** reads what Word's repair would give, marked.
-- **A write that would lose content** is refused by default, naming the part, unless the switch is on.
-- **An untouched save of the source bytes** is lossless and allowed.
-- **Where the gate sits** is each engine's. Python has no read-only load, so here it sits at the part's first
-  consultation and at `save()`.
+### 3.1 The WD (0.102 and 0.103)
 
-Section 5 records what each engine saves. P6's row: "warn on `last_save`, the source's findings cached once per part".
+- **REQ-207** names `repair` for an extractor: `refuse`, the default, keeps every refusal; `word` follows Word's repair
+  where the WD states one (REQ-206's first copy, the last of two main relationships, a relationships part in a wrong
+  namespace) and raises its warning; `all` may add the implementation's own repairs, which `repaired: own` marks. It
+  acts at the load, and a read under it never changes the package.
+- **REQ-208:** a shape the WD names as refused (REQ-318, REQ-321) is refused at `refuse` and `word`. `External` beside
+  an internal relationship is refused at both (REQ-206's NOTE).
+- **The options table** (WD section 10) gives `refuse` as `repair`'s default.
+- The save isn't the WD's. `save.content_lost` is offered to it as R2's vocabulary (Q4).
+
+### 3.2 The repair policy (`../docx4j-portfolio/docs/repair_policy_across_ports.md`)
+
+- **The tiers.** 1: Word opens the file with no message. 2: Word opens it through its repair prompt. 3: Word won't
+  open it.
+- **P6** (decided 2026-11-04): warn on `last_save`, the source's findings cached once per part. Phases A and F.
+- **P2 as R1** (decided 2026-11-04): a read-only operation reads what Word's repair would give, marked; a write that
+  would lose content is refused by default; an untouched save of the source bytes is allowed.
+- **P7** (decided 2026-11-05 for python and core-ts): the gate covers content a lenient load skipped. Its premise was
+  that an element Word doesn't understand makes Word refuse the file. **Check 76** (core-ts's, Jason's two rounds of
+  2026-11-05, 27 files) refuted that for most of it, and section 4.2 says so: "P7's gate asks more than Word does for
+  tier 1 content, and in no case measured is there a Word prompt for a repair switch to answer." Its tier 1, Word
+  opening with no message and its save dropping the item: anything ignorable, element or attribute, in `w:sdtPr`,
+  `w:p`, `w:r`, `w:tc`, `w:b` or `w:t`; a non-ignorable attribute (`76i`); an unknown `w:` name, element (read through)
+  or attribute (`76j`). Its tier 3: a foreign element not in `mc:Ignorable`, in all seven hosts tried (`76e` in a `w:p`,
+  `76o` in a `w:sdtPr`, ...), and an element in no namespace in a `w:t`. **This CR amends P7 for python** (Q1 as
+  amended): the gate covers what Word's save keeps, not what it drops.
+- **Section 4.3** (2026-11-08): `repair: all` is a small mode. Jason: "repair: all is aimed at a class of documents
+  which should be very small: anything which produces them for production/distribution purposes (ie other than as test
+  cases) is buggy and ought to be fixed. Similarly, anything which produces documents which Word needs to repair should
+  be considered buggy." An engine's own repair sits under `all`, so that `word` keeps meaning Word.
+- **Section 5's principle:** an engine writes a load's repair as Word's own save would. Its precedent is the `w:br`
+  outside a run (docx4j CR-073, core-ts CR-021, python CR-030): Word opens it with no prompt, its save holds the
+  repaired form, and the engines write that form with a warning and no gate. The portfolio's view (3.3) applies it to
+  the gate: a save's loss is measured against Word's save, not against the source.
+- **DI-021** (`differences_between_implementations.md`): python's way past the gate was `repair`, core-ts's
+  `checkLossOnSave`. It closes with Phase B (Q5 as amended).
+
+### 3.3 The three views on the gate (2026-11-09, asked at the user's word)
+
+The question: which `repair` value lets a save go ahead that would drop what a lenient load skipped? The four items of
+section 1.2, and three options: A, `all` for everything (this CR's draft); B, Word's own drops at `word` and the rest at
+`all`; C, Word's own drops not gated, only recorded and logged, and the rest at `all`.
+
+| | Portfolio | docx4j | core-ts |
+|---|---|---|---|
+| What Word's own save drops with no message | C | C | B |
+| What Word's save keeps but the model can't hold (1b) | Gated | (not asked) | (under B, not `word`) |
+| A foreign element not ignorable (tier 3) | `all` | `all` | `all` |
+| A repeat Word hasn't measured | `all`, and measure it | `all`, and measure it | `all` until measured |
+
+- **The portfolio:** "C for what Word's save also drops, gated for what Word keeps". It split item 1 in two: an
+  ignorable namespace Word doesn't understand either (1a), dropped by Word's save, so not gated; and one Word
+  understands but this model lacks (1b), kept by Word's save, so a real loss. B gives `word` a second meaning, since
+  tier 1 has no prompt for it to answer.
+- **docx4j:** C, since gating tier 1 "makes the default `repair: refuse` refuse to save ordinary Word files"; B next;
+  A worst. docx4j's `shouldContinue` drop is ungated and silent today, and would move to a report plus an `all` gate
+  for tier 3 under a docx4j CR on Jason's ruling.
+- **core-ts:** B, since C reverses P7 for tier 1, which core-ts's CR-025 D2 decided knowing check 76's result. Its
+  refinements, taken here: (a) the tier is per measured shape, not the ignorable flag, so a non-ignorable foreign
+  attribute is tier 1 (`76i`) and only a foreign element is tier 3; (b) a shape nobody has measured counts as not
+  tier 1; (c) a repeat Word hasn't measured is gated until it is.
+- **Then core-ts's CR-031 was revised** at Jason's word (uncommitted, his to decide): `repair` no longer touches
+  `checkLossOnSave` at any value (its D6 reversed). So in core-ts no `repair` value opens the gate either, and the tier-1
+  question is CR-025's: whether its gate passes tier 1 by default. That is this CR's separation (Q5, Q10).
+
+The user's decision (2026-11-09): C, with the portfolio's split and core-ts's refinements, the gate's own switch
+core-ts's (section 4).
+
+### 3.4 What each engine does today
+
+- **docx4j 17.3.6** (`c0a66b610`, read from the code by its session): `RepairMode` `NONE`, `WORD`, `ALL`. Its one save
+  gate, `OpcPackage.refuseSaveThatLoses` (CR-075 D8), covers a relationships part read up to its break, opening at
+  `WORD` (`followsWord()` is true for `WORD` and `ALL`). The `shouldContinue` drop of what JAXB can't bind is logged
+  and nothing else, at every value. CR-076 reads an unknown `w:` element through with no finding (C already). CR-079
+  phase 3 (`8c23c444f`) merges the five one-parent pairs as Word does (CR-039 section 9.12); an unmeasured repeat keeps
+  JAXB's last copy.
+- **core-ts** (`main` at 2026-11-09): a part read and not changed is copied byte for byte (CR-025 D3); a changed part
+  that would lose a skipped item throws `SaveLossException` (`save.content_lost`, D2); `pkg.checkLossOnSave = false`
+  writes it, each item on `lastSave.lost` (D8). An unmeasured repeat keeps the last copy, unreported. Its CR-031 (the
+  repair option, proposed) now drops `duplicateEntries` (D1 reversed) and keeps `repair` off the gate (D6 reversed).
+  It found a trap on 2026-11-09: its copy step re-read the source without the runtime's callbacks, so an untouched
+  part holding an unknown element counted as changed and was refused. Section 4.3 keeps python clear of it.
+- **python:** sections 1 and 2. For a second `w:tcPr` it keeps the first copy, where docx4j and core-ts keep the
+  last, so the three drop different copies (Phase 0).
+
+### 3.5 1b, measured
+
+- **Word's saves.** All 373 Word 365 saves in the fixtures (16.0.20326.20232), every part read: nothing skipped,
+  nothing failed. Their roots list `w14`, `w15`, `w16`, `w16cex`, `w16cid`, `w16du`, `w16sdtdh`, `w16sdtfl` and `w16se`
+  in `mc:Ignorable`, and `wp14` in some; what they hold is in `w14`, `w15`, `w16cid` and `wp14` alone.
+- **Probes** of the other namespaces' items: `w16du:dateUtc` on a `w:ins`, `w16sdtdh:storeItemChecksum` on a
+  `w:dataBinding`, `w16sdtfl:formattingAllowed` on a `w:sdtPr` and `w16se:symEx` in an `mc:Choice` are read and saved.
+- **[MS-DOCX] revision 23.0** (2026-08-18) lists ten Word namespaces (its sections 5.1 to 5.10). The schema copy holds
+  seven. `w16` defines no element or attribute, only `CT_Extension` and `CT_ExtensionList`, used inside `w16cex` and
+  `cei`. `w16cex` is `commentsExtensible.xml`, which this package keeps as a tree. The tenth is new: `cei`
+  (`http://schemas.microsoft.com/office/word/2026/wordml/cei`, its section 2.14), one element, `commentEntityInfo`, in
+  docx4j's understood set and not in this model.
+- **The portfolio's `cei-comments` round** (2026-11-09, the user: "do the bridge save of a comment of a newer kind";
+  4 jobs, silent): Word 16.0.20326.20232 writes no `cei` at all, neither the element nor the declaration, in any part,
+  for a person's comment or for Office JS's comments, replies and a resolved one. Office JS's save adds
+  `commentsExtensible.xml`, whose `mc:Ignorable` lists `cr` (comment reactions), and `people.xml`. This package loads
+  every file of the round with nothing skipped: `commentsExtensible.xml` as a tree, `people.xml` typed. docx4j's reading
+  of the spec puts `commentEntityInfo` in `commentsExtensible.xml` too.
+
+So 1b is empty on this build, and gating it costs nothing today.
+
+### 3.6 `repair`'s default (2026-11-09)
+
+Jason, on core-ts's CR-031: "CR-031 says 'refuse' is the default value for the Load Option. I wonder whether 'word'
+would be the better default? ask the other engines and portfolio for their opinion." Python's answer: `word`, for
+these reasons:
+- **0.2.0 read all three shapes** with nothing said, two of them as Word doesn't: two entries of one name as the last
+  copy, an untouched save dropping the first (and, for a relationships part, the parts it named); two `officeDocument`
+  relationships as the first; a relationships part in a wrong namespace as none, a save losing every part it named.
+  The refusals are unreleased. Under a `refuse` default, 0.3.0 raises on files that loaded; under `word`, they load as
+  Word reads them, warned, and save repaired.
+- **Nothing is silent:** each repair is a warning on `package.warnings`, a log line, a text-model warning and
+  `repaired: word`.
+- **The save writes Word's repaired form:** one copy of each entry, one main relationship, each reloading with nothing
+  said, and opened silently by Word (CR-039 section 9.7).
+- **The case against:** Word asks before it repairs, and a refusal shows a producer's defect where a warning can be
+  ignored.
+
+Its conditions: `strict=True` keeps the refusals unless `repair` is given; `all` stays opt-in; the gate is separate
+(Q10); and the relationships-namespace reading is built first (Phase C). The default is the WD's table's, so Phase E
+waits on it.
 
 ## 4. Design
 
@@ -155,84 +282,138 @@ Section 5 records what each engine saves. P6's row: "warn on `last_save`, the so
 is dropped then, keyed by the store's identity and a reopen count. A document carrying a finding then pays one parse
 of that part's source per package, not one per save.
 
-### 4.3 The gate (Phase B; D3, Q1, Q4)
+### 4.3 The gate (Phase B; D3, Q1, Q4, Q8, Q11, Q12)
 
 - **When it runs.** Before anything is put in the sink, beside the check, `save_package` asks each part it will
-  re-marshal what writing it would lose. Today that means `part.skipped`, when not empty. Phase C adds a relationships
-  part read as a prefix.
-- **The refusal.** Under `repair="none"` (the default), a loss raises `SaveLossError`, a `Docx4JException` with
-  `code = "save.content_lost"` and `losses`, one `ContentLost` per part: its name, the kind (`skipped`, or
-  `relationships_cut`) and the count:
+  re-marshal what writing it would drop: the items in its `part.skipped`.
+- **A part read and not changed is copied** (Q8). There is no dirty tracking, so reading a part marks it for
+  re-marshalling. For a part with skipped content, and only such a part, the save compares the part's marshal with
+  `source_tree()`'s. Where they are equal, the source bytes are written, as for an untouched part, and nothing is
+  dropped. **The re-read is `source_tree()`**, which runs the part's own `_read_root` and `_parse` with its own
+  settings, so the passes read the source as the first read did. A re-read without them would count every part those
+  passes repaired as changed: core-ts's trap (3.4). A test holds it on CR-037's and CR-039's files.
+- **What a changed part's items are.** Each is classed by the Word file that measured its shape, as core-ts's
+  refinement (a) has it, and a shape nobody has measured is lost (refinement (b)):
 
-  > Saving would lose content: /word/document.xml holds 1 item the load skipped (part.skipped). LoadOptions(repair="word") writes the part without it
+| The item | Word | Class |
+|---|---|---|
+| An element or attribute in a namespace Word doesn't understand (not in `understood-namespaces.txt`), the namespace in the root's `mc:Ignorable` (1a) | Opens with no message; its save drops it (`76a` to `76d`, `76f` to `76h`, `76k`, `ui-06`) | Dropped |
+| An attribute in such a namespace, not ignorable | The same (`76i`) | Dropped |
+| An attribute in `w:` that the model doesn't hold | The same (`76j`) | Dropped |
+| What a pass takes out as Word reads it: an unknown `w:` element's tags (CR-037), what CR-030's rule 2 takes from a `w:t`, what a later copy replaced or a later `w:sectPr` named (CR-039, REQ-322), a branch not taken | Word's own reading, and its save holds the same | Dropped, each pass's items listed with their Word file |
+| An element or attribute in a namespace Word understands that the model doesn't hold (1b) | Its save keeps it | Lost |
+| An element in a namespace Word doesn't understand, not ignorable | Won't open the file (`76e`, `76o`): tier 3 | Lost |
+| What an unexpected root held (REQ-320) | No reading to copy: its save moves a header's words into the separator footnote | Lost |
+| Anything else: a known element out of place, an item under a `mc:Ignorable` below the root, a second copy of a child REQ-322 doesn't read (`w:tcPr`) | Unmeasured | Lost |
 
-- **Under `repair="word"`.** The save writes, and records each loss in `last_save.repaired`.
-- **A part read and not changed is copied** (Q8, core-ts's CR-025 section 2.2). There is no dirty tracking, so reading a part
-  marks it for re-marshalling, and as first drafted a reader of a file with skipped content would have been refused for
-  content they never touched. For a part with skipped content, and only such a part, the save unmarshals the source again and
-  compares the two marshals. Where they are equal, the source bytes are written, as for an untouched part, so that part
-  also skips the save's normaliser and its checks. Phase B holds this over every fixture with skipped content injected:
-  core-ts has tried it on one part.
-- **What the gate never refuses:**
-  - a part never re-marshalled, which is written byte for byte;
-  - a part read and not changed (above);
-  - an unreadable part, which is written byte for byte (CR-031).
-- **What the gate never sees:** what the caller removed through the API, which is the caller's edit, not a loss.
+- **Dropped** items are written without, as Word's save writes them, each on the new `last_save.dropped`
+  (`list[ContentLost]`, one per part: its name, the kind `skipped`, the count, the items' names). One WARNING line
+  says so. No `repair` value and no switch is needed: there is no prompt in Word to answer.
+- **Lost** items refuse the save: `SaveLossError`, a `Docx4JException` with `code = "save.content_lost"` and `losses`,
+  one `ContentLost` per part:
+
+  > Saving would lose content Word keeps: /word/document.xml holds 1 item the load skipped (part.skipped: w:tcPr). pkg.check_loss_on_save = False writes the part without it
+
+  With `pkg.check_loss_on_save = False` the save writes, each on `last_save.lost`, with one WARNING line.
+- **What the gate never refuses:** a part never re-marshalled, which is written byte for byte; a part read and not
+  changed (above); an unreadable part, written byte for byte (CR-031); and what the caller removed through the API,
+  which is the caller's edit, not a loss.
+- **What the gate never sees:** a repair the caller chose at the load (`repair`'s readings, sections 4.4 to 4.6), which
+  the load's warnings record and the save writes as read, in Word's repaired form.
+- **Where each item's class comes from.** The fork's items are classed at the gate, by kind, namespace, the
+  understood set and the root's `mc:Ignorable`, an unknown `w:` attribute by the model's attribute names. A pass's items
+  carry their class from `breaks.skipped_node`, which takes it from the pass, the Word file named beside each call site.
 - **The code** is a proposal for the WD's vocabulary (R2).
 
-### 4.4 The switch (Phase B; D4, Q5)
+### 4.4 The switches (Phases B and C; D4, Q5, Q10, Q13)
 
-- **The option.** `LoadOptions(repair="none" | "word")`, default `"none"`, checked in `__post_init__` as
-  `mc_load_mode` is.
-- **Per package.** `pkg.repair` overrides it for one package, as `pkg.mc_load_mode` does. A save takes no `repair`
-  argument: the switch is the caller's Yes to Word's prompt, given in advance.
-- **The load reads the same either way** (R1: read-only operations get the repaired reading). The switch decides only
-  whether a lossy save may be written.
-- **Kept as `repair`** (Q5, the user, 2026-11-05). core-ts uses a switch of its own for this one question,
-  `pkg.checkLossOnSave`, reported on `lastSave.lost`. That is a recorded difference between the ports. If P4 folds
-  `duplicate_entries` into `repair`, it would change how a file is read, and this choice should be looked at again.
+- **The gate's switch** is core-ts's (its CR-025 D8): `pkg.check_loss_on_save`, a bool, True by default, set on the
+  package; no save argument and no load option. False lets a save write what is lost, recorded on `last_save.lost`.
+  DI-021 closes.
+- **`repair` never opens the gate** (Q10), at any value, as core-ts's CR-031 D6 now has it. It is REQ-207's: it decides
+  what a load reads. The gate decides what a save may lose.
+- **`duplicate_entries` is dropped** (Q13), from `LoadOptions` and `TextOptions` (28 option names), and
+  `follows_word_repairs` becomes `repair != "refuse"`. `repair="word"` reads the first of two entries (REQ-206) and the
+  last of two main relationships, as `duplicate_entries="first"` did, and saves only what it read. It is unreleased, so
+  nothing is deprecated; CR-032's sections 10 and 11 gain a pointer here.
 
-### 4.5 A relationships part read as far as its error (Phase C, optional; D5, Q6)
+### 4.5 A relationships part in a wrong namespace, read under `word` (Phase C; D5)
 
-- **The load.** `RelationshipsPart` overrides its parse: on lxml's `XMLSyntaxError` it reads the complete
-  `Relationship` children of the root that precede the error, by `etree.iterparse` (scratchpad `wd073/prefix.py`), and records
+- **The load.** Under `word` or `all`, `RelationshipsPart` reads every `Relationship` by its local name, whatever the
+  namespace of the root and of each child, as Word does (`rn-02` to `rn-07`). One warning,
+  `package.relationships_namespace`, selector the part, `detail` how many were read, as docx4j's is; `repaired: word`.
+- **The save** writes them in the relationships namespace, as Word's save and docx4j's do.
+- **Under `refuse`** CR-031 section 13's refusal stands, its message naming `LoadOptions(repair="word")`.
+- **The fixtures:** the `rels-namespace` round's files and Word's saves, copied unedited from the share's `-a` runs.
+
+### 4.6 A relationships part read as far as its error, under `word` (Phase D; D6, Q6, Q7)
+
+- **The load.** Under `word` or `all`, on lxml's `XMLSyntaxError` `RelationshipsPart` reads the complete
+  `Relationship` children before the error, by `etree.iterparse` (scratchpad `wd073/prefix.py`), and records
   `cut = RelationshipsCut(part_name, kept, reason)`. The load carries on with those relationships.
 - **The parts the lost relationships named** are never reached, so they are absent: a missing comments part reads as
   one, the property parts as WD 0.76 (1) has it (CR-034).
-- **The text model** raises `part.not_read` naming the relationships part, with `detail` the count kept (CR-032's
-  field), once.
-- **The save.** A relationships part with a `cut` is a loss to the gate, in every save, the untouched one included.
-  The save writes the relationships from the prefix, and the parts the lost ones named are not written. Writing the cut
-  bytes back would not be lossless either: the parts after the cut were never reached. So under `repair="none"`, a
-  package read with a cut cannot be saved; under `"word"`, it saves as Word's repaired save does.
+- **The text model** raises `part.not_read` naming the relationships part, `detail` the count kept, once.
+- **The save** writes the relationships from the prefix, and the parts after the cut are not written, as Word's repaired
+  save holds them. It is a repair the caller chose at the load, so the gate doesn't see it.
+- **Under `refuse`** CR-031 D5's refusal stands. docx4j reads the prefix at every value and gates the save at `NONE`
+  instead (3.4). The two agree on what a save may write, and differ on a read at `refuse`; a `word` default (Phase E)
+  removes the difference by default.
 - **A part inside an embedded package** gets the same reading, by its own load.
-- **CR-031's records.** D5 and Q3 are superseded where this lands, `load.py`'s docstring with them; CR-031 gains a
+- **CR-031's records.** D5 and Q3 are amended where this lands, `load.py`'s docstring with them; CR-031 gains a
   pointer here.
 
-### 4.6 Not here
+### 4.7 `repair`'s default (Phase E; D7, Q14)
+
+- **When.** Once the WD's table gives `word` as the default. Until then `refuse` stays.
+- **The rule.** `LoadOptions.repair` and `TextOptions.repair` default to `None`, read as `"refuse"` under `strict=True`
+  and as `"word"` otherwise; a value given is used as given. So a strict caller keeps every refusal without asking, and
+  `strict=True, repair="word"` still reads Word's repairs.
+- **What changes:** a load of any of `word`'s three shapes reads, with its warning, where it raised. The tests that
+  expect the default refusal pass `repair="refuse"`. `all` stays opt-in, and REQ-208's refusals stand at `word`.
+
+### 4.8 The repeated children Word hasn't measured (Phase 0; Q15)
+
+A Word round of the one-parent round's kind (CR-039 section 9.12): one child given twice, in its parent or in two
+copies of it, the first copy stating something the later leaves out and the later changing one value, so that Word's
+save tells first kept, merged and last kept apart. The candidates: `w:tcPr` in a `w:tc`, `w:trPr` in a `w:tr`,
+`w:tblGrid` in a `w:tbl`, `w:sdtPr` in a `w:sdt`; in one `w:pPr`, `w:tabs`, `w:shd` and `w:pStyle`; in one `w:rPr`,
+`w:color`, `w:u` and `w:rStyle`; and `w:tcW` in one `w:tcPr`. Built and staged at the user's word. What Word reads goes
+into CR-039 (REQ-322, `repeated.py`'s table) and moves the shape out of the last row of 4.3's table into the class
+Word's reading gives it.
+
+### 4.9 Not here
 
 - **The one rule for every non-story part** (a part cut late read as its complete children before the error) is an
   open WD item, the user's. It would reach styles, numbering and settings, reverse CR-031 A2, and move the text model's
   `part.not_read` readings.
-- **`package.multiple_main_parts`** is CR-032's, if ruled.
-- **A Word check** is not needed for A or B: nothing new is written. C's repaired save is ordinary output from the same
-  writer. Q7 asks whether to open one anyway.
+- **An `mc:Ignorable` below a part's root** is unmeasured (CR-040 section 9): its items are lost (4.3) until a round
+  measures it.
+- **A Word check** isn't needed for A or B: nothing new is written. C's and D's saves are ordinary output of the same
+  writer; Q7 opens one anyway, at the user's word.
 
-### 4.7 The CHANGELOG lines (Phase D)
+### 4.10 The CHANGELOG lines (Phase F, and E's own)
 
 - **Changed:**
   - The default save runs the validator's walk over the parts it re-marshals, and records what the session introduced
     in `last_save.introduced`, with one WARNING log line. `save(check=False)` skips the walk.
-  - A save that would drop content the load skipped is refused (`SaveLossError`, `save.content_lost`) unless
-    `LoadOptions(repair="word")`.
-- **Added:** `LoadOptions(repair=)`, `pkg.repair`, `last_save.introduced`, `last_save.repaired`, `SaveLossError`,
-  `ContentLost`.
-- **Phase C, if built:**
-  - **Changed:** a relationships part not well formed is read as far as its error, where the load was refused.
-  - **Added:** `RelationshipsCut`, `part.not_read` with its count.
+  - A save that would drop content Word's own save keeps is refused (`SaveLossError`, `save.content_lost`) unless
+    `pkg.check_loss_on_save = False`. What Word's own save also drops is written without it and recorded in
+    `last_save.dropped`.
+  - Under `repair="word"`, a relationships part in a wrong namespace is read by local name
+    (`package.relationships_namespace`), and one not well formed as far as its error (`part.not_read`), where the load
+    was refused.
+  - Phase E: `repair` defaults to `"word"`, and to `"refuse"` under `strict=True`.
+- **Added:** `pkg.check_loss_on_save`, `last_save.introduced`, `last_save.dropped`, `last_save.lost`, `SaveLossError`,
+  `ContentLost`, `RelationshipsCut`.
+- **Removed** (unreleased): `LoadOptions(duplicate_entries=)` and `TextOptions`' `duplicate_entries`, which
+  `repair="word"` replaces.
 - **Fixed:** a document carrying a validator finding no longer parses its source again on every checked save.
 
 ## 5. Tests and oracles
+
+**Phase 0:** the round's inputs and Word's saves as fixtures in `tests/fixtures/repeated/`, a new prefix, copied
+unedited, held by `test_repeated.py` as `op-*` are.
 
 **Phase A**, `tests/openpackaging/test_save_findings.py`:
 - **The routes:** a wrong single-valued field, a list assigned whole, a cell emptied, and an out-of-range value set
@@ -247,53 +428,80 @@ of that part's source per package, not one per save.
 - **The suite's own saves:** every save passes through the walk, with `checking(True)` as today.
 
 **Phase B**, `test_save_gate.py`:
-- the probe of 1.2, untouched: it saves, byte for byte;
-- re-marshalled: it is refused, the message naming the part and the option;
-- under `repair="word"`, it saves, with `last_save.repaired` naming the loss;
-- `pkg.repair` overrides the load's option;
-- an unreadable part next to it is still written byte for byte;
-- an API removal is not a loss.
+- **One probe per row of 4.3's table**, with the Word file that measured it. Check 76's rows are copied from core-ts's
+  `test/check76/` (`33bae48`) into `tests/fixtures/check76/`, which holds `76m`, `76n`, `76u`, `76w`, `76z` and the `76t*` files today.
+- **Dropped:** the part saves without the item, `last_save.dropped` names it, and the save reloads with nothing
+  skipped; where Word's save exists, the two read the same.
+- **Lost:** refused, the message naming the part, the item and the switch; with `pkg.check_loss_on_save = False` it
+  saves, `last_save.lost` naming it.
+- **Copied:** a part read and not changed is written byte for byte, for every row, and for a part whose read went
+  through CR-037's read-through and CR-039's merge (core-ts's trap).
+- **Never refused:** an untouched part, an unreadable part beside it, an API removal.
+- **`repair` at each value** leaves the gate as it is.
 
-**Phase C**, `test_relationships_cut.py`, on docx4j's `broken-part-document-rels.docx` and
-`broken-part-package-rels.docx` (e2af12b74, copied with `SHA1SUMS` as CR-031 Phase A copied `part-not-read/`), against
-their Word 365 saves:
+**Phase C**, `test_relationships_namespace.py`, on the `rn-*` files against Word's saves: each read under `word` as
+its control, the warning and its count, the save in the right namespace reloading with nothing said, and the
+refusal at `refuse`. `test_duplicate_entries.py` and `test_multiple_main_parts.py` move to `repair="word"`;
+`test_texts.py` counts 28 options.
+
+**Phase D**, `test_relationships_cut.py`, on docx4j's `broken-part-document-rels.docx` and
+`broken-part-package-rels.docx` (`e2af12b74`, copied with `SHA1SUMS` as CR-031 Phase A copied `part-not-read/`),
+against their Word 365 saves:
 - the document's text and its comment references, the comments read as absent;
 - the property fields read as CR-034 gives them;
 - `part.not_read` with its count;
-- every save refused under `"none"`; under `"word"`, the saved relationships are the prefix;
+- refused at `refuse`; under `word`, the saved relationships are the prefix;
 - a cut inside a `Relationship` element (no complete child) keeps none.
+
+**Phase E:** the default at each `strict`, an explicit value at each, and `TextOptions` the same.
 
 ## 6. Phases
 
 | Phase | What | Effort |
 |---|---|---|
+| 0 | The Word round of 4.8, staged at the user's word; its result into CR-039 | ¼ day, more if Word's reading changes `repeated.py` |
 | A | D1, D2: the default save's walk and record, `check=False`'s opt-out, the per-part cache, the tests and the guard | ½ day |
-| B | D3, D4: the gate over `part.skipped`, `repair`, `SaveLossError`, the tests | ⅜ day |
-| C (optional) | D5: the relationships prefix, CR-031 D5 superseded, the fixtures and tests | ½ day |
-| D | The records: CHANGELOG, CLAUDE.md (the engine paragraph and "Nothing may be dropped silently"), `tests/README.md`, CR-020 and CR-031 pointers, the index | ¼ day |
+| B | D3, D4: the gate, its classes and their Word files, the copy through `source_tree()`, `check_loss_on_save`, `SaveLossError`, the tests | ⅝ day |
+| C | D4, D5: `duplicate_entries` dropped; a relationships part in a wrong namespace read under `word`, the `rn-*` fixtures | ⅜ day |
+| D | D6: a relationships part read as far as its error under `word`, CR-031 D5 amended, the fixtures and tests | ½ day |
+| E | D7: `repair="word"` as the default, `strict=True` keeping `refuse`. Waits on the WD | ¼ day |
+| F | The records: CHANGELOG, CLAUDE.md (the engine paragraph and "Nothing may be dropped silently"), `tests/README.md`, CR-020, CR-031 and CR-032 pointers, the index | ¼ day |
+
+0 runs beside A to D. F follows D; E lands later, with its own CHANGELOG line.
 
 ## 7. Risks
 
 - **The default save gets slower:** 4 to 14% of the save on the measured documents (1.1). `check=False` is the
   documented way out.
-- **A save that worked today raises:** a re-marshalled part with skipped content, under Phase B. That is rare (the
-  samples' report is empty) and is the point of R1. The message names the option.
-- **Phase C reverses a decided CR-031 point.** The WD now allows either reading, so it's the user's choice (Q6).
+- **A save that worked today raises:** a re-marshalled, changed part holding something Word's save keeps or never
+  measured. That is rare: 1b is empty on Word 16.0.20326.20232 (3.5), and the samples' report is empty. The message
+  names the switch.
+- **A save that worked today drops content and says so,** where the drop is Word's own save's. It was silent before.
+- **A class is wrong where its shape is measured on one file,** as several of check 76's rows are. Each row names its
+  file, so a new measurement moves one row.
+- **Phases C, D and E reverse refusals** CR-031 and CR-032 decided. The WD allows each reading; E waits on the WD.
 
 ## 8. Questions
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
-| Q1 | The repair policy's P7: does the gate cover content a lenient load skipped? | **Decided 2026-11-05: yes.** **Yes, from the start**: it's python's one lossy write today, and dropping an element Word does not understand is the engine's own repair (R4). |
-| Q2 | `check=False` given explicitly: skip the walk, or still record? | **Skip it**, as a named, documented opt-out; the default `None` records. |
-| Q3 | The log line as well as `last_save.introduced`? | **Yes, one line per save**, as the load logs a skip, so a caller who never reads `last_save` still sees it. |
-| Q4 | The gate's code, `save.content_lost`, and `SaveLossError`. | **As proposed**, sent to the WD as R2's vocabulary. |
-| Q5 | The switch: on the load (`LoadOptions(repair=)`, `pkg.repair`), or also per save? | **Decided 2026-11-05: as recommended, and `repair` kept (4.4).** **On the load and the package only**: it is the Yes to Word's prompt, given in advance. |
-| Q6 | Build Phase C, the relationships prefix? | **Yes**: an extraction then reads what Word reads where today it reads nothing, and the gate keeps the save safe. Either reading conforms. |
-| Q7 | A Word check of Phase C's repaired save? | **One, optional**: the two files saved under `repair="word"`, opened for a prompt. |
-| Q8 | A part read and not changed: copied, or refused? (core-ts's CR-025 section 2.2.) | **Decided 2026-11-05: copied** (4.3). |
+| Q1 | The repair policy's P7: does the gate cover content a lenient load skipped? | **Decided 2026-11-05: yes.** **Amended 2026-11-09:** what Word's own save keeps, or what has no Word reading. What Word's save also drops is recorded, not refused (4.3). |
+| Q2 | `check=False` given explicitly: skip the walk, or still record? | **Decided 2026-11-09: skip it**, as a named, documented opt-out; the default `None` records. |
+| Q3 | The log line as well as `last_save.introduced`? | **Decided 2026-11-09: yes, one line per save**, as the load logs a skip, so a caller who never reads `last_save` still sees it. The same for `dropped` and `lost`. |
+| Q4 | The gate's code, `save.content_lost`, and `SaveLossError`. | **Decided 2026-11-09: as proposed**, sent to the WD as R2's vocabulary. core-ts's code is the same. |
+| Q5 | The gate's switch. | **Decided 2026-11-05: `repair`, on the load and the package.** **Superseded 2026-11-09:** `pkg.check_loss_on_save`, core-ts's (4.4). DI-021 closes. |
+| Q6 | Read a relationships part not well formed as far as its error? | **Decided 2026-11-09: yes, under `word`** (Phase D). Either reading conforms. |
+| Q7 | A Word check of Phases C's and D's saves? | **Decided 2026-11-09: one, optional**, through the bridge at the user's word. |
+| Q8 | A part read and not changed: copied, or refused? (core-ts's CR-025 section 2.2.) | **Decided 2026-11-05: copied** (4.3). **Amended 2026-11-09:** the comparison re-reads through `source_tree()`, the passes included. |
 | Q9 | `part.skipped` as the code shared with core-ts's warning? (Its CR-025 D1.) | **Decided 2026-11-05: yes.** It fits `part.not_read` and `part.not_well_formed`. |
+| Q10 | Which `repair` value opens the gate? (WD 0.102.) | **Decided 2026-11-09: none.** `repair` decides the read, the gate the save (3.3, core-ts's CR-031 D6 as revised). |
+| Q11 | Is an element `mc:Ignorable` properly covers a loss? (`ui-06`.) | **Decided 2026-11-09: no, where Word doesn't understand its namespace** (1a): Word's save drops it too. Yes where Word understands it and this model doesn't (1b). |
+| Q12 | A class per measured shape, and an unmeasured shape not tier 1? (core-ts's refinements.) | **Decided 2026-11-09: yes.** |
+| Q13 | Drop `duplicate_entries`, which `repair="word"` reads the same? | **Decided 2026-11-09: yes**, while it is unreleased, as core-ts's CR-031 D1 now does. |
+| Q14 | `repair="word"` as the default? (Jason, on core-ts's CR-031.) | **Decided 2026-11-09: yes, once the WD's table says so**, with `strict=True` keeping `refuse` (4.7). |
+| Q15 | A Word round on the repeated children REQ-322 doesn't measure? | **Decided 2026-11-09: yes** (Phase 0), staged at the user's word. |
 
 ## 9. Effort
 
-About 1⅛ days without Phase C (A ½, B ⅜, D ¼), about 1⅝ with it. No fork change.
+About 2¾ days in all: 0 ¼, A ½, B ⅝, C ⅜, D ½, E ¼, F ¼. More than the 1¾ last estimated (2¼ with the prefix), for
+the gate's classes and their Word files, the relationships-namespace reading, and the default. No fork change.
