@@ -8,6 +8,7 @@ pinned is the surface a server is written over.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 
 import pytest
@@ -15,6 +16,8 @@ from conftest import SEED, part_bytes, reloaded, sample
 
 from docx4j_py import create_package
 from docx4j_py.model.content import BindingError
+from docx4j_py.openpackaging.packages.wordprocessingml_package import default_core_properties
+from docx4j_py.openpackaging.parts.docprops import DocPropsCorePart
 
 ITEM_ID = "{5D7BA57F-1E52-4637-9F82-2D4025768D4F}"
 
@@ -370,10 +373,16 @@ def test_a_dry_run_of_a_fill_leaves_the_document_alone(invoice):
 
 
 def test_the_same_calls_make_the_same_bytes():
-    """CR-003 section 3.4: a seeded package's ``add()`` is reproducible."""
+    """CR-003 section 3.4: a seeded package's ``add()`` is reproducible.
+
+    ``create_package`` stamps ``dcterms:created`` to the second, so each build gets one fixed time: two builds either
+    side of a second's end otherwise differ there alone (CI's 3.13 job, run 42436201720).
+    """
 
     def build():
         package = create_package()
+        core = next(part for part in package.parts.parts() if isinstance(part, DocPropsCorePart))
+        core.set_contents(default_core_properties(dt.datetime(2026, 11, 8, tzinfo=dt.UTC)))
         package.id_seed = SEED
         package.body.insert_paragraph("Hello")
         part = package.custom_xml_parts.add('<g xmlns="urn:g"><to>World</to></g>')
