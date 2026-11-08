@@ -441,7 +441,8 @@ against what the schema allows there, and raises `MisplacedContentError` (`targe
 a file is read as written. `unchecked()` builds a forbidden tree on purpose, and `misplaced()` walks
 a tree, a part or a package for what got past the check: a list assigned whole, a single field, a
 table cell that does not end with a paragraph, an integer measurement Word would misread.
-`save(check=True)` refuses a save that would write what the session introduced, and writes nothing.
+`save(check=True)` refuses a save that would write what the session introduced, and writes nothing. A default save
+writes it, lists it in `last_save.introduced` and logs one WARNING line; `save(check=False)` skips the check.
 
 ```python
 from docx4j_py import create_package
@@ -464,7 +465,7 @@ doc = create_package()
 doc.body.insert_paragraph("Checked").element.content[0].content = [tbl([])]   # a whole list, past the check
 print([finding.to_dict()["path"] for finding in doc.misplaced()])  # ['/w:document/w:body[1]/w:p[1]/w:r[1]/w:tbl[1]']
 try:
-    doc.save("checked.docx", check=True)   # off by default
+    doc.save("checked.docx", check=True)   # the default writes it, and lists it in last_save.introduced
 except SaveCheckError as error:
     print(error.code)                      # target.misplaced, and checked.docx is not written
 ```

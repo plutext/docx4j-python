@@ -209,11 +209,12 @@ class ZipPartStore:
     agree (CR-032 D3).
     """
 
-    __slots__ = ("_index", "_infos", "_owns_file", "_path", "_source", "_zip")
+    __slots__ = ("_generation", "_index", "_infos", "_owns_file", "_path", "_source", "_zip")
 
     def __init__(self, source: str | os.PathLike[str] | bytes | IO[bytes]) -> None:
         """Open a zip from a path, a ``bytes`` object or a binary file object."""
         self._source = source
+        self._generation = 0
         self._path: Path | None = None
         self._owns_file = False
         if isinstance(source, (str, os.PathLike)):
@@ -284,6 +285,12 @@ class ZipPartStore:
         self._zip.close()
         self._zip = zipfile.ZipFile(str(self._path))
         self._index_entries()
+        self._generation += 1
+
+    @property
+    def generation(self) -> int:
+        """How many times :meth:`reopen` has read the path again: a part's source bytes are the same while it is."""
+        return self._generation
 
     def __repr__(self) -> str:
         """``ZipPartStore(18 parts)``."""

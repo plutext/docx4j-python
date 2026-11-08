@@ -59,6 +59,8 @@ __all__ = [
     "PartRootRefused",
     "ValueOutOfRange",
     "check_for_save",
+    "save_findings",
+    "source_keys",
     "findings_in",
     "misplaced",
     "part_findings",
@@ -861,48 +863,66 @@ def _key(finding: Finding) -> tuple:
     return (finding.code, finding.path)
 
 
-def check_for_save(package: Any) -> list[Finding]:
-    """``save(check=True)``'s check: raise for what this session introduced; return what the source already held.
+def source_keys(part: Any) -> Counter:
+    """The findings `part`'s **source** holds, apart from misplaced content, each counted by what it is (``_key``).
+
+    A fresh parse of the source (``XmlPart.source_tree``), walked once; what a
+    save's check compares a part's findings with. An ``XmlPart`` keeps it
+    (:meth:`~docx4j_py.openpackaging.parts.xml_part.XmlPart.source_findings`),
+    so a part pays this parse once per source, not once per save (CR-033 D2).
+    """
+    source = part.source_tree() if hasattr(part, "source_tree") else None
+    held: Counter = Counter()
+    if source is not None:
+        held.update(_key(f) for f in part_findings(part, source) if not isinstance(f, MisplacedContent))
+    return held
+
+
+def save_findings(package: Any) -> tuple[list[Finding], list[Finding]]:
+    """What a save's check finds: (what this session introduced, what the source already held). Raises nothing.
 
     Over every part the save re-marshals (the unmarshalled ones; a part never
     unmarshalled is written byte for byte, as it was read):
 
-    * **misplaced content raises**, always: a parse never produces it (CR-020
-      section 2.1), so it is code's;
-    * **a cell or an out-of-range value raises where the session introduced
-      it**: one the part's source already held, found again by what it is
-      (the attribute and its value; the cell's text and what it ends with) in
-      a fresh parse of the source, made only when the part has such a finding,
-      is **carried**: returned, recorded on the save's report
-      (``package.last_save.findings``), and saved as it is. Nothing is
-      repaired on a save (CLAUDE.md; CR-016 D4).
-
-    Raises:
-        SaveCheckError: the findings this session introduced, the first's code
-            as the error's.
+    * **misplaced content** is the session's, always: a parse never produces
+      it (CR-020 section 2.1), so it is code's;
+    * **a cell or an out-of-range value** is the session's where the part's
+      source doesn't hold it, found again by what it is (the attribute and its
+      value; the cell's text and what it ends with) among the source's
+      findings, computed only when the part has such a finding and then kept
+      on the part (CR-033 D2). One the source holds is **carried**.
     """
     carried: list[Finding] = []
     introduced: list[Finding] = []
     for part in _xml_parts(package, unmarshalled_only=True):
-        found = part_findings(part)
-        if not found:
-            continue
-        rest = []
-        for finding in found:
-            (introduced if isinstance(finding, MisplacedContent) else rest).append(finding)
-        if not rest:
-            continue
-        source = part.source_tree() if hasattr(part, "source_tree") else None
-        held: Counter = Counter()
-        if source is not None:
-            held.update(_key(f) for f in part_findings(part, source) if not isinstance(f, MisplacedContent))
-        for finding in rest:
+        held: Counter | None = None
+        for finding in part_findings(part):  # in document order
+            if isinstance(finding, MisplacedContent):
+                introduced.append(finding)
+                continue
+            if held is None:
+                held = part.source_findings() if hasattr(part, "source_findings") else source_keys(part)
             key = _key(finding)
             if held[key] > 0:
                 held[key] -= 1
                 carried.append(finding)
             else:
                 introduced.append(finding)
+    return introduced, carried
+
+
+def check_for_save(package: Any) -> list[Finding]:
+    """``save(check=True)``'s check: raise for what this session introduced; return what the source already held.
+
+    :func:`save_findings`, refusing: what the source held is **carried**,
+    returned, recorded on the save's report (``package.last_save.findings``),
+    and saved as it is. Nothing is repaired on a save (CLAUDE.md; CR-016 D4).
+
+    Raises:
+        SaveCheckError: the findings this session introduced, the first's code
+            as the error's.
+    """
+    introduced, carried = save_findings(package)
     if introduced:
         from docx4j_py.model.content.errors import SaveCheckError
 

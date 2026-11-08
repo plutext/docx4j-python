@@ -25,20 +25,26 @@ point 6). Off by default: a save leaves ``dcterms:created`` and
 save write its time there first (:func:`write_core_times`), as docx4j's
 ``docx4j.dcterms.write`` and docx4j-core-ts's ``writeTimesOnSave`` do.
 
-**The check** (CR-020 Phase B, Q5). ``save(check=True)`` runs the validator
-(:func:`docx4j_py.validator.check_for_save`) over every part the save
-re-marshals, before the hooks and before the target is opened: what this
-session introduced raises :class:`~docx4j_py.model.content.errors.SaveCheckError`
-and nothing is written; what the source already held is saved as it is and
-recorded on ``package.last_save.findings``. ``check`` None is the default of
-the moment, :func:`checking`'s, which is False: the test suite turns it on
-(``tests/conftest.py``), so every save the engine's own edits make is held to
-the validator.
+**The check** (CR-020 Phase B, Q5; CR-033 Phase A). Every save runs the
+validator (:func:`docx4j_py.validator.save_findings`) over every part it
+re-marshals, before the hooks and before the target is opened, unless given
+``check=False``. What the source already held is saved as it is and recorded on
+``package.last_save.findings``. What this session introduced is:
+
+* under ``check=True``, refused: :class:`~docx4j_py.model.content.errors.SaveCheckError`,
+  and nothing is written;
+* under ``check=None``, the default, written and recorded on
+  ``package.last_save.introduced``, with one WARNING log line (the repair
+  policy's P6), unless :func:`checking` is on, as the test suite has it
+  (``tests/conftest.py``), when it is refused as under ``check=True``;
+* under ``check=False``, not looked for: no walk, the documented opt-out.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -58,7 +64,17 @@ from docx4j_py.openpackaging.stores import PartSink
 if TYPE_CHECKING:  # pragma: no cover
     from docx4j_py.openpackaging.packages.opc_package import OpcPackage
 
-__all__ = ["check_before_save", "checking", "run_save_hooks", "save_package", "saves_check", "write_core_times"]
+__all__ = [
+    "SaveCheck",
+    "check_before_save",
+    "checking",
+    "run_save_hooks",
+    "save_package",
+    "saves_check",
+    "write_core_times",
+]
+
+logger = logging.getLogger(__name__)
 
 #: What a save does when its own `check` is not given (CR-020 Q5): False, unless :func:`checking` says otherwise.
 #: A context variable, so per thread and per asyncio task, as :func:`docx4j_py.child.unchecked` is.
@@ -67,11 +83,12 @@ _CHECKING: ContextVar[bool] = ContextVar("docx4j_py.openpackaging.save.checking"
 
 @contextmanager
 def checking(enabled: bool = True) -> Iterator[None]:
-    """Make every save in the block whose `check` is not given run the validator first (or not), CR-020 Q5.
+    """Make every save in the block whose `check` is not given refuse what the session introduced (or not), CR-020 Q5.
 
     ``tests/conftest.py`` turns it on for the whole suite; a test that saves a
     tree it built invalid on purpose turns it off around that save, or passes
-    ``check=False``. The default outside any block is off.
+    ``check=False``. The default outside any block is off, and such a save
+    records what the session introduced instead (CR-033 Phase A).
     """
     token = _CHECKING.set(enabled)
     try:
@@ -81,22 +98,61 @@ def checking(enabled: bool = True) -> Iterator[None]:
 
 
 def saves_check(check: bool | None = None) -> bool:
-    """Whether a save given `check` runs the validator: `check` itself, or :func:`checking`'s default for None."""
+    """Whether a save given `check` refuses what the session introduced: `check` itself, or :func:`checking`'s for None."""
     return _CHECKING.get() if check is None else bool(check)
 
 
-def check_before_save(package: OpcPackage, check: bool | None = None) -> list[Any] | None:
-    """The check a save makes before it writes anything: None where it does not run, else what the source held.
+@dataclasses.dataclass(frozen=True, slots=True)
+class SaveCheck:
+    """What a save's check found before anything was written (:func:`check_before_save`).
+
+    Attributes:
+        carried: what the source already held, saved as it is (``last_save.findings``).
+        introduced: what this session introduced, written under the default
+            (``last_save.introduced``); empty where the check refused instead.
+    """
+
+    carried: list[Any]
+    introduced: list[Any]
+
+
+def check_before_save(package: OpcPackage, check: bool | None = None) -> SaveCheck | None:
+    """The check a save makes before it writes anything: None where `check` is False, else what it found.
+
+    ``check=True``, or None under :func:`checking`, refuses what this session
+    introduced (:func:`docx4j_py.validator.check_for_save`). None otherwise, the
+    default outside the test suite, walks the same parts and records it
+    (:func:`docx4j_py.validator.save_findings`); the save logs one WARNING
+    line for them once it has written them (CR-033 D1, the repair policy's P6).
 
     Raises:
-        SaveCheckError: what this session introduced
-            (:func:`docx4j_py.validator.check_for_save`).
+        SaveCheckError: what this session introduced, where the check refuses.
     """
-    if not saves_check(check):
+    if check is not None and not check:
         return None
-    from docx4j_py.validator import check_for_save
+    from docx4j_py.validator import check_for_save, save_findings
 
-    return check_for_save(package)
+    if saves_check(check):
+        return SaveCheck(carried=check_for_save(package), introduced=[])
+    introduced, carried = save_findings(package)
+    return SaveCheck(carried=carried, introduced=introduced)
+
+
+def _log_introduced(introduced: list[Any]) -> None:
+    """One WARNING line for what a save wrote that this session introduced, once it is written (CR-033 Q3)."""
+    if not introduced:
+        return
+    first = introduced[0]
+    logger.warning(
+        "save wrote %d finding%s this session introduced; the first: %s at %s %s: %s; last_save.introduced holds %s",
+        len(introduced),
+        "" if len(introduced) == 1 else "s",
+        first.code,
+        first.part_name,
+        first.path or "",
+        first.message,
+        "it" if len(introduced) == 1 else "them",
+    )
 
 
 def save_package(
@@ -105,7 +161,7 @@ def save_package(
     *,
     normalise: bool | None = None,
     check: bool | None = None,
-    _checked: list[Any] | None = None,
+    _checked: SaveCheck | None = None,
 ) -> Any:
     """Write a package to a sink and return whatever the sink produces.
 
@@ -115,15 +171,16 @@ def save_package(
     package's ``load_options.normalise_on_save``. What it rewrote is
     ``package.last_save``.
 
-    `check` (CR-020 Phase B): run the validator first, before the hooks and
-    before anything is put in the sink (:func:`check_before_save`); None is
-    :func:`checking`'s default. `_checked` is the check's result where the
-    caller ran it already, before it opened the sink
+    `check` (CR-020 Phase B, CR-033 Phase A): the validator first, before the
+    hooks and before anything is put in the sink (:func:`check_before_save`):
+    True refuses what the session introduced, None records it (or refuses, under
+    :func:`checking`), False skips the walk. `_checked` is the check's result
+    where the caller ran it already, before it opened the sink
     (:meth:`~docx4j_py.openpackaging.packages.opc_package.OpcPackage.save`).
     """
     from docx4j_py.openpackaging.normalise import normalised_package
 
-    findings = _checked if _checked is not None else check_before_save(package, check)
+    checked = _checked if _checked is not None else check_before_save(package, check)
     if normalise is None:
         normalise = bool(getattr(getattr(package, "load_options", None), "normalise_on_save", True))
     times = write_core_times(package)
@@ -139,8 +196,10 @@ def save_package(
         result = sink.finish()
     report.added = added
     report.times = times
-    report.checked = findings is not None
-    report.findings = list(findings or ())
+    report.checked = checked is not None
+    report.findings = list(checked.carried) if checked is not None else []
+    report.introduced = list(checked.introduced) if checked is not None else []
+    _log_introduced(report.introduced)
     if hasattr(package, "last_save"):
         package.last_save = report
     return result

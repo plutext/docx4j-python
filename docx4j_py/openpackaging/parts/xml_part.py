@@ -41,6 +41,7 @@ does not, which is why the part remembers them.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
@@ -119,6 +120,7 @@ class XmlPart(Part, Generic[T]):
         "_options",
         "_private_contents",
         "_private_settings",
+        "_source_findings",
         "_source_ns_map",
         "_undeclared_ignorable",
         "_unreadable",
@@ -150,6 +152,8 @@ class XmlPart(Part, Generic[T]):
         #: ``{namespace}localName`` of the root, when the class alone does not say.
         self.root_name = root_name
         self._source_ns_map: dict[str, str] = {}
+        #: The source's findings and the store generation they were read at (CR-033 D2): :meth:`source_findings`.
+        self._source_findings: tuple[tuple[int, int], Counter] | None = None
         #: The prefixes the source root's ``mc:Ignorable`` names with no declaration on it (WD REQ-323), or None
         #: until read: :attr:`undeclared_ignorable`.
         self._undeclared_ignorable: tuple[str, ...] | None = None
@@ -377,6 +381,26 @@ class XmlPart(Part, Generic[T]):
                 f"Part {self.part_name} has no content: set contents, or load it from a container"
             )
         return data
+
+    def source_findings(self) -> Counter:
+        """The validator's findings in the part's **source**, apart from misplaced content, counted by what each is.
+
+        CR-033 D2: :func:`docx4j_py.validator.source_keys`, computed once per
+        source and kept, so that a document already holding a finding pays one
+        parse of that part's source per package, not one per save. The source
+        bytes don't change while the package holds its store; a zip store
+        reopened after a save over its path (:meth:`ZipPartStore.reopen`) counts
+        a new generation, and the next call reads the new source. A copy, so
+        that the caller may count it down.
+        """
+        package = self.package
+        store = package.source_part_store if package is not None else None
+        stamp = (id(store), getattr(store, "generation", 0))
+        if self._source_findings is None or self._source_findings[0] != stamp:
+            from docx4j_py.validator import source_keys
+
+            self._source_findings = (stamp, source_keys(self))
+        return Counter(self._source_findings[1])
 
     def source_tree(self) -> T | None:
         """A fresh tree of the part's **source** bytes, parsed as a parse now would, held by nothing.

@@ -492,14 +492,17 @@ class OpcPackage:
                 is True; False keeps the source's spelling. Only the parts the
                 save re-marshals are touched, and each rewrite is listed in
                 :attr:`last_save`.
-            check: run the validator (:meth:`misplaced`) over the parts the
-                save re-marshals first, before the target is opened (CR-020
-                Phase B): what this session introduced raises
+            check: the validator (:meth:`misplaced`) over the parts the save
+                re-marshals, before the target is opened (CR-020 Phase B,
+                CR-033 Phase A). What the source already held is saved as it
+                is, listed in ``last_save.findings``. What this session
+                introduced: True raises
                 :class:`~docx4j_py.model.content.errors.SaveCheckError` and
-                nothing is written; what the source already held is saved as
-                it is, listed in ``last_save.findings``. None (the default) is
-                :func:`~docx4j_py.openpackaging.save.checking`'s default, off
-                outside the test suite.
+                writes nothing; None (the default) writes it and lists it in
+                ``last_save.introduced``, with one WARNING log line, unless
+                :func:`~docx4j_py.openpackaging.save.checking` is on, as in the
+                test suite, when it raises as True does; False skips the walk,
+                for a caller saving in a loop who accepts the risk.
 
         Returns:
             The bytes when `target` is None, else None.
@@ -566,7 +569,7 @@ class OpcPackage:
         except OSError:  # pragma: no cover - a path that cannot be resolved is not ours
             return False
 
-    def _save_over(self, path: Path, *, normalise: bool | None = None, checked: list[Any] | None = None) -> None:
+    def _save_over(self, path: Path, *, normalise: bool | None = None, checked: Any = None) -> None:
         """Temporary file beside the target, then rename. Decided question 4."""
         directory = path.parent
         handle, temporary = tempfile.mkstemp(

@@ -150,6 +150,12 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **The default save records what the session introduced** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phase A, the repair policy's P6): it
+  runs the validator's walk over the parts it re-marshals, as `save(check=True)` does, and where it finds misplaced content, a cell that
+  doesn't end with a paragraph or a measurement past what Word stores that the source didn't hold, it writes it as before, lists it in the new
+  **`last_save.introduced`** and logs one WARNING line. `save(check=False)` skips the walk, for a caller saving in a loop; `check=True` still
+  refuses. It costs about 14% of a save that re-marshals `Symbols.docx`'s main part.
+
 - **An `mc:AlternateContent` with no `mc:Choice` understood and no `mc:Fallback` selects nothing, as Word reads it**
   ([CR-040](docs/change-requests/CR-040-an-element-that-selects-nothing-read-as-word-reads-it.md), WD REQ-305): it used to read the first `mc:Choice`. Such words
   are gone from every reader, with `mce.nothing_selected` on the text result naming the namespaces required. `mc_load_mode="word"` takes the element out
@@ -331,6 +337,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `DeprecationWarning` naming the new form, in every form `include` takes. It stays until 1.0 or a later CR.
 
 ### Fixed
+
+- **A document carrying a validator finding no longer parses its source again on every checked save**
+  ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) D2): a part's source findings are read once per source (`XmlPart.source_findings`),
+  and again only after a save over the file the package was read from. Such a document's checked save of `Symbols.docx` took twice as long.
 
 - **A package with more than one `officeDocument` relationship is refused** ([CR-032](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md), section
   [11](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md#11-two-main-parts-wd-0100s-amendment-implementation-notes-2026-11-07); WD REQ-206): the load took the first and said nothing, a different part from a fresh Word's.

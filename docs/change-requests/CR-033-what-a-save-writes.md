@@ -5,7 +5,8 @@ recommendations, including the portfolio-wide context"), after the user had the 
 core-ts and the portfolio ("regarding 'Which repair value lets a save go ahead when content was skipped' ask the other
 engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 0.103 and for those three views.
 **Phase 0 done 2026-11-09** (the user: "do CR-033 phase 0"): the `unmeasured-repeats` round ran, 34 jobs silent, and
-this package now reads its children as Word does (CR-039 section 9.13). Phases A to F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+this package now reads its children as Word does (CR-039 section 9.13). **Phase A done 2026-11-09** (the user: "do
+CR-033 phase A"; section 10). Phases B to F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -510,3 +511,31 @@ against their Word 365 saves:
 
 About 2¾ days in all: 0 ¼, A ½, B ⅝, C ⅜, D ½, E ¼, F ¼. More than the 1¾ last estimated (2¼ with the prefix), for
 the gate's classes and their Word files, the relationships-namespace reading, and the default. No fork change.
+
+## 10. Phase A: implementation notes (2026-11-09)
+
+The user: "do CR-033 phase A". Built as sections 4.1 and 4.2 have it, with these points.
+
+- **The walk without the refusal.** `validator.save_findings(package)` returns (what the session introduced, what the
+  source held) and raises nothing. `check_for_save` is it plus the refusal, as before. `save.check_before_save` returns
+  a `SaveCheck(carried, introduced)`, or None under an explicit `check=False`: True, or None under `checking()`, refuses;
+  None otherwise records. `save_package` puts them on `last_save.findings` and the new `last_save.introduced`.
+- **The log line comes after the write.** A save can still fail in the serialiser after the check: a `R` put in
+  `p.p_pr`, a misplaced finding, raises "R is not derived from PPr" when written, as it did before. A line saying "save
+  wrote" before that would be wrong, so `_log_introduced` runs once the sink is finished. The tests' single-field route
+  is therefore one the serialiser writes: a `PPr` in a `w:pPrChange`, declared `CT_PPrBase`, written with an
+  `xsi:type` Word doesn't write.
+- **Document order.** The old check listed a part's misplaced findings before its cells and values. Both lists are now
+  in document order within each part, so a `SaveCheckError`'s code is its first finding in the document. No test
+  depended on the old order.
+- **The cache.** `XmlPart.source_findings()` keeps `validator.source_keys(part)` with the store it was read from and
+  that store's `generation`, a new count on `ZipPartStore` that `reopen()` raises after a save over the package's own
+  path. It hands out a copy, which the check counts down. The source tree isn't kept: a key is a tuple of strings.
+- **The cost, measured.** `Symbols.docx` with its main part re-marshalled: 284.5 ms a default save against 250.0 ms
+  under `check=False`, +14% (best of nine), as section 1.1 measured before it was built.
+  `test_the_default_save_s_walk_costs_under_a_quarter_of_the_save` guards it at 25%.
+- **The suite's own saves** go through the walk as before: `checking(True)` makes the default refuse.
+- **Tests:** `tests/openpackaging/test_save_findings.py`, 14. The CHANGELOG's Changed and Fixed lines, both readmes and
+  CLAUDE.md are written with this phase rather than left to F, so that a release in between says what the default save
+  does.
+

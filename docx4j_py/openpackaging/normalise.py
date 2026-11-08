@@ -243,13 +243,19 @@ class SaveReport:
         added: the names of the parts the save's hooks added
             (:func:`~docx4j_py.openpackaging.save.run_save_hooks`; CR-019
             section 4.9: a glossary a placeholder needed), in the order added.
-        checked: whether the save ran the validator first (``save(check=)``,
-            CR-020 Phase B).
+        checked: whether the save ran the validator first: every save but one
+            given ``check=False`` (CR-020 Phase B, CR-033 Phase A).
         findings: what that check found that the source already held, and so
-            saved as it is (:func:`docx4j_py.validator.check_for_save`): a table
+            saved as it is (:func:`docx4j_py.validator.save_findings`): a table
             cell that does not end with a paragraph, an integer measurement
             past what Word stores. Empty where the check found nothing, or did
             not run.
+        introduced: what that check found that this session introduced, and
+            the default save wrote (CR-033 D1, the repair policy's P6):
+            misplaced content, and a cell or a value the source didn't hold, in
+            part and document order. A save that refuses them
+            (``check=True``) writes nothing, so it is empty wherever a save
+            succeeded under a refusing check.
         times: the stamp the save wrote into ``dcterms:modified`` under
             ``pkg.write_times_on_save`` (CR-025 D4, ``2026-10-28T03:12:45Z``),
             or None where it wrote none.
@@ -261,6 +267,7 @@ class SaveReport:
     checked: bool = False
     findings: list[Any] = dataclasses.field(default_factory=list)
     times: str | None = None
+    introduced: list[Any] = dataclasses.field(default_factory=list)
 
     @property
     def out_of_range(self) -> list[Any]:

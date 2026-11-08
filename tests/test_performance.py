@@ -228,3 +228,35 @@ def test_the_validator_costs_under_a_quarter_of_the_parse() -> None:
     parse, walk = min(parses) * 1000, min(walks) * 1000
     print(f"Symbols.docx: validator {walk:.1f} ms, parse {parse:.1f} ms ({walk / parse:.0%})")
     assert walk < parse * MAX_VALIDATOR_SHARE, f"{walk:.1f} ms against {parse:.1f} ms"
+
+
+#: CR-033 Phase A: ``Symbols.docx``'s default save, which walks the validator over the main part it re-marshals,
+#: against ``save(check=False)``, which doesn't. Measured at 284 ms against 250 ms (+14%, best of nine, as section 1.1
+#: measured before it was built); the guard is a quarter, so it catches a change of kind, such as the source parsed
+#: again on every save, not of degree.
+MAX_DEFAULT_SAVE_GROWTH = 0.25
+
+
+def test_the_default_save_s_walk_costs_under_a_quarter_of_the_save() -> None:
+    """CR-033 section 1.1: the default save within 25% of ``check=False``'s, best of nine, the main part re-marshalled."""
+    from docx4j_py import load
+    from docx4j_py.openpackaging.save import checking
+
+    package = load((ROOT / "samples" / "Symbols.docx").read_bytes())
+    package.main_document_part.contents  # noqa: B018 - re-marshalled on every save
+    with checking(False):
+        for _ in range(2):  # warm the plans and the walk's tables
+            package.save(check=False)
+            package.save()
+        bare, walked = [], []
+        for _ in range(9):
+            start = time.perf_counter()
+            package.save(check=False)
+            bare.append(time.perf_counter() - start)
+            start = time.perf_counter()
+            package.save()
+            walked.append(time.perf_counter() - start)
+    assert package.last_save.checked is True and package.last_save.introduced == []
+    best_bare, best_walked = min(bare) * 1000, min(walked) * 1000
+    print(f"Symbols.docx save: {best_walked:.1f} ms with the walk, {best_bare:.1f} ms without ({best_walked / best_bare - 1:+.0%})")
+    assert best_walked < best_bare * (1 + MAX_DEFAULT_SAVE_GROWTH), f"{best_walked:.1f} ms against {best_bare:.1f} ms"

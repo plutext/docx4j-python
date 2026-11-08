@@ -335,9 +335,12 @@ Change the output by changing the inputs below, regenerate, and run `generate.sh
   runs it under `unchecked()`), nor a deep copy's relink. A single-valued field and a list assigned
   whole are the validator's: `misplaced()` (`traversal`, `package.misplaced()`) reports them, a cell
   not ending with a paragraph and an out-of-range measurement, and never changes anything.
-  `save(check=True)` raises `SaveCheckError` for what the session introduced, off by default;
-  `tests/conftest.py` turns it on for the whole suite (`DOCX4J_PY_SAVE_CHECK=0` turns it off), so
-  a test that saves a tree built invalid on purpose passes `check=False` (`tests/README.md` lists them).
+  `save(check=True)` raises `SaveCheckError` for what the session introduced. The default save
+  writes it and records it in `last_save.introduced`, with one WARNING line, and `check=False` skips
+  the walk (CR-033 Phase A); a part's source findings are computed once per source
+  (`XmlPart.source_findings`). `tests/conftest.py` makes the default refuse for the whole suite
+  (`DOCX4J_PY_SAVE_CHECK=0` turns it off), so a test that saves a tree built invalid on purpose passes
+  `check=False` (`tests/README.md` lists them).
 - `deep_copy(obj, parent=None)` copies fields only and relinks the copy's descendants. Plain
   `copy.deepcopy` through the parent slot would copy the whole document.
 - `el.<elementName>(...)` is the object factory, one function per element name per namespace. Use
