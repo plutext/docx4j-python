@@ -350,6 +350,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   Since WD 0.103 (CR-039 section 9.10, docx4j's `cr079-root-questions`): a `w:txbxContent` root, a `w:sdtContent` one holding a row, and an unknown one holding a run-level
   `w:sdt` are refused, where three of them read as empty with nothing said; a block `w:sdt` root, and an unknown root holding `mc:AlternateContent`, are read as Word reads them,
   where each gave no text. Under `mc_load_mode="word"` an `mc:AlternateContent` an unknown element held is now Word's branch too, where it was kept whole.
+  Since the `unmeasured-repeats` round (CR-039 section 9.13, CR-033 Phase 0): copies of `w:tcPr`, `w:trPr`, `w:sdtPr` and `w:u` are applied to one object
+  too, the tab stops of two `w:tabs` are joined in position order, and of `w:tcW`, `w:shd`, `w:color`, `w:pStyle` and `w:rStyle` given twice the later copy stands
+  whole, where the first was kept (`w:shd` and `w:color` across two copies were read so already). A child replaced keeps the earlier copy's place.
 - **A prefix `mc:Ignorable` names with no declaration on a part's root** ([CR-040](docs/change-requests/CR-040-an-element-that-selects-nothing-read-as-word-reads-it.md) section 9; WD REQ-323):
   read as not listed, as before, and now said: **`UndeclaredPrefix`** (`mce.undeclared_prefix`) on `part.warnings`, **`TextWarning.MCE_UNDECLARED_PREFIX`** once a part the
   text model reads, its `detail` the prefixes, and **`XmlPart.undeclared_ignorable`**. A save that writes the part anew drops the prefix from the list, unless the part now

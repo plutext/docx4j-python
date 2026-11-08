@@ -35,8 +35,8 @@ rest, so the skipped report triggers :func:`repair`, inside
 :func:`~docx4j_py.openpackaging.read_through.repair_bytes`'s one repair and one reparse.
 ``w:body``, and ``w:sdtContent`` in a control at any level, are joined in order; a ``w:body`` in a
 ``w:body`` gives way to what it holds. Word applies each copy of ``w:pPr``, ``w:rPr``,
-``w:sectPr``, ``w:tblPr``, and within them of ``w:ind``, ``w:spacing``, ``w:rFonts``,
-``w:pgSz``, ``w:pgMar``, ``w:cols``, ``w:numPr``, ``w:jc`` and ``w:sz``, in order to one object: what a copy
+``w:sectPr``, ``w:tblPr``, ``w:tcPr``, ``w:trPr`` and ``w:sdtPr``, and within them of ``w:ind``, ``w:spacing``,
+``w:rFonts``, ``w:pgSz``, ``w:pgMar``, ``w:cols``, ``w:numPr``, ``w:jc``, ``w:sz`` and ``w:u``, in order to one object: what a copy
 states wins, for attributes and child elements alike, and what it doesn't state stays
 (``sm-*``, 40 files), whether the copies are siblings in one parent or in two copies of it (``op-*``), so
 ``w:orient`` outlives a later ``w:pgSz`` that leaves it out, and
@@ -44,9 +44,12 @@ joined bodies' final sections are read the same way. Of ``w:b`` and ``w:vanish``
 element decides, since an on/off element with no ``w:val`` states on (``sm-81``). A later
 copy's ``w:headerReference`` or ``w:footerReference`` is ignored, whatever its ``w:type``, the first
 copy's standing, and a first copy with none leaves none (``sm-41``, ``sm-42``, ``ft-*``). Any other child two copies
-both state is the later's, whole, ``w:tblW`` among them (``sm-61`` fits neither reading). Nothing else
-is measured, so a second ``w:txbxContent`` or ``w:tcPr`` stays as it was, the first kept
-and the rest listed.
+both state is the later's, whole, ``w:tblW`` among them (``sm-61`` fits neither reading). Of ``w:tabs`` the tab
+stops are joined, a later one at a position an earlier states taking its place, in position order. Given twice in
+one parent, ``w:tcW``, ``w:shd``, ``w:color``, ``w:pStyle`` and ``w:rStyle`` are the later copy, whole, and
+``w:shd`` and ``w:color`` are across two copies too (``ur-*``, CR-039 section 9.13). Nothing else is measured, so a
+second ``w:txbxContent`` or ``w:tblGrid``, which Word's save builds again from the content, stays as it was, the
+first kept and the rest listed.
 
 **The report** is core-ts CR-028 section 3.3's. A part read as Word reads it has lost
 nothing, so it gets one :class:`ReadAsWord` with a count. What goes goes in
@@ -91,6 +94,11 @@ _SDT_CONTENT = _w("sdtContent")
 _PPR = _w("pPr")
 _RPR = _w("rPr")
 _TBL_PR = _w("tblPr")
+_TC_PR = _w("tcPr")
+_TR_PR = _w("trPr")
+_SDT_PR = _w("sdtPr")
+_TABS = _w("tabs")
+_TAB = _w("tab")
 _JC = _w("jc")
 _ALTERNATE_CONTENT = f"{{{_MC}}}AlternateContent"
 _IGNORABLE = f"{{{_MC}}}Ignorable"
@@ -103,15 +111,25 @@ _READ_AS_ONE: dict[str, frozenset[str]] = {
     _P: frozenset({_PPR}),
     _R: frozenset({_RPR}),
     _TBL: frozenset({_TBL_PR}),
-    _PPR: frozenset({_JC, _w("ind"), _w("spacing"), _w("numPr"), _RPR, _SECT_PR}),
-    _RPR: frozenset({_w("b"), _w("sz"), _w("vanish"), _w("rFonts")}),
+    _TC: frozenset({_TC_PR}),
+    _TR: frozenset({_TR_PR}),
+    _SDT: frozenset({_SDT_PR}),
+    _PPR: frozenset({_JC, _w("ind"), _w("spacing"), _w("numPr"), _RPR, _SECT_PR, _TABS, _w("shd"), _w("pStyle")}),
+    _RPR: frozenset({_w("b"), _w("sz"), _w("vanish"), _w("rFonts"), _w("color"), _w("u"), _w("rStyle")}),
     _SECT_PR: frozenset({_w("pgSz"), _w("pgMar"), _w("cols")}),
     _TBL_PR: frozenset({_JC}),
+    _TC_PR: frozenset({_w("tcW")}),
 }
 #: Of those, wherever they stand, each applied to one object. ``w:b`` and ``w:vanish`` aren't: the last element decides.
+#: Nor are ``w:tcW``, ``w:shd``, ``w:color``, ``w:pStyle`` and ``w:rStyle``: the later copy stands whole (``ur-*``).
 _APPLIED = frozenset(
-    {_PPR, _RPR, _SECT_PR, _TBL_PR, _JC, *(_w(local) for local in ("ind", "spacing", "rFonts", "pgSz", "pgMar", "cols", "numPr", "sz"))}
+    {
+        _PPR, _RPR, _SECT_PR, _TBL_PR, _TC_PR, _TR_PR, _SDT_PR, _JC,
+        *(_w(local) for local in ("ind", "spacing", "rFonts", "pgSz", "pgMar", "cols", "numPr", "sz", "u")),
+    }
 )
+#: Joined, a later item at a position an earlier states taking its place (``ur-20``, ``ur-25``).
+_JOINED = frozenset({_TABS})
 #: A later copy of a ``w:sectPr`` states none of these (``sm-41``, ``sm-42``, ``ft-*``).
 _REFERENCES = frozenset({_w("headerReference"), _w("footerReference")})
 #: The children REQ-322 reads, the ones the skipped report triggers on.
@@ -242,13 +260,37 @@ def _state(holder: etree._Element, child: etree._Element, dropped: list[SkippedN
     if earlier is not None and child.tag in _APPLIED:
         _apply(earlier, child, dropped)
         return
-    if earlier is not None:
-        if _same(earlier, child):
-            holder.remove(earlier)
-        else:
-            _drop(holder, earlier, dropped)
-    holder.append(child)
+    if earlier is not None and child.tag in _JOINED:
+        _join_tabs(earlier, child, dropped)
+        return
+    if earlier is None:
+        holder.append(child)
+        return
+    # in the earlier's place, which keeps a list such as ``w:sdtPr``'s in its order (``ur-13``)
+    if dropped is not None and not _same(earlier, child):
+        dropped.append(breaks.skipped_node(earlier))
+    holder.replace(earlier, child)
 
+
+def _join_tabs(first: etree._Element, later: etree._Element, dropped: list[SkippedNode] | None) -> None:
+    """`later`'s tab stops joined to `first`'s, in position order: one at a position `first` states takes its place."""
+    stops: dict[str, etree._Element] = {}
+    for tab in [*first.findall(_TAB), *later.findall(_TAB)]:
+        position = tab.get(f"{{{_W}}}pos", "")
+        if position in stops and dropped is not None and not _same(stops[position], tab):
+            dropped.append(breaks.skipped_node(stops[position]))
+        stops[position] = tab
+    for tab in first.findall(_TAB):
+        first.remove(tab)
+
+    def place(position: str) -> tuple[int, int | str]:
+        try:
+            return (0, int(position))
+        except ValueError:
+            return (1, position)
+
+    for position in sorted(stops, key=place):
+        first.append(stops[position])
 
 def _read_as_one_in(parent: etree._Element, dropped: list[SkippedNode] | None) -> int:
     """Each child of `parent` REQ-322 reads as one, its copies applied in order, their own first: how many."""
@@ -500,7 +542,7 @@ def repair(root: etree._Element, dropped: list[SkippedNode] | None = None) -> in
     read_as_one = _join_bodies(root, dropped)
     for sdt in list(root.iter(_SDT)):
         read_as_one += _join_contents(sdt)
-    for parent in list(root.iter(_P, _R, _TBL, _PPR, _RPR, _SECT_PR, _TBL_PR)):
+    for parent in list(root.iter(*_READ_AS_ONE.keys() - {_BODY})):
         if parent.getparent() is not None:
             read_as_one += _read_as_one_in(parent, dropped)
     return read_as_one

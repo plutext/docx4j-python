@@ -4,7 +4,8 @@
 recommendations, including the portfolio-wide context"), after the user had the question of section 3.3 put to docx4j,
 core-ts and the portfolio ("regarding 'Which repair value lets a save go ahead when content was skipped' ask the other
 engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 0.103 and for those three views.
-Nothing built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+**Phase 0 done 2026-11-09** (the user: "do CR-033 phase 0"): the `unmeasured-repeats` round ran, 34 jobs silent, and
+this package now reads its children as Word does (CR-039 section 9.13). Phases A to F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -73,7 +74,7 @@ with nothing said:
 | `zz:x` in a `w:p` or a `w:pPr`, or `zz:a` on a `w:p`, `zz` in `mc:Ignorable` | `x`, `a` | Opens it with no message; its save drops it (check 76) |
 | `w:madeUp` holding a run, in a `w:p` | `madeUp` (its tags; the run stays, CR-037) | The same |
 | `zz:x` in a `w:p`, `zz` not ignorable | `x` | Can't open the file (check 76's `76e`) |
-| A second `w:tcPr` in a `w:tc` | `tcPr` (the first kept) | Unmeasured |
+| A second `w:tcPr` in a `w:tc` | `tcPr` (the first kept) | Unmeasured then; Phase 0 found the two merged |
 
 As first drafted, this CR refused all four by default, and Q1 called every such drop the engine's own repair. Check 76
 has since shown that Word's own save drops the first two with no message (section 3.2). A gate refusing them refuses a
@@ -210,8 +211,8 @@ core-ts's (section 4).
   repair option, proposed) now drops `duplicateEntries` (D1 reversed) and keeps `repair` off the gate (D6 reversed).
   It found a trap on 2026-11-09: its copy step re-read the source without the runtime's callbacks, so an untouched
   part holding an unknown element counted as changed and was refused. Section 4.3 keeps python clear of it.
-- **python:** sections 1 and 2. For a second `w:tcPr` it keeps the first copy, where docx4j and core-ts keep the
-  last, so the three drop different copies (Phase 0).
+- **python:** sections 1 and 2. For a second `w:tcPr` it kept the first copy, where docx4j and core-ts keep the
+  last, so the three dropped different copies. Since Phase 0 it reads Word's merge (CR-039 section 9.13).
 
 ### 3.5 1b, measured
 
@@ -300,11 +301,11 @@ of that part's source per package, not one per save.
 | An element or attribute in a namespace Word doesn't understand (not in `understood-namespaces.txt`), the namespace in the root's `mc:Ignorable` (1a) | Opens with no message; its save drops it (`76a` to `76d`, `76f` to `76h`, `76k`, `ui-06`) | Dropped |
 | An attribute in such a namespace, not ignorable | The same (`76i`) | Dropped |
 | An attribute in `w:` that the model doesn't hold | The same (`76j`) | Dropped |
-| What a pass takes out as Word reads it: an unknown `w:` element's tags (CR-037), what CR-030's rule 2 takes from a `w:t`, what a later copy replaced or a later `w:sectPr` named (CR-039, REQ-322), a branch not taken | Word's own reading, and its save holds the same | Dropped, each pass's items listed with their Word file |
+| What a pass takes out as Word reads it: an unknown `w:` element's tags (CR-037), what CR-030's rule 2 takes from a `w:t`, what a later copy replaced or a later `w:sectPr` named (CR-039, REQ-322, the `ur-*` children included), a branch not taken | Word's own reading, and its save holds the same | Dropped, each pass's items listed with their Word file |
 | An element or attribute in a namespace Word understands that the model doesn't hold (1b) | Its save keeps it | Lost |
 | An element in a namespace Word doesn't understand, not ignorable | Won't open the file (`76e`, `76o`): tier 3 | Lost |
 | What an unexpected root held (REQ-320) | No reading to copy: its save moves a header's words into the separator footnote | Lost |
-| Anything else: a known element out of place, an item under a `mc:Ignorable` below the root, a second copy of a child REQ-322 doesn't read (`w:tcPr`) | Unmeasured | Lost |
+| Anything else: a known element out of place, an item under a `mc:Ignorable` below the root, a second copy of a child REQ-322 still doesn't read (`w:tblGrid`, which Word's save builds again, `w:txbxContent`, `w:tcPr`'s other children) | Unmeasured, or no reading to copy | Lost |
 
 - **Dropped** items are written without, as Word's save writes them, each on the new `last_save.dropped`
   (`list[ContentLost]`, one per part: its name, the kind `skipped`, the count, the items' names). One WARNING line
@@ -381,6 +382,10 @@ save tells first kept, merged and last kept apart. The candidates: `w:tcPr` in a
 `w:color`, `w:u` and `w:rStyle`; and `w:tcW` in one `w:tcPr`. Built and staged at the user's word. What Word reads goes
 into CR-039 (REQ-322, `repeated.py`'s table) and moves the shape out of the last row of 4.3's table into the class
 Word's reading gives it.
+
+**Done 2026-11-09** (CR-039 section 9.13). Word merges `w:tcPr`, `w:trPr`, `w:sdtPr` and `w:u`, joins `w:tabs`, and
+keeps the later of `w:tcW`, `w:shd`, `w:color`, `w:pStyle` and `w:rStyle` whole; it builds a table's grid again from the
+content, so `w:tblGrid` stays in the last row. `repeated.py` reads each as Word does.
 
 ### 4.9 Not here
 

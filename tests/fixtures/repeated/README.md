@@ -17,6 +17,7 @@ CR-039's oracle (`tests/openpackaging/test_repeated.py`).
 | `ft-*` | The `footer-refs` round: a `w:footerReference` or `w:headerReference` on a later copy of a `w:sectPr`. Saves only |
 | `rq-*` | docx4j's `cr079-root-questions` round, added 2026-11-08 from its `-a` runs (each ran twice, agreeing): an unknown root holding `mc:AlternateContent` or a run-level `w:sdt`, a `w:sdtContent` root empty or holding a row, an `mc` root whose branch is a block `w:sdt`, a `w:txbxContent`, or a `w:document` beside a `w:hdr` (WD 0.103's REQ-318 and REQ-319) |
 | `op-*` | The `one-parent-word-check` round, added 2026-11-08 from its `-a` runs (each ran twice, agreeing): a `w:pgSz`, `w:pgMar` or `w:cols` given twice in one `w:sectPr`, a `w:numPr` or a `w:pPr`'s `w:rPr` given twice in one `w:pPr`, and a control (CR-039 section 9.12) |
+| `ur-*` | The `unmeasured-repeats` round (CR-033 Phase 0), added 2026-11-09 from its `-a` runs (each ran twice, agreeing): `w:tcPr`, `w:trPr`, `w:tblGrid` and `w:sdtPr` given twice in their parent, `w:tcW` in one `w:tcPr`, `w:tabs`, `w:shd` and `w:pStyle` in one `w:pPr`, `w:color`, `w:u` and `w:rStyle` in one `w:rPr`, and `w:tabs`, `w:shd`, `w:color` and `w:u` across two copies of their parent, with a control (CR-039 section 9.13) |
 | `*-word365.docx` | Word's save of each. A file Word refused has none |
 | `*-word365.txt` | Word's text save. It leaves text boxes out, so a box's words are read from the save |
 

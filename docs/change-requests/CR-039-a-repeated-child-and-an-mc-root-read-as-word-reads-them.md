@@ -417,3 +417,61 @@ The user ordered the round ("do the small Word round: those five pairs plus a co
 | `op-21` | The mark's `w:rPr` with `w:b` and `w:sz` 40, then `w:sz` 28 alone | `w:b`, `w:sz` 28 | Merged |
 
 All 14 runs opened silent, and `op-00` read as its source. So Word applies the copies to one object wherever they stand, as this package does. No code change here: this package's saves of all five match Word's. The files are fixtures (`op-*`, copied unedited from the `-a` runs), and `test_a_child_given_twice_in_one_parent_is_applied_to_one_object_too` holds each save to Word's. Each of its five comparisons fails if the first copy is dropped, which is checked by hand. The portfolio has taken the round into REQ-322's NOTE and told docx4j; changing docx4j's reading needs the user's word there.
+
+### 9.13 The repeated children REQ-322 didn't measure (2026-11-09)
+
+CR-033 Phase 0 (its section 4.8; the user: "do CR-033 phase 0"). Before this round, a child REQ-322's table didn't name
+was the fork's reading when given twice in one parent: the first copy kept and the rest listed. Across two copies of a
+parent the table applies, it was the later copy whole. docx4j and core-ts keep the last sibling. So for a second
+`w:tcPr` the three engines dropped different copies.
+
+The round was `unmeasured-repeats`, built by `out/unmeasured-repeats/build.py` and run through the bridge on Word
+16.0.20326.20232 (bridge `4dcb436`, 9 November). It had 15 inputs and a control, each run twice, 32 jobs, plus the
+portfolio's two Word-built controls. Every package holds a styles part, a target paragraph, a one-row table and a block
+control. In each file the first copy states something the later one leaves out, and the later one changes one value.
+All 34 runs opened silent, with no dialog, and each pair of saves agrees, rsids aside.
+
+| File | The two copies | Word's save | Reading |
+|---|---|---|---|
+| `ur-10` | `w:tcPr` with `w:tcW` 3000 and a yellow `w:shd`, then `w:tcW` 5000 alone, in one `w:tc` | `w:tcW` 5000, the yellow fill | Merged |
+| `ur-11` | `w:trPr` with `w:cantSplit` and `w:trHeight` 1000, then `w:trHeight` 2000 | `w:cantSplit`, `w:trHeight` 2000 | Merged |
+| `ur-12` | `w:tblGrid` 2000 and 6000, then 7000 alone, the cells stating no width | A grid of 1611 and 1312, from the content, `w:tcW` 0 `auto` | Neither: Word builds its own |
+| `ur-13` | `w:sdtPr` with `w:alias`, `w:tag` and `w:id`, then `w:alias` and `w:id` | The later `w:alias` and `w:id`, the first's `w:tag`, in that order | Merged |
+| `ur-14` | `w:tcW` 2500 `pct`, then `w:tcW w:w="4000"` with no type, in one `w:tcPr` | `w:w="4000" w:type="dxa"` | The later whole |
+| `ur-20` | `w:tabs` with left stops at 1440 and 4320, then a right stop at 2880, in one `w:pPr` | Left 1440, right 2880, left 4320 | Joined |
+| `ur-21` | `w:shd` with `w:color` FF0000 and fill FFFF00, then fill 00FF00 alone | Fill 00FF00, `w:color="auto"` | The later whole |
+| `ur-22` | `w:pStyle` StyleOne, then StyleTwo | StyleTwo | The later |
+| `ur-25` | `w:tabs` as `ur-20`, one in each of two `w:pPr` | As `ur-20` | Joined |
+| `ur-26` | `w:shd` as `ur-21`, across two `w:pPr` | As `ur-21` | The later whole |
+| `ur-30` | `w:color` FF0000 with `w:themeColor` accent2, then 0000FF alone, in one `w:rPr` | 0000FF, no theme colour | The later whole |
+| `ur-31` | `w:u` double with `w:color` FF0000, then single alone | Single, `w:color` FF0000 | Merged |
+| `ur-32` | `w:rStyle` CharOne, then CharTwo | CharTwo | The later |
+| `ur-35` | `w:color` as `ur-30`, across two `w:rPr` | As `ur-30` | The later whole |
+| `ur-36` | `w:u` as `ur-31`, across two `w:rPr` | As `ur-31` | Merged |
+
+Word writes `w:color="auto"` on a `w:shd` and `w:type="dxa"` on a `w:tcW` where the file leaves them out. Those are
+defaults written out, not readings, and the comparison takes them as such.
+
+**Built** (`repeated.py`):
+- **Applied to one object**, as `w:pPr` and its kin are: `w:tcPr` in a `w:tc`, `w:trPr` in a `w:tr` and `w:sdtPr` in a
+  `w:sdt`, and `w:u`, given twice in one `w:rPr` or across two.
+- **Joined:** `w:tabs`. Each later stop is added, one at a position an earlier copy states takes its place, and the
+  stops are put in position order. That last rule is unmeasured: no file gives two stops at one position.
+- **The later copy whole:** `w:tcW` in one `w:tcPr`, and `w:shd`, `w:pStyle`, `w:color` and `w:rStyle` in one `w:pPr`
+  or `w:rPr`. Across two copies these were already the later's whole, which `ur-26` and `ur-35` confirm.
+- **A child replaced now takes the earlier copy's place,** where it went to the end. A control's `w:sdtPr` is one list
+  in the model, so the order shows in the save (`ur-13`). In the sequences, `w:pPr` and the rest, the save puts the
+  children in schema order anyway.
+- `w:tblGrid` stays as it was, the first kept and the second listed. Word's save holds neither grid, so there is no
+  reading to copy.
+
+This package read 12 of the 15 files otherwise before: `w:tcPr`, `w:trPr`, `w:sdtPr`, `w:tcW`, `w:tabs`, `w:shd`,
+`w:pStyle`, `w:color`, `w:u` and `w:rStyle` given twice in one parent, and `w:tabs` and `w:u` across two copies. Against
+the old `repeated.py` the new tests fail on those 12 files and on the tab-stop test, and pass on the control, `ur-26`,
+`ur-35` and `ur-12`.
+
+The files are fixtures (`ur-*`, copied unedited from the `-a` runs).
+`test_a_child_word_reads_one_way_or_another_is_read_as_it_reads_it` holds each save to Word's, and
+`test_a_second_grid_stays_as_it_was_since_word_builds_its_own` holds `ur-12`. docx4j's and core-ts's keep-the-last
+reading matches Word on `ur-14`, `ur-21`, `ur-22`, `ur-30` and `ur-32`, and not on `ur-10`, `ur-11`, `ur-13`, `ur-20`
+and `ur-31`. The portfolio has the table for REQ-322.

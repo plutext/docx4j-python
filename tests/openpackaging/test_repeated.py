@@ -517,6 +517,7 @@ def test_a_part_that_holds_each_child_once_changes_nothing() -> None:
     [
         "jc", "b", "sz", "pPr", "rPr", "tblPr", "sectPr", "sdtContent", "body",
         "ind", "spacing", "rFonts", "pgSz", "pgMar", "cols", "vanish", "numPr",
+        "tcPr", "trPr", "sdtPr", "tcW", "tabs", "shd", "pStyle", "color", "u", "rStyle",
     ],
 )
 def test_the_report_triggers_on_each_child_measured(name: str) -> None:
@@ -762,6 +763,81 @@ def test_one_parent_s_merges_are_the_ones_two_copies_of_a_parent_read() -> None:
     assert {etree.QName(key).localname: value for key, value in section.attrib.items()} == {"w": "11906", "h": "16838", "orient": "landscape"}
     assert _numbering(word_save("op-20-numpr-in-one-ppr")) == [{"ilvl": "1", "numId": "2"}]
     assert word_text("op-20-numpr-in-one-ppr").split()[2] == "TWO-B1"
+
+
+# --- the repeated children REQ-322 didn't measure, ur-* (CR-039 section 9.13, CR-033 Phase 0) ----------
+
+#: Every file but ``ur-12``: Word's save builds a table's grid again from what its cells hold, so neither copy stands.
+UNMEASURED = sorted(
+    path.stem for path in FIXTURES.glob("ur-*.docx") if not path.stem.endswith("-word365") and "-12-" not in path.stem
+)
+#: What Word's save writes where a file leaves an attribute out: no reading of it.
+WORD_DEFAULTS = {("shd", "color"): "auto", ("tcW", "type"): "dxa"}
+
+
+def _held(element: etree._Element | None) -> Any:
+    """`element` as a save says it, whoever wrote it: its attributes, then its children in order, rsids and defaults aside."""
+    if element is None:
+        return None
+    name = etree.QName(element).localname
+    said = {etree.QName(k).localname: v for k, v in element.attrib.items() if not etree.QName(k).localname.startswith("rsid")}
+    for (holder, attribute), value in WORD_DEFAULTS.items():
+        if name == holder:
+            said.setdefault(attribute, value)
+    return name, said, [_held(child) for child in element]
+
+
+def _targets(xml: bytes) -> dict[str, Any]:
+    """The target paragraph's and run's properties, the target cell's and row's, and the control's."""
+    body = etree.fromstring(xml).find(f"{W}body")
+    target = next(p for p in body.iter(f"{W}p") if "".join(p.itertext()) == "TARGET TEXT")
+    row = body.find(f"{W}tbl/{W}tr")
+    return {
+        "pPr": _held(target.find(f"{W}pPr")),
+        "rPr": _held(target.find(f"{W}r/{W}rPr")),
+        "trPr": _held(row.find(f"{W}trPr")),
+        "tcPr": _held(row.find(f"{W}tc/{W}tcPr")),
+        "sdtPr": _held(body.find(f"{W}sdt/{W}sdtPr")),
+    }
+
+
+@pytest.mark.parametrize("name", UNMEASURED)
+def test_a_child_word_reads_one_way_or_another_is_read_as_it_reads_it(name: str) -> None:
+    """Merged (``w:tcPr``, ``w:trPr``, ``w:sdtPr``, ``w:u``), joined (``w:tabs``), or the later whole."""
+    ours = part_of(saved(_read(load(source(name)))))
+    assert _targets(ours) == _targets(word_save(name))
+    report = canon.compare(part_of(source(name)), ours, repaired=True, main_part=True)
+    assert report.identical, report.diffs[:5]
+
+
+def test_a_second_grid_stays_as_it_was_since_word_builds_its_own() -> None:
+    """``ur-12``: Word's save holds neither grid, but one from the cells' content, so the first stands and the second is listed."""
+    package = _read(load(source("ur-12-tblgrid-in-one-tbl")))
+    ours = etree.fromstring(part_of(saved(package)))
+    assert [col.get(f"{W}w") for col in ours.iter(f"{W}gridCol")] == ["2000", "6000"]
+    assert local_names(package.main_document_part.skipped) == ["tblGrid"]
+    theirs = etree.fromstring(word_save("ur-12-tblgrid-in-one-tbl"))
+    assert [col.get(f"{W}w") for col in theirs.iter(f"{W}gridCol")] not in (["2000", "6000"], ["7000"], ["7000", "6000"])
+
+
+def test_tab_stops_are_joined_in_position_order_a_later_one_taking_an_earlier_s_place() -> None:
+    root, read_as_one = repaired(
+        '<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="4320"/><w:tab w:val="left" w:pos="1440"/></w:tabs>'
+        '<w:tabs><w:tab w:val="center" w:pos="1440"/><w:tab w:val="right" w:pos="720"/></w:tabs></w:pPr></w:p>'
+    )
+    assert read_as_one == 1
+    assert [(tab.get(f"{W}val"), tab.get(f"{W}pos")) for tab in root.iter(f"{W}tab")] == [
+        ("right", "720"), ("center", "1440"), ("left", "4320")
+    ]
+
+
+def test_a_replaced_child_keeps_its_place() -> None:
+    """``ur-13``: a control's properties are a list, so the later ``w:alias`` stands where the first did."""
+    root, _ = repaired(
+        '<w:sdt><w:sdtPr><w:alias w:val="ONE"/><w:tag w:val="t"/></w:sdtPr><w:sdtPr><w:alias w:val="TWO"/></w:sdtPr>'
+        "<w:sdtContent><w:p/></w:sdtContent></w:sdt>"
+    )
+    assert [etree.QName(child).localname for child in next(root.iter(f"{W}sdtPr"))] == ["alias", "tag"]
 
 
 #: ``c79-10`` to ``c79-14`` and ``c79-18``: the words Word's branch holds, and what's asked to show them.
