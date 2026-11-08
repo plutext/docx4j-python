@@ -38,7 +38,8 @@ rest, so the skipped report triggers :func:`repair`, inside
 ``w:sectPr``, ``w:tblPr``, and within them of ``w:ind``, ``w:spacing``, ``w:rFonts``,
 ``w:pgSz``, ``w:pgMar``, ``w:cols``, ``w:numPr``, ``w:jc`` and ``w:sz``, in order to one object: what a copy
 states wins, for attributes and child elements alike, and what it doesn't state stays
-(``sm-*``, 40 files), so ``w:orient`` outlives a later ``w:pgSz`` that leaves it out, and
+(``sm-*``, 40 files), whether the copies are siblings in one parent or in two copies of it (``op-*``), so
+``w:orient`` outlives a later ``w:pgSz`` that leaves it out, and
 joined bodies' final sections are read the same way. Of ``w:b`` and ``w:vanish`` the last
 element decides, since an on/off element with no ``w:val`` states on (``sm-81``). A later
 copy's ``w:headerReference`` or ``w:footerReference`` is ignored, whatever its ``w:type``, the first

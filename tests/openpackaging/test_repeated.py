@@ -734,6 +734,36 @@ def test_what_an_earlier_copy_alone_states_stays(name: str) -> None:
     assert named(part_of(saved(_read(load(source(name)))))) == named(word_save(name))
 
 
+# --- a child given twice in one parent, op-* (CR-039 section 9.12) -----------------------
+
+#: Two copies of a child as siblings, where ``sm-*`` and ``c79-4*`` measured them in two copies of their parent.
+ONE_PARENT = sorted(path.stem for path in FIXTURES.glob("op-*.docx") if not path.stem.endswith("-word365"))
+
+
+def _numbering(xml: bytes) -> list[dict[str, str]]:
+    return [{etree.QName(child).localname: child.get(f"{W}val") for child in held} for held in etree.fromstring(xml).iter(f"{W}numPr")]
+
+
+@pytest.mark.parametrize("name", ONE_PARENT)
+def test_a_child_given_twice_in_one_parent_is_applied_to_one_object_too(name: str) -> None:
+    """What the first copy alone states stays, and the later's changed value wins: neither copy kept whole."""
+    ours = part_of(saved(_read(load(source(name)))))
+    assert _merged(ours) == _merged(word_save(name))
+    assert _numbering(ours) == _numbering(word_save(name))
+    assert target_properties(ours) == target_properties(word_save(name))  # the mark's w:rPr, which _merged names alone
+    assert plain_text(extract(load(source(name)), list_labels=True)).split() == word_text(name).split()
+    report = canon.compare(part_of(source(name)), ours, repaired=True, main_part=True)
+    assert report.identical, report.diffs[:5]
+
+
+def test_one_parent_s_merges_are_the_ones_two_copies_of_a_parent_read() -> None:
+    """``op-10`` and ``op-20``, to the attribute: an orient left out stays, and a level left out stays."""
+    section = next(etree.fromstring(word_save("op-10-pgsz-in-one-sectpr")).iter(f"{W}pgSz"))
+    assert {etree.QName(key).localname: value for key, value in section.attrib.items()} == {"w": "11906", "h": "16838", "orient": "landscape"}
+    assert _numbering(word_save("op-20-numpr-in-one-ppr")) == [{"ilvl": "1", "numId": "2"}]
+    assert word_text("op-20-numpr-in-one-ppr").split()[2] == "TWO-B1"
+
+
 #: ``c79-10`` to ``c79-14`` and ``c79-18``: the words Word's branch holds, and what's asked to show them.
 ROOTS = {
     "c79-10-hdr-root": ("CHOICE HEADER", {"include": ["headers"]}),
