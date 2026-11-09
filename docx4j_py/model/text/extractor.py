@@ -714,7 +714,8 @@ class Extractor:
 
     def _load_warnings(self) -> str:
         """``package.duplicate_entry`` and ``package.relationships_namespace``, once each, ``package.external_main_part`` and
-        ``package.multiple_main_parts``, once.
+        ``package.multiple_main_parts``, once, and ``part.not_read`` once for each relationships part read as far as its
+        error (CR-033 Phase D), its ``detail`` the relationships kept.
 
         CR-032 D8 (REQ-206): the load's ``repair`` decided what was read, and its records (``package.warnings``)
         are carried here, first, the selector the entry's or the part's name and
@@ -729,7 +730,7 @@ class Extractor:
             else ``"none"``.
         """
         from docx4j_py.openpackaging.load import DuplicateEntry, ExternalMainPart, MultipleMainParts
-        from docx4j_py.openpackaging.parts.relationships_part import RelationshipsNamespace
+        from docx4j_py.openpackaging.parts.relationships_part import RelationshipsCut, RelationshipsNamespace
 
         repaired = "none"
         for record in getattr(self.trees.package, "warnings", None) or ():
@@ -747,6 +748,8 @@ class Extractor:
             elif isinstance(record, RelationshipsNamespace):
                 kind = TextWarning.PACKAGE_RELATIONSHIPS_NAMESPACE
                 self.warn(TextWarning(kind, None, part_name=record.part_name, detail=record.count))
+            elif isinstance(record, RelationshipsCut):
+                self.warn(TextWarning(TextWarning.PART_NOT_READ, None, part_name=record.part_name, detail=record.kept))
             else:
                 continue
             if repaired == "none":

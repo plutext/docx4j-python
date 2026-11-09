@@ -41,10 +41,11 @@ def load(
     The load is lazy: it reads the content types and the relationships, and a
     part whose XML is not well formed is refused only when its content is first
     read (``Docx4JException`` naming it, CR-031), its bytes saved as read. A
-    relationships part that is not well formed refuses the load, naming it, and
-    so does a container holding two entries of one name, compared without case
-    (``DuplicateEntryException``, CR-032), unless
-    ``LoadOptions(repair="word")`` reads the first of each. An
+    relationships part that is not well formed refuses the load, naming it,
+    unless ``LoadOptions(repair="word")`` reads it as far as its error, as
+    Word's repair does (CR-033 Phase D); and so does a container holding two
+    entries of one name, compared without case (``DuplicateEntryException``,
+    CR-032), unless ``LoadOptions(repair="word")`` reads the first of each. An
     ``External`` ``officeDocument`` relationship beside an internal one is
     refused as Word refuses it (``ExternalMainPartException``), unless
     ``LoadOptions(repair="all")`` reads the internal target (WD REQ-207).

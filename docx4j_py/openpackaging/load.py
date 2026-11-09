@@ -21,9 +21,14 @@ and the relationship parts; every other part's content waits for ``.contents``.
 A part whose XML is not well formed is refused when its content is first read,
 not here (CR-031), except a **relationships part**: without it the load cannot
 know which parts exist, so one that is not well formed refuses the load, naming
-it (CR-031 D5, Q3). Reading its relationships as far as the error, or reading
-none (docx4j's), would lose the parts the rest named, and an untouched save
-would drop them.
+it and the option below (CR-031 D5, Q3). Under ``LoadOptions(repair="word")``
+it is read as Word's repair reads it, as far as its error: each whole
+``Relationship`` before it, a
+:class:`~docx4j_py.openpackaging.parts.relationships_part.RelationshipsCut`
+saying how many (CR-033 Phase D). The parts only a lost relationship named are
+never reached, so they are absent, and a save writes neither them nor their
+``Override``; ``_rels/.rels`` cut before its main relationship is refused still,
+with its own parse error.
 
 **Two entries of one name are refused** (CR-032, WD REQ-206): before
 ``[Content_Types].xml`` is read, the store is asked for its duplicates, and a
@@ -35,8 +40,10 @@ per name on ``package.warnings``. A store that does not answer ``duplicates()``
 
 **``LoadOptions(repair=...)``** (WD REQ-207, 0.102) says how a load treats a package Word reads only through a
 repair, or won't open: ``"refuse"`` (the default), ``"word"`` (Word's repair where the WD states one: the first of
-two entries of one name, the last of two ``officeDocument`` relationships, and a relationships part in a wrong
-namespace read by local name, :class:`~docx4j_py.openpackaging.parts.relationships_part.RelationshipsNamespace`),
+two entries of one name, the last of two ``officeDocument`` relationships, a relationships part in a wrong
+namespace read by local name, :class:`~docx4j_py.openpackaging.parts.relationships_part.RelationshipsNamespace`,
+and one not well formed read as far as its error, WD 0.76 (3),
+:class:`~docx4j_py.openpackaging.parts.relationships_part.RelationshipsCut`),
 ``"all"`` (``"word"``, and this package's own repairs: so far one, an ``External`` ``officeDocument`` relationship
 beside an internal one, which Word refuses, read as the internal target and dropped, :class:`ExternalMainPart`).
 Nothing here fetches a URL. Since CR-033 Phase C there is no ``duplicate_entries`` option: ``repair="word"`` is it.
@@ -70,6 +77,7 @@ from docx4j_py.openpackaging.parts.namespaces import (
 from docx4j_py.openpackaging.parts.part import Part
 from docx4j_py.openpackaging.parts.registry import PartRegistry, default_part_registry
 from docx4j_py.openpackaging.parts.relationships_part import (
+    RelationshipsCut,
     RelationshipsNamespace,
     RelationshipsPart,
     is_external,
@@ -262,7 +270,14 @@ class LoadOptions:
             ``Relationship``'s, reads every ``Relationship`` by its local name,
             records a ``RelationshipsNamespace`` and saves them in the
             relationships namespace (under ``"refuse"``, refused as CR-031
-            section 13 has it). ``strict`` refuses none of these: the option is
+            section 13 has it). A relationships part not well formed reads
+            each whole ``Relationship`` before its error (WD 0.76 (3)), by
+            local name, records a ``RelationshipsCut``, leaves absent the parts
+            only a lost relationship named and saves the relationships read
+            and none of those parts (under ``"refuse"``, refused as CR-031 D5
+            has it); ``_rels/.rels`` cut before its ``officeDocument``
+            relationship is refused at every value, with its parse error.
+            ``strict`` refuses none of these: the option is
             the caller's choice (CR-032 Q4). ``"all"``: as ``"word"``, and this
             package's own repairs of a shape Word won't open, each recorded on
             ``package.warnings`` and read by the text model as ``repaired:
@@ -331,8 +346,13 @@ def load_package(
             missing, or no relationship names the main part.
         Docx4JException: a relationships part, the package's or a part's, is
             not well formed: "Problem with part /word/_rels/document.xml.rels:
-            <lxml's message>" (CR-031 D5); or a relationship names a part the
-            container does not hold.
+            <lxml's message>. LoadOptions(repair="word") reads the
+            relationships before the error, as Word's repair does" (CR-031 D5),
+            under ``repair="refuse"``; at every value, ``_rels/.rels`` is cut
+            before its ``officeDocument`` relationship: "Problem with part
+            /_rels/.rels: <lxml's message>" (CR-033 Phase D); or a
+            relationships part's root has another local name; or a
+            relationship names a part the container does not hold.
     """
     options = options or LoadOptions()
 
@@ -352,13 +372,17 @@ def load_package(
     package_rels = RelationshipsPart.create_package_rels()
     if not store.has("_rels/.rels"):
         raise InvalidFormatException("_rels/.rels appears to be missing from this package")
-    package_rels.set_bytes(store.load("_rels/.rels"))
+    package_rels_bytes = store.load("_rels/.rels")
+    package_rels.set_bytes(package_rels_bytes)
     package_rels.local_names = options.follows_word_repairs
-    _note_namespace(package_rels, records)
+    _note_repairs(package_rels, records)
 
     # an external target is no part, so it's no main part; beside an internal one Word refuses the package (x-ext-*)
     main_rels = [r for r in package_rels.list if r.type_value in MAIN_PART_RELATIONSHIP_TYPES and not is_external(r)]
     if not main_rels:
+        cut = next((w for w in package_rels.warnings if isinstance(w, RelationshipsCut)), None)
+        if cut is not None:
+            _refuse_cut(cut, package_rels_bytes)
         raise InvalidFormatException("No relationship of type officeDocument")
     *other_rels, main_rel = main_rels
     main_part_name = PartName.resolve(PartName.ROOT, main_rel.target or "")
@@ -399,13 +423,56 @@ def load_package(
     loader = _Loader(package, store, options)
     loader.add_parts_from_relationships(package, package_rels)
     loader.register_custom_xml_data_storage_parts()
+    if any(isinstance(record, RelationshipsCut) for record in records):
+        _drop_unreached_overrides(package)
     return package
 
 
-def _note_namespace(rels: RelationshipsPart, records: list[Any]) -> None:
-    """`rels` read, and its :class:`RelationshipsNamespace` recorded where it was read by local name; the part's parse logs it."""
+def _note_repairs(rels: RelationshipsPart, records: list[Any]) -> None:
+    """`rels` read, and its repair recorded where it was read as Word's repair reads it; the part's parse logs it.
+
+    A :class:`RelationshipsNamespace` where it was read by local name (CR-033 Phase C), a :class:`RelationshipsCut`
+    where it was read as far as its error (Phase D).
+    """
     rels.list  # noqa: B018 - read now, so that a refusal names it before anything it names is loaded
-    records.extend(warning for warning in rels.warnings if isinstance(warning, RelationshipsNamespace))
+    records.extend(warning for warning in rels.warnings if isinstance(warning, (RelationshipsNamespace, RelationshipsCut)))
+
+
+def _refuse_cut(cut: RelationshipsCut, data: bytes) -> None:
+    """The package relationships cut before the main part's: refused with the part's own parse error, as docx4j does.
+
+    Not "No relationship of type officeDocument", which is what the lost relationship broke, not why (docx4j CR-075
+    D6). The message is the one ``repair="refuse"`` gives, less its pointer to the option, which reads no main part
+    here either; lxml's ``XMLSyntaxError`` is its cause.
+
+    Raises:
+        Docx4JException: always.
+    """
+    from lxml import etree
+
+    from docx4j_py.openpackaging import breaks
+
+    message = f"Problem with part {cut.part_name}: {cut.reason}"
+    try:
+        breaks.parse(data)
+    except etree.XMLSyntaxError as error:
+        raise Docx4JException(message) from error
+    raise Docx4JException(message)
+
+
+def _drop_unreached_overrides(package: OpcPackage) -> None:
+    """Each ``Override`` naming a part the load didn't reach removed, so that a save declares no part it doesn't write.
+
+    Run where a relationships part was read as far as its error (CR-033 Phase D): the parts only a lost relationship
+    named are never reached, and ``[Content_Types].xml`` is written as it was read. An ``Override`` naming a
+    relationships part is left as it is. A package read otherwise keeps every ``Override``, an orphan's too, as it
+    always has (CR-032 section 11; Word opens it silently, CR-039 section 9.7).
+    """
+    ctm = package.content_type_manager
+    for name in list(ctm.overrides):
+        part_name = PartName.of(name)
+        if not part_name.is_relationships_part and package.get_part(part_name) is None:
+            ctm.remove_override_content_type(part_name)
 
 
 class _Loader:
@@ -469,7 +536,7 @@ class _Loader:
             own.set_bytes(self.store.load(rels_name))
             own.local_names = self.options.follows_word_repairs
             own.package = self.package
-            _note_namespace(own, self.package._load_warnings)
+            _note_repairs(own, self.package._load_warnings)
             part.relationships_part = own
             if self.package.was_strict:
                 own.import_strict()

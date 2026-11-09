@@ -793,23 +793,29 @@ REPEATED = FIXTURES / "repeated"
 NOTHING_SELECTED = FIXTURES / "nothing-selected"
 #: The ``rels-namespace`` round (CR-033 Phase C): seven refuse a default load, and each is read as Word's repair reads it.
 RELS_NAMESPACE = FIXTURES / "rels-namespace"
+#: docx4j's broken-part family (``6e6483a0f``, CR-033 Phase D): one part broken in one way in each file; the two whose
+#: relationships part is not well formed refuse a default load, and each is read as Word's repair reads it.
+BROKEN_PART = FIXTURES / "broken-part"
+BROKEN_RELATIONSHIPS = ("broken-part-document-rels.docx", "broken-part-package-rels.docx")
 
 
 def test_the_corpus_holds_nothing_but_the_probes_values():
     """``samples/`` and every fixture: no misplaced content and no cell that does not end with a paragraph; the only
     findings are the out-of-range values of docx4j CR-066's probe files, in their case parts, and of the
     text-extraction probe's cases 75 to 82 (CR-066 phase 4, in the suite since CR-027 Phase A), the parts not
-    well formed of docx4j's part-not-read fixture (CR-031 Phase A), and the roots Word refuses in CR-039's fixtures."""
+    well formed of docx4j's part-not-read fixture (CR-031 Phase A) and broken-part family (CR-033 Phase D), and the
+    roots Word refuses in CR-039's fixtures."""
     files = _corpus()
     assert len(files) > 380
     other = []
     for path in files:
-        options = LoadOptions(repair="word") if path.parent == RELS_NAMESPACE else None
+        word = path.parent == RELS_NAMESPACE or (path.parent == BROKEN_PART and path.name in BROKEN_RELATIONSHIPS)
+        options = LoadOptions(repair="word") if word else None
         for finding in misplaced(load(path, options=options)):
             probe = (LIMITS in path.parents and not path.name.endswith("-word365.docx")) or path == INSPECT_PROBE
             if probe and isinstance(finding, ValueOutOfRange):
                 continue
-            if path.parent == PART_NOT_READ and isinstance(finding, PartNotWellFormed):
+            if path.parent in (PART_NOT_READ, BROKEN_PART) and isinstance(finding, PartNotWellFormed):
                 continue
             if path.parent == REPEATED and isinstance(finding, PartRootRefused):
                 continue

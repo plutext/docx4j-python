@@ -209,7 +209,10 @@ def extract(
             REQ-512): the rest is read. A styles, numbering or settings part
             that cannot be read is read as if the package lacked it, with one
             ``part.not_read`` naming it where the reading first needs it (WD
-            0.66 REQ-801, CR-031 section 4.6).
+            0.66 REQ-801, CR-031 section 4.6). A relationships part the load
+            read as far as its error (``LoadOptions(repair="word")``, CR-033
+            Phase D) raises one ``part.not_read`` naming it, its ``detail`` the
+            relationships kept.
         TypeError: a part that is no story part (use the package), or one
             that belongs to no package.
     """

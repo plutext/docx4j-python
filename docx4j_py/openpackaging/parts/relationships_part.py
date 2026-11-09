@@ -27,17 +27,23 @@ from docx4j_py.openpackaging.exceptions import (
 from docx4j_py.openpackaging.part_name import PACKAGE_RELS_NAME, PartName
 from docx4j_py.openpackaging.parts.namespaces import Namespaces
 from docx4j_py.openpackaging.parts.part import Part, _set_relationships_part_factory
-from docx4j_py.openpackaging.parts.xml_part import XmlPart, _root_tag
+from docx4j_py.openpackaging.parts.xml_part import (
+    XmlPart,
+    _reason,
+    _root_tag,
+    syntax_error_of,
+)
 
 if TYPE_CHECKING:  # pragma: no cover
     from docx4j_py.relationships import Relationship, Relationships
 
-__all__ = ["AddPartBehaviour", "RelationshipsNamespace", "RelationshipsPart", "is_external"]
+__all__ = ["AddPartBehaviour", "RelationshipsCut", "RelationshipsNamespace", "RelationshipsPart", "is_external"]
 
 RELATIONSHIPS_ROOT = f"{{{Namespaces.RELATIONSHIPS}}}Relationships"
 _RELATIONSHIP = f"{{{Namespaces.RELATIONSHIPS}}}Relationship"
 #: How a refusal points the way to Word's reading.
 _BY_LOCAL_NAME = 'LoadOptions(repair="word") reads its relationships by local name, as Word\'s repair does'
+_BEFORE_THE_ERROR = 'LoadOptions(repair="word") reads the relationships before the error, as Word\'s repair does'
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +86,106 @@ class RelationshipsNamespace:
     def __str__(self) -> str:
         """:attr:`message`."""
         return self.message
+
+
+@dataclass(frozen=True, slots=True)
+class RelationshipsCut:
+    """A relationships part not well formed, read as far as its error: ``part.not_read``, one a part.
+
+    WD 0.76 (3), REQ-207: Word repairs such a part and keeps every ``Relationship`` before the break (docx4j's
+    broken-part family, ``broken-part-document-rels`` and ``-package-rels``, read by Word 365 on 4 November 2026).
+    Recorded under ``LoadOptions(repair="word")`` or ``"all"`` only, since the default refuses the load (CR-031 D5;
+    CR-033 Phase D). The parts only a lost relationship named are never reached, so they are absent, and a save writes
+    the relationships kept and none of those parts, as Word's repaired save holds them.
+
+    Attributes:
+        part_name: the relationships part, ``/word/_rels/document.xml.rels``: the WD's selector.
+        kept: how many relationships were read before the error: the WD's ``detail``.
+        reason: why the part is not well formed, lxml's message.
+    """
+
+    code: ClassVar[str] = "part.not_read"
+
+    part_name: str
+    kept: int
+    reason: str
+
+    @property
+    def detail(self) -> int:
+        """:attr:`kept`, the WD's ``detail``."""
+        return self.kept
+
+    @property
+    def message(self) -> str:
+        """``/word/_rels/document.xml.rels is not well formed (Premature end of data ...): 3 relationships read ...``."""
+        noun = "relationship" if self.kept == 1 else "relationships"
+        return (
+            f"{self.part_name} is not well formed ({self.reason}): {self.kept} {noun} read before the error, as Word's "
+            "repair reads them (REQ-207)"
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        """The JSON-ready view: ``code``, the three fields and ``message``."""
+        return {
+            "code": self.code,
+            "part_name": self.part_name,
+            "kept": self.kept,
+            "reason": self.reason,
+            "message": self.message,
+        }
+
+    def __str__(self) -> str:
+        """:attr:`message`."""
+        return self.message
+
+
+def _before_the_break(data: bytes) -> tuple[str | None, list[dict[str, str]]]:
+    """The root's name, and the attributes of each whole ``Relationship`` child of it before `data` stops being well formed.
+
+    docx4j's ``RelationshipsPart.readRelationshipsBeforeTheBreak`` (CR-075 D5). Each found by its local name, in any
+    namespace, as a part in a wrong namespace is read; a cut inside one keeps none of it, so a part cut before any whole
+    child, or before its root, keeps none. One with no ``Id``, ``Type`` or ``Target`` is left out, as docx4j leaves it
+    ("one Word's reader couldn't use either"). The parse is no less safe than the package's own: no entities resolved,
+    no network, no DTD loaded.
+
+    The root is None where its start tag never ended: libxml2 reports such a tag at the end of the data as begun, under
+    as much of its name as it holds, where docx4j's reader reports no element.
+    """
+    import io
+
+    kept: list[dict[str, str]] = []
+    root = None
+    events = etree.iterparse(
+        io.BytesIO(data),
+        events=("start", "end"),
+        resolve_entities=False,
+        no_network=True,
+        load_dtd=False,
+        huge_tree=True,
+    )
+    alone = False  # the root's start is the last event so far
+    try:
+        for event, element in events:
+            alone = root is None
+            if event == "start":
+                if root is None:
+                    root = element
+            elif element.getparent() is root and etree.QName(element).localname == "Relationship":
+                attributes = dict(element.attrib)
+                if all(attributes.get(name) is not None for name in ("Id", "Type", "Target")):
+                    kept.append(attributes)
+    except etree.XMLSyntaxError as error:
+        if alone and error.code == etree.ErrorTypes.ERR_GT_REQUIRED:
+            root = None  # its start tag never ended: "Couldn't find end of Start Tag"
+    return (None if root is None else root.tag), kept
+
+
+def _rebuilt(held: list[dict[str, str]]) -> bytes:
+    """A ``Relationships`` part in the relationships namespace holding a ``Relationship`` with each set of attributes."""
+    read = etree.Element(RELATIONSHIPS_ROOT, nsmap={None: Namespaces.RELATIONSHIPS})
+    for attributes in held:
+        etree.SubElement(read, _RELATIONSHIP, attrib=attributes)
+    return etree.tostring(read, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
 class AddPartBehaviour(enum.Enum):
@@ -153,48 +259,60 @@ class RelationshipsPart(XmlPart["Relationships"]):
     default_namespace = Namespaces.RELATIONSHIPS
 
     def _read_root(self, data: bytes) -> tuple[bytes, Any, list[Any]]:
-        """`data`, its root and children in the relationships namespace, read by local name or refused.
+        """`data`, its root and children in the relationships namespace, read as Word's repair reads them or refused.
 
         A root ``Relationships`` in a wrong namespace, or in none, would parse as no relationships with nothing said, and
         a save would then lose every part it named. Under :attr:`local_names` (``LoadOptions(repair="word")``), every
         ``Relationship`` it holds, in whatever namespace, is read by its local name, as Word's repair reads it, and the
         part is written in the relationships namespace, a :class:`RelationshipsNamespace` saying so; anything else it
         holds names no part and is ignored, as docx4j ignores it. Otherwise it is refused as one not well formed is
-        (CR-031 section 13). A root of another local name is unmeasured, and refused either way.
+        (CR-031 section 13), the message naming the option. A root of another local name is unmeasured, and refused
+        either way. A part whose root is right pays the read of one start tag, under ``repair="refuse"``.
+
+        A part not well formed is read the same way under :attr:`local_names` as far as its error (CR-033 Phase D):
+        each whole ``Relationship`` child before it, a :class:`RelationshipsCut` saying how many; one whose root
+        couldn't be read keeps none (docx4j's reading; Word's is unmeasured), and one whose root has another local name
+        is refused. Otherwise the parse refuses it, naming the part (CR-031 D5).
         """
         root = _root_tag(data)
-        if not self.local_names:
-            if root not in (None, RELATIONSHIPS_ROOT):
-                raise Docx4JException(
-                    f"Problem with part {self.part_name}: its root is {root}, not {RELATIONSHIPS_ROOT}. {_BY_LOCAL_NAME}"
-                )
+        if not self.local_names and root in (None, RELATIONSHIPS_ROOT):
             return data, None, []
-        if root is None:
-            return data, None, []
-        if etree.QName(root).localname != "Relationships":
-            raise Docx4JException(f"Problem with part {self.part_name}: its root is {root}, not {RELATIONSHIPS_ROOT}")
         from docx4j_py.openpackaging import breaks
 
         try:
             element = breaks.parse(data)
-        except etree.XMLSyntaxError:
-            return data, None, []  # not well formed: the parse refuses it, naming the part (CR-031 D5)
+        except etree.XMLSyntaxError as error:
+            if not self.local_names:
+                return data, None, []  # the parse refuses it, naming the part and the option (CR-031 D5)
+            root, kept = _before_the_break(data)
+            if root is not None and etree.QName(root).localname != "Relationships":
+                raise Docx4JException(f"Problem with part {self.part_name}: its root is {root}, not {RELATIONSHIPS_ROOT}") from error
+            return _rebuilt(kept), RelationshipsCut(str(self.part_name), len(kept), _reason(error)), []
+        if etree.QName(element).localname != "Relationships":
+            raise Docx4JException(f"Problem with part {self.part_name}: its root is {element.tag}, not {RELATIONSHIPS_ROOT}")
         held = [child for child in element if isinstance(child.tag, str) and etree.QName(child).localname == "Relationship"]
         if element.tag == RELATIONSHIPS_ROOT and all(child.tag == _RELATIONSHIP for child in held):
             return data, None, []
-        read = etree.Element(RELATIONSHIPS_ROOT, nsmap={None: Namespaces.RELATIONSHIPS})
-        for child in held:
-            etree.SubElement(read, _RELATIONSHIP, attrib=dict(child.attrib))
-        written = etree.tostring(read, xml_declaration=True, encoding="UTF-8", standalone=True)
+        if not self.local_names:
+            raise Docx4JException(
+                f"Problem with part {self.part_name}: its root is {element.tag}, not {RELATIONSHIPS_ROOT}. {_BY_LOCAL_NAME}"
+            )
+        written = _rebuilt([dict(child.attrib) for child in held])
         return written, RelationshipsNamespace(str(self.part_name), len(held)), []
 
     def _parse(self, data: bytes, settings: Any) -> tuple[Any, Any, list[Any], list[Any]]:
         """The parse, refused where a ``Relationship`` stands in a wrong namespace, the same loss one child at a time.
 
         Word reads such a part only through a repair (``rn-06``, ``rn-07``). Any other element beside the relationships
-        names no part, and is ignored, as docx4j ignores it.
+        names no part, and is ignored, as docx4j ignores it. A part not well formed is refused as every part is (CR-031
+        D5), the message naming the option that reads it as far as its error, as Word's repair does (CR-033 Phase D).
         """
-        parsed = super()._parse(data, settings)
+        try:
+            parsed = super()._parse(data, settings)
+        except Docx4JException as error:
+            if self.local_names or syntax_error_of(error) is None:
+                raise
+            raise Docx4JException(f"{error}. {_BEFORE_THE_ERROR}") from error
         for item in getattr(parsed[1].skipped, "items", ()) or ():
             if str(getattr(item, "qname", "")).rpartition("}")[2] == "Relationship":
                 raise Docx4JException(

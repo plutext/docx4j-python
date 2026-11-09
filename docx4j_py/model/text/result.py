@@ -592,7 +592,9 @@ class TextWarning:
     #: A part the reading consulted and needed for this document but does not emit (the styles, the numbering, the
     #: settings) that cannot be read, its XML not well formed: the text is read as for a package that lacks it
     #: (REQ-801, WD 0.66; CR-031 section 4.6, docx4j CR-046 section 10). Once a part, with no address; its selector
-    #: is the part's name.
+    #: is the part's name. Also a relationships part the load's ``repair: word`` read as far as its error (WD 0.76 (3);
+    #: CR-033 Phase D), the parts only a lost relationship named read as absent: its :attr:`detail` the relationships
+    #: kept.
     PART_NOT_READ = "part.not_read"
     #: An image the describer failed to describe: it has no description (REQ-514, REQ-801).
     IMAGE_NOT_DESCRIBED = "image.not_described"
@@ -637,7 +639,8 @@ class TextWarning:
     #: entry's name as its first entry spells it (``word/document.xml``, ``[Content_Types].xml``).
     part_name: str | None = None
     #: A count, where the kind has one (CR-032 Q7): for ``package.duplicate_entry``, the number of
-    #: entries of the name, and for ``package.multiple_main_parts`` of relationships. REQ-801's later counts go here too. For ``part.unexpected_root``, the root, ``w:hdr``, and
+    #: entries of the name, for ``package.multiple_main_parts`` of relationships, and for a relationships part's
+    #: ``part.not_read`` of the relationships kept. REQ-801's later counts go here too. For ``part.unexpected_root``, the root, ``w:hdr``, and
     #: for ``mce.nothing_selected`` the namespaces required.
     detail: int | str | None = None
 

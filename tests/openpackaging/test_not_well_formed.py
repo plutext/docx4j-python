@@ -445,14 +445,21 @@ def test_a_cell_finding_still_counts_where_the_source_is_not_well_formed():
 @pytest.mark.parametrize("number", sorted(LOAD_CASES))
 def test_a_relationships_part_not_well_formed_refuses_the_load(number: int, strict: bool):
     """D5, Q3: without its relationships the load cannot know the parts; before, case 17 loaded without the header and
-    the numbering, and an untouched save dropped them. The content types are refused as before."""
+    the numbering, and an untouched save dropped them. The content types are refused as before.
+
+    Since CR-033 Phase D a relationships part's refusal names the option that reads it as far as its error, the
+    refusal of every other part its cause (``tests/openpackaging/test_relationships_cut.py``)."""
     case, kind, prefix = LOAD_CASES[number]
     with pytest.raises(kind) as raised:
         load(broken(number)[0], options=LoadOptions(strict=strict))
     assert type(raised.value) is kind
     assert str(raised.value).startswith(prefix + case.message), str(raised.value)
     if kind is Docx4JException:
-        _assert_refused(raised.value, prefix.removeprefix("Problem with part ").removesuffix(": "), case.message)
+        refused = raised.value.__cause__
+        assert str(raised.value) == (
+            f'{refused}. LoadOptions(repair="word") reads the relationships before the error, as Word\'s repair does'
+        )
+        _assert_refused(refused, prefix.removeprefix("Problem with part ").removesuffix(": "), case.message)
 
 
 # ---------------------------------------------------------------------------
@@ -657,6 +664,10 @@ def _recovering_ns_map(data: bytes) -> dict[str, str]:
     return {}
 
 
+#: docx4j's broken-part family's two relationships parts not well formed, which only ``repair="word"`` loads (CR-033 Phase D).
+BROKEN_RELATIONSHIPS = ("broken-part-document-rels.docx", "broken-part-package-rels.docx")
+
+
 def _corpus() -> list[Path]:
     paths = sorted(SAMPLES.glob("*.docx"))
     paths += sorted(p for p in (ROOT / "tests" / "fixtures").rglob("*") if p.suffix in (".docx", ".docm", ".dotx"))
@@ -673,8 +684,10 @@ def test_the_sniffs_read_the_same_without_recovery_over_the_corpus():
                 continue
             parts += 1
             assert _root_ns_map(data) == _recovering_ns_map(data), f"{path.name}:{name}"
-        # the rels-namespace round's files refuse a default load; Word's repair reads them (CR-033 Phase C)
-        options = LoadOptions(repair="word") if path.parent.name == "rels-namespace" else None
+        # the rels-namespace round's files and broken-part's two relationships files refuse a default load; Word's repair
+        # reads them (CR-033 Phases C and D)
+        word = path.parent.name == "rels-namespace" or path.name in BROKEN_RELATIONSHIPS
+        options = LoadOptions(repair="word") if word else None
         for part in load(path, options=options).parts.parts():
             if isinstance(part, CustomXmlDataStoragePropertiesPart):
                 props += 1
