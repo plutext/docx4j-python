@@ -438,7 +438,8 @@ CR-002 section 12.3.
   it held and is listed and refused the same way, since the tags are lost (CR-037 Q1); `wml(...)` runs no such
   pass. A part whose XML is
   not well formed is refused when its content is read (CR-031): `Docx4JException` naming it and lxml's
-  reason, never mended (`runtime.RECOVER`, the fork's `recover=False`), kept as `part.unreadable`. The
+  reason, never mended (`runtime.RECOVER`, the fork's `recover=False`), kept as `part.unreadable`; so is one
+  whose DTD declares an entity, which lxml would expand (CR-031 section 14, `openpackaging/dtd.py`). The
   load stays lazy and an untouched save writes its bytes; a relationships part not well formed, or in a wrong namespace, refuses
   the load, unless `repair="word"` reads it as Word's repair does (its relationships before the error, `part.not_read`; by
   local name). The text model reads around such a styles, numbering or settings part with `part.not_read`;

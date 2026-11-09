@@ -337,8 +337,12 @@ def _root_for_read(part: Any) -> Any:
     read pays for none of the two lxml parts (CR-003 section 3.9).
     """
     if isinstance(part, DefaultXmlPart) and not part.is_parsed:
+        from docx4j_py.openpackaging.dtd import refuse
+
+        data = part.xml
         try:
-            return etree.fromstring(part.xml, etree.XMLParser(resolve_entities=False, huge_tree=True))
+            # a DTD that declares an entity, which the part's tree refuses, reads as no tree (CR-031 section 14)
+            return refuse(etree.fromstring(data, etree.XMLParser(resolve_entities=False, huge_tree=True)), data)
         except etree.XMLSyntaxError:
             return None
     return getattr(part, "tree", None)

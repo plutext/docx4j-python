@@ -364,6 +364,13 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A part whose DTD declares an entity is refused, as Word refuses it** ([CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md) section
+  [14](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#14-an-entity-declared-in-a-parts-dtd-2026-11-10); WD REQ-801): the typed parse expanded each use, so docx4j's
+  broken-part case 112 read `ENTITY_EXPANDED` with no warning and saved the text expanded without its DOCTYPE, and a relationships part's `Target` could be an entity's value. Now the read
+  raises `Docx4JException` ("Problem with part /word/document.xml: its DTD declares an entity (bp), which Word won't open"), as for a part not well formed: kept as `unreadable`, an untouched
+  save writing the bytes, `part.not_read` for a styles, numbering or settings part, `part.not_well_formed` in `misplaced()`. Any entity counts, used or not; a DOCTYPE declaring none is read
+  as before. The generic XML parts, `[Content_Types].xml` and a flat OPC package are refused the same way, since `resolve_entities=False` still expands a use in an attribute.
+
 - **A document carrying a validator finding no longer parses its source again on every checked save**
   ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) D2): a part's source findings are read once per source (`XmlPart.source_findings`),
   and again only after a save over the file the package was read from. Such a document's checked save of `Symbols.docx` took twice as long.

@@ -583,7 +583,11 @@ def _item_id(props: Part) -> str | None:
     try:
         from lxml import etree
 
-        root = etree.fromstring(props.bytes_for_save)
+        from docx4j_py.openpackaging.dtd import refuse
+
+        data = props.bytes_for_save
+        # as CustomXmlDataStoragePropertiesPart.item_id: a DTD that declares an entity gives no id (CR-031 section 14)
+        root = refuse(etree.fromstring(data, etree.XMLParser(resolve_entities=False, huge_tree=True)), data)
     except Exception:  # noqa: BLE001 - a broken properties part is not fatal
         logger.warning("%s: could not read ds:itemID", props.part_name)
         return None

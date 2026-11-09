@@ -112,10 +112,14 @@ class CustomXmlDataStoragePropertiesPart(DefaultXmlPart):
         parse never recovers (CR-031 D4): lxml yields the root's start event
         before an error later in the bytes, so a part whose root start tag is
         well formed gives its id, and one whose root start tag is broken None.
+        So does one whose DTD declares an entity, which :attr:`tree` refuses and
+        an attribute would read expanded (CR-031 section 14).
         """
         import io
 
         from lxml import etree
+
+        from docx4j_py.openpackaging.dtd import entities_of
 
         try:
             for _event, element in etree.iterparse(
@@ -123,6 +127,8 @@ class CustomXmlDataStoragePropertiesPart(DefaultXmlPart):
                 events=("start",),
                 resolve_entities=False,
             ):
+                if entities_of(element):
+                    return None
                 return element.get(f"{{{DS_NS}}}itemID") or element.get("itemID")
         except etree.XMLSyntaxError:
             return None

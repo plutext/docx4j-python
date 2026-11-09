@@ -484,10 +484,13 @@ class FlatOpcStore(MemoryPartStore):
         """
         from lxml import etree
 
+        from docx4j_py.openpackaging import dtd
+
         data = source.encode("utf-8") if isinstance(source, str) else source
         try:
             parser = etree.XMLParser(resolve_entities=False, huge_tree=True)
-            root = etree.fromstring(data, parser)
+            # a DTD that declares an entity is refused as XML not well formed is (CR-031 section 14)
+            root = dtd.refuse(etree.fromstring(data, parser), data)
         except etree.XMLSyntaxError as error:
             raise Docx4JException(f"Not well-formed XML: {error}") from error
         if root.tag != f"{{{cls.NAMESPACE}}}package":

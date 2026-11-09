@@ -390,7 +390,8 @@ def document_language(package: Any) -> str | None:
 
     Read with lxml from the bytes the part would be saved as, so that binding a
     date leaves a styles part nobody read as it is, and None for one that will
-    not read (CR-031).
+    not read (CR-031), its DTD declaring an entity among them (``read_xml()``,
+    CR-031 section 14).
     """
     part = getattr(package, "style_definitions_part", None) if package is not None else None
     if part is None:
@@ -398,7 +399,7 @@ def document_language(package: Any) -> str | None:
     from lxml import etree
 
     try:
-        root = etree.fromstring(part.xml, etree.XMLParser(resolve_entities=False, huge_tree=True))
+        root = etree.fromstring(part.read_xml(), etree.XMLParser(resolve_entities=False, huge_tree=True))
     except Exception:  # noqa: BLE001 - a styles part that will not read names no language
         return None
     lang = root.find(f"{{{W_NS}}}docDefaults/{{{W_NS}}}rPrDefault/{{{W_NS}}}rPr/{{{W_NS}}}lang")

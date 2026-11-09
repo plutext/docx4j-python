@@ -443,12 +443,13 @@ def _from_bytes(
     """The bindings read with lxml, from the bytes the part would be saved as.
 
     Nothing is unmarshalled, so a document only ever *described* goes out byte
-    for byte (CR-003 section 3.7).
+    for byte (CR-003 section 3.7). Through ``read_xml()``, which refuses a DTD
+    that declares an entity as the typed read does (CR-031 section 14).
     """
     if main is None:
         return (), ()
     try:
-        root = etree.fromstring(main.xml)
+        root = etree.fromstring(main.read_xml())
     except Exception:  # noqa: BLE001 - a part that will not parse describes nothing
         return (), ()
 

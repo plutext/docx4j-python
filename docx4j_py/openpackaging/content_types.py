@@ -369,10 +369,13 @@ class ContentTypeManager:
     @classmethod
     def parse(cls, data: bytes) -> ContentTypeManager:
         """Parse ``[Content_Types].xml``."""
+        from docx4j_py.openpackaging import dtd
+
         ctm = cls()
         parser = etree.XMLParser(resolve_entities=False, huge_tree=True)
         try:
-            root = etree.fromstring(data, parser)
+            # a DTD that declares an entity, expanded in an attribute even so, is refused as XML not well formed is
+            root = dtd.refuse(etree.fromstring(data, parser), data)
         except etree.XMLSyntaxError as exc:
             raise InvalidFormatException(f"Bad [Content_Types].xml: {exc}") from exc
         if etree.QName(root).localname != "Types":

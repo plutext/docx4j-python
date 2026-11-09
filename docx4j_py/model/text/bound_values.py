@@ -105,10 +105,13 @@ class BoundValues:
 
 
 def _parse(part: Any) -> Any:
-    """A properties part's tree, from its bytes as they would be saved: nothing is unmarshalled."""
+    """A properties part's tree, from its bytes as they would be saved: nothing is unmarshalled.
+
+    Through ``read_xml()``, which refuses a DTD that declares an entity as the typed read does (CR-031 section 14).
+    """
     if part is None:
         return None
     from lxml import etree
 
     parser = etree.XMLParser(resolve_entities=False, huge_tree=True)
-    return etree.fromstring(part.xml, parser)
+    return etree.fromstring(part.read_xml(), parser)
