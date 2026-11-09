@@ -8,7 +8,7 @@ engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 
 this package now reads its children as Word does (CR-039 section 9.13). **Phase A done 2026-11-09** (the user: "do
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
-section 13). Phases E and F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+section 13). Phases E and F not built; E is held until docx4j CR-075 D10's count (Jason, 2026-11-10; section 4.7). Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -372,6 +372,14 @@ of that part's source per package, not one per save.
 ### 4.7 `repair`'s default (Phase E; D7, Q14)
 
 - **When.** Once the WD's table gives `word` as the default. Until then `refuse` stays.
+- **Held, 2026-11-10.** Jason, in the portfolio session: "keep refuse in the WD for now, and decide on the D10 count".
+  `portfolio/wd-repair-default` is deferred (registry `98f96d0`), and REQ-207 keeps `refuse`. The count is docx4j
+  CR-075 D10's: the three shapes, and an `External` main relationship beside an internal one, in real producers' files,
+  queued for the corpus's home copy. If the count argues for a change, the portfolio would weigh docx4j's option (b)
+  beside a plain `word` default: `word` at the load, and a separate yes before a save makes a repair permanent. That
+  would change this section's rule. Meanwhile every refusal at `refuse` names its `repair` value as the remedy
+  (`DuplicateEntryException`, `MultipleMainPartsException`, a relationships part in a wrong namespace or not well
+  formed name `repair="word"`; `ExternalMainPartException` names `repair="all"`).
 - **The rule.** `LoadOptions.repair` and `TextOptions.repair` default to `None`, read as `"refuse"` under `strict=True`
   and as `"word"` otherwise; a value given is used as given. So a strict caller keeps every refusal without asking, and
   `strict=True, repair="word"` still reads Word's repairs.
@@ -508,7 +516,7 @@ against their Word 365 saves:
 | Q11 | Is an element `mc:Ignorable` properly covers a loss? (`ui-06`.) | **Decided 2026-11-09: no, where Word doesn't understand its namespace** (1a): Word's save drops it too. Yes where Word understands it and this model doesn't (1b). |
 | Q12 | A class per measured shape, and an unmeasured shape not tier 1? (core-ts's refinements.) | **Decided 2026-11-09: yes.** |
 | Q13 | Drop `duplicate_entries`, which `repair="word"` reads the same? | **Decided 2026-11-09: yes**, while it is unreleased, as core-ts's CR-031 D1 now does. |
-| Q14 | `repair="word"` as the default? (Jason, on core-ts's CR-031.) | **Decided 2026-11-09: yes, once the WD's table says so**, with `strict=True` keeping `refuse` (4.7). |
+| Q14 | `repair="word"` as the default? (Jason, on core-ts's CR-031.) | **Decided 2026-11-09: yes, once the WD's table says so**, with `strict=True` keeping `refuse` (4.7). **Held 2026-11-10:** the WD keeps `refuse` until docx4j CR-075 D10's count (4.7). |
 | Q15 | A Word round on the repeated children REQ-322 doesn't measure? | **Decided 2026-11-09: yes** (Phase 0), staged at the user's word. |
 
 ## 9. Effort
