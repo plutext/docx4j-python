@@ -177,7 +177,8 @@ what its element cannot hold as code adds it (`run.content.append(tbl(...))` rai
 `MisplacedContentError`, `target.misplaced`, saying where the item goes), since Word refuses to open
 most such files; a load is never checked. `misplaced()` walks a tree or a package for what got
 past, and `save(check=True)` refuses to write what the session introduced. A default save writes it and lists it in
-`last_save.introduced`, with one WARNING log line.
+`last_save.introduced`, with one WARNING log line. A save that would lose content the load skipped, where Word's
+own save keeps it, raises `SaveLossError` unless `pkg.check_loss_on_save = False`.
 
 ```python
 from docx4j_py.wml import el, p, r, to_xml, wml

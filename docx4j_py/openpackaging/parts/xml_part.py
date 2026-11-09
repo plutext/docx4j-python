@@ -402,6 +402,35 @@ class XmlPart(Part, Generic[T]):
             self._source_findings = (stamp, source_keys(self))
         return Counter(self._source_findings[1])
 
+    def ignorable_namespaces(self) -> frozenset[str]:
+        """The namespaces the root of the bytes this part was read from makes ignorable: each prefix its ``mc:Ignorable``
+        names that the root declares (an undeclared one names none, WD REQ-323). For the save's gate (CR-033 D3)."""
+        data = self._bytes if self._bytes is not None else self._source_bytes()
+        if data is None:
+            return frozenset()
+        ns_map, ignorable = _root_declarations(data)
+        return frozenset(ns_map[prefix] for prefix in (ignorable or "").split() if prefix in ns_map)
+
+    def read_unchanged(self) -> bytes | None:
+        """The bytes this part was read from, where its tree is still what they read as; else None (CR-033 Q8).
+
+        A fresh parse of those bytes through the part's own ``_read_root`` and ``_parse``, with its own settings, so
+        that CR-030's, CR-037's and CR-039's passes read them as the first read did, its marshal compared with the
+        live tree's. The save's gate asks it of a part holding content the load skipped, so that a part read and not
+        changed is written as it was read, dropping nothing, rather than refused.
+        """
+        if self._contents is None:
+            return None
+        data = self._bytes if self._bytes is not None else self._source_bytes()
+        if data is None or self.model_class is None:
+            return None
+        try:
+            read, _root, _dropped = self._read_root(data)
+            obj, _parser, _resolved, _warnings = self._parse(read, self._parse_settings())
+        except Docx4JException:
+            return None
+        return data if self._marshal(obj) == self._marshal(self._contents) else None
+
     def source_tree(self) -> T | None:
         """A fresh tree of the part's **source** bytes, parsed as a parse now would, held by nothing.
 

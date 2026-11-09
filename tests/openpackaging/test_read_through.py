@@ -301,7 +301,7 @@ A, B, C = R.format("a"), R.format("b"), R.format("c")
 def test_the_files_are_check_76s() -> None:
     listed = dict(reversed(line.split()) for line in (CHECK76 / "SHA1SUMS").read_text().splitlines())
     assert set(listed) == {path.name for path in CHECK76.glob("*.docx")}
-    assert len(listed) == 144
+    assert len(listed) == 156  # and CR-033 Phase B's twelve saves of round 1, the gate's oracle
     for name, digest in listed.items():
         assert hashlib.sha1((CHECK76 / name).read_bytes()).hexdigest() == digest, name
     sources = [path.stem for path in CHECK76.glob("76t*.docx") if not path.stem.endswith("-word365")]

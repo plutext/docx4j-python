@@ -811,11 +811,21 @@ def test_a_child_word_reads_one_way_or_another_is_read_as_it_reads_it(name: str)
 
 
 def test_a_second_grid_stays_as_it_was_since_word_builds_its_own() -> None:
-    """``ur-12``: Word's save holds neither grid, but one from the cells' content, so the first stands and the second is listed."""
+    """``ur-12``: Word's save holds neither grid, but one from the cells' content, so the first stands and the second is listed.
+
+    Losing the second has no Word reading behind it, so the save's gate (CR-033 Phase B) writes the part as it was read
+    where it wasn't changed, and refuses a changed one unless the caller accepts the loss.
+    """
     package = _read(load(source("ur-12-tblgrid-in-one-tbl")))
+    assert local_names(package.main_document_part.skipped) == ["tblGrid"]
+    assert part_of(saved(package)) == part_of(source("ur-12-tblgrid-in-one-tbl"))
+    from docx4j_py.wml import p as paragraph
+
+    package.main_document_part.contents.body.content.append(paragraph("an edit"))
+    package.check_loss_on_save = False
     ours = etree.fromstring(part_of(saved(package)))
     assert [col.get(f"{W}w") for col in ours.iter(f"{W}gridCol")] == ["2000", "6000"]
-    assert local_names(package.main_document_part.skipped) == ["tblGrid"]
+    assert [loss.items for loss in package.last_save.lost] == [("w:tblGrid",)]
     theirs = etree.fromstring(word_save("ur-12-tblgrid-in-one-tbl"))
     assert [col.get(f"{W}w") for col in theirs.iter(f"{W}gridCol")] not in (["2000", "6000"], ["7000"], ["7000", "6000"])
 

@@ -104,38 +104,77 @@ def saves_check(check: bool | None = None) -> bool:
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class SaveCheck:
-    """What a save's check found before anything was written (:func:`check_before_save`).
+    """What a save found before anything was written (:func:`check_before_save`).
 
     Attributes:
+        checked: whether the validator walked (every save but one given ``check=False``).
         carried: what the source already held, saved as it is (``last_save.findings``).
         introduced: what this session introduced, written under the default
             (``last_save.introduced``); empty where the check refused instead.
+        gate: what writing each part would drop of what its load skipped
+            (:func:`~docx4j_py.openpackaging.save_gate.gate`, CR-033 Phase B).
     """
 
+    checked: bool
     carried: list[Any]
     introduced: list[Any]
+    gate: Any
 
 
-def check_before_save(package: OpcPackage, check: bool | None = None) -> SaveCheck | None:
-    """The check a save makes before it writes anything: None where `check` is False, else what it found.
+def check_before_save(package: OpcPackage, check: bool | None = None) -> SaveCheck:
+    """What a save finds before it writes anything: the validator's findings and the gate's (CR-033 Phases A and B).
 
-    ``check=True``, or None under :func:`checking`, refuses what this session
-    introduced (:func:`docx4j_py.validator.check_for_save`). None otherwise, the
-    default outside the test suite, walks the same parts and records it
-    (:func:`docx4j_py.validator.save_findings`); the save logs one WARNING
-    line for them once it has written them (CR-033 D1, the repair policy's P6).
+    The validator: ``check=True``, or None under :func:`checking`, refuses what
+    this session introduced (:func:`docx4j_py.validator.check_for_save`). None
+    otherwise, the default outside the test suite, walks the same parts and
+    records it (:func:`docx4j_py.validator.save_findings`); False skips the walk.
+
+    The gate, whatever `check` says: a part that would lose content Word keeps
+    refuses the save, unless ``pkg.check_loss_on_save`` is False
+    (:mod:`~docx4j_py.openpackaging.save_gate`). The save logs one WARNING line
+    for each kind of thing it wrote, once it has written them.
 
     Raises:
         SaveCheckError: what this session introduced, where the check refuses.
+        SaveLossError: what a save would lose, where the gate refuses.
     """
-    if check is not None and not check:
-        return None
+    from docx4j_py.openpackaging.save_gate import SaveLossError, gate
     from docx4j_py.validator import check_for_save, save_findings
 
-    if saves_check(check):
-        return SaveCheck(carried=check_for_save(package), introduced=[])
-    introduced, carried = save_findings(package)
-    return SaveCheck(carried=carried, introduced=introduced)
+    if check is not None and not check:
+        checked, carried, introduced = False, [], []
+    elif saves_check(check):
+        checked, carried, introduced = True, check_for_save(package), []
+    else:
+        checked = True
+        introduced, carried = save_findings(package)
+    found = gate(package)
+    if found.lost and getattr(package, "check_loss_on_save", True):
+        raise SaveLossError(found.lost)
+    return SaveCheck(checked=checked, carried=carried, introduced=introduced, gate=found)
+
+
+def _log_dropped(dropped: list[Any], lost: list[Any]) -> None:
+    """One WARNING line for what Word's save drops too, and one for what it keeps, once written (CR-033 Q3)."""
+    if dropped:
+        count = sum(record.count for record in dropped)
+        logger.warning(
+            "save left out %d item%s the load skipped that Word's own save leaves out too: %s; last_save.dropped holds %s",
+            count,
+            "" if count == 1 else "s",
+            "; ".join(f"{record.part_name}: {', '.join(record.items)}" for record in dropped),
+            "it" if count == 1 else "them",
+        )
+    if lost:
+        count = sum(record.count for record in lost)
+        logger.warning(
+            "save lost %d item%s the load skipped that Word keeps, since pkg.check_loss_on_save is False: %s; "
+            "last_save.lost holds %s",
+            count,
+            "" if count == 1 else "s",
+            "; ".join(f"{record.part_name}: {', '.join(record.items)}" for record in lost),
+            "it" if count == 1 else "them",
+        )
 
 
 def _log_introduced(introduced: list[Any]) -> None:
@@ -181,25 +220,29 @@ def save_package(
     from docx4j_py.openpackaging.normalise import normalised_package
 
     checked = _checked if _checked is not None else check_before_save(package, check)
+    copied = checked.gate.copied
     if normalise is None:
         normalise = bool(getattr(getattr(package, "load_options", None), "normalise_on_save", True))
     times = write_core_times(package)
     added = run_save_hooks(package)
-    with normalised_package(package, enabled=normalise) as report:
+    with normalised_package(package, enabled=normalise, skip=copied) as report:
         sink.put(
             CONTENT_TYPES_NAME,
             package.content_type_manager.to_bytes(),
             content_type=ContentTypes.CONTENT_TYPES_PART,
         )
-        saver = _Saver(package, sink)
+        saver = _Saver(package, sink, copied)
         saver.save_rels(package.relationships_part)
         result = sink.finish()
     report.added = added
     report.times = times
-    report.checked = checked is not None
-    report.findings = list(checked.carried) if checked is not None else []
-    report.introduced = list(checked.introduced) if checked is not None else []
+    report.checked = checked.checked
+    report.findings = list(checked.carried)
+    report.introduced = list(checked.introduced)
+    report.dropped = list(checked.gate.dropped)
+    report.lost = list(checked.gate.lost)
     _log_introduced(report.introduced)
+    _log_dropped(report.dropped, report.lost)
     if hasattr(package, "last_save"):
         package.last_save = report
     return result
@@ -274,12 +317,14 @@ def run_save_hooks(package: OpcPackage) -> list[str]:
 class _Saver:
     """The recursion. docx4j's ``Save`` methods, as one object."""
 
-    __slots__ = ("handled", "package", "sink")
+    __slots__ = ("copied", "handled", "package", "sink")
 
-    def __init__(self, package: OpcPackage, sink: PartSink) -> None:
+    def __init__(self, package: OpcPackage, sink: PartSink, copied: dict[str, bytes] | None = None) -> None:
         self.package = package
         self.sink = sink
         self.handled: set[str] = set()
+        #: The parts read and not changed, by key, with the bytes they were read from (CR-033 Q8).
+        self.copied = copied or {}
 
     def save_rels(self, rels: RelationshipsPart) -> None:
         """Write a relationships part, then every part it targets."""
@@ -306,7 +351,7 @@ class _Saver:
             return
         self.handled.add(key)
         try:
-            data = part.bytes_for_save
+            data = self.copied[key] if key in self.copied else part.bytes_for_save
         except Docx4JException:
             raise
         except Exception as exc:  # noqa: BLE001 - name the part

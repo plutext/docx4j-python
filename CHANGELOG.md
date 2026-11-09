@@ -150,6 +150,16 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **A save that would lose what the load skipped is refused, unless Word's own save leaves it out too** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phase B,
+  the repair policy's P7 as amended for this package): a part whose contents were read is written anew, without what its load skipped
+  (`part.skipped`), and that went with nothing said. Now each item is measured against Word's save, after core-ts's check 76. What Word's
+  save leaves out too (ignorable content in a namespace Word doesn't understand, a foreign attribute, an unknown `w:` attribute or element
+  in a host Word was measured in, what the repeated-child and read-through passes take out) is written without it and listed on the new
+  **`last_save.dropped`**, with one WARNING line. Anything else (content Word understands that this model doesn't hold, a foreign element
+  Word can't open, a shape no Word file measures) raises **`SaveLossError`** (`save.content_lost`, from `docx4j_py.openpackaging.save_gate`)
+  before anything is written, unless **`pkg.check_loss_on_save = False`**, core-ts's switch, when it is written without and listed on
+  **`last_save.lost`**. A part read and not changed is written from the bytes it was read from, so a reader is never refused. No `repair`
+  value opens the gate, and `save(check=False)` doesn't skip it. None of Word 365's 373 saves in the fixtures holds anything it gates.
 - **The default save records what the session introduced** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phase A, the repair policy's P6): it
   runs the validator's walk over the parts it re-marshals, as `save(check=True)` does, and where it finds misplaced content, a cell that
   doesn't end with a paragraph or a measurement past what Word stores that the source didn't hold, it writes it as before, lists it in the new

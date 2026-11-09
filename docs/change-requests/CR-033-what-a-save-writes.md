@@ -6,7 +6,8 @@ core-ts and the portfolio ("regarding 'Which repair value lets a save go ahead w
 engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 0.103 and for those three views.
 **Phase 0 done 2026-11-09** (the user: "do CR-033 phase 0"): the `unmeasured-repeats` round ran, 34 jobs silent, and
 this package now reads its children as Word does (CR-039 section 9.13). **Phase A done 2026-11-09** (the user: "do
-CR-033 phase A"; section 10). Phases B to F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). Phases C to F not
+built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -314,7 +315,9 @@ of that part's source per package, not one per save.
 - **Lost** items refuse the save: `SaveLossError`, a `Docx4JException` with `code = "save.content_lost"` and `losses`,
   one `ContentLost` per part:
 
-  > Saving would lose content Word keeps: /word/document.xml holds 1 item the load skipped (part.skipped: w:tcPr). pkg.check_loss_on_save = False writes the part without it
+  > Saving would lose content the load skipped (part.skipped) that Word's own save isn't known to leave out: /word/document.xml: 1 item (w:tblGrid). pkg.check_loss_on_save = False writes the part without it
+
+  (as built, section 11; first drafted as "content Word keeps", which a file Word can't open isn't)
 
   With `pkg.check_loss_on_save = False` the save writes, each on `last_save.lost`, with one WARNING line.
 - **What the gate never refuses:** a part never re-marshalled, which is written byte for byte; a part read and not
@@ -538,4 +541,53 @@ The user: "do CR-033 phase A". Built as sections 4.1 and 4.2 have it, with these
 - **Tests:** `tests/openpackaging/test_save_findings.py`, 14. The CHANGELOG's Changed and Fixed lines, both readmes and
   CLAUDE.md are written with this phase rather than left to F, so that a release in between says what the default save
   does.
+
+## 11. Phase B: implementation notes (2026-11-09)
+
+The user: "do phase B". Built as sections 4.3 and 4.4 have it, in `openpackaging/save_gate.py`, with these points.
+
+- **Where it runs.** `save.check_before_save` runs the validator (Phase A) and then `save_gate.gate(package)`, whatever
+  `check` says: `save(check=False)` skips the walk, not the gate. A loss refuses before the target is opened, as a
+  `SaveCheckError` does. `SaveCheck` gains `checked` and `gate`; `save_package` writes a copied part's bytes through
+  `_Saver.copied` and leaves it out of `normalised_package` (its new `skip`), so a copied part is neither re-marshalled
+  nor normalised.
+- **The copy is asked only of a part holding a lost item.** Section 4.3 said "a part with skipped content". But a part
+  whose items are all dropped is written in Word's repaired shape, Word's own save's, as CR-030, CR-037 and CR-039
+  decided, and copying its bytes would undo that for a part read and not changed. So such a part is written anew, and
+  only a part that would lose something is compared and copied. `XmlPart.read_unchanged()` parses the bytes the part
+  was read from (`_bytes` where set, else the source) through its own `_read_root` and `_parse` and compares marshals.
+  The passes run in that parse, so core-ts's trap doesn't arise: `test_the_copy_reads_the_bytes_again_through_the_passes`
+  holds a part with a read-through element, a merge and a lost item, copied byte for byte.
+- **A pass's items carry their class.** `breaks.TakenAsWord`, a `SkippedNode` subclass, is what
+  `breaks.skipped_node(element)` makes by default. Six call sites pass `as_word=False`, where no Word file stands
+  behind the reading:
+  - two tab stops at one position (`ur-*` gave none);
+  - a later document's non-body children;
+  - what a branch holds after what it reads;
+  - what an unknown root holds beside a `w:body`;
+  - REQ-320's root content;
+  - what a header's or other part's branch holds beyond its root.
+- **A gap this found.** A later `w:document`'s `w:background` is one of those children, and `c79-21` shows Word keeps
+  it, where `repeated.py` lists and drops it. Until CR-039 reads it as Word does, the gate refuses a changed part that
+  holds one, where before the save dropped it with nothing said.
+- **One row more than 4.3's table.** An element in `w:` that the model doesn't hold, which no pass read through, in a
+  host check 76 measured or in a `w:pPr`, is dropped: `76g`, an empty `w:madeUp` in a `w:pPr`, which CR-037's pass
+  leaves to the fork, is in Word's save no more. In any other host it is lost. The fork's `parent_qname` is the parent's
+  schema type (`CT_PPr`), so the gate reads the parent element from the item's path.
+- **The classes, as built** (`save_gate.item_class`): a `TakenAsWord` item is dropped. An attribute is dropped if it is
+  in `w:` with a local name no model class holds, or in a namespace outside the understood set; any other attribute is
+  lost. An element is dropped if its namespace is outside the understood set and in the root's `mc:Ignorable` (declared
+  there, REQ-323), or if it is the `w:` case above; any other element is lost.
+- **The records.** `ContentLost(part_name, kind, count, items)`, `items` each name once in prefix form (`w:tblGrid`,
+  `@w:madeUp`), else Clark (`{urn:docx4j:check76}opaque`). `last_save.dropped` and `last_save.lost`, and one WARNING
+  line for each list that isn't empty, after the write. `pkg.check_loss_on_save` is a package slot, True, never saved.
+- **The message** is reworded from the draft: "Saving would lose content the load skipped (part.skipped) that Word's
+  own save isn't known to leave out: ...". A file Word can't open isn't one whose content "Word keeps".
+- **What changed in other tests.** `ur-12`'s second grid, read and not changed, is now written as read, both grids
+  included, and refused once edited (`test_a_second_grid_stays_as_it_was_since_word_builds_its_own`). The two check 76
+  inventories count 156 files.
+- **The oracle.** Word's saves of `76-control` and `76a` to `76l` but `76e` are copied unedited from core-ts's
+  `test/check76/` (committed there at `30e84d8`, each matching its manifest's sha1) into `tests/fixtures/check76/`.
+  core-ts keeps no sources for them, so the tests build each from its `build.mjs` definition.
+- **Tests:** `tests/openpackaging/test_save_gate.py`, 47.
 

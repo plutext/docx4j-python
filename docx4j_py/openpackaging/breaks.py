@@ -67,7 +67,7 @@ from typing import Any, ClassVar
 from docx4j_xsdata.formats.dataclass.parsers.skipped import SkippedNode
 from lxml import etree
 
-__all__ = ["CODE", "BrOutsideRun", "parse", "repair", "skipped_node", "triggers", "write"]
+__all__ = ["CODE", "BrOutsideRun", "TakenAsWord", "parse", "repair", "skipped_node", "triggers", "write"]
 
 #: The warning's code, agreed with core-ts through the portfolio (CR-030, settled).
 CODE = "br.outside_run"
@@ -440,11 +440,24 @@ def _gives_its_text(element: etree._Element) -> bool:
     return not namespace or namespace in understood_namespaces()
 
 
-def skipped_node(element: etree._Element) -> SkippedNode:
-    """`element`, in the form of the fork's report: its parent, and the ``/`` joined names down to it."""
+@dataclasses.dataclass(frozen=True)
+class TakenAsWord(SkippedNode):
+    """A ``SkippedNode`` a pass took out as Word reads the shape, so that Word's own save no longer holds it either.
+
+    CR-033 D3: a save's gate writes a part without such an item and records it on ``last_save.dropped``, where an
+    item the fork's report skipped, or a pass took out with no Word file behind it, is measured on its own.
+    """
+
+
+def skipped_node(element: etree._Element, *, as_word: bool = True) -> SkippedNode:
+    """`element`, in the form of the fork's report: its parent, and the ``/`` joined names down to it.
+
+    `as_word` says whether the pass took it out as a Word file shows Word reads it (:class:`TakenAsWord`), or with
+    none behind it, a plain ``SkippedNode`` the save's gate treats as lost (CR-033 section 4.3).
+    """
     steps = [element.tag, *(ancestor.tag for ancestor in element.iterancestors())]
     parent = element.getparent()
-    return SkippedNode(
+    return (TakenAsWord if as_word else SkippedNode)(
         kind="element",
         qname=element.tag,
         parent_qname=parent.tag if parent is not None else None,
@@ -462,7 +475,7 @@ def _split(holder: etree._Element, name: str, out: list[etree._Element], dropped
             elif _gives_its_text(child):
                 _split(child, name, out, dropped)
             elif dropped is not None:
-                dropped.append(skipped_node(child))
+                dropped.append(skipped_node(child))  # 76m, 76n, 76u, 76w
         # a comment or processing instruction gives nothing, the text after it its own stretch
         _piece(child.tail, holder, name, out)
 

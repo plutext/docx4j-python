@@ -17,6 +17,31 @@ The sources are `test/fixtures/check76/build.mjs`'s, from the share's `__tmp/76/
 
 Word could not repair `76v`, `76x` or `76y`, so they have no save here, and the tests hold those rows in inline XML.
 
+## Round 1's tier-1 saves: what Word's own save leaves out (CR-033 Phase B)
+
+Word 365's saves of `76-control` and `76a` to `76l` but `76e`, copied unedited on 2026-11-09 from core-ts's
+`test/check76/` (committed there at `30e84d8`), each matching its `manifest.json` sha1. core-ts keeps no source for them, so
+`tests/openpackaging/test_save_gate.py` builds each from `test/fixtures/check76/build.mjs`'s definition, inline: the
+`ext` namespace `urn:docx4j:check76`, `ext:opaque ext:note="check 76"` and `w:madeUp w:val="1"`. Each save holds
+nothing in that namespace, and no `w:madeUp`: Word opened each with no message and left the item out, which is the
+gate's oracle for what Word's own save drops. Word couldn't repair `76e` or `76o`, so they have no save, and the gate
+refuses to lose them.
+
+| File | The item, and where | `ext` ignorable |
+|---|---|---|
+| `76a-ignorable-in-sdtPr-word365.docx` | `ext:opaque` in a `w:sdtPr` | yes |
+| `76b-ignorable-in-p-word365.docx` | `ext:opaque` in a `w:p` | yes |
+| `76c-ignorable-in-r-word365.docx` | `ext:opaque` in a `w:r` | yes |
+| `76d-ignorable-in-tc-word365.docx` | `ext:opaque` in a `w:tc` | yes |
+| `76f-madeup-in-p-word365.docx` | `w:madeUp` in a `w:p` | yes |
+| `76g-madeup-in-pPr-word365.docx` | `w:madeUp` in a `w:pPr` | yes |
+| `76h-ignorable-attribute-word365.docx` | `ext:note` on a `w:p` | yes |
+| `76i-not-ignorable-attribute-word365.docx` | `ext:note` on a `w:p` | no |
+| `76j-madeup-attribute-word365.docx` | `w:madeUp` on a `w:p` | yes |
+| `76k-ignorable-holding-a-run-word365.docx` | `ext:opaque` holding a run, in a `w:p` | yes |
+| `76l-ignorable-in-b-word365.docx` | `ext:opaque` in a `w:b` | yes |
+| `76-control-word365.docx` | nothing unknown | yes |
+
 ## The `76t` files: an unknown `w:` element outside a `w:t`
 
 **Copied unedited** on 2026-11-06 for CR-037. `76t` to `76t28`, at docx4j-core-ts `1ffb120`: the 29 sources from the share's

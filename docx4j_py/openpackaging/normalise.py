@@ -112,7 +112,7 @@ import contextlib
 import contextvars
 import dataclasses
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from typing import TYPE_CHECKING, Any
 
 from docx4j_py.model.values import integer, on_off_normal_form
@@ -256,6 +256,12 @@ class SaveReport:
             part and document order. A save that refuses them
             (``check=True``) writes nothing, so it is empty wherever a save
             succeeded under a refusing check.
+        dropped: what the parts the save wrote anew left out of what their
+            load skipped, where Word's own save leaves it out too (CR-033 D3): a
+            :class:`~docx4j_py.openpackaging.save_gate.ContentLost` per part.
+        lost: what they left out that Word's save keeps, or that no Word file
+            measures, written only because ``pkg.check_loss_on_save`` was False;
+            otherwise the save refused (``SaveLossError``).
         times: the stamp the save wrote into ``dcterms:modified`` under
             ``pkg.write_times_on_save`` (CR-025 D4, ``2026-10-28T03:12:45Z``),
             or None where it wrote none.
@@ -268,6 +274,8 @@ class SaveReport:
     findings: list[Any] = dataclasses.field(default_factory=list)
     times: str | None = None
     introduced: list[Any] = dataclasses.field(default_factory=list)
+    dropped: list[Any] = dataclasses.field(default_factory=list)
+    lost: list[Any] = dataclasses.field(default_factory=list)
 
     @property
     def out_of_range(self) -> list[Any]:
@@ -504,15 +512,17 @@ def normalised_tree(root: Any, *, part: str = "") -> Iterator[list[Normalised]]:
 
 
 @contextlib.contextmanager
-def normalised_package(package: OpcPackage, *, enabled: bool = True) -> Iterator[SaveReport]:
+def normalised_package(package: OpcPackage, *, enabled: bool = True, skip: Iterable[str] = ()) -> Iterator[SaveReport]:
     """Write the normal form into every part the save re-marshals, for the save; take it back out after.
 
     The parts are those holding a live tree (:attr:`XmlPart.contents` read)
     whose parse kept a value (:attr:`XmlPart.kept`) or whose source holds an
     empty attribute value (``XmlPart._empty_value``: an empty rsid, CR-021
     D6, binds without a record). The report is filled before the block runs and
-    stays the save's.
+    stays the save's. A part whose key is in `skip` is written from the bytes
+    it was read from (CR-033 Q8), so nothing is written into its tree.
     """
+    skipped_parts = frozenset(skip)
     report = SaveReport(normalise=enabled)
     applied: list[_Change] = []
     active = _Active(report) if enabled else None
@@ -521,6 +531,8 @@ def normalised_package(package: OpcPackage, *, enabled: bool = True) -> Iterator
 
         for part in package.parts.parts():
             if not isinstance(part, XmlPart) or not (part.kept or getattr(part, "_empty_value", False)):
+                continue
+            if part.part_name.key in skipped_parts:
                 continue
             tree = part._contents  # the live tree only: a private one is not saved
             if tree is None:

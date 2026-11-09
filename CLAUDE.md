@@ -424,7 +424,13 @@ CR-002 section 12.3.
   part, the glossary takes none). In a file with no comments, one missing id makes Word renumber every id at its next open, so a new
   route that builds a block goes through it, and `tests/content/test_para_ids.py` fails until the route is listed.
 - **Nothing may be dropped silently.** Loading is lenient, with a per-part report (`part.skipped`,
-  `package.skipped`); `LoadOptions(strict=True)` and `wml(...)` (strict by default) raise. A part the
+  `package.skipped`); `LoadOptions(strict=True)` and `wml(...)` (strict by default) raise. A save of a part
+  whose contents were read goes through the gate (`openpackaging/save_gate.py`, CR-033 Phase B): what its load
+  skipped and Word's own save leaves out too is written without, on `last_save.dropped`; anything else raises
+  `SaveLossError` (`save.content_lost`) unless `pkg.check_loss_on_save = False` (`last_save.lost`), and a part
+  read and not changed is written from the bytes it was read from. A pass marks what it takes as Word's reading
+  with `breaks.skipped_node(..., as_word=True)` (`TakenAsWord`), the default, and says `as_word=False` where no
+  Word file measures it. A part the
   CR-030 pass fully repaired is not skipped content, so it loads under `strict=True`; `wml(...)` still
   refuses a misplaced `w:br`, while `insert_ooxml`'s fragment route repairs it. What rule 2 takes out
   with all it holds, an element Word doesn't know in a `w:t`, is skipped content: listed in `part.skipped`,

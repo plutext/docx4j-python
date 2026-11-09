@@ -443,6 +443,8 @@ a tree, a part or a package for what got past the check: a list assigned whole, 
 table cell that does not end with a paragraph, an integer measurement Word would misread.
 `save(check=True)` refuses a save that would write what the session introduced, and writes nothing. A default save
 writes it, lists it in `last_save.introduced` and logs one WARNING line; `save(check=False)` skips the check.
+Whatever `check` says, a save that would lose content the load skipped, where Word's own save keeps it, raises
+`SaveLossError` unless `pkg.check_loss_on_save = False`; what Word's save leaves out too is listed in `last_save.dropped`.
 
 ```python
 from docx4j_py import create_package

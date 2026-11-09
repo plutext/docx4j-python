@@ -101,6 +101,7 @@ class OpcPackage:
         "was_strict",
         "bound_dates_converted_as_word",
         "write_times_on_save",
+        "check_loss_on_save",
     )
 
     #: The pseudo part name of the package: the source of the package relationships.
@@ -181,6 +182,11 @@ class OpcPackage:
         #: none. ``last_save.times`` is the stamp written
         #: (:func:`~docx4j_py.openpackaging.save.write_core_times`).
         self.write_times_on_save = False
+        #: Whether a save refuses to lose what its load skipped where Word's save keeps it (CR-033 D4; docx4j-core-ts
+        #: ``checkLossOnSave``): True, the default, raises ``SaveLossError`` (``save.content_lost``) before anything is
+        #: written; False writes the part without it, listed on ``last_save.lost``. What Word's own save leaves out
+        #: too is never refused (``last_save.dropped``), and ``LoadOptions(repair=)`` doesn't touch this. Never saved.
+        self.check_loss_on_save = True
         #: Whether a bound date's stored ``Z`` or offset is read as an instant and shown in
         #: ``effective_date_time_zone``, as Word converts it to the machine's: False, the default, shows its
         #: nominal fields, the day it says on every machine. The ports' date rule, point 3 (CR-014 Q10 as amended;

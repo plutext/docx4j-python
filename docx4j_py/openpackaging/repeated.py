@@ -278,7 +278,7 @@ def _join_tabs(first: etree._Element, later: etree._Element, dropped: list[Skipp
     for tab in [*first.findall(_TAB), *later.findall(_TAB)]:
         position = tab.get(f"{{{_W}}}pos", "")
         if position in stops and dropped is not None and not _same(stops[position], tab):
-            dropped.append(breaks.skipped_node(stops[position]))
+            dropped.append(breaks.skipped_node(stops[position], as_word=False))  # one position twice: unmeasured
         stops[position] = tab
     for tab in first.findall(_TAB):
         first.remove(tab)
@@ -353,7 +353,8 @@ def _join_documents(documents: list[etree._Element], dropped: list[SkippedNode])
             if child.tag == _BODY:
                 first.append(child)
             else:
-                dropped.append(breaks.skipped_node(child))
+                # Word keeps a later document's w:background (c79-21): not a reading to call Word's
+                dropped.append(breaks.skipped_node(child, as_word=False))
     return first, _join_bodies(first, dropped)
 
 
@@ -381,7 +382,7 @@ def _taken(root: etree._Element, dropped: list[SkippedNode], required: list[str]
     documents = [child for child in held if child.tag == _DOCUMENT]
     if documents:
         return _join_documents(documents, dropped)
-    dropped.extend(breaks.skipped_node(child) for child in held[1:])
+    dropped.extend(breaks.skipped_node(child, as_word=False) for child in held[1:])  # no Word file
     return _taken(held[0], dropped, required)
 
 
@@ -420,7 +421,7 @@ def _read_through(element: etree._Element, dropped: list[SkippedNode]) -> tuple[
             if child.tag == _BODY:
                 document.append(child)
             else:
-                dropped.append(breaks.skipped_node(child))
+                dropped.append(breaks.skipped_node(child, as_word=False))  # beside the body: unmeasured
         return document, _join_bodies(document, dropped)
     if not any(child.tag in _READ_IN_AN_UNKNOWN_ROOT or _unknown(child.tag) for child in held):
         return None, 0
@@ -463,7 +464,8 @@ def read_root(data: bytes, part_name: str) -> tuple[bytes, Any, list[SkippedNode
             raise RootRefused(f"its root is {_name(element.tag)}, which Word refuses to open")
         document, more = _read_through(element, dropped)
         if document is None:
-            dropped.extend(breaks.skipped_node(child) for child in _elements(element))
+            # REQ-320: no reading to copy, since Word's save moves a header's words into the separator footnote
+            dropped.extend(breaks.skipped_node(child, as_word=False) for child in _elements(element))
             empty = etree.Element(_DOCUMENT, nsmap={"w": _W})
             return breaks.write(empty), UnexpectedRoot(part_name, _name(element.tag)), dropped
         element, read_as_one = document, read_as_one + more
@@ -501,7 +503,7 @@ def read_part_root(data: bytes, part_name: str, expected: str) -> tuple[bytes, A
         if not held:
             empty = etree.Element(expected, nsmap=element.nsmap)
             return breaks.write(empty), ReadAsWord(part_name, written, 0, required[0] if required else None), dropped
-        dropped.extend(breaks.skipped_node(child) for child in held[1:])
+        dropped.extend(breaks.skipped_node(child, as_word=False) for child in held[1:])  # unmeasured
         element = held[0]
     if element.tag != expected:
         return data, None, []
