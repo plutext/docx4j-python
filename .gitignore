@@ -8,7 +8,11 @@ __pycache__/
 *.egg-info/
 # generated at run time
 out/
-.claude/
+# Claude Code: personal and runtime state, by name (settings.json, skills/, commands/, agents/ are shared)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+.claude/scratch/
 # the unmodified-xsdata output of the first experiment; reproducible from .xsdata.xml with upstream xsdata 26.2
 baseline/
 # the build (python -m build, scripts/release_check.sh)
