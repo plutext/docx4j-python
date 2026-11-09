@@ -42,6 +42,7 @@ from docx4j_py.model.word_integers import (
     reading,
     storage_of,
 )
+from docx4j_py.openpackaging import LoadOptions
 from docx4j_py.openpackaging.api import create_package, load
 from docx4j_py.openpackaging.save import checking, saves_check
 from docx4j_py.traversal import misplaced
@@ -790,6 +791,8 @@ INSPECT_PROBE = FIXTURES / "text-extraction" / "phase0" / "extraction-probe-insp
 PART_NOT_READ = FIXTURES / "part-not-read"
 REPEATED = FIXTURES / "repeated"
 NOTHING_SELECTED = FIXTURES / "nothing-selected"
+#: The ``rels-namespace`` round (CR-033 Phase C): seven refuse a default load, and each is read as Word's repair reads it.
+RELS_NAMESPACE = FIXTURES / "rels-namespace"
 
 
 def test_the_corpus_holds_nothing_but_the_probes_values():
@@ -801,7 +804,8 @@ def test_the_corpus_holds_nothing_but_the_probes_values():
     assert len(files) > 380
     other = []
     for path in files:
-        for finding in misplaced(load(path)):
+        options = LoadOptions(repair="word") if path.parent == RELS_NAMESPACE else None
+        for finding in misplaced(load(path, options=options)):
             probe = (LIMITS in path.parents and not path.name.endswith("-word365.docx")) or path == INSPECT_PROBE
             if probe and isinstance(finding, ValueOutOfRange):
                 continue

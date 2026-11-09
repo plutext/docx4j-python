@@ -39,8 +39,8 @@ class DuplicateEntryException(InvalidFormatException):
     """A package whose container holds two entries of one name, refused (CR-032 D4, WD REQ-206).
 
     docx4j-core-ts ``DuplicateEntryException`` (its CR-024 D4). Raised by the
-    load before it reads anything, under ``LoadOptions(duplicate_entries=
-    "refuse")``, the default. Two names are one where the store's lookup
+    load before it reads anything, under ``LoadOptions(repair="refuse")``, the
+    default. Two names are one where the store's lookup
     would confuse them, as OPC part names compare: without case.
 
     Attributes:
@@ -61,7 +61,7 @@ class DuplicateEntryException(InvalidFormatException):
 
 def _duplicate_message(entries: Mapping[str, int]) -> str:
     """``Duplicate entry word/document.xml in this package: 2 entries (REQ-206). LoadOptions(...) reads the first``."""
-    option = 'LoadOptions(duplicate_entries="first") reads the first'
+    option = 'LoadOptions(repair="word") reads the first'
     if len(entries) == 1:
         ((name, count),) = entries.items()
         return f"Duplicate entry {name} in this package: {count} entries (REQ-206). {option}"
@@ -73,8 +73,8 @@ class MultipleMainPartsException(InvalidFormatException):
     """A package whose package relationships hold more than one ``officeDocument`` relationship, refused (WD REQ-206).
 
     Word reads such a package only through a repair, and which target it reads then alternates with each repaired open
-    in a Word session, so there is no one reading to copy. Raised under ``LoadOptions(duplicate_entries="refuse")``, the
-    default.
+    in a Word session, so there is no one reading to copy. Raised under ``LoadOptions(repair="refuse")``, the default;
+    ``"word"`` reads the last, as a fresh Word does.
 
     Attributes:
         code: ``package.multiple_main_parts``, the WD's code.
@@ -88,7 +88,7 @@ class MultipleMainPartsException(InvalidFormatException):
         self.targets: tuple[str, ...] = tuple(targets)
         super().__init__(
             f"{len(self.targets)} officeDocument relationships in this package: {', '.join(self.targets)} (REQ-206). "
-            'LoadOptions(duplicate_entries="first") reads the last'
+            'LoadOptions(repair="word") reads the last'
         )
 
 
@@ -96,8 +96,8 @@ class ExternalMainPartException(InvalidFormatException):
     """An ``External`` ``officeDocument`` relationship beside an internal one, refused (WD REQ-206's NOTE, 0.102).
 
     Word refuses such a package, first or last alike: it offers a repair and then fails (the ``x-ext-*`` runs), so there
-    is no reading of Word's to follow. Raised under ``LoadOptions(repair="refuse")``, the default, and ``"word"``, and
-    under ``duplicate_entries="first"``; ``repair="all"`` reads the internal target instead, this package's own repair.
+    is no reading of Word's to follow. Raised under ``LoadOptions(repair="refuse")``, the default, and ``"word"``;
+    ``repair="all"`` reads the internal target instead, this package's own repair.
     The URL is never fetched.
 
     Attributes:

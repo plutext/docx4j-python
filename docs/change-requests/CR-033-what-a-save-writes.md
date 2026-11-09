@@ -6,8 +6,8 @@ core-ts and the portfolio ("regarding 'Which repair value lets a save go ahead w
 engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 0.103 and for those three views.
 **Phase 0 done 2026-11-09** (the user: "do CR-033 phase 0"): the `unmeasured-repeats` round ran, 34 jobs silent, and
 this package now reads its children as Word does (CR-039 section 9.13). **Phase A done 2026-11-09** (the user: "do
-CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). Phases C to F not
-built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
+2026-11-09** (the user: "do phase C"; section 12). Phases D to F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -590,4 +590,38 @@ The user: "do phase B". Built as sections 4.3 and 4.4 have it, in `openpackaging
   `test/check76/` (committed there at `30e84d8`, each matching its manifest's sha1) into `tests/fixtures/check76/`.
   core-ts keeps no sources for them, so the tests build each from its `build.mjs` definition.
 - **Tests:** `tests/openpackaging/test_save_gate.py`, 47.
+
+## 12. Phase C: implementation notes (2026-11-09)
+
+The user: "do phase C". Built as sections 4.4 and 4.5 have it, with these points.
+
+- **`duplicate_entries` left the load, not `TextOptions`.** Q13 said both, 28 option names. But REQ-1001 says an
+  implementation MUST accept every name and value in the WD's section 10 table, and that table still lists
+  `duplicate_entries` (`refuse`, `first`), though REQ-206 says only that an implementation MAY offer it. So
+  `LoadOptions` has no such field, and `follows_word_repairs` is `repair != "refuse"`. `TextOptions` keeps the name,
+  documented as `repair: word` to whoever loads, so there are still 29 names. The conformance adapter loads a
+  scenario's `duplicate_entries: first` as `repair="word"`. If the WD drops the row, as core-ts's CR-031 D1 does for
+  core-ts, the name goes here too. No caller in the MCP server used the option.
+- **The reading.** `RelationshipsPart.local_names`, a new slot, is set by the load from `follows_word_repairs`, for
+  `_rels/.rels` and every part's `.rels`, before the part is read. Where it is set, `_read_root` parses the bytes. A
+  root whose local name is `Relationships`, in any namespace or none, has every child whose local name is
+  `Relationship` rebuilt in the relationships namespace, its attributes as they were. Anything else is left out, as
+  docx4j leaves it, and a `RelationshipsNamespace(part_name, count)` is the root's warning. The parse then reads the
+  rebuilt bytes, so the part's tree and its save are in the right namespace. A part already right is returned as it
+  was, at no cost but the parse. Bytes not well formed go to the parse unchanged, which refuses them, naming the part,
+  as CR-031 D5 has it. A root of another local name is refused at every value: the WD calls it unmeasured.
+- **The record.** `RelationshipsNamespace` lives in `relationships_part.py`, exported from `docx4j_py.openpackaging`;
+  `load.py` can't hold it, since it imports the part. The load adds each to `package._load_warnings`, so that
+  `package.warnings` lists it once, beside `DuplicateEntry` and `MultipleMainParts`. The part's parse logs it once,
+  as every part warning is logged. The text model raises `package.relationships_namespace` once a part, its selector
+  the part, `detail` the count, and `repaired: word`.
+- **The refusal at `refuse`** is CR-031 section 13's, its message now ending 'LoadOptions(repair="word") reads its
+  relationships by local name, as Word's repair does'.
+- **The oracle.** The portfolio's `rels-namespace` round, copied unedited from the share's `-a` runs into
+  `tests/fixtures/rels-namespace/`: `rn-00` to `rn-09`, inputs, Word's saves and text saves. Word repaired `rn-02` to
+  `rn-09` (one prompt, "Word found unreadable content") and read each wrong one as its control. Under `word` this
+  package reads all seven as their controls, and its saves reload with nothing said. `rn-08`, a document with no
+  `document.xml.rels`, is the orphan rule, as CR-031 section 13 says, and isn't this phase's.
+- **Tests:** `tests/openpackaging/test_relationships_namespace.py`, 41. The tests of CR-032's option moved to
+  `repair="word"`: `test_duplicate_entries.py`, `test_multiple_main_parts.py` and `test_duplicate_entry_warnings.py`.
 

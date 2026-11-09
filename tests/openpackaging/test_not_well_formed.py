@@ -673,7 +673,9 @@ def test_the_sniffs_read_the_same_without_recovery_over_the_corpus():
                 continue
             parts += 1
             assert _root_ns_map(data) == _recovering_ns_map(data), f"{path.name}:{name}"
-        for part in load(path).parts.parts():
+        # the rels-namespace round's files refuse a default load; Word's repair reads them (CR-033 Phase C)
+        options = LoadOptions(repair="word") if path.parent.name == "rels-namespace" else None
+        for part in load(path, options=options).parts.parts():
             if isinstance(part, CustomXmlDataStoragePropertiesPart):
                 props += 1
                 recovered = None

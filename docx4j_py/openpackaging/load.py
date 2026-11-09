@@ -28,16 +28,18 @@ would drop them.
 **Two entries of one name are refused** (CR-032, WD REQ-206): before
 ``[Content_Types].xml`` is read, the store is asked for its duplicates, and a
 package holding any is refused, :class:`DuplicateEntryException` naming each.
-``LoadOptions(duplicate_entries="first")`` reads the first entry of each name
-instead, which is Word's reading after its repair, and records a
-:class:`DuplicateEntry` per name on ``package.warnings``. A store that does not
-answer ``duplicates()`` (one written elsewhere) is not checked.
+``LoadOptions(repair="word")`` reads the first entry of each name instead,
+which is Word's reading after its repair, and records a :class:`DuplicateEntry`
+per name on ``package.warnings``. A store that does not answer ``duplicates()``
+(one written elsewhere) is not checked.
 
 **``LoadOptions(repair=...)``** (WD REQ-207, 0.102) says how a load treats a package Word reads only through a
-repair, or won't open: ``"refuse"`` (the default), ``"word"`` (Word's repair where the WD states one, implying
-``duplicate_entries="first"``), ``"all"`` (``"word"``, and this package's own repairs: so far one, an ``External``
-``officeDocument`` relationship beside an internal one, which Word refuses, read as the internal target and dropped,
-:class:`ExternalMainPart`). Nothing here fetches a URL.
+repair, or won't open: ``"refuse"`` (the default), ``"word"`` (Word's repair where the WD states one: the first of
+two entries of one name, the last of two ``officeDocument`` relationships, and a relationships part in a wrong
+namespace read by local name, :class:`~docx4j_py.openpackaging.parts.relationships_part.RelationshipsNamespace`),
+``"all"`` (``"word"``, and this package's own repairs: so far one, an ``External`` ``officeDocument`` relationship
+beside an internal one, which Word refuses, read as the internal target and dropped, :class:`ExternalMainPart`).
+Nothing here fetches a URL. Since CR-033 Phase C there is no ``duplicate_entries`` option: ``repair="word"`` is it.
 """
 
 from __future__ import annotations
@@ -68,6 +70,7 @@ from docx4j_py.openpackaging.parts.namespaces import (
 from docx4j_py.openpackaging.parts.part import Part
 from docx4j_py.openpackaging.parts.registry import PartRegistry, default_part_registry
 from docx4j_py.openpackaging.parts.relationships_part import (
+    RelationshipsNamespace,
     RelationshipsPart,
     is_external,
 )
@@ -77,7 +80,6 @@ if TYPE_CHECKING:  # pragma: no cover
     from docx4j_py.openpackaging.packages.opc_package import OpcPackage
 
 __all__ = [
-    "DUPLICATE_ENTRIES",
     "REPAIR",
     "DuplicateEntry",
     "ExternalMainPart",
@@ -96,9 +98,6 @@ def _looks_absolute(target: str | None) -> bool:
     return bool(target) and _SCHEME.match(target) is not None
 
 
-#: ``LoadOptions.duplicate_entries``' values, the WD's (section 10's row, REQ-206).
-DUPLICATE_ENTRIES = ("refuse", "first")
-
 #: ``LoadOptions.repair``'s values, the WD's (section 10's row, REQ-207).
 REPAIR = ("refuse", "word", "all")
 
@@ -107,8 +106,8 @@ REPAIR = ("refuse", "word", "all")
 class DuplicateEntry:
     """A name the container holds more than one entry of, the first read: ``package.duplicate_entry``, one per name.
 
-    CR-032 D6, WD REQ-206. Recorded under ``LoadOptions(duplicate_entries=
-    "first")`` only, since the default refuses the package. The code and the
+    CR-032 D6, WD REQ-206. Recorded under ``LoadOptions(repair="word")`` (or
+    ``"all"``) only, since the default refuses the package. The code and the
     fields are docx4j-core-ts's (its CR-024's ``DuplicateEntryWarning``:
     ``entry``, ``count``). Not skipped content: the first entry is read, the
     rest are not, and a save writes only the one read.
@@ -143,7 +142,7 @@ class DuplicateEntry:
 class MultipleMainParts:
     """A package with more than one ``officeDocument`` relationship, the last's target read: ``package.multiple_main_parts``.
 
-    WD REQ-206. Recorded under ``LoadOptions(duplicate_entries="first")`` only, since the default refuses the package.
+    WD REQ-206. Recorded under ``LoadOptions(repair="word")`` (or ``"all"``) only, since the default refuses the package.
     Once a package. Not skipped content: a save writes the one main part read, as Word's repaired save does.
 
     Attributes:
@@ -244,38 +243,34 @@ class LoadOptions:
             exactly as it read the source (section 4.7,
             :mod:`docx4j_py.openpackaging.normalise`); False keeps the source's
             spelling, for a tool that must change nothing it was not asked to.
-        duplicate_entries: what a load does with a container holding two
-            entries of one name, compared without case (CR-032, WD REQ-206):
-            ``"refuse"`` (the default) raises
-            :class:`~docx4j_py.openpackaging.exceptions.DuplicateEntryException`
-            naming each, before anything is read; ``"first"`` reads the first
-            entry of each in the container's order (the zip's central
-            directory), as Word reads it after its repair, records a
-            :class:`DuplicateEntry` per name on ``package.warnings``, and a save
-            writes only the copy read. ``strict`` does not refuse under
-            ``"first"``: the option is the caller's choice (CR-032 Q4). The same
-            switch decides a package with more than one ``officeDocument``
-            relationship: ``"refuse"`` raises
-            :class:`~docx4j_py.openpackaging.exceptions.MultipleMainPartsException`
-            naming the targets, and ``"first"`` reads the **last** relationship's
-            target, as a fresh Word does, records one :class:`MultipleMainParts`
-            and drops the other relationships, so a save holds one main part.
         repair: how the load treats a package Word reads only through a
             repair, or won't open (WD REQ-207, 0.102). It acts at the load, for
-            every operation on the package. ``"refuse"`` (the default): every
-            refusal stands. ``"word"``: Word's repair where the WD states one,
-            which here means ``duplicate_entries="first"``'s two readings
-            (``"word"`` implies it). ``"all"``: as ``"word"``, and this
+            every operation on the package, and never at a save (CR-033 Q10).
+            ``"refuse"`` (the default): every refusal stands. ``"word"``: Word's
+            repair where the WD states one. A container holding two entries of
+            one name, compared without case, reads the first of each in the
+            container's order (the zip's central directory), records a
+            :class:`DuplicateEntry` per name and saves only the copy read
+            (REQ-206; under ``"refuse"``,
+            :class:`~docx4j_py.openpackaging.exceptions.DuplicateEntryException`).
+            More than one ``officeDocument`` relationship reads the **last**
+            relationship's target, as a fresh Word does, records one
+            :class:`MultipleMainParts` and drops the others, so a save holds one
+            main part (under ``"refuse"``,
+            :class:`~docx4j_py.openpackaging.exceptions.MultipleMainPartsException`).
+            A relationships part in a wrong namespace, its root's or a
+            ``Relationship``'s, reads every ``Relationship`` by its local name,
+            records a ``RelationshipsNamespace`` and saves them in the
+            relationships namespace (under ``"refuse"``, refused as CR-031
+            section 13 has it). ``strict`` refuses none of these: the option is
+            the caller's choice (CR-032 Q4). ``"all"``: as ``"word"``, and this
             package's own repairs of a shape Word won't open, each recorded on
             ``package.warnings`` and read by the text model as ``repaired:
             own``. There is one so far: an ``External`` ``officeDocument``
             relationship beside an internal one, which every other setting
             refuses (:class:`~docx4j_py.openpackaging.exceptions.ExternalMainPartException`),
             read as the internal target with the ``External`` relationship
-            dropped (:class:`ExternalMainPart`); the URL is never fetched. Not
-            yet here: the WD's third Word repair, a relationships part in a
-            wrong namespace read by local name, which is refused at every
-            setting (CR-033). Nothing a save writes depends on it yet.
+            dropped (:class:`ExternalMainPart`); the URL is never fetched.
     """
 
     strict: bool = False
@@ -283,28 +278,20 @@ class LoadOptions:
     registry: PartRegistry | None = field(default=None)
     mc_load_mode: str = "preserve"
     normalise_on_save: bool = True
-    duplicate_entries: str = "refuse"
     repair: str = "refuse"
 
     def __post_init__(self) -> None:
-        """Refuse a mode that is neither ``"preserve"`` nor ``"word"``, and a ``duplicate_entries`` or ``repair`` the WD lacks."""
+        """Refuse a mode that is neither ``"preserve"`` nor ``"word"``, and a ``repair`` the WD lacks."""
         from docx4j_py.openpackaging.mc_load_mode import check_mode
 
         check_mode(self.mc_load_mode)
-        if self.duplicate_entries not in DUPLICATE_ENTRIES:
-            raise ValueError(
-                f"duplicate_entries must be one of {DUPLICATE_ENTRIES!r}, not {self.duplicate_entries!r} (WD REQ-206)"
-            )
         if self.repair not in REPAIR:
             raise ValueError(f"repair must be one of {REPAIR!r}, not {self.repair!r} (WD REQ-207)")
 
     @property
     def follows_word_repairs(self) -> bool:
-        """Whether a duplicated entry and more than one main part are read as Word's repair reads them.
-
-        ``duplicate_entries="first"``, or ``repair`` ``"word"`` or ``"all"``, which imply it (WD REQ-207).
-        """
-        return self.duplicate_entries == "first" or self.repair != "refuse"
+        """Whether Word's repairs the WD states are followed: ``repair`` ``"word"`` or ``"all"`` (WD REQ-207)."""
+        return self.repair != "refuse"
 
     @property
     def part_registry(self) -> PartRegistry:
@@ -331,10 +318,10 @@ def load_package(
 
     Raises:
         DuplicateEntryException: the container holds two entries of one name,
-            under ``duplicate_entries="refuse"``, the default (CR-032 D4); an
+            under ``repair="refuse"``, the default (CR-032 D4); an
             :class:`InvalidFormatException`.
         MultipleMainPartsException: the package relationships hold more than one
-            ``officeDocument`` relationship, under ``duplicate_entries="refuse"``,
+            ``officeDocument`` relationship, under ``repair="refuse"``,
             the default (WD REQ-206); an :class:`InvalidFormatException`.
         ExternalMainPartException: they hold an ``External`` one beside an
             internal one, under every ``repair`` but ``"all"`` (WD REQ-206's
@@ -366,6 +353,8 @@ def load_package(
     if not store.has("_rels/.rels"):
         raise InvalidFormatException("_rels/.rels appears to be missing from this package")
     package_rels.set_bytes(store.load("_rels/.rels"))
+    package_rels.local_names = options.follows_word_repairs
+    _note_namespace(package_rels, records)
 
     # an external target is no part, so it's no main part; beside an internal one Word refuses the package (x-ext-*)
     main_rels = [r for r in package_rels.list if r.type_value in MAIN_PART_RELATIONSHIP_TYPES and not is_external(r)]
@@ -411,6 +400,12 @@ def load_package(
     loader.add_parts_from_relationships(package, package_rels)
     loader.register_custom_xml_data_storage_parts()
     return package
+
+
+def _note_namespace(rels: RelationshipsPart, records: list[Any]) -> None:
+    """`rels` read, and its :class:`RelationshipsNamespace` recorded where it was read by local name; the part's parse logs it."""
+    rels.list  # noqa: B018 - read now, so that a refusal names it before anything it names is loaded
+    records.extend(warning for warning in rels.warnings if isinstance(warning, RelationshipsNamespace))
 
 
 class _Loader:
@@ -472,7 +467,9 @@ class _Loader:
         if self.store.has(rels_name):
             own = RelationshipsPart(part)
             own.set_bytes(self.store.load(rels_name))
+            own.local_names = self.options.follows_word_repairs
             own.package = self.package
+            _note_namespace(own, self.package._load_warnings)
             part.relationships_part = own
             if self.package.was_strict:
                 own.import_strict()

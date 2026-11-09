@@ -106,6 +106,7 @@ from docx4j_py.openpackaging.parts.parts_map import Parts
 from docx4j_py.openpackaging.parts.registry import PartRegistry, default_part_registry
 from docx4j_py.openpackaging.parts.relationships_part import (
     AddPartBehaviour,
+    RelationshipsNamespace,
     RelationshipsPart,
     is_external,
 )
@@ -213,6 +214,7 @@ __all__ = [
     "PartUnrecognisedException",
     "Parts",
     "PeoplePart",
+    "RelationshipsNamespace",
     "RelationshipsPart",
     "StyleDefinitionsPart",
     "ThemeOverridePart",

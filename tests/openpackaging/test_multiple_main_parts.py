@@ -4,7 +4,7 @@ And an ``External`` one beside an internal one (REQ-206's NOTE, WD 0.102; CR-032
 ``repair`` but ``all``, which reads the internal target and drops the ``External`` one; with ``LoadOptions(repair=)``.
 
 Refused by default, naming the targets, as a duplicated entry is and for the same reason: Word reads such a package only
-through a repair. Under the same switch, ``LoadOptions(duplicate_entries="first")``, the **last** relationship's target is
+through a repair. Under the same switch, ``LoadOptions(repair="word")``, the **last** relationship's target is
 read, as a fresh Word reads it, and ``package.multiple_main_parts`` raised once.
 
 Word's own saves aren't the oracle: its choice alternates with each repaired open in one session (the WD's ``open-order``
@@ -34,7 +34,7 @@ from docx4j_py.openpackaging.exceptions import InvalidFormatException
 MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
 RELATIONSHIP = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"
 STRICT = "http://purl.oclc.org/ooxml/officeDocument/relationships/officeDocument"
-FIRST = LoadOptions(duplicate_entries="first")
+FIRST = LoadOptions(repair="word")
 
 
 def _package(*targets: str, types: tuple[str, ...] = (), orphan: str | None = None) -> bytes:
@@ -141,7 +141,7 @@ def test_the_text_model_raises_it_once_with_the_part_and_the_count() -> None:
 
 
 def test_strict_doesn_t_refuse_under_the_switch() -> None:
-    assert load(_package(*TWO), options=LoadOptions(strict=True, duplicate_entries="first")).warnings
+    assert load(_package(*TWO), options=LoadOptions(strict=True, repair="word")).warnings
 
 
 def test_a_save_holds_one_main_part_and_loads_with_nothing_said() -> None:
@@ -201,8 +201,8 @@ ALL = LoadOptions(repair="all")
 @pytest.mark.parametrize("first", [True, False], ids=["first", "last"])
 @pytest.mark.parametrize(
     "options",
-    [None, FIRST, LoadOptions(repair="word"), LoadOptions(strict=True)],
-    ids=["default", "duplicate_entries=first", "repair=word", "strict"],
+    [None, FIRST, LoadOptions(strict=True)],
+    ids=["default", "repair=word", "strict"],
 )
 def test_an_external_relationship_beside_an_internal_one_is_refused_naming_the_url(first: bool, options: Any) -> None:
     """Word refuses it, offering a repair and then failing (x-ext-*, 8 of 8): REQ-206's NOTE, WD 0.102."""
@@ -224,7 +224,7 @@ def test_under_repair_all_the_internal_target_is_read_and_the_external_one_dropp
 
 
 def test_strict_doesn_t_refuse_under_repair_all() -> None:
-    """The option is the caller's choice, as for ``duplicate_entries="first"`` (CR-032 Q4)."""
+    """The option is the caller's choice, as for ``repair="word"`` (CR-032 Q4)."""
     assert load(_with_external(first=True), options=LoadOptions(strict=True, repair="all")).warnings
 
 
@@ -325,7 +325,7 @@ def test_only_an_external_relationship_is_no_main_part_at_all(options: Any) -> N
 
 
 @pytest.mark.parametrize("repair", ["word", "all"])
-def test_repair_word_and_all_imply_duplicate_entries_first(repair: str) -> None:
+def test_repair_word_and_all_read_the_last_main_part(repair: str) -> None:
     pkg = load(_package(*TWO), options=LoadOptions(repair=repair))
     assert pkg.warnings == [MultipleMainParts("/word/other.xml", 2)]
     result = extract(pkg)

@@ -597,13 +597,17 @@ class TextWarning:
     #: An image the describer failed to describe: it has no description (REQ-514, REQ-801).
     IMAGE_NOT_DESCRIBED = "image.not_described"
     #: A name the package's container holds more than one entry of, the first read, as the load's
-    #: ``duplicate_entries: first`` reads it (REQ-206; CR-032 D8). Once a name, with no address; its selector is the
+    #: ``repair: word`` reads it (REQ-206; CR-032 D8). Once a name, with no address; its selector is the
     #: entry's name as the first entry spells it, its :attr:`detail` the number of entries.
     PACKAGE_DUPLICATE_ENTRY = "package.duplicate_entry"
     #: A package with more than one ``officeDocument`` relationship, the last's target read, as the load's
-    #: ``duplicate_entries: first`` reads it (REQ-206). Once a package, with no address; its selector is that part's
+    #: ``repair: word`` reads it (REQ-206). Once a package, with no address; its selector is that part's
     #: name, its :attr:`detail` the number of relationships.
     PACKAGE_MULTIPLE_MAIN_PARTS = "package.multiple_main_parts"
+    #: A relationships part in a wrong namespace, its relationships read by local name, as the load's ``repair: word``
+    #: reads it (REQ-207, the WD's section 8 NOTE; CR-033 Phase C). Once a part, with no address; its selector is the
+    #: relationships part's name, its :attr:`detail` the number of relationships read.
+    PACKAGE_RELATIONSHIPS_NAMESPACE = "package.relationships_namespace"
     #: An ``External`` ``officeDocument`` relationship beside an internal one, dropped and the internal target read, as
     #: the load's ``repair: all`` reads it, a repair of this package's own (REQ-206's NOTE, REQ-207). Once a package,
     #: with no address; its selector is the part read, its :attr:`detail` the URL as written.

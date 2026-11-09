@@ -119,8 +119,8 @@ class OpcPackage:
         self.source_part_store: PartStore | None = None
         self.load_options = LoadOptions()
         # CR-032 D6: a DuplicateEntry per name the container held more than one
-        # entry of, and a MultipleMainParts, under LoadOptions(duplicate_entries=
-        # "first"); the load puts them here, and ``warnings`` lists them first.
+        # entry of, a MultipleMainParts and a RelationshipsNamespace per part, under LoadOptions(repair="word"), and an
+        # ExternalMainPart under "all"; the load puts them here, and ``warnings`` lists them first.
         self._load_warnings: list[Any] = []
         #: What the last save did beyond writing the tree (CR-018 section 4.7): a
         #: :class:`~docx4j_py.openpackaging.normalise.SaveReport`, each value it
@@ -441,9 +441,11 @@ class OpcPackage:
         First the load's: a
         :class:`~docx4j_py.openpackaging.load.DuplicateEntry` per name the
         container held more than one entry of, in the container's order, the
-        first read (``LoadOptions(duplicate_entries="first")``, CR-032 D6), and a
+        first read (``LoadOptions(repair="word")``, CR-032 D6), a
         :class:`~docx4j_py.openpackaging.load.MultipleMainParts` where the package
-        relationships named more than one main part.
+        relationships named more than one main part, and a
+        :class:`~docx4j_py.openpackaging.parts.relationships_part.RelationshipsNamespace`
+        per relationships part read by local name (CR-033 Phase C).
         Then the parts', each naming its part: a
         :class:`~docx4j_py.openpackaging.breaks.BrOutsideRun` where a part held
         a ``w:br`` outside a ``w:r``, or a text element holding elements, and

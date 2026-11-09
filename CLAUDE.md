@@ -378,7 +378,7 @@ only where the fork's skipped report names one, so a clean part pays the test of
 record is `BrOutsideRun`, `br.outside_run`, on `part.warnings` and `package.warnings`); `api.py`,
 `load()` and `create_package()`. Every store keeps the first entry of a name, compared without case
 as its lookup is, and counts the rest (`duplicates()`), which `load_package` refuses before reading
-anything (CR-032), as it refuses more than one `officeDocument` relationship, the same switch reading the last (WD REQ-206), and an `External` one beside an internal one, which Word refuses: `LoadOptions(repair="all")` reads the internal target and drops it, never fetching the URL (`package.external_main_part`). `repair` (`refuse`, `word`, `all`, WD REQ-207) acts at the load, `word` implying `duplicate_entries="first"` and `all` adding this package's own repairs; the text model's `repaired` says which was followed (CR-032 section 11.5). Everything is synchronous. Departures from docx4j are listed in
+anything (CR-032), as it refuses more than one `officeDocument` relationship, `repair="word"` reading the last (WD REQ-206), and an `External` one beside an internal one, which Word refuses: `LoadOptions(repair="all")` reads the internal target and drops it, never fetching the URL (`package.external_main_part`). `repair` (`refuse`, `word`, `all`, WD REQ-207) acts at the load, `word` following Word's repairs (the first of two entries, the last of two main parts, a relationships part in a wrong namespace read by local name) and `all` adding this package's own repairs, and never opening the save's gate; the text model's `repaired` says which was followed (CR-032 section 11.5). Everything is synchronous. Departures from docx4j are listed in
 CR-002 section 12.3.
 
 ## Round-trip and fidelity rules
@@ -443,8 +443,11 @@ CR-002 section 12.3.
   the load. The text model reads around such a styles, numbering or settings part with `part.not_read`;
   the content API's resolver and list readers raise; `misplaced()` reports it as `part.not_well_formed`. A
   container holding two entries of one name is refused (`DuplicateEntryException`, WD REQ-206), unless
-  `LoadOptions(duplicate_entries="first")`, which reads the first of each, records a `DuplicateEntry` per name
-  first on `package.warnings` and saves only the copy read. Empty is
+  `LoadOptions(repair="word")`, which reads the first of each, records a `DuplicateEntry` per name
+  first on `package.warnings` and saves only the copy read (CR-033 Phase C folded the old `duplicate_entries` into
+  it; `TextOptions` still accepts that name, as REQ-1001 requires). A relationships part in a wrong namespace
+  refuses the load too, unless `repair="word"`, which reads every `Relationship` by local name, as Word's repair
+  does (`RelationshipsNamespace`, `package.relationships_namespace`), and saves it in the right namespace. Empty is
   the norm for WordprocessingML over `samples/`. A non-empty report is a fidelity bug, usually
   fixed by a marked schema patch rather than by loosening the check.
 - Booleans serialise numeric (`1`/`0`), as Word writes them; the docProps parts use

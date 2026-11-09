@@ -1,4 +1,6 @@
-"""A package holding two entries of one name is refused; ``duplicate_entries="first"`` reads the first. CR-032 §5.
+"""A package holding two entries of one name is refused; ``repair="word"`` reads the first. CR-032 §5.
+
+Since CR-033 Phase C there is no ``duplicate_entries`` load option: ``repair="word"`` was its one meaning.
 
 WD REQ-206: two names are one where they are equivalent as OPC part names,
 compared without case, and the rule covers every entry, ``[Content_Types].xml``
@@ -12,7 +14,7 @@ header and an image), the first copy of a name holding ``FIRST`` and the second
 - the default load refuses it, :class:`DuplicateEntryException` (an
   :class:`InvalidFormatException`) naming every duplicated name in listing
   order with its count, before anything is read (D4);
-- ``LoadOptions(duplicate_entries="first")`` reads the first entry of each name
+- ``LoadOptions(repair="word")`` reads the first entry of each name
   in the central directory, the relationship's spelling or not (Word's check
   75a), records one :class:`DuplicateEntry` per name, first on
   ``package.warnings``, and logs it (D6); ``strict=True`` does not refuse it;
@@ -68,7 +70,7 @@ PACKAGE_RELS = "_rels/.rels"
 DOCUMENT_RELS = "word/_rels/document.xml.rels"
 MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
 TEMPLATE = "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml"
-FIRST = LoadOptions(duplicate_entries="first")
+FIRST = LoadOptions(repair="word")
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +185,7 @@ def test_the_main_part_twice_is_refused_naming_it(spellings, named, count):
     assert error.entries == {named: count}
     assert str(error) == (
         f"Duplicate entry {named} in this package: {count} entries (REQ-206). "
-        'LoadOptions(duplicate_entries="first") reads the first'
+        'LoadOptions(repair="word") reads the first'
     )
 
 
@@ -204,7 +206,7 @@ def test_under_first_the_main_parts_first_copy_is_read_and_saved(spellings, coun
 
 @pytest.mark.parametrize("repair", ["word", "all"])
 def test_repair_word_and_all_read_the_first_copy_as_first_does(repair):
-    """WD REQ-207: ``repair: word`` implies ``duplicate_entries: first``, and ``all`` is ``word`` and more."""
+    """WD REQ-207: ``repair: word`` reads the first copy, and ``all`` is ``word`` and more."""
     pkg = load(_doubled(DOC), options=LoadOptions(repair=repair))
     assert _text(pkg) == "FIRST"
     assert pkg.warnings == [DuplicateEntry(DOC, 2)]
@@ -354,7 +356,7 @@ def test_several_names_are_listed_in_one_refusal_in_listing_order():
     assert raised.value.entries == {PACKAGE_RELS: 3, DOC: 2}  # _rels/.rels is listed first
     assert str(raised.value) == (
         f"Duplicate entries in this package: {PACKAGE_RELS}, 3 entries; {DOC}, 2 entries (REQ-206). "
-        'LoadOptions(duplicate_entries="first") reads the first of each'
+        'LoadOptions(repair="word") reads the first of each'
     )
     pkg = load(data, options=FIRST)
     assert pkg.warnings == [DuplicateEntry(PACKAGE_RELS, 3), DuplicateEntry(DOC, 2)]
@@ -407,7 +409,7 @@ def test_the_warning_is_first_on_package_warnings_and_logged(caplog):
 
 
 def test_strict_does_not_refuse_under_first():
-    pkg = load(_doubled(DOC), options=LoadOptions(strict=True, duplicate_entries="first"))
+    pkg = load(_doubled(DOC), options=LoadOptions(strict=True, repair="word"))
     assert _text(pkg) == "FIRST"
     assert pkg.warnings == [DuplicateEntry(DOC, 2)]
 
@@ -417,14 +419,14 @@ def test_strict_refuses_by_default():
         load(_doubled(DOC), options=LoadOptions(strict=True))
 
 
-@pytest.mark.parametrize("value", ["last", "FIRST", "", None])
-def test_another_value_is_refused_naming_req_206(value):
-    with pytest.raises(ValueError, match=r"duplicate_entries must be one of \('refuse', 'first'\).*REQ-206"):
-        LoadOptions(duplicate_entries=value)
+def test_the_load_has_no_duplicate_entries_option_since_cr_033():
+    """CR-033 Q13: ``repair="word"`` reads the first copy; the old option is no keyword at all."""
+    with pytest.raises(TypeError, match="duplicate_entries"):
+        LoadOptions(duplicate_entries="first")  # type: ignore[call-arg]
 
 
 def test_the_default_is_refuse():
-    assert LoadOptions().duplicate_entries == "refuse"
+    assert LoadOptions().repair == "refuse"
     assert create_package().warnings == []
 
 

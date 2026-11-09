@@ -713,10 +713,10 @@ class Extractor:
         return TextResult(out, comments, self.warnings, metadata, self.options)
 
     def _load_warnings(self) -> str:
-        """``package.duplicate_entry``, once a name, ``package.external_main_part`` and ``package.multiple_main_parts``, once.
+        """``package.duplicate_entry`` and ``package.relationships_namespace``, once each, ``package.external_main_part`` and
+        ``package.multiple_main_parts``, once.
 
-        CR-032 D8 (REQ-206): the load's ``duplicate_entries: first`` or
-        ``repair`` decided what was read, and its records (``package.warnings``)
+        CR-032 D8 (REQ-206): the load's ``repair`` decided what was read, and its records (``package.warnings``)
         are carried here, first, the selector the entry's or the part's name and
         ``detail`` the number of entries or relationships, or the URL. A package
         loaded under the default holding any was refused, so a reading never
@@ -729,6 +729,7 @@ class Extractor:
             else ``"none"``.
         """
         from docx4j_py.openpackaging.load import DuplicateEntry, ExternalMainPart, MultipleMainParts
+        from docx4j_py.openpackaging.parts.relationships_part import RelationshipsNamespace
 
         repaired = "none"
         for record in getattr(self.trees.package, "warnings", None) or ():
@@ -742,6 +743,9 @@ class Extractor:
                 continue
             elif isinstance(record, MultipleMainParts):
                 kind = TextWarning.PACKAGE_MULTIPLE_MAIN_PARTS
+                self.warn(TextWarning(kind, None, part_name=record.part_name, detail=record.count))
+            elif isinstance(record, RelationshipsNamespace):
+                kind = TextWarning.PACKAGE_RELATIONSHIPS_NAMESPACE
                 self.warn(TextWarning(kind, None, part_name=record.part_name, detail=record.count))
             else:
                 continue

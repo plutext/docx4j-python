@@ -65,19 +65,25 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `scripts/generate_date_names.py`, which writes `resources/date-names.json` from CLDR through Babel, a tool of the
   checkout's and no dependency of the package.
 
-- **`LoadOptions(duplicate_entries="first")`** ([CR-032](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md), section
+- **Two entries of one name read as Word reads them, under `LoadOptions(repair="word")`** ([CR-032](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md), section
   [10](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md#10-phase-a-implementation-notes-2026-11-04); WD REQ-206): a container holding two entries of one name is
   read, the first entry of each name in the zip's central directory (Word's reading after its repair), and a save
   writes only the copy read. Each name is recorded once as a **`DuplicateEntry`** (`package.duplicate_entry`:
   `entry`, the first copy's spelling, `count`, `message`, `to_dict()`), first on `package.warnings`, logged at
   `WARNING`, and carried by the text model into `TextResult.warnings`, its selector the entry and its count in the
-  new **`TextWarning.detail`** (in `to_dict()` only where set). `strict=True` does not refuse it. `TextOptions`
-  accepts `duplicate_entries` (`refuse`, `first`) by name, as REQ-1001 requires: it is the load's option, which a
-  reading does not decide again. Every store answers `duplicates()`.
+  new **`TextWarning.detail`** (in `to_dict()` only where set). `strict=True` does not refuse it. Built first as its
+  own option, `duplicate_entries="first"`, which [CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phase C
+  folded into `repair="word"` before any release. `TextOptions` still accepts `duplicate_entries` (`refuse`, `first`)
+  by name, as REQ-1001 requires while the WD's table lists it, `first` meaning `repair: word` to whoever loads.
+  Every store answers `duplicates()`.
 
 - **`LoadOptions(repair="refuse" | "word" | "all")`** ([CR-032](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md) section 11.5; WD REQ-207): how a load
   treats a package Word reads only through a repair, or won't open. `"refuse"`, the default, keeps every refusal;
-  `"word"` follows Word's repair and implies `duplicate_entries="first"`; `"all"` adds this package's own repairs, one
+  `"word"` follows Word's repair: the first of two entries of one name, the last of two `officeDocument` relationships,
+  and (CR-033 Phase C) a relationships part in a wrong namespace, its root or any `Relationship`, read by local name as
+  Word's repair reads it (`rels-namespace`, `rn-*`), recorded as **`RelationshipsNamespace`**
+  (`package.relationships_namespace`: `part_name`, `count`) and saved in the relationships namespace, where the load
+  was refused; `"all"` adds this package's own repairs, one
   so far: an `External` `officeDocument` relationship beside an internal one, which Word refuses, read as the internal
   target with the `External` relationship dropped and the URL never fetched, recorded as **`ExternalMainPart`**
   (`package.external_main_part`: `part_name`, `urls`, `message`, `to_dict()`) and carried by the text model as
@@ -354,7 +360,7 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 - **A package with more than one `officeDocument` relationship is refused** ([CR-032](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md), section
   [11](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md#11-two-main-parts-wd-0100s-amendment-implementation-notes-2026-11-07); WD REQ-206): the load took the first and said nothing, a different part from a fresh Word's.
-  `MultipleMainPartsException` (`package.multiple_main_parts`) names the targets. Under `LoadOptions(duplicate_entries="first")` the **last** relationship's target is read, as a fresh Word reads it, a
+  `MultipleMainPartsException` (`package.multiple_main_parts`) names the targets. Under `LoadOptions(repair="word")` the **last** relationship's target is read, as a fresh Word reads it, a
   `MultipleMainParts` is recorded and the text model raises the warning once, and a save holds one main part. An `External` relationship isn't counted as one,
   and beside an internal one it refuses the package, `ExternalMainPartException` naming the URL, as Word refuses it, unless `LoadOptions(repair="all")` (above).
 - **A relationships part in a wrong namespace is refused** ([CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md) section 13): a part's `.rels` read as no relationships with nothing said, and a save lost every part it named.

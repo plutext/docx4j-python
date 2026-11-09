@@ -280,15 +280,16 @@ class TextOptions:
     number. The WD's ``drop_caps: asis`` and ``small_caps: upper`` come with their
     options (CR-029): until then ``w:smallCaps`` text is as stored.
 
-    ``duplicate_entries`` (``refuse``, ``first``; REQ-206) is the **load's**
+    ``repair`` (``refuse``, ``word``, ``all``; REQ-207) is the **load's**
     option, accepted here as REQ-1001 requires (CR-032 Q5): a reading is of a
     package already loaded, so it does not decide again. Pass it to the load,
-    ``LoadOptions(duplicate_entries=...)``; the load's setting holds, and
-    under ``first`` the result's ``package.duplicate_entry`` and
-    ``package.multiple_main_parts`` warnings say what was read. ``repair``
-    (``refuse``, ``word``, ``all``; REQ-207) is the load's too, accepted here
-    the same way: ``LoadOptions(repair=...)`` decides, and the result's
+    ``LoadOptions(repair=...)``; the load's setting holds, and the result's
     ``repaired`` metadata and its ``package.*`` warnings say what was read.
+    ``duplicate_entries`` (``refuse``, ``first``; REQ-206) is accepted by name
+    too, as REQ-1001 requires while the WD's table lists it, but the load has
+    no such option since CR-033 Phase C: ``first`` is ``repair: word``, which
+    reads the first of two entries (REQ-207), and a host that loads for a
+    reading passes it so.
 
     Beyond section 10, ``image_describer`` (REQ-514): what gives an image its
     description, the author's alt text by default; and ``field_user``
@@ -381,9 +382,9 @@ class TextOptions:
         self.page_markers = False
         self.layout = "none"
         self.warnings = True
-        #: The load's option (REQ-206, CR-032 Q5): accepted, and read by whoever
-        #: loads the package (``LoadOptions(duplicate_entries=...)``); a reading
-        #: of a package loaded already does not act on it.
+        #: Accepted by name (REQ-206, REQ-1001): ``first`` is the load's ``repair="word"`` (CR-033 Phase C, which
+        #: dropped ``LoadOptions(duplicate_entries=)``), for whoever loads the package; a reading of a package loaded
+        #: already does not act on it.
         self.duplicate_entries = "refuse"
         #: The load's option too (REQ-207): accepted, and read by whoever loads
         #: the package (``LoadOptions(repair=...)``).

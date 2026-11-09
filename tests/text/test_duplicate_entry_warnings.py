@@ -1,7 +1,8 @@
 """The text model and a package holding two entries of one name: ``package.duplicate_entry``. CR-032 D8 and D9.
 
-WD REQ-206 and REQ-1001. The load decides (``LoadOptions(duplicate_entries=)``),
-and a reading of the package it loaded does not decide again:
+WD REQ-206 and REQ-1001. The load decides (``LoadOptions(repair="word")``, since
+CR-033 Phase C, where ``duplicate_entries`` was the load's option), and a reading of
+the package it loaded does not decide again:
 
 - under ``first``, :func:`~docx4j_py.model.text.extract` carries each of the
   package's :class:`~docx4j_py.openpackaging.load.DuplicateEntry` records into
@@ -9,7 +10,8 @@ and a reading of the package it loaded does not decide again:
   as the first entry spells it and ``detail`` the number of entries;
   ``TextWarning.to_dict`` writes ``detail`` only where it is set (Q7);
 - ``TextOptions`` accepts ``duplicate_entries`` (``refuse``, ``first``) by name
-  (Q5), last in section 10's order, and the adapter passes it to the load;
+  (Q5), as REQ-1001 requires while the WD's table lists it, and the adapter passes
+  ``first`` to the load as ``repair="word"``;
 - an embedded document or an ``altChunk`` holding a duplicate is refused by its
   own load, under the default: ``content.not_read`` and
   ``altchunk.not_expanded`` (Q6).
@@ -45,7 +47,7 @@ DOC = "word/document.xml"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 _CT = "application/vnd.openxmlformats-officedocument.wordprocessingml"
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-FIRST = LoadOptions(duplicate_entries="first")
+FIRST = LoadOptions(repair="word")
 
 
 def _doubled(text: str = "BODY") -> bytes:
@@ -157,7 +159,7 @@ def test_repair_is_accepted_by_name_with_its_three_values(tmp_path):
     assert TextsAdapter().extract(fixture, "accepted", "repair: word", "txt").text == "BODY FIRST\n"
 
 
-def test_the_adapter_passes_the_option_to_the_load(tmp_path):
+def test_the_adapter_passes_the_option_to_the_load_as_repair_word(tmp_path):
     fixture = tmp_path / "dup.docx"
     fixture.write_bytes(_doubled())
     adapter = TextsAdapter()
