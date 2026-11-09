@@ -161,6 +161,17 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **Upgrading from 0.2.0: some files 0.2.0 loaded are now refused, each refusal naming its remedy.** 0.2.0 read
+  these silently, some as Word doesn't. Under the default `LoadOptions(repair="refuse")` (WD REQ-207, which keeps
+  `refuse` as the default for now) a load now raises for:
+  - two entries of one name, `DuplicateEntryException`;
+  - more than one `officeDocument` relationship, `MultipleMainPartsException`;
+  - a relationships part in a wrong namespace, or not well formed.
+
+  `LoadOptions(repair="word")` reads each as Word's repair does, with a warning on `package.warnings`. An `External`
+  `officeDocument` relationship beside an internal one, `ExternalMainPartException`, which Word refuses even through
+  its repair, reads only under `repair="all"`. A part whose DTD declares an entity, which Word won't open, is refused
+  when its content is read, at every value (Fixed, below).
 - **Under `LoadOptions(repair="word")`, a relationships part in a wrong namespace is read by local name
   (`package.relationships_namespace`), and one not well formed as far as its error (`part.not_read`), where the load
   was refused** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phases C and D). Each is saved as Word's
