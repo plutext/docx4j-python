@@ -293,6 +293,10 @@ docx4j's whole broken-part family, 63 files and 732 KiB:
 The whole family is copied, not the seven files this CR reads. CR-033's relationships prefix and CR-029's caps runs
 read the same family, and the copy is cheap.
 
+**Copied 2026-11-10 by CR-033 Phase D** (its section 13), as above, at `6e6483a0f`, docx4j's latest commit touching the
+folder then; `test_the_copy_is_docx4js` is in `tests/openpackaging/test_relationships_cut.py`. Phase A re-takes it by
+the same route only where docx4j has moved it since.
+
 ### 5.2 The tests (`tests/text/test_absent_or_unreadable_parts.py`, new)
 
 Each file is held to the lines of Word's `-word365-utf8.txt` save that the ruling covers. A label is compared with the

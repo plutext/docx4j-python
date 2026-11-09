@@ -7,7 +7,8 @@ engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 
 **Phase 0 done 2026-11-09** (the user: "do CR-033 phase 0"): the `unmeasured-repeats` round ran, 34 jobs silent, and
 this package now reads its children as Word does (CR-039 section 9.13). **Phase A done 2026-11-09** (the user: "do
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
-2026-11-09** (the user: "do phase C"; section 12). Phases D to F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
+section 13). Phases E and F not built. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -625,3 +626,88 @@ The user: "do phase C". Built as sections 4.4 and 4.5 have it, with these points
 - **Tests:** `tests/openpackaging/test_relationships_namespace.py`, 41. The tests of CR-032's option moved to
   `repair="word"`: `test_duplicate_entries.py`, `test_multiple_main_parts.py` and `test_duplicate_entry_warnings.py`.
 
+
+## 13. Phase D: implementation notes (2026-11-10)
+
+The user: "do CR-033 Phase D". Built as section 4.6 has it, with these points.
+
+- **The reading.** Under `local_names` (`repair="word"` or `"all"`), where `breaks.parse` meets lxml's
+  `XMLSyntaxError`, `RelationshipsPart._read_root` reads the part again with `etree.iterparse` (start and end events; no
+  entities resolved, no network, no DTD loaded, `huge_tree` as the package's own parsers have it) and keeps each child
+  of the root whose local name is `Relationship` and whose end event came before the error. Those are rebuilt in the
+  relationships namespace, as Phase C rebuilds a wrong-namespace part, and the parse reads the rebuilt bytes, so the
+  part's tree, and its save, is the prefix. `RelationshipsCut(part_name, kept, reason)`, `reason` lxml's message, is the
+  root's warning. A cut inside a `Relationship`, in its start tag or after the start tag of one with content, keeps
+  none of it; a part cut before its first whole child keeps none. The load carries on with what was kept.
+- **The record.** `RelationshipsCut` lives beside `RelationshipsNamespace` in `relationships_part.py`, exported from
+  `docx4j_py.openpackaging`, frozen, `code` `part.not_read`, `detail` the count kept, with `message`, `to_dict()` and
+  `__str__`. `load._note_namespace` is now `_note_repairs` and records either kind on `package._load_warnings`, so
+  `package.warnings` lists it once; the part's parse logs it once. The text model's `_load_warnings` raises
+  `part.not_read`, its selector the relationships part, `detail` the count, and `repaired: word`.
+- **`_rels/.rels`.** Where no `officeDocument` relationship is among those kept, the load is refused with the part's
+  own parse error, "Problem with part /_rels/.rels: <lxml's message>", lxml's error its cause (`load._refuse_cut`), as
+  docx4j's `populatePackageRels` refuses it (its CR-075 D6), not with "No relationship of type officeDocument". At
+  every value: at `refuse` it is CR-031 D5's refusal.
+- **The refusal at `refuse`** is CR-031 D5's, its message now ending 'LoadOptions(repair="word") reads the relationships
+  before the error, as Word\'s repair does' (`RelationshipsPart._parse`), lxml's error still the deepest cause. CR-031's
+  cases 17 to 19 (`test_not_well_formed.py`) now hold the message with that ending, the refusal of every other part its
+  cause.
+- **The save.** The relationships part is written from the prefix. The parts only a lost relationship named are never
+  reached, so they are not in the package and not written. The gate never sees the repair: the part is not in
+  `part.skipped`, and `last_save.dropped` and `lost` stay empty with the main part edited
+  (`test_the_gate_doesn_t_see_the_repair`). Each save reloads under the default with nothing said.
+- **`[Content_Types].xml`: found and fixed for this case.** `ContentTypeManager.to_bytes` writes every `Override` the
+  source held, so the save declared parts it didn't write: `/word/comments.xml` and `/word/commentsExtended.xml` after
+  the document-rels cut, the three properties parts after the package-rels cut. docx4j's `buildTypes` writes every
+  `Override` it read too. Where a load records a `RelationshipsCut`, it now removes the `Override` of every part it didn't
+  reach (`load._drop_unreached_overrides`; one naming a relationships part is left as it is), as the load already removes
+  a second main part's. A package read otherwise keeps every `Override`, an orphan's too, as CR-032 section 11 recorded
+  and CR-039 section 9.7 found Word opening silently; so do the parts reached only from a second main part dropped under
+  `word`. Whether a save should declare only what it writes, in general, is left open.
+- **An embedded package: its own load doesn't get the option.** The engine never loads an embedded package; the text
+  model does (`model/text/embedded.py`'s `_load`), with `load(data)`, the default, whatever the outer package's
+  `repair`. So an embedded package or a chunk whose relationships part is not well formed is refused by its own load and
+  contributes nothing (`content.not_read`, `altchunk.not_expanded`), at every outer value. Passing the outer `repair`
+  through is a line, but a nested reading raises none of its load's warnings (`_load_warnings` runs at the top alone,
+  "one level down there are none"), so the repair would be silent, and `repaired` would need carrying up. Not small:
+  left open. A caller that loads the embedded bytes itself with `repair="word"` gets section 4.6's reading.
+- **Choices section 4.6 doesn't make, each docx4j's (`readRelationshipsBeforeTheBreak`, read at `e2d51d1e2`):**
+  - A whole `Relationship` with no `Id`, `Type` or `Target` before the break is left out, as docx4j leaves it ("one
+    Word's reader couldn't use either"); a well-formed part's is kept, as before.
+  - A cut part in a wrong namespace is read by local name as well, and records one `RelationshipsCut`, not a
+    `RelationshipsNamespace` too: docx4j's one finding.
+  - A root whose start tag never ended is no root, so the part keeps none and records the cut. libxml2 reports such a
+    tag at the end of the data as begun, under as much of its name as it holds (`<R`), where docx4j's StAX reports no
+    element; the reading tells the two apart by lxml's `ERR_GT_REQUIRED` with no event after the root's. A root of
+    another local name, its start tag whole, is refused at every value, as Phase C has it. Both are unmeasured in Word.
+  - Only the root's children are read, as Phase C reads them; docx4j's reader takes a `Relationship` at any depth.
+- **Two refusals reworded on the way.** At `refuse`, a well-formed root of another local name no longer names
+  `repair="word"`, which refuses it too; and a part both not well formed and with a wrong root is refused as not well
+  formed (the parse's message, naming the option), where Phase C refused it for its root. A part whose root is right
+  still pays the read of one start tag at `refuse`.
+- **A difference from Word's save.** Word's repaired save of `broken-part-document-rels.docx` writes a new comments part
+  holding two empty comments for the two dangling references (`word/comments.xml`, ids 3 and 2, the references
+  renumbered to match). This package's save leaves `document.xml` with its two `w:commentReference`s and writes no
+  comments part. No comments part is built here: Q7's optional Word check would show whether Word opens this save
+  without a prompt.
+- **The property fields are CR-034's.** Over `broken-part-package-rels.docx` under `fields: update` the three property
+  fields keep their cached results (`TITLE_FIELD_STALE`, `COMPANY_FIELD_STALE`, `CUSTOM_FIELD_STALE`), where Word gives
+  an empty title and company and "Error! Unknown document property name." (row 120's `defect (e)`). CR-034 Phase A moves
+  them; `test_the_property_fields_keep_their_cached_results_until_cr_034` holds today's reading.
+- **The oracle.** docx4j's whole broken-part family, 63 files, copied unedited into `tests/fixtures/broken-part/` at
+  `6e6483a0f` (docx4j's latest commit touching it) by `git archive`, as CR-034 section 5.1 specifies: its README as
+  `docx4j-README.md`, ours naming the commit and that CR-034 Phase A reads the same copy. `SHA1SUMS` holds the files'
+  SHA-1s, as `part-not-read/`'s does, and each file's git blob id was checked against `git ls-tree 6e6483a0f` when copied.
+  Rows 119 and 120 of `expected-tokens.tsv`, through the conformance harness's `verify` and the adapter's scenarios: 168
+  checks (28 rows, three views, the default and the row's option), 132 as Word read the files and 36 pending, each
+  named: 24 caps checks of row 119 (REQ-607, CR-029) and 12 property-field checks of row 120 (CR-034). Both rows of
+  `expected-findings.tsv` hold in every view.
+- **Found, and left open.** `broken-part-document-entity.docx`, a main part declaring an internal entity in a DOCTYPE
+  and using it, is read here with the entity expanded (`ENTITY_EXPANDED` in the text) and nothing said, where Word won't
+  open it and docx4j refuses it (REQ-801). It is CR-031's area and CR-034's copy; not this phase's.
+- **What moved in other tests.** The two corpus walks that load every fixture (`test_validator.py`'s and
+  `test_not_well_formed.py`'s) load the two relationships files under `repair="word"`, as Phase C's `rn-*` files are
+  loaded, and the validator's allows the family's parts not well formed, as it allows `part-not-read/`'s. No test
+  expected the old refusal under `word`.
+- **Tests:** `tests/openpackaging/test_relationships_cut.py`, 41. The fast suite: 10,568 passed, 8 skipped (10,525 at
+  Phase C). No Word round (Q7's is the user's to order).

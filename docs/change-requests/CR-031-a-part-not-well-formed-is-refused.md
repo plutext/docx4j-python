@@ -4,7 +4,7 @@
 
 *The number:* CR-030 is the latest CR here, drafted beside this one the same day.
 
-**Under `repair="word"` two of these refusals give way** (CR-033 Phases C and D, decided 2026-11-09): a relationships part in a wrong namespace is read by local name (section 13; Phase C, built 2026-11-09), and one not well formed is to be read as far as its error (D5; Phase D). Each refusal stands at `refuse`.
+**Under `repair="word"` two of these refusals give way** (CR-033 Phases C and D, decided 2026-11-09): a relationships part in a wrong namespace is read by local name (section 13; Phase C, built 2026-11-09), and one not well formed is read as far as its error (D5; Phase D, built 2026-11-10, CR-033 section 13). Each refusal stands at `refuse`.
 
 **Depends on:**
 - **docx4j CR-065 D1** (accepted 2026-10-26; phase 1 `9ea65238a`): a part whose content cannot be read is never
@@ -389,6 +389,14 @@ So upstream's handlers disagree, and only the default one mends. It is upstream 
   today's silent loss (case 17), and reading none is docx4j's (section 3.4). With recovery off this is what the
   engine already does (section 2.3), because `rels.list` reads the part at load. So D5 is a test and a sentence in
   `load()`'s docstring.
+- **Amended 2026-11-10** (CR-033 Phase D, its section 13): Word's reading has since been measured. Word 365 repairs
+  both of docx4j's broken-part files (`broken-part-document-rels`, `-package-rels`, 4 November 2026) and keeps every
+  `Relationship` before the break (WD 0.76 (3)), and docx4j reads the same at `e2d51d1e2`. Under
+  `LoadOptions(repair="word")` or `"all"` the load now does so: each whole `Relationship` before the error, by local
+  name, a `RelationshipsCut` (`part.not_read`, the count kept), the parts only a lost relationship named absent, and a
+  save writing the relationships kept and none of those parts. At `refuse` this refusal stands, its message now
+  naming the option. `_rels/.rels` cut before its `officeDocument` relationship is refused at every value, with its
+  own parse error, as docx4j refuses it.
 - **`[Content_Types].xml`** is refused as today (`InvalidFormatException`, "Bad [Content_Types].xml: ...").
 
 ### 4.6 Styles, numbering and settings (D6, Q4; amended 2026-11-03)
@@ -677,7 +685,7 @@ All eleven are decided as recommended (the user: "CR-030 and CR-031 both decided
 |---|---|---|
 | Q1 | The rule: a part whose XML is not well formed is refused when its content is read, never mended, and the load stays lazy, with an untouched save writing its bytes (docx4j CR-065 D1)? | Yes. It is CLAUDE.md's "nothing dropped silently", XML 1.0's fatal error and docx4j's rule, and it costs nothing (section 2.7). |
 | Q2 | Where: (a) the fork's stage 15, `ParserConfig(recover=...)`, which the engine sets False; (b) the engine alone, a strict lxml tree handed to the fork's `iterwalk` path; (c) the engine alone, a subclass of the fork's handler; (d) a strict pre-pass? | (a). It is free, keeps the parse streaming, follows CLAUDE.md's rule that the fork is where runtime behaviour changes, and is the patch to offer upstream. (b) is the fallback if the release should wait: no release, 5% faster, but about 9 MiB more peak memory per 790 KB part. |
-| Q3 | A relationships part not well formed, the package's or a part's: refuse the load, naming it? And hand docx4j's reading of a part's relationships as none (section 3.4) to docx4j? | Yes to both. Without its relationships the load cannot know the parts, and both today's partial reading and docx4j's empty one lose parts on an untouched save. |
+| Q3 | A relationships part not well formed, the package's or a part's: refuse the load, naming it? And hand docx4j's reading of a part's relationships as none (section 3.4) to docx4j? | Yes to both. Without its relationships the load cannot know the parts, and both today's partial reading and docx4j's empty one lose parts on an untouched save. **Amended 2026-11-10** (CR-033 Phase D, Q6 there): the refusal stands at `repair="refuse"`; under `"word"` the relationships before the error are read, as Word's repair reads them, with `part.not_read`, and a save writes them and none of the parts the rest named, said and not silent (section 4.5). |
 | Q4 | A styles or numbering part not well formed: the content API raises (the resolver cannot be built), and the text model reads without it, as docx4j does, logging one warning naming the part? A `TextWarning` for it goes to the WD as a question? | Yes, as written. The content API writes, so it must not resolve without styles. The text model is a reader, and docx4j's reading is the oracle. Whether REQ-801 should cover non-story parts is the portfolio's question for the WD. **Amended 2026-11-03:** asked as WD 0.65's open item, and ruled by the user as `part.not_read` ("part.not_read as recommended"; WD 0.66 REQ-801): a `TextWarning` for a part the reading needed and could not read, in place of the log line (section 4.6). |
 | Q5 | Record the failure on the part (`unreadable`, `is_content_unreadable`), raised again without a second parse until the content is replaced (docx4j's `unreadable` and `isContentUnreadable()`)? | Yes. It is docx4j's design, and it saves a parse per reader of a large broken part. |
 | Q6 | The validator: `misplaced()` reports a part it cannot read as `part.not_well_formed` and goes on, and `source_tree()` gives None for a source that is not well formed? | Yes. `misplaced()` reports and never raises for content; the code goes to docx4j-core-ts through the portfolio, as CR-020's codes did. |
@@ -1101,7 +1109,9 @@ Both went through the docx4j-portfolio session on 2026-11-03, sent by this repos
    `broken-part-package-rels.docx`, in its broken-part family, staged for the user's Word run (not yet started).
    **docx4j's fix awaits Word's reading of the two files**: if Word refuses both, docx4j refuses, naming the part and
    the parse error, as this package does; if Word repairs, keeping what it can, Q3 ("refuses the load") becomes a
-   specification question, which comes back here through the portfolio. The fix is the user's to rule, as a docx4j
+   specification question, which comes back here through the portfolio. **Since:** Word repaired both, keeping the
+   relationships before the break (WD 0.76 (3)); docx4j reads them at `e2d51d1e2` (its CR-075 phases 2 and 4), and
+   this package under `repair="word"` (CR-033 Phase D, 2026-11-10; section 4.5's amendment). The fix is the user's to rule, as a docx4j
    CR-065 follow-on; no registry change yet.
 2. **Q6's, `part.not_well_formed` to docx4j-core-ts**: **received, and deferred to the user**, with no counterpart
    report in core-ts yet. core-ts wrote no CR: it has no validator report, its nearest codes being its load-time part

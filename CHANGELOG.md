@@ -83,13 +83,18 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   and (CR-033 Phase C) a relationships part in a wrong namespace, its root or any `Relationship`, read by local name as
   Word's repair reads it (`rels-namespace`, `rn-*`), recorded as **`RelationshipsNamespace`**
   (`package.relationships_namespace`: `part_name`, `count`) and saved in the relationships namespace, where the load
-  was refused; `"all"` adds this package's own repairs, one
+  was refused; and (CR-033 Phase D) a relationships part not well formed read as far as its error, each whole
+  `Relationship` before it kept, as Word's repair keeps them (docx4j's broken-part family, WD 0.76 (3)), recorded as
+  **`RelationshipsCut`** (`part_name`, `kept`, `reason`, lxml's message; `message`, `to_dict()`) and carried by the
+  text model as `part.not_read`, its selector the relationships part and its `detail` the count kept; the parts only a
+  lost relationship named are absent, and a save writes neither them nor their `Override`; `"all"` adds this package's own repairs, one
   so far: an `External` `officeDocument` relationship beside an internal one, which Word refuses, read as the internal
   target with the `External` relationship dropped and the URL never fetched, recorded as **`ExternalMainPart`**
   (`package.external_main_part`: `part_name`, `urls`, `message`, `to_dict()`) and carried by the text model as
   **`TextWarning.PACKAGE_EXTERNAL_MAIN_PART`**, its `detail` the URL as written. **`TextResult.metadata["repaired"]`**
   says what was followed: `"none"`, `"word"` or `"own"`. `TextOptions` accepts `repair` by name, as REQ-1001
-  requires. A relationships part in a wrong namespace is still refused at every setting.
+  requires. A relationships part whose root has another local name is still refused at every setting, and so is a
+  `_rels/.rels` cut before its `officeDocument` relationship, with its own parse error.
 
 - **`TextWarning.PART_NOT_READ`** (`part.not_read`; [CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md) section 4.6, WD 0.66 REQ-801, docx4j CR-046
   section 10): a styles, numbering or settings part the text model needed and could not read, its XML not well
@@ -156,6 +161,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **Under `LoadOptions(repair="word")`, a relationships part in a wrong namespace is read by local name
+  (`package.relationships_namespace`), and one not well formed as far as its error (`part.not_read`), where the load
+  was refused** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phases C and D). Each is saved as Word's
+  repaired save holds it: the relationships read, in the relationships namespace, and none of the parts only a lost
+  relationship named. The default still refuses both, the message naming the option.
 - **A save that would lose what the load skipped is refused, unless Word's own save leaves it out too** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phase B,
   the repair policy's P7 as amended for this package): a part whose contents were read is written anew, without what its load skipped
   (`part.skipped`), and that went with nothing said. Now each item is measured against Word's save, after core-ts's check 76. What Word's
@@ -433,7 +443,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 - **A relationships part that is not well formed refuses the load** ([CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md) section 4.5), the package's or
   a part's, naming it. Before, the relationships after its first error were lost, and an untouched save dropped the
-  parts they named. `LoadOptions(mce_preprocess=True)` and `mc_load_mode="word"` raise `Docx4JException` naming the
+  parts they named, with nothing said. `LoadOptions(repair="word")` reads the relationships before the error, as
+  Word's repair does, and says so ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phase D). `LoadOptions(mce_preprocess=True)` and `mc_load_mode="word"` raise `Docx4JException` naming the
   part, where they raised lxml's `XMLSyntaxError`, and Word mode no longer mends a part that holds no
   `mc:AlternateContent`.
 
