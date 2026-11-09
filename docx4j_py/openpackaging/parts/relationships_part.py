@@ -300,6 +300,21 @@ class RelationshipsPart(XmlPart["Relationships"]):
         written = _rebuilt([dict(child.attrib) for child in held])
         return written, RelationshipsNamespace(str(self.part_name), len(held)), []
 
+    def _read_doctype(self, data: bytes, error: Any) -> tuple[bytes, Any, list[Any]]:
+        """A part with a DOCTYPE, read as one not well formed whose error comes before its root (CR-031 section 14).
+
+        Word's repair keeps none of its relationships (``dtd-18``): under :attr:`local_names` the part holds none, a
+        :class:`RelationshipsCut` keeping 0 saying why, and the parts only those relationships named are never reached.
+        The package's own then names no main part, and the load is refused, as Word refuses ``dtd-17``. Otherwise it
+        is refused, the message naming the option, as for a part not well formed (CR-031 D5).
+
+        Raises:
+            Docx4JException: not under :attr:`local_names`.
+        """
+        if not self.local_names:
+            raise Docx4JException(f"Problem with part {self.part_name}: {error.msg}. {_BEFORE_THE_ERROR}") from error
+        return _rebuilt([]), RelationshipsCut(str(self.part_name), 0, error.msg), []
+
     def _parse(self, data: bytes, settings: Any) -> tuple[Any, Any, list[Any], list[Any]]:
         """The parse, refused where a ``Relationship`` stands in a wrong namespace, the same loss one child at a time.
 

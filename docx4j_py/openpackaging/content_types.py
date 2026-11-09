@@ -374,7 +374,7 @@ class ContentTypeManager:
         ctm = cls()
         parser = etree.XMLParser(resolve_entities=False, huge_tree=True)
         try:
-            # a DTD that declares an entity, expanded in an attribute even so, is refused as XML not well formed is
+            # a DOCTYPE is refused as XML not well formed is: Word won't open the file (CR-031 section 14)
             root = dtd.refuse(etree.fromstring(data, parser), data)
         except etree.XMLSyntaxError as exc:
             raise InvalidFormatException(f"Bad [Content_Types].xml: {exc}") from exc

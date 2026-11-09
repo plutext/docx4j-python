@@ -443,18 +443,19 @@ def _refuse_cut(cut: RelationshipsCut, data: bytes) -> None:
 
     Not "No relationship of type officeDocument", which is what the lost relationship broke, not why (docx4j CR-075
     D6). The message is the one ``repair="refuse"`` gives, less its pointer to the option, which reads no main part
-    here either; lxml's ``XMLSyntaxError`` is its cause.
+    here either; lxml's ``XMLSyntaxError`` is its cause, or for a DOCTYPE the
+    :class:`~docx4j_py.openpackaging.dtd.DoctypeDeclared` (CR-031 section 14).
 
     Raises:
         Docx4JException: always.
     """
     from lxml import etree
 
-    from docx4j_py.openpackaging import breaks
+    from docx4j_py.openpackaging import breaks, dtd
 
     message = f"Problem with part {cut.part_name}: {cut.reason}"
     try:
-        breaks.parse(data)
+        dtd.refuse(breaks.parse(data), data)
     except etree.XMLSyntaxError as error:
         raise Docx4JException(message) from error
     raise Docx4JException(message)
@@ -586,7 +587,7 @@ def _item_id(props: Part) -> str | None:
         from docx4j_py.openpackaging.dtd import refuse
 
         data = props.bytes_for_save
-        # as CustomXmlDataStoragePropertiesPart.item_id: a DTD that declares an entity gives no id (CR-031 section 14)
+        # as CustomXmlDataStoragePropertiesPart.item_id: a DOCTYPE gives no id (CR-031 section 14)
         root = refuse(etree.fromstring(data, etree.XMLParser(resolve_entities=False, huge_tree=True)), data)
     except Exception:  # noqa: BLE001 - a broken properties part is not fatal
         logger.warning("%s: could not read ds:itemID", props.part_name)

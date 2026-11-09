@@ -667,7 +667,7 @@ def _properties_of(part: Any) -> tuple[str, tuple[str, ...]]:
         from docx4j_py.openpackaging.dtd import refuse
 
         data = props.xml
-        # a DTD that declares an entity, which the part's tree refuses, describes nothing (CR-031 section 14)
+        # a DOCTYPE, which the part's tree refuses, describes nothing (CR-031 section 14)
         root = refuse(etree.fromstring(data, etree.XMLParser(resolve_entities=False, huge_tree=True)), data)
     except Exception:  # noqa: BLE001 - a broken properties part describes nothing
         return fallback, ()

@@ -26,9 +26,10 @@ repaired and parsed again, and the part's :attr:`warnings` says so.
 (:data:`docx4j_py.runtime.RECOVER`), and the failure is kept on the part
 (:attr:`XmlPart.unreadable`), raised again by every later read without another
 parse. The load stays lazy, and a save writes such a part's bytes as read. A
-part whose DTD declares an entity is refused the same way, before any use of it
-is expanded (CR-031 section 14, :mod:`~docx4j_py.openpackaging.dtd`): every
-read of the part's bytes goes through :meth:`XmlPart._read_bytes`.
+part with a document type declaration is refused the same way, as Word reads
+it, before any entity is expanded (CR-031 section 14,
+:mod:`~docx4j_py.openpackaging.dtd`): every read of the part's bytes goes
+through :meth:`XmlPart._read_bytes`.
 
 **Untouched means byte for byte.** :attr:`bytes_for_save` returns the source
 bytes unless the part was unmarshalled or had bytes set on it. Only a part the
@@ -112,6 +113,9 @@ class _ParseSettings:
 
 
 _DEFAULT_SETTINGS = _ParseSettings()
+
+#: :meth:`XmlPart._read_bytes`'s default: the bytes have not been sniffed for a DOCTYPE yet.
+_UNSNIFFED: Any = object()
 
 
 class XmlPart(Part, Generic[T]):
@@ -257,9 +261,10 @@ class XmlPart(Part, Generic[T]):
         The ``Docx4JException`` the read that failed raised (CR-031 D8): its
         XML is not well formed ("Problem with part /word/document.xml: Premature
         end of data in tag t line 2, line 2, column 351", lxml's
-        ``XMLSyntaxError`` the deepest ``__cause__``), or its DTD declares an
-        entity ("... its DTD declares an entity (bp), which Word won't open",
-        :class:`~docx4j_py.openpackaging.dtd.EntityDeclared`, an
+        ``XMLSyntaxError`` the deepest ``__cause__``), or it has a document type
+        declaration ("... it has a document type declaration (DOCTYPE), which
+        Word reads as a part not well formed",
+        :class:`~docx4j_py.openpackaging.dtd.DoctypeDeclared`, an
         ``XMLSyntaxError``, CR-031 section 14), or the parse failed otherwise.
         A later :attr:`contents` or :meth:`read_contents` raises it again
         without parsing, unless the parse settings have changed since
@@ -448,7 +453,7 @@ class XmlPart(Part, Generic[T]):
         for a part with no source container (one made in code), and for a source
         that cannot be read, its XML not well formed (CR-031 D9): it held
         nothing readable, so every finding in the part now is the session's; and
-        for one whose DTD declares an entity, refused the same way (CR-031
+        for one with a document type declaration, refused the same way (CR-031
         section 14).
         """
         data = self._source_bytes()
@@ -461,29 +466,38 @@ class XmlPart(Part, Generic[T]):
             return None
         return obj
 
-    def _read_bytes(self, data: bytes, declared: tuple[str, ...] | None = None) -> tuple[bytes, Any, list[Any]]:
-        """:meth:`_read_root`, behind the refusal of a DTD that declares an entity: every read of the part's bytes.
+    def _read_bytes(self, data: bytes, doctype: Any = _UNSNIFFED) -> tuple[bytes, Any, list[Any]]:
+        """:meth:`_read_root`, behind the refusal of a document type declaration: every read of the part's bytes.
 
         :meth:`_unmarshal`, :meth:`read_unchanged`, :meth:`source_tree` and
         :meth:`read_xml` come through here, so that no parse of the part, the
-        fork's or a reader's own, meets such a DTD (CR-031 section 14).
-        `declared` is what a sniff of `data` has found already, as
-        :meth:`_unmarshal`'s of the root's declarations has; None reads `data`
-        to its root's start tag here (:func:`~docx4j_py.openpackaging.dtd.declared_entities`).
+        fork's or a reader's own, meets a DOCTYPE (CR-031 section 14).
+        `doctype` is what a sniff of `data` has found already, as
+        :meth:`_unmarshal`'s of the root's declarations has: None for no
+        DOCTYPE, else the entities it declares. Left out, `data` is read to
+        its root's start tag here (:func:`~docx4j_py.openpackaging.dtd.sniff`).
 
         Raises:
-            Docx4JException: `data`'s DTD declares an entity, "Problem with part
-                /word/document.xml: its DTD declares an entity (bp), which Word
-                won't open", :class:`~docx4j_py.openpackaging.dtd.EntityDeclared`
-                its cause, as XML not well formed is refused; or what
-                :meth:`_read_root` raises.
+            Docx4JException: `data` has a DOCTYPE, "Problem with part
+                /word/document.xml: it has a document type declaration
+                (DOCTYPE), which Word reads as a part not well formed",
+                :class:`~docx4j_py.openpackaging.dtd.DoctypeDeclared` its
+                cause, as XML not well formed is refused
+                (:meth:`_read_doctype`); or what :meth:`_read_root` raises.
         """
-        if declared is None:
-            declared = dtd.declared_entities(data)
-        if declared:
-            error = dtd.refusal(data, declared)
-            raise Docx4JException(f"Problem with part {self.part_name}: {error.msg}") from error
+        if doctype is _UNSNIFFED:
+            doctype = dtd.sniff(data)
+        if doctype is not None:
+            return self._read_doctype(data, dtd.refusal(data, doctype))
         return self._read_root(data)
+
+    def _read_doctype(self, data: bytes, error: Any) -> tuple[bytes, Any, list[Any]]:
+        """What a part whose bytes hold a DOCTYPE reads as: refused, `error` the cause. A relationships part overrides it.
+
+        Raises:
+            Docx4JException: "Problem with part <name>: <the reason>".
+        """
+        raise Docx4JException(f"Problem with part {self.part_name}: {error.msg}") from error
 
     def _read_root(self, data: bytes) -> tuple[bytes, Any, list[Any]]:
         """`data` with its root as Word reads it, for a part that asks (CR-039): the bytes, the warning, what went whole.
@@ -601,14 +615,14 @@ class XmlPart(Part, Generic[T]):
             # docx4j's unreadable: the read that failed, raised again without a second parse (CR-031 D8)
             raise self._unreadable.with_traceback(None)
         data = self._raw_bytes()
-        # the sniff of the root's declarations finds a DTD's entities too, at no further cost (CR-031 section 14)
-        self._source_ns_map, ignorable, declared = _root_sniff(data)
+        # the sniff of the root's declarations finds a DOCTYPE too, at no further cost (CR-031 section 14)
+        self._source_ns_map, ignorable, doctype = _root_sniff(data)
         self._undeclared_ignorable = undeclared_prefixes(self._source_ns_map, ignorable)
         # an empty attribute value, either quote and any spacing round "=": two substring tests
         self._empty_value = b'""' in data or b"''" in data
 
         try:
-            read, root_warning, root_dropped = self._read_bytes(data, declared)
+            read, root_warning, root_dropped = self._read_bytes(data, doctype)
             if read is not data:
                 self._source_ns_map = _root_ns_map(read)
             obj, xml_parser, resolved, warnings = self._parse(read, settings)
@@ -698,11 +712,12 @@ class XmlPart(Part, Generic[T]):
         and would otherwise see an ``mc:AlternateContent`` root and neither branch's content (WD REQ-317).
 
         Raises:
-            Docx4JException: a root Word refuses, or a DTD that declares an
-                entity (CR-031 section 14): a reader's own parse would expand it.
+            Docx4JException: a root Word refuses, or a document type
+                declaration (CR-031 section 14), which a reader's own parse
+                would read, entities and all.
         """
-        # a tree's marshal holds no DTD, so only bytes are sniffed
-        return self._read_bytes(self.xml, () if self._contents is not None else None)[0]
+        # a tree's marshal holds no DOCTYPE, so only bytes are sniffed
+        return self._read_bytes(self.xml, None if self._contents is not None else _UNSNIFFED)[0]
 
     @property
     def undeclared_ignorable(self) -> tuple[str, ...]:
@@ -824,8 +839,8 @@ def syntax_error_of(error: BaseException | None) -> etree.XMLSyntaxError | None:
     The engine's refusal of such a part is a ``Docx4JException`` from the
     fork's ``ParserError``, from lxml's error (CR-031 Q8), or from lxml's error
     directly where an ``mc`` pass met it first. Its ``position`` is the line
-    and the column. A part whose DTD declares an entity is refused as one, from
-    :class:`~docx4j_py.openpackaging.dtd.EntityDeclared` (CR-031 section 14).
+    and the column. A part with a document type declaration is refused as one,
+    from :class:`~docx4j_py.openpackaging.dtd.DoctypeDeclared` (CR-031 section 14).
     """
     seen: set[int] = set()
     while error is not None and id(error) not in seen:
@@ -869,14 +884,14 @@ def _root_tag(data: bytes) -> str | None:
 
 def _root_declarations(data: bytes) -> tuple[dict[str, str], str | None]:
     """The namespace declarations on a part's root element and its ``mc:Ignorable``, as :func:`_root_ns_map` reads them."""
-    ns_map, ignorable, _declared = _root_sniff(data)
+    ns_map, ignorable, _doctype = _root_sniff(data)
     return ns_map, ignorable
 
 
-def _root_sniff(data: bytes) -> tuple[dict[str, str], str | None, tuple[str, ...]]:
-    """:func:`_root_declarations`, and the entities the part's DTD declares (:func:`~docx4j_py.openpackaging.dtd.entities_of`).
+def _root_sniff(data: bytes) -> tuple[dict[str, str], str | None, tuple[str, ...] | None]:
+    """:func:`_root_declarations`, and the part's DOCTYPE: :func:`~docx4j_py.openpackaging.dtd.doctype_of` its root.
 
-    One parse to the root's start tag, by which libxml2 has read the DTD's internal subset (CR-031 section 14).
+    One parse to the root's start tag, by which libxml2 has read any DOCTYPE (CR-031 section 14).
     """
     import io
 
@@ -888,10 +903,10 @@ def _root_sniff(data: bytes) -> tuple[dict[str, str], str | None, tuple[str, ...
             huge_tree=True,
         ):
             ns_map = {p: u for p, u in element.nsmap.items() if p is not None}
-            return ns_map, element.get(_MC_IGNORABLE), dtd.entities_of(element)
+            return ns_map, element.get(_MC_IGNORABLE), dtd.doctype_of(element)
     except etree.XMLSyntaxError:
-        return {}, None, ()
-    return {}, None, ()
+        return {}, None, None
+    return {}, None, None
 
 
 def _root_ns_map(data: bytes) -> dict[str, str]:

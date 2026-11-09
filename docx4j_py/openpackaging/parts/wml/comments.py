@@ -341,7 +341,7 @@ def _root_for_read(part: Any) -> Any:
 
         data = part.xml
         try:
-            # a DTD that declares an entity, which the part's tree refuses, reads as no tree (CR-031 section 14)
+            # a DOCTYPE, which the part's tree refuses, reads as no tree (CR-031 section 14)
             return refuse(etree.fromstring(data, etree.XMLParser(resolve_entities=False, huge_tree=True)), data)
         except etree.XMLSyntaxError:
             return None

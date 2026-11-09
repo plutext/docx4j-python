@@ -1,6 +1,6 @@
 # CR-031: A part not well formed is refused when read, not silently mended --- the fork's lxml handler without recovery, docx4j CR-065 D1's refusal
 
-**Status:** Proposed 2026-11-03, at the user's request ("yes", to drafting CR-030 and CR-031). A part whose XML is not well formed raises `Docx4JException`, naming the part and the parser's reason, when its content is first read, as docx4j's does (CR-065 D1), where today the xsdata fork's lxml handler recovers, reads what it can and drops the rest with no report, even under `LoadOptions(strict=True)`; the load stays lazy, an untouched save still writes the part's bytes, and a relationships part not well formed refuses the load. Three phases (section 6): 0, the fork's stage 15 (`ParserConfig(recover=...)`), released as docx4j-xsdata 26.2.5; A, the engine; B, the records. 1½ to 2 days here and ½ day in the fork; eleven questions, each with a recommendation (section 8). **Decided 2026-11-03**, Q1 to Q11 as recommended (the user: "CR-030 and CR-031 both decided as recommended"; section 8): the refusal through the fork's stage 15, a relationships part not well formed refusing the load and docx4j's reading of one as none handed to docx4j, the text model reading without an unreadable styles, numbering or settings part, marked by `part.not_read`, the failure recorded on the part, `part.not_well_formed` in the validator, no mended reading on request, `Docx4JException` with no new class, a generic part refused when read, the custom XML view left as it is, and no Word check. Phase 0 done 2026-11-03 (the fork's stage 15, `77398949`; docx4j-xsdata 26.2.5 on PyPI; `docs/UPSTREAM.md` row 29, `1fc04d3`). **Phase A implemented 2026-11-03** (section 10: `0f73213`, `57c0b94`): `runtime.RECOVER` False and the pin at 26.2.5; every read of a part not well formed refused with `Docx4JException` naming it and lxml's reason, the `mc` passes' too; `XmlPart.unreadable` and `is_content_unreadable`; a relationships part refusing the load; `part.not_well_formed` in the validator; `source_tree()` None; `part.not_read` held to docx4j's `part-not-read` fixture at `3ad164bdf`, its case-mapping lines pending until CR-029; 199 tests, full suite 9,495 passed. **Amended 2026-11-03** (the user: "part.not_read as recommended", WD 0.66 REQ-801): where the text model needed such a part and could not read it, it warns `part.not_read`, in place of a logged line (section 4.6; Phase A ¼ day more). **Amended again 2026-11-03** (the user: "make the list readers refuse; start phase B"; section 10.8 item 1): the content API's list readers refuse a numbering or styles part that is not well formed, as section 4.6 said, where Phase A's list emulator read it as absent; Phase A2, ¼ day, then Phase B. **Phase A2 implemented 2026-11-03** (section 11: `f1cfa01`): every reader over the list emulator raises the part's own `Docx4JException`, its `unreadable`, the styles part at the first read of the styles and the numbering part only over a paragraph that names a list (`Emulator.names_a_list`), the property resolver's readers there too (section 11.3); the text model unchanged, its emulator reading no styles it could not read and a paragraph meeting the numbering part's refusal resolved without it; the other raw readers measured and left as they are, the accept and reject engine's reading of an unreadable story part as empty put to the user (section 11.4); 294 tests, full suite 9,789 passed. **Phase B done 2026-11-03** (section 11.7: CHANGELOG, CLAUDE.md, `tests/README.md`, the index; the hand-offs to docx4j and docx4j-core-ts sent through the portfolio and answered, section 11.8). **CR-031 complete** (no Word check, Q11). **Amended 2026-11-04** (the user: "do the accept_all fix"; section 11.10 items 1 and 2): Phase A3, section 4.6b. A resolution of every story refuses, before changing anything, a story part it cannot read; a content API deletion keeps what such a part might reference; `is_list_item` reads `w:numId` as Word does. **Phase A3 implemented 2026-11-04** (section 12: `baa8241`): `resolve_all` (`accept_all`, `reject_all`, `Body.accept_all` and `reject_all`) and a single change's `accept()` and `reject()` refuse a story part that cannot be read with its own refusal, before anything changes, the check unmarshalling nothing and remembered on the package; where a story part cannot be read, a content API deletion keeps every comment and note and changes nothing in that part; `is_list_item` agrees with `list_item`; 39 tests, full suite 9,828 passed. Found and left open: a comment's extension parts are not checked, and `Paragraph.delete()` takes no comment or note with it (section 12.7). **Amended 2026-11-07:** a relationships part in a wrong namespace is refused too (section 13). **Amended 2026-11-10:** a part whose DTD declares an entity is refused as one not well formed is, where lxml expanded it (section 14).
+**Status:** Proposed 2026-11-03, at the user's request ("yes", to drafting CR-030 and CR-031). A part whose XML is not well formed raises `Docx4JException`, naming the part and the parser's reason, when its content is first read, as docx4j's does (CR-065 D1), where today the xsdata fork's lxml handler recovers, reads what it can and drops the rest with no report, even under `LoadOptions(strict=True)`; the load stays lazy, an untouched save still writes the part's bytes, and a relationships part not well formed refuses the load. Three phases (section 6): 0, the fork's stage 15 (`ParserConfig(recover=...)`), released as docx4j-xsdata 26.2.5; A, the engine; B, the records. 1½ to 2 days here and ½ day in the fork; eleven questions, each with a recommendation (section 8). **Decided 2026-11-03**, Q1 to Q11 as recommended (the user: "CR-030 and CR-031 both decided as recommended"; section 8): the refusal through the fork's stage 15, a relationships part not well formed refusing the load and docx4j's reading of one as none handed to docx4j, the text model reading without an unreadable styles, numbering or settings part, marked by `part.not_read`, the failure recorded on the part, `part.not_well_formed` in the validator, no mended reading on request, `Docx4JException` with no new class, a generic part refused when read, the custom XML view left as it is, and no Word check. Phase 0 done 2026-11-03 (the fork's stage 15, `77398949`; docx4j-xsdata 26.2.5 on PyPI; `docs/UPSTREAM.md` row 29, `1fc04d3`). **Phase A implemented 2026-11-03** (section 10: `0f73213`, `57c0b94`): `runtime.RECOVER` False and the pin at 26.2.5; every read of a part not well formed refused with `Docx4JException` naming it and lxml's reason, the `mc` passes' too; `XmlPart.unreadable` and `is_content_unreadable`; a relationships part refusing the load; `part.not_well_formed` in the validator; `source_tree()` None; `part.not_read` held to docx4j's `part-not-read` fixture at `3ad164bdf`, its case-mapping lines pending until CR-029; 199 tests, full suite 9,495 passed. **Amended 2026-11-03** (the user: "part.not_read as recommended", WD 0.66 REQ-801): where the text model needed such a part and could not read it, it warns `part.not_read`, in place of a logged line (section 4.6; Phase A ¼ day more). **Amended again 2026-11-03** (the user: "make the list readers refuse; start phase B"; section 10.8 item 1): the content API's list readers refuse a numbering or styles part that is not well formed, as section 4.6 said, where Phase A's list emulator read it as absent; Phase A2, ¼ day, then Phase B. **Phase A2 implemented 2026-11-03** (section 11: `f1cfa01`): every reader over the list emulator raises the part's own `Docx4JException`, its `unreadable`, the styles part at the first read of the styles and the numbering part only over a paragraph that names a list (`Emulator.names_a_list`), the property resolver's readers there too (section 11.3); the text model unchanged, its emulator reading no styles it could not read and a paragraph meeting the numbering part's refusal resolved without it; the other raw readers measured and left as they are, the accept and reject engine's reading of an unreadable story part as empty put to the user (section 11.4); 294 tests, full suite 9,789 passed. **Phase B done 2026-11-03** (section 11.7: CHANGELOG, CLAUDE.md, `tests/README.md`, the index; the hand-offs to docx4j and docx4j-core-ts sent through the portfolio and answered, section 11.8). **CR-031 complete** (no Word check, Q11). **Amended 2026-11-04** (the user: "do the accept_all fix"; section 11.10 items 1 and 2): Phase A3, section 4.6b. A resolution of every story refuses, before changing anything, a story part it cannot read; a content API deletion keeps what such a part might reference; `is_list_item` reads `w:numId` as Word does. **Phase A3 implemented 2026-11-04** (section 12: `baa8241`): `resolve_all` (`accept_all`, `reject_all`, `Body.accept_all` and `reject_all`) and a single change's `accept()` and `reject()` refuse a story part that cannot be read with its own refusal, before anything changes, the check unmarshalling nothing and remembered on the package; where a story part cannot be read, a content API deletion keeps every comment and note and changes nothing in that part; `is_list_item` agrees with `list_item`; 39 tests, full suite 9,828 passed. Found and left open: a comment's extension parts are not checked, and `Paragraph.delete()` takes no comment or note with it (section 12.7). **Amended 2026-11-07:** a relationships part in a wrong namespace is refused too (section 13). **Amended 2026-11-10:** a part with a document type declaration is refused as one not well formed is, as Word reads it (section 14; first an entity, then any DOCTYPE after Word's round, 14.8).
 
 *The number:* CR-030 is the latest CR here, drafted beside this one the same day.
 
@@ -1360,6 +1360,10 @@ docx4j reads this shape otherwise: `part.not_read`, and a default save refused. 
 
 ## 14. An entity declared in a part's DTD (2026-11-10)
 
+**Widened the same day** after Word's round: any DOCTYPE is refused, and a part's relationships with one read under
+`repair="word"` as Word's repair reads them (section 14.8). Sections 14.1 to 14.7 are the entity rule as first built,
+`ad53586`; what 14.8 changes is marked where it stands.
+
 The user: "we need to fix internal DTD entity expansion". Found by the portfolio's reading of docx4j's broken-part
 family (case 112, `broken-part-document-entity.docx`), copied here at `6e6483a0f` by CR-033 Phase D. No Word check:
 a refusal writes nothing, and an untouched save writes the part as read.
@@ -1404,7 +1408,7 @@ A part whose DTD **declares an entity** is refused when its content is read, as 
   `misplaced()` reports `part.not_well_formed` at the DOCTYPE's line and column.
 - **Any entity counts:** general or parameter, internal or external (`SYSTEM`, `PUBLIC`, `NDATA`), used or not.
   libxml2 lists both kinds alike (`DTD.iterentities()`), and a parameter entity can declare a general one.
-- **Not refused:** a DOCTYPE that declares no entity. That covers a bare one, one with only element or attribute
+- *(Refused too since section 14.8.)* **Not refused:** a DOCTYPE that declares no entity. That covers a bare one, one with only element or attribute
   declarations, and one naming an external subset, which is never loaded, so a use of an entity it might declare fails
   as undeclared, as before. The predefined entities and character references are declared by nobody and read as ever.
   An attribute default an `ATTLIST` declares is not applied (lxml's `attribute_defaults` is off everywhere).
@@ -1450,16 +1454,16 @@ Each was measured with an entity-declaring DTD before the change:
 
 ### 14.5 Departures, with why
 
-1. **An entity declared and not used is refused.** docx4j refuses only a use, which fails as undeclared. The
+1. *(Moot since section 14.8: Word refuses any DOCTYPE.)* **An entity declared and not used is refused.** docx4j refuses only a use, which fails as undeclared. The
    declaration is what Word was measured refusing, with a use beside it. A check at the root's start tag finds it at
    no cost, and needs no search for a use in an attribute, a text or another entity. Whether Word opens a part that
    declares an entity and never uses it is unmeasured.
-2. **A parameter entity counts too.** libxml2 lists it beside a general one, and it can declare one. docx4j reads a
+2. *(Moot since section 14.8.)* **A parameter entity counts too.** libxml2 lists it beside a general one, and it can declare one. docx4j reads a
    DTD that declares only a parameter entity, and so did this package.
 3. **The rule reaches past the typed model.** It covers the generic XML parts, the content types, a flat OPC
    package and the custom XML properties' id. Their parsers expanded a use in an attribute and could write one
    undeclared, so they fell under "fix an expansion". docx4j's DOM parser is stricter there: it refuses any DOCTYPE.
-4. **A relationships part refuses the load under `repair="word"` too.** CR-033 Phase D would read it as far as its
+4. *(Replaced by section 14.8.3: Word's repair keeps none, and so does this package's.)* **A relationships part refuses the load under `repair="word"` too.** CR-033 Phase D would read it as far as its
    error, but an error before the root keeps no relationship, which would lose every part it names. Word's reading
    of such a part is unmeasured.
 
@@ -1490,10 +1494,126 @@ The fast suite (`-m "not slow"`): 10,600 passed, 8 skipped, 2,120 deselected. `t
 
 ### 14.7 Found, and left open
 
-1. **A DOCTYPE that declares no entity is unmeasured in Word.** A Word round would settle whether to widen the rule:
+1. *(Settled by section 14.8: Word reads any DOCTYPE as a part not well formed.)* **A DOCTYPE that declares no entity is unmeasured in Word.** A Word round would settle whether to widen the rule:
    a main part with `<!DOCTYPE w:document>`, one naming an external subset, one declaring only a parameter entity, and
    one declaring an entity it never uses.
 2. **XML the caller writes** is parsed at lxml's default, so a DTD in it is expanded:
    `CustomXmlPart.set_xml`, `CustomXmlParts.add` (`model/customxml/parts.py`) and `customxml/nodes._parse_element`.
    That is the code's own input, not a part read, and is left as it is.
 3. **docx4j-core-ts** is not measured here. Its parser's handling of an entity DTD is the portfolio's to ask.
+
+### 14.8 Word's reading of a DOCTYPE, and the rule widened (2026-11-10)
+
+The portfolio ran the round at the user's word ("please measure word DTD handling"): `dtd-word-check`, 17 inputs on
+Word 16.0.20326.20232, each run twice, the two runs' inputs and text saves identical. Its `-a` runs are copied
+unedited into `tests/fixtures/dtd/`, with a README giving each file's part, DOCTYPE and Word's outcome, and
+`SHA1SUMS`. Its build script and plan are the portfolio's, in `out/dtd-word-check/` (`build.py`, `PLAN.json`), which
+is not committed. The control holds every part a DOCTYPE could stand in, each carrying a value Word's save shows if it
+was read.
+
+#### 14.8.1 What Word does
+
+| Files | DOCTYPE | Word |
+|---|---|---|
+| `dtd-01` to `dtd-07`, the main part | bare, an empty subset, an `ELEMENT`, an `ATTLIST` default, an entity unused, one used, an external `SYSTEM` DTD | won't open the file |
+| `dtd-13`, a header | bare | won't open the file |
+| `dtd-16`, `[Content_Types].xml`; `dtd-17`, `_rels/.rels` | bare | the repair prompt, then won't open the file |
+| `dtd-10`, `dtd-11`, styles | bare; an entity used in `w:jc` | repairs; the styles read as absent: no `StyleOne` in the save |
+| `dtd-12`, settings | bare | repairs; `w:defaultTabStop` falls to 720 |
+| `dtd-14`, the core properties | bare | repairs; no title in the save |
+| `dtd-15`, a custom XML store | bare | repairs; the store dropped |
+| `dtd-18`, `word/_rels/document.xml.rels` | bare | repairs; every relationship lost: no styles, settings, header or store |
+
+The error Word gives is its generic one, "Word experienced an error trying to open the file", with nothing about the
+DTD. So **any DOCTYPE makes a part read as one not well formed**, part for part as the broken-part family's
+not-well-formed parts read. `dtd-18` is CR-033 Phase D's reading with nothing kept before the error.
+
+#### 14.8.2 The rule, widened
+
+A part whose prolog holds a document type declaration is refused when its content is read, whatever the DOCTYPE
+holds, internal or external. That covers every path section 14.4 made refuse an entity: the typed parts through
+`XmlPart._read_bytes`, `DefaultXmlPart.tree`, the custom XML properties' id, the content types, a flat OPC package,
+`read_xml()` and its readers, `trees._well_formed`, and the readers that parse a part aside.
+
+- **The test** is libxml2's: a document has an internal subset node from its DOCTYPE on, whatever the DOCTYPE holds
+  (`docinfo.internalDTD`, read by the root's start tag; `dtd.doctype_of`). It gives None for no DOCTYPE, else the
+  entities declared. The sniffs are `dtd.sniff` (the pull parser) and `_root_sniff` (the `_unmarshal` sniff, as before).
+- **`DoctypeDeclared`** replaces `EntityDeclared`, still an lxml `XMLSyntaxError`, so CR-031's paths read it
+  unchanged. Its `entities` holds the names, and its message is "it has a document type declaration (DOCTYPE), which
+  Word reads as a part not well formed", with "declaring an entity (bp)" before the comma where the DTD declares any.
+
+#### 14.8.3 Relationships parts
+
+- **At `refuse`** a relationships part with a DOCTYPE refuses the load, as one not well formed does. The message
+  names the option ("... `LoadOptions(repair="word")` reads the relationships before the error, as Word's repair
+  does"), through `RelationshipsPart._read_doctype`, the new hook beside `XmlPart._read_doctype`.
+- **Under `word`** a part's relationships read as Word's repair reads `dtd-18`: a `RelationshipsCut` keeping 0, its
+  reason the DOCTYPE. The load carries on, the parts only those relationships named are never reached, and the save
+  holds none of them. The relationships part itself isn't written, since it holds none. That replaces section
+  14.5's departure 4.
+- **`_rels/.rels`** then names no main part, so it is refused at every value, as Word refuses `dtd-17`. That is
+  Phase D's own rule (`load._refuse_cut`), whose cause is now the `DoctypeDeclared` where the bytes are well formed.
+
+#### 14.8.4 A header, the core properties and a store
+
+- **A header (`dtd-13`): left as it is, an open point.** Word won't open the file. The WD says nothing explicit about
+  a story part other than the main part that can't be read. REQ-318 refuses a main part "as a story part that is not
+  well formed is (section 8)", and section 8 says so only in the 0.73 open item's recommendation ("a story part not
+  well formed (the main part, a header, a note) refuses as now, Word not opening the file"), which 0.76 left open.
+  REQ-801's `content.not_read` names a chart, a SmartArt data part and an embedded package, not a header. So CR-027
+  section 4.6's reading stands, and the test pins it:
+  - the header's read is refused;
+  - `extract(pkg)` reads the body with no warning, headers being out of its default scope;
+  - with headers in scope, the header gives `content.not_read` at `header:rId3` and the body is read;
+  - `extract(header)` refuses, naming it.
+- **The core properties (`dtd-14`).** Word reads the part as absent. Here the text model reads the body with no
+  warning, and `metadata=True` gives no `core` and no warning. WD 0.76 asks `part.not_read` there, which is CR-034's,
+  not built.
+- **A store (`dtd-15`).** Word drops it, as WD 0.69 reads a store not read. Here its `tree` is refused, its id still
+  registered from its properties part, and nothing reads it, since nothing binds to it. A binding naming such a store
+  reads exactly as one naming the family's store cut short: `store-not-read.docx` with a DOCTYPE in place of the cut
+  gives the same text and warnings. Both differ from Word in control A, which shows its stale surface here and store
+  2's value in Word. That is section 10.8 item 4's open point, unchanged. An untouched save writes the store as read,
+  where Word's save drops it (D3).
+
+#### 14.8.5 Departures, with why
+
+1. **docx4j reads a bare DOCTYPE**, and a DOCTYPE with no entity used. Its StAX reader ignores the DTD. Word refuses
+   the main part (`dtd-01` to `dtd-05`, `dtd-07`) and reads any other part with one as not well formed. This package
+   follows Word. It goes to docx4j through the portfolio.
+2. **Section 14.5's departure 3 stands, now in line with Word.** The generic parts, the content types, a flat OPC
+   package and the properties' id refuse a DOCTYPE. Word's reading of a store and of the content types
+   (`dtd-15`, `dtd-16`) now measures it, and docx4j's DOM parser refuses any DOCTYPE there too.
+3. **The header** (14.8.4) reads around where Word won't open the file, pending the WD.
+
+#### 14.8.6 Tests, numbers and cost
+
+`tests/openpackaging/test_dtd_entities.py` is renamed `test_dtd.py`, with 66 tests (0.5 s).
+
+- **The round:**
+  - the copy (`SHA1SUMS`, 31 files) and the control;
+  - the seven main-part files refused at the read and by the text model, at `refuse` and `word` (14);
+  - the content types and the package relationships refusing the load at `refuse`, `word` and `all` (6);
+  - the five files Word repairs read around, the body's lines Word's text save's, with `part.not_read` for the styles
+    and settings, and Word's saves losing each value;
+  - the core properties' `metadata` pinned, and a store's binding read as the family's store cut short;
+  - the header's open point;
+  - `dtd-18` refused by default, and under `word` a `RelationshipsCut` keeping 0, read and saved as Word's save,
+    reloaded the same.
+- **Kept from 14.6:**
+  - case 112 and the family's three main-part files;
+  - the saves and `misplaced()`;
+  - the consulted parts, now with a bare DOCTYPE and with an entity (6);
+  - the content API, a part never read, and the controls (`&amp;`, character references);
+  - nine DOCTYPE forms refused, the billion laughs before any expansion;
+  - an entity in either relationships part never expanded, at `refuse` and `word`;
+  - the content types, a custom XML part bare and with an entity, the properties' id, a flat OPC package, and the
+    sniff.
+
+**The cost.** `samples/Symbols.docx` (load, read the main part, save; best of nine, interleaved with the entity rule
+at `cabf70f`, six runs each, in both orders): the entity rule 456.0, 456.0, 458.2, 456.9, 470.5 and 466.9 ms, the widened rule 458.2, 467.9, 474.1, 455.0, 457.5 and 476.0 ms. Within noise: both drift with the machine's load in the same session, and the read does the same work, one look at the document's DTD at the start event the sniff already reaches. The read's sniff is the one `_unmarshal` already made, 816 µs on the main part, and
+`dtd.sniff` is 49 µs. `tests/test_performance.py`: 7 passed.
+
+**Pre-existing tests whose expectation changed:** the two corpus walks, `test_validator.py`'s `test_the_corpus_holds_nothing_but_the_probes_values` and `test_not_well_formed.py`'s `test_the_sniffs_read_the_same_without_recovery_over_the_corpus`, which now meet `fixtures/dtd/`. Each passes over `dtd-16` and `dtd-17`, which refuse every load, and loads `dtd-18` under `repair="word"`, and the validator's takes `part.not_well_formed` in the folder as the broken-part family's.
+
+The fast suite (`-m "not slow"`): 10,634 passed, 8 skipped, 2,120 deselected.

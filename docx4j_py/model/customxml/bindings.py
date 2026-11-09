@@ -390,8 +390,8 @@ def document_language(package: Any) -> str | None:
 
     Read with lxml from the bytes the part would be saved as, so that binding a
     date leaves a styles part nobody read as it is, and None for one that will
-    not read (CR-031), its DTD declaring an entity among them (``read_xml()``,
-    CR-031 section 14).
+    not read (CR-031), one with a document type declaration among them
+    (``read_xml()``, CR-031 section 14).
     """
     part = getattr(package, "style_definitions_part", None) if package is not None else None
     if part is None:

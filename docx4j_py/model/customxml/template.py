@@ -443,8 +443,8 @@ def _from_bytes(
     """The bindings read with lxml, from the bytes the part would be saved as.
 
     Nothing is unmarshalled, so a document only ever *described* goes out byte
-    for byte (CR-003 section 3.7). Through ``read_xml()``, which refuses a DTD
-    that declares an entity as the typed read does (CR-031 section 14).
+    for byte (CR-003 section 3.7). Through ``read_xml()``, which refuses a
+    document type declaration as the typed read does (CR-031 section 14).
     """
     if main is None:
         return (), ()

@@ -95,8 +95,9 @@ class DefaultXmlPart(Part):
             Docx4JException: the part has no content; or its XML is not well
                 formed (CR-031 D3): "Problem with part /customXml/item1.xml:
                 <lxml's message>", lxml's ``XMLSyntaxError`` the ``__cause__``;
-                or its DTD declares an entity, refused the same way (CR-031
-                section 14, :class:`~docx4j_py.openpackaging.dtd.EntityDeclared`).
+                or it has a document type declaration, refused the same way, as
+                Word reads it (CR-031 section 14,
+                :class:`~docx4j_py.openpackaging.dtd.DoctypeDeclared`).
                 The part is refused when read, not at load (Q9), and a save
                 writes its bytes as read.
         """
@@ -108,7 +109,7 @@ class DefaultXmlPart(Part):
                     "from a container"
                 )
             try:
-                # a DTD that declares an entity is refused as XML not well formed is (CR-031 section 14)
+                # a DOCTYPE is refused as XML not well formed is, as Word reads it (CR-031 section 14)
                 self._tree = dtd.refuse(etree.fromstring(data, _PARSER), data)
             except etree.XMLSyntaxError as error:
                 raise Docx4JException(f"Problem with part {self.part_name}: {error.msg}") from error

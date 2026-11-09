@@ -107,7 +107,7 @@ class BoundValues:
 def _parse(part: Any) -> Any:
     """A properties part's tree, from its bytes as they would be saved: nothing is unmarshalled.
 
-    Through ``read_xml()``, which refuses a DTD that declares an entity as the typed read does (CR-031 section 14).
+    Through ``read_xml()``, which refuses a document type declaration as the typed read does (CR-031 section 14).
     """
     if part is None:
         return None

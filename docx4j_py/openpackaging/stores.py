@@ -489,7 +489,7 @@ class FlatOpcStore(MemoryPartStore):
         data = source.encode("utf-8") if isinstance(source, str) else source
         try:
             parser = etree.XMLParser(resolve_entities=False, huge_tree=True)
-            # a DTD that declares an entity is refused as XML not well formed is (CR-031 section 14)
+            # a DOCTYPE is refused as XML not well formed is, as Word reads one in a part (CR-031 section 14)
             root = dtd.refuse(etree.fromstring(data, parser), data)
         except etree.XMLSyntaxError as error:
             raise Docx4JException(f"Not well-formed XML: {error}") from error

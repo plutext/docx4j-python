@@ -65,12 +65,12 @@ def _well_formed(part: Any) -> bool:
 
     True for a part already read (unmarshalled), False for one whose read
     failed (``XmlPart.is_content_unreadable``), for one with no bytes, and for
-    one whose DTD declares an entity, which the typed read refuses as XML not
-    well formed (CR-031 section 14).
+    one with a document type declaration, which the typed read refuses as XML
+    not well formed (CR-031 section 14).
     """
     from lxml import etree
 
-    from docx4j_py.openpackaging.dtd import declared_entities
+    from docx4j_py.openpackaging.dtd import sniff
 
     real = _real(part)
     if getattr(real, "is_content_unreadable", False):
@@ -82,7 +82,7 @@ def _well_formed(part: Any) -> bool:
         etree.fromstring(data, etree.XMLParser(target=_NoTree(), resolve_entities=False, huge_tree=True))
     except Exception:  # noqa: BLE001 - not well formed, or no bytes: the typed read says which
         return False
-    return not declared_entities(data)
+    return sniff(data) is None
 
 
 def _root_reason(error: BaseException) -> str:

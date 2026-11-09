@@ -170,8 +170,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
   `LoadOptions(repair="word")` reads each as Word's repair does, with a warning on `package.warnings`. An `External`
   `officeDocument` relationship beside an internal one, `ExternalMainPartException`, which Word refuses even through
-  its repair, reads only under `repair="all"`. A part whose DTD declares an entity, which Word won't open, is refused
-  when its content is read, at every value (Fixed, below).
+  its repair, reads only under `repair="all"`. A part with a document type declaration (DOCTYPE), bare or declaring an
+  entity, which Word reads as a part not well formed, is refused when its content is read, at every value but for a
+  part's relationships, which `repair="word"` reads as keeping none, as Word's repair does (Fixed, below).
 - **Under `LoadOptions(repair="word")`, a relationships part in a wrong namespace is read by local name
   (`package.relationships_namespace`), and one not well formed as far as its error (`part.not_read`), where the load
   was refused** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) Phases C and D). Each is saved as Word's
@@ -375,12 +376,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
-- **A part whose DTD declares an entity is refused, as Word refuses it** ([CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md) section
-  [14](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#14-an-entity-declared-in-a-parts-dtd-2026-11-10); WD REQ-801): the typed parse expanded each use, so docx4j's
-  broken-part case 112 read `ENTITY_EXPANDED` with no warning and saved the text expanded without its DOCTYPE, and a relationships part's `Target` could be an entity's value. Now the read
-  raises `Docx4JException` ("Problem with part /word/document.xml: its DTD declares an entity (bp), which Word won't open"), as for a part not well formed: kept as `unreadable`, an untouched
-  save writing the bytes, `part.not_read` for a styles, numbering or settings part, `part.not_well_formed` in `misplaced()`. Any entity counts, used or not; a DOCTYPE declaring none is read
-  as before. The generic XML parts, `[Content_Types].xml` and a flat OPC package are refused the same way, since `resolve_entities=False` still expands a use in an attribute.
+- **A part with a document type declaration is refused, as Word reads it** ([CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md) section
+  [14](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#14-an-entity-declared-in-a-parts-dtd-2026-11-10); WD REQ-801): the typed parse expanded each entity, so docx4j's
+  broken-part case 112 read `ENTITY_EXPANDED` with no warning and saved the text expanded without its DOCTYPE, and a relationships part's `Target` could be an entity's value. Word reads a part
+  with any DOCTYPE, bare included, as one not well formed (the `dtd-word-check` round, `tests/fixtures/dtd/`). Now the read raises `Docx4JException` ("Problem with part
+  /word/document.xml: it has a document type declaration (DOCTYPE), which Word reads as a part not well formed"), as for a part not well formed: kept as `unreadable`, an untouched save
+  writing the bytes, the text model refusing the main part and reading around a styles, numbering or settings part with `part.not_read`, `part.not_well_formed` in `misplaced()`. A part's
+  relationships with one refuse the load, and under `repair="word"` keep none, as Word's repair keeps none. The generic XML parts, `[Content_Types].xml` and a flat OPC package are refused
+  the same way.
 
 - **A document carrying a validator finding no longer parses its source again on every checked save**
   ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) D2): a part's source findings are read once per source (`XmlPart.source_findings`),

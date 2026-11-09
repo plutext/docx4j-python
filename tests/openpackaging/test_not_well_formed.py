@@ -685,8 +685,11 @@ def test_the_sniffs_read_the_same_without_recovery_over_the_corpus():
             parts += 1
             assert _root_ns_map(data) == _recovering_ns_map(data), f"{path.name}:{name}"
         # the rels-namespace round's files and broken-part's two relationships files refuse a default load; Word's repair
-        # reads them (CR-033 Phases C and D)
-        word = path.parent.name == "rels-namespace" or path.name in BROKEN_RELATIONSHIPS
+        # reads them (CR-033 Phases C and D). The DTD round's content types and package relationships refuse every
+        # load, and its part's relationships load under the repair (CR-031 section 14.8)
+        if path.name in ("dtd-16-content-types-bare.docx", "dtd-17-package-rels-bare.docx"):
+            continue
+        word = path.parent.name == "rels-namespace" or path.name in (*BROKEN_RELATIONSHIPS, "dtd-18-document-rels-bare.docx")
         options = LoadOptions(repair="word") if word else None
         for part in load(path, options=options).parts.parts():
             if isinstance(part, CustomXmlDataStoragePropertiesPart):
