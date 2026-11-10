@@ -757,10 +757,12 @@ introduced, dropped or lost anything.
   `rId8`. Its reading of each save is its reading of the source, in the text and in the parts its save writes. Where no
   numbering is read (`rr-s02` to `rr-s05`), Word labels the directly numbered paragraphs `1.` and `2.`, and where the
   styles are read (`rr-s04`, `rr-s05`) the headings their style numbers too: CR-034's default list, measured again.
-- **One line differs from the user's runs, and it is the VM's.** `direct language caps`, a run in `w:caps` with
-  `w:lang` tr-TR, reads `ISTANBUL_LANG` in every bridge job, the sources included (`rr-s01-source`'s main part is the
-  intact twin's), where the user's Word 365 runs of 3 and 4 November read `İSTANBUL_LANG`. That is CR-029's (caps) and
-  row 119's; the portfolio is told.
+- **One line differs from the user's runs, and it is the bridge's text save.** `direct language caps`, a run in `w:caps`
+  with `w:lang` tr-TR, reads `ISTANBUL_LANG` in every bridge job, the sources included, where the user's UTF-8 saves read
+  `İSTANBUL_LANG`. The bridge saves text as Windows-1252, which has no `İ` and writes `I` for it (the bridge's
+  `docs/phase-1.md` section 9; found by the docx4j session, checked by the portfolio, 2026-11-10). It is no evidence of
+  Word's casing, and row 119's oracle stands. A source and its save go through the same substitution, so every
+  comparison above holds.
 - **What it means.** A save after a cut whose lost relationships named the comments part writes a file Word repairs.
   The references are the main part's, as read, but the save is this package's, and saved output should open without a
   repair prompt. Nothing else was measured: a cut losing a part the main part names by `r:id` (a header, a picture, a
