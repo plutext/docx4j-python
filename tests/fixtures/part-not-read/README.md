@@ -23,4 +23,12 @@ copied; this README is not among them.
 **Pending here:** the three case-mapping runs of each fixture whose expected text maps them (`w:caps` by a style
 and directly, by the run's language, the settings' `themeFontLang` tr-TR giving "İSTANBUL", the default language
 "ISTANBUL"; `w:smallCaps` under `small_caps: upper`) wait for CR-029, which maps case in the text model. This
-package reads them as stored. Every other line, and every warning, is docx4j's.
+package reads them as stored.
+
+**Moved by CR-034 Phase B** (WD 0.76 REQ-510, CR-034 section 5.3 and Q8): where the numbering part is absent or can't
+be read, a numbered paragraph is counted by Word's default definition, so `part-not-read-numbering.docx` and
+`-numbering-absent.docx` read their two headings and two direct items `1.` and `2.`, and the absent part raises
+`part.absent /word/numbering.xml`. docx4j's expected texts and warning rows predate the ruling; its CR-046 section 11
+addendum, which will regenerate them, hadn't landed when Phase B ran, so the files stay docx4j's and the test lists
+the moved lines and rows as CR-034's (`CR034_LABELS`, `CR034_WARNINGS`), each checked against this package's reading.
+The re-copy removes the lists. Every other line, and every other warning, is docx4j's.

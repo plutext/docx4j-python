@@ -93,6 +93,7 @@ from docx4j_py.child import (
     requires_of,
     wildcard_child_name,
 )
+from docx4j_py.model.listnumbering.default_definition import NUMBERING_PART_NAME, DefaultNumberingResolver
 from docx4j_py.model.revisions import dates as revision_dates
 from docx4j_py.model.revisions import trees as rtrees
 from docx4j_py.model.text.embedded import ole10_names
@@ -112,7 +113,7 @@ from docx4j_py.model.text.result import (
     TextRunSource,
     TextWarning,
 )
-from docx4j_py.model.text.trees import Context, PackageTrees, not_readable, without_numbering
+from docx4j_py.model.text.trees import Context, PackageTrees, not_readable, resolve_paragraph
 from docx4j_py.model.values import effective, integer, is_on, on_off, xsd_boolean
 from docx4j_py.openpackaging.content_types import ContentTypes
 
@@ -662,6 +663,9 @@ class Extractor:
         self.bookmark_texts: dict[str, str] = {}
         self._open_bookmarks: dict[str, _Bookmark] = {}
         self._forms_protected: bool | None = None
+        #: Word's default definition, once a paragraph naming a list has asked for it where the numbering part is
+        #: absent or unreadable (:meth:`_numbering_emulator`); what such a paragraph is counted with.
+        self._default_numbering: Any = None
 
     # -- the package ----------------------------------------------------------
 
@@ -1020,24 +1024,37 @@ class Extractor:
     def _numbering_emulator(self) -> Any:
         """The numbering emulator, asked for a paragraph with a ``w:numId``, the one that needs the part.
 
-        None where there is no numbering part, and where it could not be read,
-        as for a package that lacks it, with ``part.not_read``.
+        Where the main part has no numbering part, or it could not be read,
+        Word's default definition (WD 0.76 REQ-510, CR-034 section 4.2:
+        :attr:`PackageTrees.default_numbering`), and the reading says so, once:
+        ``part.absent`` naming the part the package would have held
+        (``/word/numbering.xml``), or ``part.not_read`` naming the part
+        (:meth:`consult`). Asked before the level's owner is tested, since a
+        paragraph whose style names a level it doesn't own needs the definitions
+        to learn so. None for content with no main part.
         """
-        part = self.trees.numbering_part
-        if part is not None and not self.consult(part):
-            return None
-        return self.trees.emulator
+        trees = self.trees
+        part = trees.numbering_part
+        if part is None:
+            if trees.main is None:
+                return None
+            self.warn(TextWarning(TextWarning.PART_ABSENT, None, part_name=NUMBERING_PART_NAME))
+        elif self.consult(part):
+            return trees.emulator
+        self._default_numbering = trees.default_numbering
+        return self._default_numbering
 
     def _counting_emulator(self) -> Any:
-        """The emulator a paragraph is counted with: none where the numbering part was found unreadable, silently.
+        """The emulator a paragraph is counted with; where the numbering part is absent or unreadable, the default.
 
-        docx4j's ``count``: a numbering part that could not be read counts
-        nothing, as none does, and a document numbering no paragraph raises
-        nothing (``part.not_read`` is :meth:`_numbering_emulator`'s).
+        Word's default definition once :meth:`_numbering_emulator` has made it,
+        at the first paragraph naming a list, which says so; before, no
+        paragraph needs counting, and none is counted (docx4j's ``count``).
         """
-        if self.trees.known_not_read(self.trees.numbering_part):
-            return None
-        return self.trees.emulator
+        trees = self.trees
+        if trees.numbering_part is None or trees.known_not_read(trees.numbering_part):
+            return self._default_numbering
+        return trees.emulator
 
     def _settings(self) -> Any:
         """The settings' ``w:settings``; None where there are none, and where they could not be read, with ``part.not_read``."""
@@ -1248,11 +1265,24 @@ class Extractor:
         own = self._p_pr_of(p)
         block.bottom_border = own is not None and own.p_bdr is not None and own.p_bdr.bottom is not None
         effective = own
-        if self.resolver is not None:
+        resolver = self.resolver
+        if resolver is not None:
+            trees = self.trees
             try:
-                effective = self.resolver.get_effective_ppr(own)
-            except Exception as error:  # noqa: BLE001 - not resolved: the paragraph's own properties
-                effective = self._without_numbering(own, error)
+                effective = resolver.get_effective_ppr(own)
+                again = effective is not None and effective.num_pr is not None and trees.numbering_part is None
+            except Exception:  # noqa: BLE001 - the numbering part's refusal, or not resolved
+                again = True
+            if again and not isinstance(resolver, DefaultNumberingResolver):
+                # the numbering part unreadable, or absent where the merge met a w:numPr: resolved again over Word's
+                # default definition's resolver, the reading's from here on (CR-034 section 4.4)
+                absent = trees.main is not None and trees.numbering_part is None
+                try:
+                    effective, trees.resolver = resolve_paragraph(
+                        resolver, own, absent, lambda: trees.default_numbering
+                    )
+                except Exception:  # noqa: BLE001 - not resolved: the paragraph's own properties
+                    effective = own
         if effective is None:
             return
         ind = effective.ind
@@ -1271,24 +1301,6 @@ class Extractor:
             block.contextual_spacing = _on(effective.contextual_spacing)
         direct = own is not None and own.num_pr is not None and own.num_pr.num_id is not None
         block.numbering = self._numbering(effective.num_pr, direct, block.style)
-
-    def _without_numbering(self, own: Any, error: Exception) -> Any:
-        """A paragraph's properties where resolving them met the numbering part's refusal: resolved as without the part.
-
-        The numbering part could not be read (CR-031 section 4.6), so the rest
-        of the reading resolves over a resolver that reads no numbering, as for
-        a package that lacks the part; ``part.not_read`` is :meth:`consult`'s,
-        where a paragraph needs the numbering. Any other failure: the
-        paragraph's own properties, as before.
-        """
-        fallback = without_numbering(self.trees.resolver, error)
-        if fallback is None:
-            return own
-        self.trees.resolver = fallback
-        try:
-            return fallback.get_effective_ppr(own)
-        except Exception:  # noqa: BLE001 - not resolved: the paragraph's own properties
-            return own
 
     def _numbering(self, num_pr: Any, direct: bool, p_style: str | None) -> TextNumbering | None:
         """A paragraph's numbering; None for none, for ``w:numId`` 0, and where Word numbers it not (REQ-510)."""

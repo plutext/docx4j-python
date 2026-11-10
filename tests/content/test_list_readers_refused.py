@@ -13,7 +13,9 @@ again without a parse.
   Over a paragraph that names none, nothing raises.
 - **The intact and absent twins** read as before, and a well-formed part pays nothing: no parse, no re-marshal.
 - **The text model is unchanged** (``tests/text/test_part_not_read.py`` holds it to docx4j's fixture): it hands the
-  emulator neither part, the emulator built without the styles and a paragraph resolved without the numbering.
+  emulator neither part, the emulator built without the styles. Since CR-034 Phase B it reads the numbering part as
+  Word does, counting a numbered paragraph by Word's default definition and resolving it over a resolver whose merge
+  takes the level's indent from that definition (section 4.4); the content API here is unchanged (CR-034 Q7).
 - **The property resolver's readers** over a paragraph that names a list raise the numbering part's refusal too,
   through the level indent its paragraph merge asks the emulator for (section 11).
 
@@ -31,9 +33,10 @@ import pytest
 
 from docx4j_py import load
 from docx4j_py.model.content import List, ListItem
+from docx4j_py.model.listnumbering.default_definition import DefaultNumberingEmulator
 from docx4j_py.model.listnumbering.emulator import Emulator
 from docx4j_py.model.text import extract, plain_text
-from docx4j_py.model.text.trees import without_numbering
+from docx4j_py.model.text.trees import refused_numbering, resolve_paragraph
 from docx4j_py.openpackaging import XmlPart
 from docx4j_py.openpackaging.exceptions import Docx4JException
 from docx4j_py.openpackaging.parts.xml_part import syntax_error_of
@@ -369,20 +372,53 @@ def test_the_text_model_s_emulator_reads_no_styles_part_it_could_not_read() -> N
     assert pkg.style_definitions_part.unreadable is None
 
 
-def test_without_numbering_answers_only_the_numbering_part_s_own_refusal() -> None:
+def test_resolve_paragraph_answers_only_the_numbering_part_s_own_refusal() -> None:
+    """CR-034 section 4.4, in place of CR-031's resolver that read no numbering: over the part's own refusal, the
+    paragraph resolved over Word's default definition's resolver, which takes a numbered level's indent from it, and
+    which is the one to read on with; over any other failure, the failure."""
     pkg = _load("numbering")
     resolver = pkg.get_property_resolver()
     error = _refused("numbering", lambda: _paragraph(pkg, 0).outline_level, pkg)
-    fallback = without_numbering(resolver, error)
-    assert fallback is not None and fallback is not resolver
-    assert fallback.numbering_indents is None
-    assert _paragraph(pkg, 0).element.p_pr is not None
-    effective = fallback.get_effective_ppr(_paragraph(pkg, 0).element.p_pr)
-    assert effective.outline_lvl.val == 0  # the heading's own, read as without the numbering
-    assert without_numbering(resolver, Docx4JException(str(error))) is None
-    assert without_numbering(resolver, ValueError("other")) is None
-    intact = _load("intact")
-    assert without_numbering(intact.get_property_resolver(), error) is None
+    assert refused_numbering(resolver, error)
+    assert not refused_numbering(resolver, Docx4JException(str(error)))
+    assert not refused_numbering(resolver, ValueError("other"))
+    assert not refused_numbering(_load("intact").get_property_resolver(), error)
+    p_pr = _paragraph(pkg, 0).element.p_pr
+    assert p_pr is not None
+    made: list[DefaultNumberingEmulator] = []
+
+    def default() -> DefaultNumberingEmulator:
+        made.append(DefaultNumberingEmulator(pkg))
+        return made[-1]
+
+    effective, fallback = resolve_paragraph(resolver, p_pr, False, default)
+    assert len(made) == 1 and fallback is made[0].resolver and fallback is not resolver
+    assert fallback.numbering_indents is made[0]
+    assert effective.outline_lvl.val == 0  # the heading's own
+    assert (effective.ind.left, effective.ind.hanging) == (720, 720)  # its style's level, the default definition's
+    assert resolve_paragraph(fallback, p_pr, False, default)[1] is fallback and len(made) == 1  # read on with it
+    with pytest.raises(Docx4JException) as again:
+        pkg.body.lists  # noqa: B018 - the content API still refuses (CR-034 Q7)
+    assert again.value is error
+
+
+def test_resolve_paragraph_over_an_absent_part_swaps_only_where_the_merge_met_a_num_pr() -> None:
+    """The numbering part absent: a style that names no list keeps the package's resolver and its caches; one that
+    names a list is read over the default definition, its level's indent Word's."""
+    pkg = _load("numbering-absent")
+    resolver = pkg.get_property_resolver()
+    made: list[DefaultNumberingEmulator] = []
+
+    def default() -> DefaultNumberingEmulator:
+        made.append(DefaultNumberingEmulator(pkg))
+        return made[-1]
+
+    plain, kept = resolve_paragraph(resolver, "Normal", True, default)
+    assert kept is resolver and made == [] and plain.num_pr is None
+    heading, fallback = resolve_paragraph(resolver, "Heading1", True, default)
+    assert fallback is made[0].resolver and (heading.ind.left, heading.ind.hanging) == (720, 720)
+    same, kept = resolve_paragraph(resolver, "Heading1", False, default)
+    assert kept is resolver and same.ind is None and len(made) == 1  # the part not absent: the package's reading
 
 
 def test_a_dry_run_reads_a_numbering_part_not_well_formed_as_the_package_does() -> None:
@@ -395,8 +431,9 @@ def test_a_dry_run_reads_a_numbering_part_not_well_formed_as_the_package_does() 
     assert markdown_of_trial.startswith("# Definitions\n\n# Interpretation\n")
 
 
-def test_the_text_model_reads_a_numbered_quote_style_as_without_the_numbering() -> None:
-    """The Markdown renderer's quote depth asks the resolver for the quote style's own indent (CR-031 section 4.6)."""
+def test_the_text_model_reads_a_numbered_quote_style_as_with_the_part_absent() -> None:
+    """The Markdown renderer's quote depth asks the resolver for the quote style's own indent (CR-031 section 4.6); the
+    part cut and absent both read Word's default definition since CR-034 Phase B (section 4.4)."""
     from docx4j_py.model.text import markdown
 
     def quoted(numbering_cut: bool) -> str:

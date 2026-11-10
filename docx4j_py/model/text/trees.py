@@ -15,20 +15,27 @@ lacked it, and the reading says so with ``part.not_read`` where it first needs
 the part (WD 0.66 REQ-801, CR-031 section 4.6; :meth:`PackageTrees.part_not_read`).
 Neither such part reaches the numbering emulator or the property resolver's
 numbering seam, which raise its refusal for the content API (CR-031 Phase A2):
-the emulator is built without the styles (``read_styles=False``), and a
-paragraph whose resolution meets the numbering part's refusal is resolved over a
-resolver that reads no numbering (:func:`without_numbering`).
+the emulator is built without the styles (``read_styles=False``).
+
+A numbering part absent or unreadable is read as Word reads it, through Word's
+default definition (WD 0.76 REQ-510, CR-034 Phase B;
+:attr:`PackageTrees.default_numbering`): a numbered paragraph is counted by it,
+and its level's indent is the definition's. A paragraph whose resolution meets
+the numbering part's refusal, or whose merge meets a ``w:numPr`` where the part
+is absent, is resolved again over the definition's resolver, and so is the rest
+of the reading (:func:`resolve_paragraph`).
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
-from docx4j_py.model.property_resolver import PropertyResolver
+from docx4j_py.model.listnumbering.default_definition import DefaultNumberingEmulator, DefaultNumberingResolver
 from docx4j_py.model.revisions import trees as rtrees
 from docx4j_py.openpackaging.exceptions import Docx4JException
 
-__all__ = ["Context", "PackageTrees", "not_readable", "without_numbering"]
+__all__ = ["Context", "PackageTrees", "not_readable", "refused_numbering", "resolve_paragraph"]
 
 
 def _real(part: Any) -> Any:
@@ -119,39 +126,72 @@ def not_readable(part: Any, error: BaseException) -> Docx4JException:
     )
 
 
-def without_numbering(resolver: Any, error: BaseException) -> Any:
-    """A resolver over `resolver`'s package that reads no numbering, where `error` is its numbering part's refusal; else None.
+def _numbering_part_of(package: Any) -> Any:
+    """The numbering part, through the main part as :class:`PackageTrees` finds it; None for none (or no main part).
+
+    Raises:
+        Exception: the main part or its relationships could not be asked (a trial's copy of the part could not be made).
+    """
+    main = getattr(package, "main_document_part", None) if package is not None else None
+    return getattr(main, "numbering_definitions_part", None) if main is not None else None
+
+
+def refused_numbering(resolver: Any, error: BaseException) -> bool:
+    """Whether `error`, met resolving over `resolver`, is its package's numbering part's own refusal.
 
     The property resolver asks the numbering emulator for a numbered
     paragraph's level indent, and the emulator raises the numbering part's own
     ``Docx4JException`` where its XML is not well formed, as the content API's
-    list readers do (CR-031 section 4.6, Phase A2). A reading that reads such
-    a part as absent (the text model, ``part.not_read``) resolves the paragraph
-    again over this one, which is what the merge gives a package whose
-    numbering defines nothing: no level's indent. `error` is the part's own
-    record (``XmlPart.unreadable``), never another failure.
+    list readers do (CR-031 section 4.6, Phase A2). A reading that reads such a
+    part as Word does (the text model: ``part.not_read`` and Word's default
+    definition, CR-034 section 4.4) resolves the paragraph again
+    (:func:`resolve_paragraph`). `error` must be the part's own record
+    (``XmlPart.unreadable``), never another failure.
     """
-    package = getattr(resolver, "package", None)
     try:
         # through the main part, as PackageTrees finds it: a trial's copy of the part could not be made
-        main = getattr(package, "main_document_part", None) if package is not None else None
-        part = getattr(main, "numbering_definitions_part", None) if main is not None else None
+        part = _numbering_part_of(getattr(resolver, "package", None))
     except Exception:  # noqa: BLE001 - no numbering part to ask: not its refusal
-        return None
-    if part is None or error is not getattr(_real(part), "unreadable", None):
-        return None
-    return _WithoutNumbering(package)
+        return False
+    return part is not None and error is getattr(_real(part), "unreadable", None)
 
 
-class _WithoutNumbering(PropertyResolver):
-    """A property resolver whose paragraph merge asks no numbering level for its indent (:func:`without_numbering`)."""
+def resolve_paragraph(resolver: Any, source: Any, absent: bool, default: Callable[[], Any]) -> tuple[Any, Any]:
+    """`source`'s effective ``w:pPr`` (of a ``w:pPr``, or a style's id), as the text model reads the numbering; and the
+    resolver to read on with.
 
-    __slots__ = ()
+    CR-034 section 4.4, in place of CR-031's resolver that read no
+    numbering. Over `resolver` first. Where that meets the numbering part's
+    own refusal (:func:`refused_numbering`), or the numbering part is `absent`
+    and the merge met a ``w:numPr``, again over the resolver of `default()`,
+    Word's default definition (a
+    :class:`~docx4j_py.model.listnumbering.default_definition.DefaultNumberingEmulator`),
+    whose merge gives a numbered level Word's indent; that resolver is the one
+    to read on with. A merge reaches the numbering's level indents only
+    through a layer's ``w:numPr``, so every paragraph reads as it would were
+    the default definition the document's from the start, and a document that
+    names no list keeps the package's resolver and its caches.
 
-    @property
-    def numbering_indents(self) -> Any:
-        """None: the merge as for a package whose numbering defines nothing."""
-        return None
+    Raises:
+        Exception: what resolving raises, but for the numbering part's refusal.
+    """
+    if isinstance(resolver, DefaultNumberingResolver):
+        return resolver.get_effective_ppr(source), resolver
+    try:
+        effective = resolver.get_effective_ppr(source)
+    except Exception as error:
+        if not refused_numbering(resolver, error):
+            raise
+        fallback = default().resolver
+        if fallback is None:
+            raise
+    else:
+        if not absent or effective is None or effective.num_pr is None:
+            return effective, resolver
+        fallback = default().resolver
+        if fallback is None:
+            return effective, resolver
+    return fallback.get_effective_ppr(source), fallback
 
 
 class PackageTrees:
@@ -160,6 +200,7 @@ class PackageTrees:
     __slots__ = (
         "_anchored",
         "_consulted",
+        "_default_numbering",
         "comments",
         "comments_extended",
         "document",
@@ -216,6 +257,7 @@ class PackageTrees:
         #: real part (a trial's copy stands for its real part): (part, tree).
         self.headers_footers: dict[int, tuple[Any, Any]] = {}
         self._anchored: set[str] | None = None
+        self._default_numbering: Any = None
         # an unreadable main part's package is read still: the reading raises, or (nested) says so, and a
         # header or footer of it can be read alone (docx4j's Texts.of(Part))
         if main is None:
@@ -256,6 +298,24 @@ class PackageTrees:
             tree = _read(part, self.unreadable)
             if tree is not None:
                 self.headers_footers[id(_real(part))] = (part, tree)
+
+    @property
+    def default_numbering(self) -> Any:
+        """Word's default definition, for a numbering part absent or unreadable: made on first use, and kept.
+
+        A :class:`~docx4j_py.model.listnumbering.default_definition.DefaultNumberingEmulator`
+        over the package (WD 0.76 REQ-510, CR-034 section 4.2), built in
+        memory and never attached to the package or saved. It reads the styles
+        unless the styles part was found unreadable (CR-031's fix (a)). Made at
+        the first paragraph naming a list, or at the first merge that needs its
+        level indents (:func:`resolve_paragraph`), whose resolver is then the
+        reading's. Asked only where the trees have a main part.
+        """
+        if self._default_numbering is None:
+            self._default_numbering = DefaultNumberingEmulator(
+                self.package, read_styles=not self.known_not_read(self.styles_part)
+            )
+        return self._default_numbering
 
     def unreadable_error(self, part: Any) -> Exception | None:
         """Why `part` could not be read, or None: it was read, it is absent, or it is no story part."""

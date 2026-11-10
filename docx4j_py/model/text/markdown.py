@@ -325,6 +325,15 @@ def _resolver_of(package: Any) -> Any:
         return None
 
 
+def _numbering_absent(package: Any) -> bool:
+    """Whether the package has a main part and no numbering part: its lists are Word's default definition's (CR-034)."""
+    try:
+        main = getattr(package, "main_document_part", None) if package is not None else None
+        return main is not None and getattr(main, "numbering_definitions_part", None) is None
+    except Exception:  # noqa: BLE001 - no main part to ask
+        return False
+
+
 def _bytes_of(part: Any) -> bytes | None:
     """An image part's bytes, or an SVG picture's SVG as stored."""
     data = getattr(part, "data", None)
@@ -632,17 +641,15 @@ class _WmlToMarkdown:
         left = 0
         if self.resolver is not None:
             try:
-                try:
-                    effective = self.resolver.get_effective_ppr(style_id)
-                except Exception as error:
-                    # a numbering part that could not be read: the style as without it (CR-031 section 4.6)
-                    from docx4j_py.model.text.trees import without_numbering
+                # a numbering part unreadable or absent: the style over Word's default definition, as the text model
+                # reads a paragraph (CR-031 section 4.6, CR-034 section 4.4)
+                from docx4j_py.model.listnumbering.default_definition import DefaultNumberingEmulator
+                from docx4j_py.model.text.trees import resolve_paragraph
 
-                    fallback = without_numbering(self.resolver, error)
-                    if fallback is None:
-                        raise
-                    self.resolver = fallback
-                    effective = fallback.get_effective_ppr(style_id)
+                package = self.resolver.package
+                effective, self.resolver = resolve_paragraph(
+                    self.resolver, style_id, _numbering_absent(package), lambda: DefaultNumberingEmulator(package)
+                )
                 ind = getattr(effective, "ind", None) if effective is not None else None
                 if ind is not None:
                     value = ind.left if ind.left is not None else ind.start

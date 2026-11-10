@@ -17,6 +17,15 @@ case (``w:caps`` by the run's language, ``w:smallCaps`` under ``small_caps:
 upper``), which waits for CR-029 here: those lines are pending, each held to be
 the case mapping of what this package reads, and every other line exact.
 
+**CR-034 Phase B moves the numbering files' lines** (WD 0.76 REQ-510, Q8):
+where the numbering part is absent or cannot be read, Word's default definition
+labels the two headings and the two direct items ``1.`` and ``2.``, and the
+absent part raises ``part.absent``. docx4j's expected texts and warning rows
+predate the ruling (its CR-046 section 11 addendum, which will regenerate them,
+has not landed), so the copy is kept byte for byte and the moved lines and rows
+are listed as CR-034's (:data:`CR034_LABELS`, :data:`CR034_WARNINGS`), each
+checked against this package's reading; the re-copy removes the lists.
+
 **Section 4.6's measurement**, as a test: a document made in code, each of its
 styles, numbering and settings parts cut to two thirds and removed, the cut
 reading as the removed with one ``part.not_read``; the font table not consulted.
@@ -113,6 +122,23 @@ PENDING = {
 }
 
 
+#: CR-034 Phase B (section 5.3): the lines of docx4j's expected text that gain Word's default definition's label, by
+#: fixture and line (0-based), each the label and the level's tab before docx4j's line: the two headings numbered by
+#: their style, the plain instance, and the two numbered directly, the restarting one (``1. 2. 1. 2.``, as Word's text
+#: saves of docx4j's broken-part twins read). docx4j's lines have no label: its addendum is to come.
+CR034_LABELS = {
+    fixture: {0: "1.\t", 1: "2.\t", 2: "1.\t", 3: "2.\t"}
+    for fixture in ("part-not-read-numbering.docx", "part-not-read-numbering-absent.docx")
+}
+
+#: CR-034 Phase B: docx4j's warning rows that move, by fixture and view. The absent part raises ``part.absent``, naming
+#: the part the package would have held (WD 0.76 REQ-801), where docx4j's rows have nothing.
+CR034_WARNINGS = {
+    ("part-not-read-numbering-absent.docx", view): "part.absent /word/numbering.xml"
+    for view in ("accepted", "original", "markup")
+}
+
+
 def _mapped(text: str, turkish: bool) -> str:
     """CR-029's capitals for these lines: Unicode's upper case, with the Turkish dotted capital I under tr-TR."""
     return (text.replace("i", "İ") if turkish else text).upper()
@@ -125,16 +151,26 @@ def _read(fixture: str, view: str) -> TextResult:
 
 @pytest.mark.parametrize(("fixture", "view", "expected_warnings"), ROWS[1:], ids=[f"{r[0]}-{r[1]}" for r in ROWS[1:]])
 def test_each_fixture_reads_as_docx4j_expects(fixture: str, view: str, expected_warnings: str):
-    """docx4j's ``eachFixtureReadsAsExpected``: the warnings exactly, the text exactly but for CR-029's case lines."""
+    """docx4j's ``eachFixtureReadsAsExpected``: the warnings exactly, the text exactly but for CR-029's case lines, and
+    CR-034's labels and warning rows (:data:`CR034_LABELS`, :data:`CR034_WARNINGS`)."""
     result = _read(fixture, view)
+    moved = CR034_WARNINGS.get((fixture, view))
+    if moved is not None:
+        assert expected_warnings == ""  # docx4j's row, before its addendum
+        expected_warnings = moved
     assert _warnings(result) == expected_warnings
     got = plain_text(result).splitlines()
     expected = (FIXTURES / "expected" / f"{fixture.removesuffix('.docx')}.{view}.txt").read_text(encoding="utf-8")
     want = expected.splitlines()
     assert len(got) == len(want)
     turkish = "settings" not in fixture  # the settings' themeFontLang tr-TR, where they can be read
+    labels = CR034_LABELS.get(fixture, {})
     pending = []
     for i, (line, line_wanted) in enumerate(zip(got, want, strict=True)):
+        if i in labels:
+            # CR-034's: Word's default definition's label before docx4j's unlabelled line
+            assert not line_wanted[:1].isdigit() and line == labels[i] + line_wanted, (i, line, line_wanted)
+            continue
         if line == line_wanted:
             continue
         # pending until CR-029: the case-mapping run, read as stored here, its expected text its capitals
@@ -151,12 +187,15 @@ def test_the_fixture_has_twenty_four_rows():
 @pytest.mark.parametrize("view", ["accepted", "original", "markup"])
 @pytest.mark.parametrize("part", PARTS)
 def test_a_part_that_cannot_be_read_reads_as_a_part_that_is_absent(part: str, view: str):
-    """docx4j's ``aPartThatCannotBeReadReadsAsAPartThatIsAbsent``: the same text, and one ``part.not_read``."""
+    """docx4j's ``aPartThatCannotBeReadReadsAsAPartThatIsAbsent``: the same text, and one ``part.not_read``.
+
+    The numbering part absent raises ``part.absent`` since CR-034 Phase B, the two read alike through Word's default
+    definition (WD 0.76 REQ-510), their warnings differing by kind."""
     broken = _read(f"part-not-read-{part}.docx", view)
     absent = _read(f"part-not-read-{part}-absent.docx", view)
     assert plain_text(broken) == plain_text(absent)
     assert _warnings(broken) == f"part.not_read /word/{part}.xml"
-    assert _warnings(absent) == ""
+    assert _warnings(absent) == ("part.absent /word/numbering.xml" if part == "numbering" else "")
     (warning,) = broken.warnings
     assert warning.kind == TextWarning.PART_NOT_READ == "part.not_read"
     assert warning.address is None and warning.part_name == f"/word/{part}.xml"
@@ -393,7 +432,8 @@ def test_the_measured_document_reads_whole():
 
 @pytest.mark.parametrize("which", PARTS)
 def test_each_cut_part_reads_as_the_part_removed(which: str):
-    """Section 4.6's table, as a test: the same reading, with one ``part.not_read`` naming the part."""
+    """Section 4.6's table, as a test: the same reading, with one ``part.not_read`` naming the part; the numbering part
+    removed raises ``part.absent`` since CR-034 Phase B."""
     cut = _reading(_variant(MEASURED, which, "cut"))
     removed = _reading(_variant(MEASURED, which, "absent"))
     assert _lines(cut) == _lines(removed)
@@ -401,14 +441,21 @@ def test_each_cut_part_reads_as_the_part_removed(which: str):
     assert [(w.kind, w.address, w.part_name) for w in cut.warnings] == [
         (TextWarning.PART_NOT_READ, None, f"/{NAMES[which]}")
     ]
-    assert removed.warnings == []
+    if which == "numbering":
+        assert [(w.kind, w.address, w.part_name) for w in removed.warnings] == [
+            (TextWarning.PART_ABSENT, None, "/word/numbering.xml")
+        ]
+    else:
+        assert removed.warnings == []
     lines = _lines(cut)
     if which == "styles":
         # the heading's label gone and the hidden text shown; the direct label kept (1., the heading no longer counted)
         assert "HEADING BY STYLE" in lines and "HIDDEN BY STYLE" in lines
         assert "1.\t DIRECT LIST ITEM 0" in lines
     elif which == "numbering":
-        assert not [b for b in cut.blocks if b.list_label]  # every label gone, by style and direct
+        # Word's default definition (CR-034 Phase B): the heading's style instance plain, the direct one restarting
+        assert [b.list_label for b in cut.blocks if b.list_label] == ["1.\t", "1.\t"]
+        assert "1.\t HEADING BY STYLE" in lines and "1.\t DIRECT LIST ITEM 0" in lines
     else:
         assert "EVEN HEADER" not in lines  # w:evenAndOddHeaders lost
         assert cut.metadata[TextResult.FIELDS_UPDATE_ON_OPEN] is False
@@ -437,7 +484,10 @@ def test_one_warning_a_part_however_often_the_reading_needs_it():
             "/word/numbering.xml",
         ]
     result = extract(pkg, list_labels=True, include="headers")
-    assert markdown(result).count("1.") <= 1  # no list labels: the numbering was not read
+    # the styles lost, the heading is no list; the twenty direct items Word's default definition's (CR-034 Phase B)
+    written = markdown(result)
+    assert "HEADING BY STYLE" in written and "1. HEADING BY STYLE" not in written
+    assert all(f"{n + 1}. DIRECT LIST ITEM {n}\n" in written for n in range(20))
     for which in PARTS:
         assert pkg.main_document_part.package.get_part("/" + NAMES[which]).is_content_unreadable
 

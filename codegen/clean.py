@@ -43,6 +43,7 @@ KEEP = {
     "model/fields/evaluators.py",  # CR-025 Phase B: the field evaluators by name (inside "model" too)
     "model/fields/sources.py",  # CR-025 Phase B: note numbers, bookmark texts, the W3CDTF parser (inside "model" too)
     "model/fields/date_names.py",  # CR-014 phase 1b: the names of a language, from resources/date-names.json (inside "model" too)
+    "model/listnumbering/default_definition.py",  # CR-034 Phase B: Word's default list definition (inside "model" too)
     "docx",  # CR-003 Phase J: the python-docx facade, all hand written
 }
 

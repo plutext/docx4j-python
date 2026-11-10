@@ -566,9 +566,10 @@ class TextWarning:
     ``altchunk.not_expanded``, ``content.not_read``, ``part.not_read`` and
     ``image.not_described`` the part's name (an ``altchunk.not_expanded``'s is the chunk's since
     CR-027, WD 0.47 and docx4j CR-070; it was the chunk's content type, which
-    the warning still carries); for ``package.duplicate_entry`` the entry's
-    name, with its count in :attr:`detail` (CR-032 D8). Never the document's
-    text (REQ-802).
+    the warning still carries); for ``part.absent`` the name the package
+    would have held the part under (``/word/numbering.xml``, CR-034); for
+    ``package.duplicate_entry`` the entry's name, with its count in
+    :attr:`detail` (CR-032 D8). Never the document's text (REQ-802).
 
     A warning raised one level down, in an embedded package or a chunk, that
     names a part names the outer package's or chunk's part: the one the host
@@ -595,8 +596,14 @@ class TextWarning:
     #: is the part's name. Also a relationships part the load's ``repair: word`` read as far as its error (WD 0.76 (3);
     #: CR-033 Phase D), the parts only a lost relationship named read as absent: its :attr:`detail` the relationships
     #: kept. Also a core, application or custom properties part not well formed, read as absent, where a field under
-    #: ``fields: update`` read it or ``metadata`` is on (REQ-801; CR-034 Phase A).
+    #: ``fields: update`` read it or ``metadata`` is on (REQ-801; CR-034 Phase A). A numbering part not well formed is
+    #: read as Word's default definition, as :attr:`PART_ABSENT`'s absent part is (REQ-510; CR-034 Phase B).
     PART_NOT_READ = "part.not_read"
+    #: A part the reading needed that the package doesn't hold, where the reading supplies what the part would have:
+    #: today the numbering part for a numbered paragraph, counted by Word's default definition (REQ-510, REQ-801, WD
+    #: 0.76; CR-034 Phase B). Once a part, at the first paragraph naming a list, with no address; its selector is the
+    #: name the package would have held it under, ``/word/numbering.xml``. A part the document didn't need raises nothing.
+    PART_ABSENT = "part.absent"
     #: An image the describer failed to describe: it has no description (REQ-514, REQ-801).
     IMAGE_NOT_DESCRIBED = "image.not_described"
     #: A name the package's container holds more than one entry of, the first read, as the load's
@@ -633,7 +640,7 @@ class TextWarning:
     branch: str | None = None
     #: For ``altchunk.not_expanded``: the chunk's content type as the package declares it.
     content_type: str | None = None
-    #: For ``content.not_read`` and ``part.not_read``: the part's name; for ``image.not_described``,
+    #: For ``content.not_read``, ``part.not_read`` and ``part.absent``: the part's name; for ``image.not_described``,
     #: the image part's; for ``altchunk.not_expanded``, the chunk's
     #: (``/word/afchunk.rtf``), so that a host can read it itself (CR-027). One
     #: level down, the embedded package part's or the chunk's. For ``package.duplicate_entry``, the
