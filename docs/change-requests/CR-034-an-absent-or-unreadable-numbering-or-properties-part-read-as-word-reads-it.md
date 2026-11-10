@@ -1,6 +1,7 @@
 # CR-034: An absent or unreadable numbering or properties part, read as Word reads it --- Word's default list for a numbered paragraph, and a property field over a missing part (WD 0.76)
 
-**Status:** Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"). It ports the two text-model rulings of
+**Status:** **Complete 2026-11-10** (Phases A to C; sections 11 to 13). Proposed 2026-11-04, at the user's word ("draft
+CR-032 to CR-034"). It ports the two text-model rulings of
 WD 0.76 (portfolio `7c5ee35`, recorded with this package's measurements in `4956d94`):
 - **A numbered paragraph with no numbering part, or one that can't be read,** is counted as REQ-510's model counts
   Word's default definition (D1 to D4). A new warning, `part.absent`, marks the absent part; `part.not_read` marks the
@@ -27,7 +28,7 @@ numbered paragraph over a numbering part absent or unreadable, its level indents
 `part.not_read`; the four list files equal Word's text saves, docx4j's rows 103, 104 and 107 to 109 (264 checks) pass,
 CR-033 section 14's cuts read as Word read them, the WD's three unmeasured cases pinned; part-not-read's moved lines and
 rows listed as CR-034's, docx4j's addendum not landed; no harness row or golden moved. **Phase C done 2026-11-10** (the
-records). **Complete.** Questions in section 8, each with a recommendation.
+records). **Complete.** Questions in section 8, every one decided (section 11.6).
 
 *The number:* CR-032 and CR-033 are drafted beside this one the same day.
 
