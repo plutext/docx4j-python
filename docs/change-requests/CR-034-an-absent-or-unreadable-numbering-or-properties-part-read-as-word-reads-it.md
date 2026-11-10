@@ -17,8 +17,12 @@ parts at all reads as the cut ones (Q1's risk closed). Two differences found in 
 **Decided 2026-11-10** (the user: "CR-034 Q1 to Q9 as recommended; please start phase A", then "follow the WD's
 table, then start phase A"; section 11): the WD's 7 November table, as docx4j built it at `6e6483a0f`. A property
 field reads by the property, not the part; the date fields keep their cached result, an extractor having no clock
-(REQ-506). **Phase A started 2026-11-10.** Questions in section 8, each with a
-recommendation.
+(REQ-506). **Phase A done 2026-11-10** (section 12): docx4j's port (`PropertyAbsentError`, the resolver read lazily
+per part, the evaluators' three changes, the public route's None), `part.not_read` for a properties part a field or the
+metadata read, and Q9's picture; docx4j's `absent-properties` round and the `core-dates` round copied as fixtures; the
+20 fields docx4j computes as Word does equal Word's text saves in all six files, the broken-part family's rows 115 to 117
+and row 120's 12 pending checks pass, no harness row or golden moved. Phases B and C to come. Questions in section 8,
+each with a recommendation.
 
 *The number:* CR-032 and CR-033 are drafted beside this one the same day.
 
@@ -552,3 +556,155 @@ DOCPROPERTY"). docx4j is told of the picture. PRINTDATE's half of Q9 is dropped:
 - Q9: the `\@` half alone.
 
 Phase A is about ¾ day: docx4j's port, two fixture copies and the picture.
+
+## 12. Phase A: implementation notes (2026-11-10)
+
+The user: "follow the WD's table, then start phase A". Built as section 11 has it, after docx4j's `6e6483a0f` (its
+CR-067 section 16, D36), with these points. Section 4.5 is superseded where section 11 says so; sections 4.6, 5.1 and
+5.2 were followed where it doesn't.
+
+### 12.1 What was built
+
+- **`PropertyAbsentError(FieldValueError)`** (`model/fields/formatting.py`; docx4j's `PropertyAbsentException`),
+  carrying Word's result as `result`. `UNKNOWN_PROPERTY` ("Error! Unknown document property name.") is
+  `model/fields/resolvers.py`'s, as docx4j's resolver holds it.
+- **`DocPropertyResolver`** (`model/fields/resolvers.py`), section 11.1's table as docx4j's `WITHOUT_A_VALUE` and
+  `BUILT_IN_NOT_MEASURED`:
+  - a name with no value raises `PropertyAbsentError`: "Error! Unknown document property name." for Title, Subject,
+    Author, Keywords, Comments and LastSavedBy and for a name that is no property; `""` for Company, Manager,
+    HyperlinkBase, LastSavedTime and LastPrinted; `"1"` for RevisionNumber; `"0"` for TotalEditingTime;
+  - a plain `FieldValueError`, the cached result, for CreateTime, Word's own values (Template, NameofApplication,
+    Pages, Words, Characters, CharactersWithSpaces, Lines, Paragraphs, Security) and Category, Format, HiddenSlides,
+    MMClips, Notes and Slides;
+  - `Manager` in `_EXTENDED`, read from the model's `manager`;
+  - each part read the first time a name needs it (section 4.5's rule): a core name the core part alone, an
+    application name the application part alone, `Bytes` none, any other name the custom part. `core`, `extended` and
+    `custom` are now lazy properties where they were slots filled at construction.
+  - `unreadable_parts`: each part whose read raised its own refusal (`XmlPart.unreadable`, the test
+    `PackageTrees._consult` makes), once, in the order met. It is filled by `_contents(part, unreadable)`, the same
+    private reader as before, so `tests/openpackaging/test_private_readers.py`'s census of `read_contents` callers is
+    unchanged.
+- **The evaluators** (`model/fields/evaluators.py`), docx4j's three changes:
+  - `_doc_info`: AUTHOR raises a plain `FieldValueError` (Word's user: the cached result), REVNUM passes the
+    resolver's `"1"` on, the rest raise `PropertyAbsentError` with `""`;
+  - `_core_date`: an absent property is None, the cached result (CREATEDATE's CreateTime raises the plain error and
+    keeps it too); PRINTDATE stays out of the text model's `COMPUTED`;
+  - `_info` evaluates the field it names through `_evaluate_or_absent` (docx4j's `evaluateOrAbsent`), so `INFO Title`
+    over an absent title is empty in the text model;
+  - the public `evaluate()` turns `PropertyAbsentError` into None (docx4j's D5).
+- **`FieldValues.compute`** (`model/text/field_values.py`) returns `result` with no switch applied (Q4).
+  `FieldValues.unreadable_parts` is the resolver's list, empty where no property was asked.
+- **`part.not_read`** (section 4.6):
+  - `metadata.read` returns the parts it found unreadable (it returned None), and `Extractor.extract` warns
+    `part.not_read` for each where `metadata: true`; the maps are filled whatever the options, as before.
+  - `Extractor._computed` wraps both of the walk's calls of `compute` (`_update` and `_simple_field`) and warns for
+    each part in `unreadable_parts` after it. The extractor's `warn` keeps one per part, so a part read by a field and
+    by the metadata raises one warning.
+  - One level down the warning names the outer part (`read_nested`'s rule): a chunk whose core part is cut raises
+    `part.not_read` with `/word/chunk.docx`.
+- **Q9** (section 11.4). `DOCPROPERTY` of CreateTime, LastSavedTime or LastPrinted (any case) with a `\@` picture reads
+  the property's instant as `_core_date` does, to the minute in the context's zone, and applies the picture.
+  `_instant_shown` is `_core_date`'s body, now shared. Without a picture the value is the property's lexical form, as
+  before. It applies on the public route too.
+
+### 12.2 The numbers
+
+- **docx4j's `AbsentPropertyFieldsTest`, ported:** the 20 `AS_WORD` fields equal Word's text saves in all six files,
+  120 comparisons. The other 16 per file are the fields section 11.1 keeps cached or reads from the file, and differ
+  from Word's text where Word speaks for itself: AUTHOR, CREATEDATE, SAVEDATE, PRINTDATE and DOCPROPERTY CreateTime
+  cached where absent; PRINTDATE cached where present; Word's own values the file's where present; the default date
+  of a present CREATEDATE or SAVEDATE in en-US (`1/1/2001`) against Word's en-AU (`1/01/2001`); and DOCPROPERTY of a
+  present date, which Word writes in its locale (section 11.4).
+- **The broken-part family:** row 120's 12 property-field checks, which pended on this phase, pass
+  (`tests/openpackaging/test_relationships_cut.py`, `PENDING` 36 to 24, all CR-029's). Rows 115 to 117 (the core, app
+  and custom parts cut), 162 checks in three views under the default and the preset, all pass; nothing ran them here
+  before. Each raises one `part.not_read` naming its part under `fields: update`, and under `metadata: true`.
+- **The core-dates round:** in every file the seven property lines (TITLE, REVNUM, DOCPROPERTY LastSavedTime,
+  LastPrinted and RevisionNumber, Company, Custom1) equal Word's text, but `cd-00`'s two DOCPROPERTY dates without a
+  picture (the locale); the clock lines are their cached results; `cd-00`'s three `\@` lines equal Word's at UTC+11.
+- **The conformance harness** (`phase0/`, `dpp/`) and the goldens: nothing moved.
+- **The fast suite:** 10,689 passed and 8 skipped, from 10,634 and 8: the 55 new tests, the four moved ones keeping
+  their count.
+- **The commits:** `623ddad` (the two fixture folders, the validator's allowance), `3b6a3ff` (the code, the tests,
+  `tests/README.md`, `.gitattributes`), and this section with the Status line, the index and the CHANGELOG.
+
+### 12.3 Fixtures
+
+- `tests/fixtures/absent-properties-cr067/`: docx4j's `fields/cr067-absent-properties/` at `6e6483a0f`, the folder's
+  only commit, by `git archive` into the scratchpad, 21 files, each file's git blob id checked against `git ls-tree`;
+  its README as `docx4j-README.md`, ours naming the commit, `SHA1SUMS`.
+- `tests/fixtures/core-dates/`: the round's six inputs (`out/core-dates-word-check/cd-*.docx`, each compared with the
+  bridge's copy of its job's input) and Word's first-run saves from the share's `cd-*-a/` folders, `<name>.word.docx` as
+  `<name>-word365.docx` and `<name>.txt` as `<name>-word365.txt`, 18 files, unedited, with `SHA1SUMS` and a README
+  (Word 16.0.20326.20232, bridge `ed94a27`, the VM in UTC+11 and en-AU, the `.txt` Windows-1252). Nothing under the
+  share's `__tmp/` was read.
+- `tests/test_validator.py`'s corpus sweep allows `cd-02-core-cut.docx`'s `part.not_well_formed`, as it allows the
+  broken-part family's.
+- `.gitattributes` marks both folders `-text`, as it marks CR-027's and CR-068's oracles: Word's text saves are CR LF,
+  held to `SHA1SUMS`, and a checkout must not convert them.
+
+### 12.4 Tests
+
+- **New:** `tests/text/test_absent_or_unreadable_parts.py`, 55 tests: the two copies; `AbsentPropertyFieldsTest`'s
+  five that apply (14 tests), a reading writing nothing in place of its `FieldUpdater` case, and the
+  six files under `metadata: true` raising nothing; the resolver's results and `Manager`; no switch on Word's result;
+  `INFO`; rows 115 to 117; each cut part's warning in every view, under `metadata` on and off, once with both, none
+  for a field reading another part (DOCPROPERTY Company over the cut custom part, the resolver's list empty, then one
+  entry after two custom names); the intact twin less each part (entry, relationship and `Override`, as section 1's
+  probe) reading as the cut file with nothing said; one level down; the core-dates round's property lines, clock lines,
+  `cd-00`'s pictures, `cd-02`'s warning, `cd-04` and `cd-03`; Q9 on the public route; a picture over a date that is
+  no date.
+- **Moved to Word's reading:**
+  - `test_relationships_cut.py`: `test_the_property_fields_keep_their_cached_results_until_cr_034` is
+    `test_the_property_fields_read_as_word_reads_them_over_the_lost_parts`, held to Word's three lines and the one
+    warning (the relationships part's cut); row 120's 12 pends are checks.
+  - `test_docproperty_case.py`: `test_the_probe_updated_gives_words_results_but_for_a_missing_property` is
+    `test_the_probe_updated_gives_words_results`: K7, a name that is no property, is Word's error text, where it kept
+    its cached result. CR-025's tests needed no change: each absent property they hold
+    (`DOCPROPERTY nope`, an absent SAVEDATE, a never-printed PRINTDATE) is on the public route, None as before, or a
+    date, cached as before.
+  - `test_dtd.py`: `test_the_core_properties_read_as_absent_with_nothing_said` is
+    `test_the_core_properties_read_as_absent_with_part_not_read_under_metadata`: `dtd-14-core-bare` under
+    `metadata: true` raises `part.not_read` for `/docProps/core.xml`, and nothing under the default.
+
+### 12.5 Departures and choices section 11 didn't make
+
+- **The registry's "formats itself" by the instruction.** Q9 needs DOCPROPERTY to read its own `\@` for three names
+  and not otherwise. `register(..., formats_itself=)` takes a test of the instruction as well as a bool, and
+  `formats_itself()` takes an instruction as well as a name; for a name it says whether the evaluator always formats
+  itself, so `formats_itself("DOCPROPERTY")` stays False. `evaluate()` and `FieldValues.compute` ask it of the
+  instruction. docx4j has no counterpart; it has no Q9.
+- **Q9's edges.** An empty `\@` (no picture) over a built-in date is left to the switches, Word's "Error! Switch
+  argument not specified." as before, not CREATEDATE's short date: section 11.4 names "a `\@` picture". A built-in date
+  with a picture whose value is no W3CDTF date keeps the cached result, as CREATEDATE's does (docx4j's `CoreDate`);
+  without a picture it is the value as written, as before. A DOCPROPERTY CreateTime with a picture over an absent
+  property keeps the cached result (the plain error), and LastSavedTime or LastPrinted reads `""`, the table's; Word
+  wasn't measured with a picture over either absent.
+- **The custom part isn't read for a built-in name** (section 4.5's rule), where docx4j reads it for every name first.
+  The answers are the same, the built-in lookup overriding it; what differs is that a DOCPROPERTY Company over a cut
+  custom part raises nothing (section 4.6).
+- **A read refused for another reason** (a strict load's skipped content) reads as absent with nothing said, in the
+  resolver and the metadata, as `PackageTrees._consult` reads it. Unchanged from before.
+- **`INFO` of DOCPROPERTY** passes the absence on, so `INFO DOCPROPERTY NoSuchName` is Word's DOCPROPERTY error text in
+  the text model, as docx4j's `evaluateOrAbsent` gives it. Unmeasured. `INFO Author` keeps its cached result, as
+  AUTHOR does.
+- **Where the metadata's warning comes:** at the start of the reading, with the load's warnings, since the metadata
+  is read there; a field's where the field is first met. One part raises one warning either way.
+- **`metadata.read`'s return** is the list of unreadable parts, where it returned None. It has no caller outside the
+  text model.
+- **docx4j's `anUpdaterKeepsTheCachedResult`** has no counterpart: this package has no `FieldUpdater`. The public
+  route's None (`theRegistrysAnswerIsNull`, ported) and a reading writing nothing stand for it.
+- **A custom property named Manager** is no longer found by `DOCPROPERTY Manager`: the built-in overrides it, as docx4j
+  `6e6483a0f` has it. Word reads the extended property; unmeasured with both.
+
+### 12.6 Left
+
+- **DOCPROPERTY of a present built-in date with no picture** is its lexical form (`2001-02-03T04:05:06Z`) where Word
+  writes its locale's date and time to the minute (`3/02/2001 3:05 PM`): docx4j's open item, "the locale of a date
+  DOCPROPERTY".
+- **Word's own values where the file holds one** (Template, the counts, Security) read the file's, where Word shows
+  its own: docx4j's "left" item too.
+- **PRINTDATE over a present `cp:lastPrinted`** keeps its cached result in the text model, as REQ-506 has it, where
+  Word reads it to the minute (section 10's finding).
+- **Phase B** (numbering) and **Phase C** (the records, CLAUDE.md's sentence) are not this phase's. docx4j is to be
+  told of Q9's picture (section 11.4), which is the coordinator's.

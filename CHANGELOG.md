@@ -161,6 +161,26 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **Under `fields: update`, a property field whose property has no value reads as Word reads it** ([CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase A,
+  section [12](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md#12-phase-a-implementation-notes-2026-11-10); the WD's NOTE of 7 November 2026 to 0.72 (4), docx4j `6e6483a0f`).
+  It kept its cached result. Word goes by the property, not the part: a properties part absent, not well formed, named by no
+  relationship, or present without the property, all read alike.
+  - TITLE, SUBJECT, KEYWORDS, COMMENTS, LASTSAVEDBY and `INFO` of them are empty.
+  - DOCPROPERTY of those, of Author, and of a name that is no property is "Error! Unknown document property name.".
+  - DOCPROPERTY Company, Manager, HyperlinkBase, LastSavedTime and LastPrinted are empty; REVNUM and DOCPROPERTY
+    RevisionNumber `1`; DOCPROPERTY TotalEditingTime `0`. No switch applies to Word's result.
+  - AUTHOR, CREATEDATE, SAVEDATE, PRINTDATE, DOCPROPERTY CreateTime and Word's own values (Template, NameofApplication,
+    the counts, Security) keep their cached result: an extractor has no user or clock (REQ-506).
+
+  `model.fields.evaluate` still returns None for every one, so no error text reaches a document; the text model reads the
+  new `PropertyAbsentError` (a `FieldValueError`, in `docx4j_py.model.fields`), whose `result` is Word's.
+  `DOCPROPERTY Manager` now reads the application properties' `Manager`, where it was taken for a custom name.
+- **DOCPROPERTY CreateTime, LastSavedTime or LastPrinted with a `\@` picture** reads the instant as CREATEDATE reads its own,
+  to the minute in `pkg.date_time_zone`, and applies the picture ([CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Q9), as Word does; it gave the property's
+  lexical form, `2001-02-03T04:05:06Z`, whatever the picture. Without a picture it is unchanged. `formats_itself()` in
+  `docx4j_py.model.fields.evaluators` takes an instruction as well as a name, and `register(..., formats_itself=)` a test of
+  the instruction as well as a bool.
+
 - **Upgrading from 0.2.0: some files 0.2.0 loaded are now refused, each refusal naming its remedy.** 0.2.0 read
   these silently, some as Word doesn't. Under the default `LoadOptions(repair="refuse")` (WD REQ-207, which keeps
   `refuse` as the default for now) a load now raises for:
@@ -375,6 +395,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `DeprecationWarning` naming the new form, in every form `include` takes. It stays until 1.0 or a later CR.
 
 ### Fixed
+
+- **A properties part not well formed is reported** ([CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase A; WD REQ-801): a core, application or custom
+  part whose XML isn't well formed now raises `part.not_read` once, naming it, where a field under `fields: update` read it
+  or `metadata` is on, and is read as absent. A property field over it kept its stale cached result with nothing said, and
+  the metadata left the part out silently.
 
 - **A part with a document type declaration is refused, as Word reads it** ([CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md) section
   [14](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#14-an-entity-declared-in-a-parts-dtd-2026-11-10); WD REQ-801): the typed parse expanded each entity, so docx4j's
