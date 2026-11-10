@@ -801,14 +801,17 @@ BROKEN_RELATIONSHIPS = ("broken-part-document-rels.docx", "broken-part-package-r
 #: two refuse every load, as Word refuses them, and a part's relationships with one load only under Word's repair.
 DTD = FIXTURES / "dtd"
 DTD_REFUSED = ("dtd-16-content-types-bare.docx", "dtd-17-package-rels-bare.docx")
+#: The ``core-dates-word-check`` round (CR-034 Phase A): ``cd-02-core-cut.docx``'s core properties part is cut early.
+CORE_DATES = FIXTURES / "core-dates"
 
 
 def test_the_corpus_holds_nothing_but_the_probes_values():
     """``samples/`` and every fixture: no misplaced content and no cell that does not end with a paragraph; the only
     findings are the out-of-range values of docx4j CR-066's probe files, in their case parts, and of the
     text-extraction probe's cases 75 to 82 (CR-066 phase 4, in the suite since CR-027 Phase A), the parts not
-    well formed of docx4j's part-not-read fixture (CR-031 Phase A), broken-part family (CR-033 Phase D) and the DTD
-    round's files (CR-031 section 14.8), and the roots Word refuses in CR-039's fixtures."""
+    well formed of docx4j's part-not-read fixture (CR-031 Phase A), broken-part family (CR-033 Phase D), the DTD
+    round's files (CR-031 section 14.8) and the core-dates round's cut core part (CR-034 Phase A), and the roots Word
+    refuses in CR-039's fixtures."""
     files = _corpus()
     assert len(files) > 380
     other = []
@@ -823,6 +826,8 @@ def test_the_corpus_holds_nothing_but_the_probes_values():
             if probe and isinstance(finding, ValueOutOfRange):
                 continue
             if path.parent in (PART_NOT_READ, BROKEN_PART, DTD) and isinstance(finding, PartNotWellFormed):
+                continue
+            if path == CORE_DATES / "cd-02-core-cut.docx" and isinstance(finding, PartNotWellFormed):
                 continue
             if path.parent == REPEATED and isinstance(finding, PartRootRefused):
                 continue

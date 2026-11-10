@@ -1,0 +1,18 @@
+CD_BEGIN
+Case cd-02
+title:  |
+createdate: 10/11/2026 2:03:00 PM |
+createdate-picture: 2026-11-10 14:03:00 |
+savedate: 0/00/0000 0:00:00 AM |
+savedate-picture: 0000-00-00 00:00:00 |
+printdate: 0/00/0000 0:00:00 AM |
+printdate-picture: 0000-00-00 00:00:00 |
+revnum: 1 |
+docproperty-createtime: 10/11/2026 2:03 PM |
+docproperty-createtime-picture: 2026-11-10 14:03:00 |
+docproperty-lastsavedtime:  |
+docproperty-lastprinted:  |
+docproperty-revisionnumber: 1 |
+company: APP_COMPANY |
+custom: CUSTOM_VALUE |
+CD_END

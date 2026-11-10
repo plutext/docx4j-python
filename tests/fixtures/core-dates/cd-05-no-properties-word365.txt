@@ -1,0 +1,18 @@
+CD_BEGIN
+Case cd-05
+title:  |
+createdate: 10/11/2026 2:04:00 PM |
+createdate-picture: 2026-11-10 14:04:00 |
+savedate: 0/00/0000 0:00:00 AM |
+savedate-picture: 0000-00-00 00:00:00 |
+printdate: 0/00/0000 0:00:00 AM |
+printdate-picture: 0000-00-00 00:00:00 |
+revnum: 1 |
+docproperty-createtime: 10/11/2026 2:04 PM |
+docproperty-createtime-picture: 2026-11-10 14:04:00 |
+docproperty-lastsavedtime:  |
+docproperty-lastprinted:  |
+docproperty-revisionnumber: 1 |
+company:  |
+custom: Error! Unknown document property name. |
+CD_END

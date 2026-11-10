@@ -1,0 +1,18 @@
+CD_BEGIN
+Case cd-00
+title: CORE_TITLE |
+createdate: 3/02/2001 3:05:00 PM |
+createdate-picture: 2001-02-03 15:05:00 |
+savedate: 4/03/2002 4:06:00 PM |
+savedate-picture: 2002-03-04 16:06:00 |
+printdate: 5/04/2003 4:07:00 PM |
+printdate-picture: 2003-04-05 16:07:00 |
+revnum: 42 |
+docproperty-createtime: 3/02/2001 3:05 PM |
+docproperty-createtime-picture: 2001-02-03 15:05:00 |
+docproperty-lastsavedtime: 4/03/2002 4:06 PM |
+docproperty-lastprinted: 5/04/2003 4:07 PM |
+docproperty-revisionnumber: 42 |
+company: APP_COMPANY |
+custom: CUSTOM_VALUE |
+CD_END
