@@ -10,7 +10,10 @@ WD 0.76 (portfolio `7c5ee35`, recorded with this package's measurements in `4956
   Unknown document property name.". An unreadable part raises `part.not_read`, once a part (D5 to D8).
 
 Three phases (section 6): A, the properties; B, the numbering; C, the records. About 1½ days (section 9). No Word
-check: both rulings are held to Word's own saves of docx4j's broken-part family. Questions in section 8, each with a
+check: both rulings are held to Word's own saves of docx4j's broken-part family. **Q3 measured 2026-11-10** (the user:
+"CR-034 Q3 perform the Word measurement"; section 10): over a missing core part Word keeps no cached result, giving
+CREATEDATE the time of opening, SAVEDATE and PRINTDATE its zero date and REVNUM 1, and a package with no properties
+parts at all reads as the cut ones (Q1's risk closed). Two differences found in the control are Q9's. Questions in section 8, each with a
 recommendation.
 
 *The number:* CR-032 and CR-033 are drafted beside this one the same day.
@@ -360,6 +363,7 @@ Each phase commits on its own, and its registry entry changes in the same sessio
   - **The gap.** That reading came after the relationships part's repair prompt. A package that simply lacks the parts
     hasn't been run in Word. docx4j's addendum phase 0 adds such files with a Word check.
   - **If Word reads one differently,** the absent case moves and the unreadable one stays.
+  - **Closed 2026-11-10** (section 10): `cd-05`, with no properties part at all, reads as the cut ones.
 - **The default definition's unmeasured cases** (section 2) are read from the WD's model. A later measurement may
   move them; the tests pin them so that it shows.
 - **Markdown over a previously unlabelled list changes shape**, from bullets to an ordered list. That is the point,
@@ -377,14 +381,80 @@ Each phase commits on its own, and its registry entry changes in the same sessio
 |---|---|---|
 | Q1 | Does an absent properties part read as the unreadable one does (empty, the error text)? | Yes. The ruling says "as absent", and Word reads `package-rels`, whose properties parts no relationship names, that way (section 7). Revisit if docx4j's phase-0 Word check of a package that simply lacks them differs. |
 | Q2 | A property missing from a part that is present (no `dc:title`; a custom name the custom part lacks): empty and the error text too? | No, not here. It stays the cached result, as REQ-506's NOTE has it for Word's other error results. It's outside the ruling and unmeasured. The disagreement with the absent part's reading is named in the notes, and a probe is asked of the portfolio. |
-| Q3 | CREATEDATE, SAVEDATE, PRINTDATE and REVNUM over a missing core part? | Keep the cached result until Word is measured. The ruling names TITLE and the application properties, and Word may show a default date rather than nothing. |
+| Q3 | CREATEDATE, SAVEDATE, PRINTDATE and REVNUM over a missing core part? | Keep the cached result until Word is measured. The ruling names TITLE and the application properties, and Word may show a default date rather than nothing. **Measured 2026-11-10** (section 10). Now: Word's values, CREATEDATE the time the package was loaded, SAVEDATE and PRINTDATE Word's zero date, REVNUM 1, the same where the core part is present and the element missing. |
 | Q4 | Does a formatting switch apply to the error text? | No: it is Word's error, written as is. Unmeasured; a `\* Upper` over it is pinned so that a measurement shows. |
 | Q5 | The default definition's indents and tabs (720·(n+1), hanging 720): Word's, or none? | Word's, from its repaired save. The WD's definition names the format, text and start, and Word draws the indents. Markdown's follow-on paragraphs read them. |
 | Q6 | `part.absent` for an absent styles or settings part too? | No. The WD raises it "where the reading supplies what the part would have", today numbering alone; an absent styles or settings part supplies nothing. |
 | Q7 | The content API over an absent numbering part: Word's default list too? | No. The WD is the text model's. The content API's list readers keep A2's refusal of an unreadable part and read an absent one as no list. Recorded as a departure between the two readings. |
 | Q8 | The part-not-read pins: wait for docx4j's addendum, or move them here? | Don't wait. Re-copy if the addendum has landed when Phase B runs; else keep docx4j's bytes and list the moved lines as CR-034's (5.3). |
+| Q9 | PRINTDATE, and DOCPROPERTY of a built-in date, as Word reads them over a whole core part (section 10)? | Yes, in Phase A, about ¼ day more. |
 
 ## 9. Effort
 
 About 1½ days: A ½, B ¾, C ¼. More than the 1¼ first estimated, for the fixture copy and the part-not-read pins.
 The counting itself needs no change (section 3.1's probe).
+
+## 10. Q3, measured (2026-11-10)
+
+The user: "CR-034 Q3 perform the Word measurement". It isn't part of Phase A, which as written pins the cached results
+until Word is measured; measured first, Phase A builds Word's reading once. The round `core-dates-word-check`
+(`out/core-dates-word-check/build.py`, git-ignored) sent six packages, each run twice on the bridge (`ed94a27`, Word
+16.0.20326.20232; the VM in UTC+11, its locale en-AU), every field a `w:fldSimple` marked `w:dirty` with a cached
+result `<NAME>_STALE`, and Word's "update fields?" answered Yes. Each pair agreed but for the time of opening, and the
+portfolio's control opened silently.
+
+- `cd-00`, the control: a core part with every value (`dcterms:created` 2001-02-03T04:05:06Z, `modified`
+  2002-03-04T05:06:07Z, `cp:lastPrinted` 2003-04-05T06:07:08Z, `cp:revision` 42), and app and custom parts.
+- `cd-01`, the core part absent: no part, relationship or `Override`.
+- `cd-02`, the core part cut early, as `broken-part-core.docx` cuts it. Word repairs it; every other file opened
+  silently.
+- `cd-03`, the core part present with a title and no dates or revision: Q2's shape, for these fields.
+- `cd-04`, the core part and its `Override` present and no relationship naming it: `package-rels`'s shape.
+- `cd-05`, no core, app or custom part at all: section 7's first risk.
+
+| Field | `cd-00` | `cd-01` to `cd-05` |
+|---|---|---|
+| TITLE | `CORE_TITLE` | empty (`CORE_TITLE` in `cd-03`, which has it) |
+| CREATEDATE | `3/02/2001 3:05:00 PM` | the time Word opened the file, local, to the minute: `10/11/2026 2:02:00 PM` |
+| CREATEDATE `\@ "yyyy-MM-dd HH:mm:ss"` | `2001-02-03 15:05:00` | `2026-11-10 14:02:00` |
+| SAVEDATE | `4/03/2002 4:06:00 PM` | `0/00/0000 0:00:00 AM` |
+| SAVEDATE `\@` | `2002-03-04 16:06:00` | `0000-00-00 00:00:00` |
+| PRINTDATE | `5/04/2003 4:07:00 PM` | `0/00/0000 0:00:00 AM` |
+| PRINTDATE `\@` | `2003-04-05 16:07:00` | `0000-00-00 00:00:00` |
+| REVNUM | `42` | `1` |
+| DOCPROPERTY CreateTime | `3/02/2001 3:05 PM` | the time of opening, `10/11/2026 2:02 PM` |
+| DOCPROPERTY CreateTime `\@` | `2001-02-03 15:05:00` | `2026-11-10 14:02:00` |
+| DOCPROPERTY LastSavedTime | `4/03/2002 4:06 PM` | empty |
+| DOCPROPERTY LastPrinted | `5/04/2003 4:07 PM` | empty |
+| DOCPROPERTY RevisionNumber | `42` | `1` |
+| DOCPROPERTY Company | `APP_COMPANY` | `APP_COMPANY`; empty in `cd-05` |
+| DOCPROPERTY Custom1 | `CUSTOM_VALUE` | `CUSTOM_VALUE`; "Error! Unknown document property name." in `cd-05` |
+
+What it settles:
+- **Q3: no cached result survives.** Over a core part absent, cut or named by no relationship, CREATEDATE and
+  DOCPROPERTY CreateTime are the time Word opened the file; SAVEDATE and PRINTDATE are Word's zero date, its digits all
+  `0` under a picture as without one; DOCPROPERTY LastSavedTime and LastPrinted are empty; REVNUM and DOCPROPERTY
+  RevisionNumber are `1`. The new recommendation (section 8): Phase A reads them so. This package's nearest thing to
+  "the time Word opened the file" is the time the package was loaded, read in `pkg.date_time_zone` to the minute as
+  CR-025 reads every date; one instant a package, so two extractions agree. The zero date needs a value of its own
+  through the date formatter, since no `datetime` holds year 0. About ¼ day more.
+- **Q2, for these fields: a core part with no dates reads as absent** (`cd-03`). So the four take Word's values where
+  the part is present and the element missing, not the cached result. Q2 stays as recommended for a title or a custom
+  name missing from a present part, which this round doesn't measure.
+- **Q1's risk is closed** (section 7): a package that simply lacks all three parts (`cd-05`) reads TITLE and Company
+  empty and Custom1 as the error text, as the cut parts and `package-rels` do, with no repair. A core part no
+  relationship names (`cd-04`) reads as absent, as this package already reads it.
+- **Word's `.docx` saves aren't the oracle for these fields.** Each writes a new core part, `dcterms:created` and
+  `modified` the time of the save, the control's 2001 not kept; its text save is the oracle.
+
+Found in the control, where this package differs from Word over a core part that is present and whole:
+- **PRINTDATE keeps its cached result here** (docx4j's D14, not ported by CR-025), where Word reads `cp:lastPrinted`
+  to the minute.
+- **DOCPROPERTY of a built-in date** (CreateTime, LastSavedTime, LastPrinted) gives the raw value,
+  `2001-02-03T04:05:06Z`, and ignores a `\@` picture. Word gives the local date and the time without seconds
+  (`3/02/2001 3:05 PM`) and applies the picture.
+- The default date format here is en-US (`2/3/2001`) and Word's on the VM en-AU's (`3/02/2001`): the system locale's,
+  which CR-025 sets, and not counted as a defect. Both read the time to the minute.
+
+**Q9** (new): fold the first two into Phase A, which already rewrites `DocPropertyResolver`? Recommended: yes, about ¼
+day more, held to `cd-00`. With Q3's reading, Phase A becomes about 1 day, and the CR about 2.

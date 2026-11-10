@@ -8,7 +8,7 @@ engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 
 this package now reads its children as Word does (CR-039 section 9.13). **Phase A done 2026-11-09** (the user: "do
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
-section 13). Phases E and F not built; E is held until docx4j CR-075 D10's count (Jason, 2026-11-10; section 4.7). Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+section 13). Phases E and F not built; E is held until docx4j CR-075 D10's count (Jason, 2026-11-10; section 4.7). **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -509,7 +509,7 @@ against their Word 365 saves:
 | Q4 | The gate's code, `save.content_lost`, and `SaveLossError`. | **Decided 2026-11-09: as proposed**, sent to the WD as R2's vocabulary. core-ts's code is the same. |
 | Q5 | The gate's switch. | **Decided 2026-11-05: `repair`, on the load and the package.** **Superseded 2026-11-09:** `pkg.check_loss_on_save`, core-ts's (4.4). DI-021 closes. |
 | Q6 | Read a relationships part not well formed as far as its error? | **Decided 2026-11-09: yes, under `word`** (Phase D). Either reading conforms. |
-| Q7 | A Word check of Phases C's and D's saves? | **Decided 2026-11-09: one, optional**, through the bridge at the user's word. |
+| Q7 | A Word check of Phases C's and D's saves? | **Decided 2026-11-09: one, optional**, through the bridge at the user's word. **Ran 2026-11-10** (section 14): Phase C's clean; Phase D's repaired where the cut lost the comments part. |
 | Q8 | A part read and not changed: copied, or refused? (core-ts's CR-025 section 2.2.) | **Decided 2026-11-05: copied** (4.3). **Amended 2026-11-09:** the comparison re-reads through `source_tree()`, the passes included. |
 | Q9 | `part.skipped` as the code shared with core-ts's warning? (Its CR-025 D1.) | **Decided 2026-11-05: yes.** It fits `part.not_read` and `part.not_well_formed`. |
 | Q10 | Which `repair` value opens the gate? (WD 0.102.) | **Decided 2026-11-09: none.** `repair` decides the read, the gate the save (3.3, core-ts's CR-031 D6 as revised). |
@@ -518,6 +518,7 @@ against their Word 365 saves:
 | Q13 | Drop `duplicate_entries`, which `repair="word"` reads the same? | **Decided 2026-11-09: yes**, while it is unreleased, as core-ts's CR-031 D1 now does. |
 | Q14 | `repair="word"` as the default? (Jason, on core-ts's CR-031.) | **Decided 2026-11-09: yes, once the WD's table says so**, with `strict=True` keeping `refuse` (4.7). **Held 2026-11-10:** the WD keeps `refuse` until docx4j CR-075 D10's count (4.7). |
 | Q15 | A Word round on the repeated children REQ-322 doesn't measure? | **Decided 2026-11-09: yes** (Phase 0), staged at the user's word. |
+| Q16 | A save after a cut that lost the comments part is a file Word repairs (section 14). Make Word's empty comments under `repair="word"`? | **Open, the user's.** Recommended: yes, as Word's repair makes them (Phase G, about ⅜ day). |
 
 ## 9. Effort
 
@@ -719,3 +720,53 @@ The user: "do CR-033 Phase D". Built as section 4.6 has it, with these points.
   expected the old refusal under `word`.
 - **Tests:** `tests/openpackaging/test_relationships_cut.py`, 41. The fast suite: 10,568 passed, 8 skipped (10,525 at
   Phase C). No Word round (Q7's is the user's to order).
+
+## 14. Q7: the Word check of Phases C's and D's saves (2026-11-10)
+
+The user: "CR-033 please do Q7 Word check". The round `rels-repair-word-check` (`out/rels-repair-word-check/build.py` and
+its `PLAN.json`, git-ignored) sent 30 files, each run twice on the bridge (`ed94a27`, Word 16.0.20326.20232). Every
+pair agreed and the portfolio's control opened silently. Each save is this package's under `repair="word"`, and none
+introduced, dropped or lost anything.
+
+- **Phase C: clean.** The saves of `rn-02` to `rn-07` and `rn-09`, each untouched and with a paragraph appended (so the
+  main part is written anew), 28 jobs. Every one opened silently, its text Word's reading of its source
+  (`rn-*-word365.txt`) apart from the appended paragraph.
+- **Phase D, `broken-part-package-rels`: clean.** Both saves opened silently, their text Word's reading of the source
+  but for one line (below).
+- **Phase D, `broken-part-document-rels`: Word repairs this package's save.** Both saves open with "Word found
+  unreadable content", and Show Repairs lists one item, "Comments 1": the two `w:commentReference`s, with their ranges,
+  whose comments part the cut lost. Word's repair writes what its repair of the source writes, a comments part holding
+  an empty comment for each reference (`w:author=""`, one `CommentText` paragraph holding the `w:annotationRef`), with
+  `commentsExtended`, `commentsIds` and `people` beside it. Its `comments.xml` is `broken-part-document-rels-word365.docx`'s
+  but for paragraph ids and rsids. The text is Word's reading of the source.
+- **The six cuts Phase D chose without a Word file (section 13): Word reads each as this package does.** Each was sent
+  as built from the intact twin (`-source`, as `test_relationships_cut.py` builds it) and as this package's save. The
+  intact twin's document relationships are `rId5` styles, `rId6` numbering, `rId7` settings, `rId8` comments and `rId9`
+  commentsExtended.
+
+  | Cut | Kept here | Word's reading of the source |
+  |---|---|---|
+  | `rr-s01`, inside the fourth `Relationship`'s start tag | 3 | styles and numbering read: the same |
+  | `rr-s02`, inside the root's start tag | 0 | no styles or numbering: the same |
+  | `rr-s03`, before the root | 0 | the same |
+  | `rr-s04`, inside a `Relationship` with content, its end tag never reached | 1 | styles, not numbering: the same |
+  | `rr-s05`, a whole `Relationship` with no `Target`, then the cut | 1 | the same |
+  | `rr-s06`, a cut in a wrong namespace | 3 | the same |
+
+  Word repairs every source and every save, for the comments alone ("Comments 1" in each list): each cut loses
+  `rId8`. Its reading of each save is its reading of the source, in the text and in the parts its save writes. Where no
+  numbering is read (`rr-s02` to `rr-s05`), Word labels the directly numbered paragraphs `1.` and `2.`, and where the
+  styles are read (`rr-s04`, `rr-s05`) the headings their style numbers too: CR-034's default list, measured again.
+- **One line differs from the user's runs, and it is the VM's.** `direct language caps`, a run in `w:caps` with
+  `w:lang` tr-TR, reads `ISTANBUL_LANG` in every bridge job, the sources included (`rr-s01-source`'s main part is the
+  intact twin's), where the user's Word 365 runs of 3 and 4 November read `İSTANBUL_LANG`. That is CR-029's (caps) and
+  row 119's; the portfolio is told.
+- **What it means.** A save after a cut whose lost relationships named the comments part writes a file Word repairs.
+  The references are the main part's, as read, but the save is this package's, and saved output should open without a
+  repair prompt. Nothing else was measured: a cut losing a part the main part names by `r:id` (a header, a picture, a
+  hyperlink) leaves a dangling reference whose repair in Word is unknown.
+- **Q16** (new, the user's) is the remedy. Recommended: under `repair="word"`, where a cut leaves comment references
+  with no comments part, the load makes the comments part Word's repair makes, an empty comment for each id, so that
+  the save opens silently, held to the Word saves above. It would be recorded with the cut (`RelationshipsCut`, or a
+  record of its own). About ⅜ day, Phase G. The alternatives are to say so in `RelationshipsCut`'s message and leave
+  the references, or to drop them, which Word doesn't. A dangling `r:id` waits for a round of its own.
