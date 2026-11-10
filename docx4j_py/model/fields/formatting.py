@@ -53,6 +53,7 @@ __all__ = [
     "FieldFormattingError",
     "FieldValueError",
     "FldSimpleModel",
+    "PropertyAbsentError",
     "UnsupportedFormat",
     "apply_formatting_switch",
     "convert_date_pattern",
@@ -75,6 +76,24 @@ class FieldFormattingError(Exception):
 
 class FieldValueError(Exception):
     """A field with no value to give. docx4j ``FieldValueException``."""
+
+
+class PropertyAbsentError(FieldValueError):
+    """A property field whose property has no value, its part gone or holding nothing for it alike.
+
+    docx4j ``PropertyAbsentException`` (its CR-067 section 16, ``6e6483a0f``;
+    CR-034 Phase A). A :class:`FieldValueError`, so that the public
+    :func:`~docx4j_py.model.fields.evaluate` keeps the cached result, as
+    docx4j's D5 has it; it carries what Word shows there, :attr:`result`, for
+    the text model under ``fields: update`` to read, with no switch applied
+    (WD 0.72 (4)'s NOTE of 7 November 2026).
+    """
+
+    def __init__(self, message: str, result: str) -> None:
+        """An error saying why, and Word's result for the field."""
+        super().__init__(message)
+        #: What Word gives for the field: ``""``, ``"1"``, ``"0"`` or "Error! Unknown document property name.".
+        self.result = result
 
 
 # ---------------------------------------------------------------------------

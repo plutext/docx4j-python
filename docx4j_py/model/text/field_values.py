@@ -33,6 +33,20 @@ or the external ones, and never a field with ``w:fldLock``. A field whose
 value cannot be found keeps its cached result. What only a write-back shows
 is not here: a ``REF``'s result in the bookmark's formatting, ``NOTEREF \\f``'s
 character style, ``\\h``'s hyperlink.
+
+A property field whose property has no value (CR-034 Phase A, docx4j
+``6e6483a0f``; the WD's NOTE of 7 November 2026 to 0.72 (4)) reads as Word
+reads it, the part gone or holding nothing for it alike: ``TITLE``,
+``SUBJECT``, ``KEYWORDS``, ``COMMENTS``, ``LASTSAVEDBY`` and ``INFO`` of them
+empty; ``DOCPROPERTY`` of those, of Author and of a name that is no property
+Word's "Error! Unknown document property name."; ``DOCPROPERTY`` Company,
+Manager, HyperlinkBase, LastSavedTime and LastPrinted empty; ``REVNUM`` and
+``DOCPROPERTY RevisionNumber`` ``1``, ``DOCPROPERTY TotalEditingTime`` ``0``;
+no switch applied to it (Q4). ``AUTHOR``, the date fields and Word's own
+values keep their cached result: an extractor has no user or clock
+(REQ-506). A properties part whose content can't be read is read as absent,
+and :attr:`FieldValues.unreadable_parts` names it for the walk's
+``part.not_read`` (REQ-801).
 """
 
 from __future__ import annotations
@@ -93,10 +107,18 @@ class FieldValues:
         """``SEQ`` counters by identifier (upper case), this reading's."""
         return self.context.sequences if self.context is not None else {}
 
+    @property
+    def unreadable_parts(self) -> list[Any]:
+        """The properties parts a field read and could not, in the order met; empty where no property was asked."""
+        context = self.context
+        properties = getattr(context, "_properties", None) if context is not None else None
+        return properties.unreadable_parts if properties is not None else []
+
     def compute(self, instr: str | None, section: int | None = None) -> str | None:
         """A field's computed result, or None to keep its cached one; `section` the main story's (from 1), or None."""
         from docx4j_py.model.fields import FieldInstruction, apply_formatting_switch
         from docx4j_py.model.fields import evaluators as registry
+        from docx4j_py.model.fields.formatting import PropertyAbsentError
 
         context = self.context
         if context is None or instr is None:
@@ -111,9 +133,11 @@ class FieldValues:
             return None
         try:
             value = evaluator(instruction, context)
+        except PropertyAbsentError as absent:
+            return absent.result  # as Word reads it, no switch on it (CR-034 section 11.2, Q4)
         except Exception:  # noqa: BLE001 - a field whose value cannot be found keeps its cached result
             return None
-        if value is None or registry.formats_itself(name):
+        if value is None or registry.formats_itself(instruction):
             return value
         try:
             return apply_formatting_switch(context.package, instruction, value)

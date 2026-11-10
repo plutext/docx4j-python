@@ -21,6 +21,11 @@ part is added).
 An empty string is left out, as docx4j leaves it out. The maps are in the
 result's metadata whatever the options (REQ-801); the text holds them only
 under ``metadata: true``, as a line a kind before the body (REQ-515).
+
+A part whose content can't be read (CR-031's refusal, ``XmlPart.unreadable``)
+is left out as an absent part is, and :func:`read` returns it, so that the
+reading can say ``part.not_read`` where ``metadata`` is on (REQ-801, CR-034
+Phase A); a read refused for another reason is left out silently, as before.
 """
 
 from __future__ import annotations
@@ -74,28 +79,38 @@ _CUSTOM_TYPES = frozenset(
 )  # fmt: skip
 
 
-def read(package: Any, metadata: dict[str, Any]) -> None:
-    """The properties into `metadata`, under :data:`CORE`, :data:`APP` and :data:`CUSTOM`, where the parts exist."""
+def read(package: Any, metadata: dict[str, Any]) -> list[Any]:
+    """The properties into `metadata`, under :data:`CORE`, :data:`APP` and :data:`CUSTOM`, where the parts exist.
+
+    Returns:
+        The parts whose content could not be read, in that order: each left
+        out of `metadata`, as an absent part is.
+    """
+    unreadable: list[Any] = []
     if package is None:
-        return
+        return unreadable
     core_part = getattr(package, "doc_props_core_part", None)
-    core = _contents(core_part)
+    core = _contents(core_part, unreadable)
     if core is not None:
         metadata[CORE] = _core(core, _core_dates(core_part))
-    app = _contents(getattr(package, "doc_props_extended_part", None))
+    app = _contents(getattr(package, "doc_props_extended_part", None), unreadable)
     if app is not None:
         metadata[APP] = _app(app)
-    custom = _contents(getattr(package, "doc_props_custom_part", None))
+    custom = _contents(getattr(package, "doc_props_custom_part", None), unreadable)
     if custom is not None:
         metadata[CUSTOM] = _custom(custom)
+    return unreadable
 
 
-def _contents(part: Any) -> Any:
+def _contents(part: Any, unreadable: list[Any]) -> Any:
     if part is None:
         return None
     try:
         return part.read_contents()
-    except Exception:  # noqa: BLE001 - a part that will not read has no properties here
+    except Exception as error:  # noqa: BLE001 - a part that will not read has no properties here
+        # the part's own record says whether its content could not be read (PackageTrees.part_not_read's test)
+        if getattr(getattr(part, "_wrapped", part), "unreadable", None) is error:
+            unreadable.append(part)
         return None
 
 

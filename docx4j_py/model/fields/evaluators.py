@@ -14,7 +14,10 @@ replace one it does::
 
 Registered here, as docx4j registers them:
 
-* ``DOCPROPERTY`` and ``DOCVARIABLE``;
+* ``DOCPROPERTY`` and ``DOCVARIABLE``; since CR-034 Phase A, ``DOCPROPERTY``
+  of a built-in date (CreateTime, LastSavedTime, LastPrinted) with a ``\\@``
+  picture reads the instant as ``CREATEDATE`` reads its own, to the minute in
+  the context's zone, the picture applied (section 11.4, Q9);
 * the document-information fields ``AUTHOR``, ``COMMENTS``, ``KEYWORDS``,
   ``LASTSAVEDBY``, ``SUBJECT``, ``TITLE`` and ``REVNUM`` (one given a text
   argument shows that text, as Word sets the property from it);
@@ -32,12 +35,21 @@ Registered here, as docx4j registers them:
   ``cp:lastPrinted``, as ``CREATEDATE`` reads its property, the cached result
   where the document was never printed (docx4j's D14, CR-025 section 13.10);
 * ``INFO <name>`` as the field it names, where the context's consumer
-  evaluates that field (CR-025 D12); ``SECTION`` where the context says which;
+  evaluates that field (CR-025 D12), a property with no value passed on as
+  that field's (docx4j ``evaluateOrAbsent``); ``SECTION`` where the context says which;
   ``NOTEREF`` to a bookmark on a note reference; ``USERNAME``,
   ``USERINITIALS`` and ``USERADDRESS`` from the context's user.
 
 Not here: ``MERGEFIELD``, ``FORMTEXT``, the layout fields (``PAGE``,
 ``NUMPAGES``, ``PAGEREF``, ``STYLEREF``, ``TOC``) and the external ones.
+
+A property with no value (CR-034 Phase A, docx4j ``6e6483a0f``): the resolver
+raises :class:`~docx4j_py.model.fields.formatting.PropertyAbsentError` with
+Word's result where Word shows one of its own; the document-information
+fields carry ``""`` for it (``REVNUM`` its ``"1"``; ``AUTHOR`` keeps the cached
+result, as Word shows its user), and a date field keeps the cached result.
+:func:`evaluate` turns it into None, the cached result (docx4j's D5), so Word's
+result reaches only the text model, whose ``fields: update`` shows it.
 """
 
 from __future__ import annotations
@@ -49,7 +61,9 @@ from typing import Any
 from docx4j_py.model.fields.formatting import (
     FieldFormattingError,
     FieldValueError,
+    PropertyAbsentError,
     apply_formatting_switch,
+    find_first_switch_value,
     format_date,
 )
 from docx4j_py.model.fields.instruction import FieldInstruction
@@ -58,6 +72,8 @@ __all__ = ["DOC_INFO", "Evaluator", "evaluate", "formats_itself", "get", "has", 
 
 #: An evaluator: the field's result, or None to keep its cached one.
 Evaluator = Callable[[FieldInstruction, Any], "str | None"]
+#: Whether an evaluator reads its own switches: always (True), never (False), or by the instruction.
+FormatsItself = bool | Callable[[FieldInstruction], bool]
 
 #: The document-information fields and the property each shows, as ``DOCPROPERTY`` names it (docx4j ``DOC_INFO``).
 DOC_INFO: dict[str, str] = {
@@ -74,15 +90,17 @@ DOC_INFO: dict[str, str] = {
 
 _REF_UNSUPPORTED = frozenset({"\\n", "\\r", "\\w", "\\p", "\\f"})
 
-_REGISTRY: dict[str, tuple[Evaluator, bool]] = {}
+_REGISTRY: dict[str, tuple[Evaluator, FormatsItself]] = {}
 _LOCK = threading.Lock()
 
 
-def register(name: str, evaluator: Evaluator, *, formats_itself: bool = False) -> None:
+def register(name: str, evaluator: Evaluator, *, formats_itself: FormatsItself = False) -> None:
     """Register (or replace) the evaluator for a field name, in any case.
 
     `formats_itself`: the evaluator reads its own switches (the date fields'
-    ``\\@``), so :func:`evaluate` applies none after it.
+    ``\\@``), so :func:`evaluate` applies none after it; or a test of the
+    instruction saying whether it does (``DOCPROPERTY``'s, a built-in date
+    with a picture).
     """
     if not name or evaluator is None:
         raise ValueError("a name and an evaluator")
@@ -96,10 +114,23 @@ def get(name: str | None) -> Evaluator | None:
     return entry[0] if entry is not None else None
 
 
-def formats_itself(name: str | None) -> bool:
-    """Whether the field name's evaluator reads its own switches."""
+def formats_itself(field: str | FieldInstruction | None) -> bool:
+    """Whether the evaluator reads its own switches: for a name, whether it always does; for an instruction, for it.
+
+    ``DOCPROPERTY`` reads its own only for a built-in date with a ``\\@``
+    picture, so ``formats_itself("DOCPROPERTY")`` is False and
+    ``formats_itself(FieldInstruction(' DOCPROPERTY CreateTime \\@ "yyyy" '))``
+    True.
+    """
+    instruction = field if isinstance(field, FieldInstruction) else None
+    name = instruction.name if instruction is not None else field
     entry = _REGISTRY.get(name.upper()) if name else None
-    return entry is not None and entry[1]
+    if entry is None:
+        return False
+    test = entry[1]
+    if isinstance(test, bool):
+        return test
+    return instruction is not None and bool(test(instruction))
 
 
 def has(name: str | None) -> bool:
@@ -117,11 +148,27 @@ def evaluate(instruction: FieldInstruction | str | None, context: Any) -> str | 
 
     None for no evaluator of its name, or an evaluator that could not compute
     it (a property that does not exist, a bookmark not read). The switches
-    are applied after the evaluator, unless it formats itself.
+    are applied after the evaluator, unless it formats itself. A property
+    with no value is None too, where the text model shows Word's result
+    (docx4j's D5; CR-034 Phase A): what this returns may be written into a
+    document, and Word's error text must not be.
 
     Raises:
         FieldFormattingError: a picture docx4j refuses (``\\# x#.#x``), as
             docx4j's ``FormattingSwitchHelper`` throws it.
+    """
+    try:
+        return _evaluate_or_absent(instruction, context)
+    except PropertyAbsentError:
+        return None  # D5
+
+
+def _evaluate_or_absent(instruction: FieldInstruction | str | None, context: Any) -> str | None:
+    """:func:`evaluate`, with a property that has no value left for the caller. docx4j ``evaluateOrAbsent``.
+
+    Raises:
+        PropertyAbsentError: the field shows a property with no value, and Word shows a result of its own.
+        FieldFormattingError: as :func:`evaluate`.
     """
     if instruction is None or context is None:
         return None
@@ -130,16 +177,16 @@ def evaluate(instruction: FieldInstruction | str | None, context: Any) -> str | 
     entry = _REGISTRY.get(instruction.name or "")
     if entry is None:
         return None
-    evaluator, own_switches = entry
+    evaluator = entry[0]
     try:
         value = evaluator(instruction, context)
-    except FieldFormattingError:
+    except (FieldFormattingError, PropertyAbsentError):
         raise
     except FieldValueError:
         return None
     except Exception:  # noqa: BLE001 - a field whose value cannot be found keeps its cached result
         return None
-    if value is None or own_switches:
+    if value is None or formats_itself(instruction):
         return value
     return apply_formatting_switch(context.package, instruction, value, context.language)
 
@@ -151,7 +198,24 @@ def evaluate(instruction: FieldInstruction | str | None, context: Any) -> str | 
 
 def _doc_property(instruction: FieldInstruction, context: Any) -> str | None:
     key = instruction.argument
-    return None if key is None else context.properties().value(key)
+    if key is None:
+        return None
+    value = context.properties().value(key)
+    if _dated_picture(instruction):
+        # a built-in date with a picture: the instant, as CREATEDATE reads its own (CR-034 section 11.4)
+        return _instant_shown(instruction, context, value)
+    return value
+
+
+def _dated_picture(instruction: FieldInstruction) -> bool:
+    """``DOCPROPERTY`` of a built-in date with a ``\\@`` picture, which its evaluator formats itself (Q9).
+
+    A ``\\@`` with no picture is left to the switches, as before: Word's
+    "Error! Switch argument not specified.".
+    """
+    from docx4j_py.model.fields.resolvers import built_in_date
+
+    return built_in_date(instruction.argument) and bool(find_first_switch_value("\\@", instruction.parameters, True))
 
 
 def _doc_variable(instruction: FieldInstruction, context: Any) -> str | None:
@@ -159,12 +223,20 @@ def _doc_variable(instruction: FieldInstruction, context: Any) -> str | None:
     return None if key is None else context.variables().value(key)
 
 
-def _doc_info(property_name: str) -> Evaluator:
+def _doc_info(name: str, property_name: str) -> Evaluator:
     def evaluator(instruction: FieldInstruction, context: Any) -> str | None:
         argument = instruction.argument
         if argument is not None:
             return argument  # AUTHOR "Jo": Word sets the property from it, and shows it
-        return context.properties().value(property_name)
+        try:
+            return context.properties().value(property_name)
+        except PropertyAbsentError as absent:
+            if name == "AUTHOR":
+                raise FieldValueError(str(absent)) from None  # Word's user: the cached result, as USERNAME's
+            if name == "REVNUM":
+                raise  # 1, as DOCPROPERTY RevisionNumber
+            # empty, where DOCPROPERTY of the same property is Word's error (docx4j 6e6483a0f)
+            raise PropertyAbsentError(str(absent), "") from None
 
     return evaluator
 
@@ -215,27 +287,39 @@ def _clock_date(instruction: FieldInstruction, context: Any) -> str | None:
 WORD_DEFAULT_DATE_TIME = "M/d/yyyy h:mm:ss a"
 
 
+def _instant_shown(instruction: FieldInstruction, context: Any, value: str | None) -> str | None:
+    """A core property's instant (:func:`~docx4j_py.model.fields.sources.parse_w3cdtf`), cut to the minute and
+    shown in the context's zone: in the field's ``\\@`` picture, else Word's default; None where it is no date."""
+    from docx4j_py.model.dates import to_the_minute, wall_clock
+    from docx4j_py.model.fields.sources import parse_w3cdtf
+    from docx4j_py.model.java_text import simple_date_format
+
+    when = parse_w3cdtf(value)
+    if when is None:
+        return None
+    # to the minute, as Word reads a file's time (04:05:06Z shows as :05:00), then the zone (D12)
+    clock = wall_clock(to_the_minute(when), context.zone)
+    if instruction.has_switch("\\@"):
+        return format_date(instruction, clock)
+    return simple_date_format(WORD_DEFAULT_DATE_TIME, clock)
+
+
 def _core_date(property_name: str) -> Evaluator:
     """``CREATEDATE``, ``SAVEDATE`` and ``PRINTDATE``: docx4j's ``CoreDate`` (CR-025 D8; ``PRINTDATE`` its D14).
 
     The core property is an instant (:func:`~docx4j_py.model.fields.sources.parse_w3cdtf`:
     a value with no offset, or a date alone, is UTC, as Word reads it; docx4j's
     D13, CR-025 Phase B2), cut to the minute and shown in the context's zone.
+    A property with no value is the cached result: Word shows its zero date or
+    its clock there, which an extractor hasn't (docx4j ``6e6483a0f``, WD REQ-506).
     """
 
     def evaluator(instruction: FieldInstruction, context: Any) -> str | None:
-        from docx4j_py.model.dates import to_the_minute, wall_clock
-        from docx4j_py.model.fields.sources import parse_w3cdtf
-        from docx4j_py.model.java_text import simple_date_format
-
-        when = parse_w3cdtf(context.properties().value(property_name))
-        if when is None:
-            return None
-        # to the minute, as Word reads a file's time (04:05:06Z shows as :05:00), then the zone (D12)
-        clock = wall_clock(to_the_minute(when), context.zone)
-        if instruction.has_switch("\\@"):
-            return format_date(instruction, clock)
-        return simple_date_format(WORD_DEFAULT_DATE_TIME, clock)
+        try:
+            value = context.properties().value(property_name)
+        except PropertyAbsentError:
+            return None  # Word's zero date in its locale, or the clock: the cached result
+        return _instant_shown(instruction, context, value)
 
     return evaluator
 
@@ -251,7 +335,7 @@ def _info(instruction: FieldInstruction, context: Any) -> str | None:
     evaluates = getattr(context, "evaluates", None)
     if evaluates is not None and not evaluates(named.name):
         return None  # only a field the consumer computes (CR-025 D12; docx4j asks the whole registry)
-    return evaluate(named, context)
+    return _evaluate_or_absent(named, context)  # an absent property as the field it names, for the text model
 
 
 def _section(instruction: FieldInstruction, context: Any) -> str | None:
@@ -280,10 +364,10 @@ def _user_address(instruction: FieldInstruction, context: Any) -> str | None:
     return None if user is None else (user.address or "")
 
 
-register("DOCPROPERTY", _doc_property)
+register("DOCPROPERTY", _doc_property, formats_itself=_dated_picture)
 register("DOCVARIABLE", _doc_variable)
 for _name, _property in DOC_INFO.items():
-    register(_name, _doc_info(_property))
+    register(_name, _doc_info(_name, _property))
 register("SEQ", _sequence)
 register("REF", _ref)
 register("QUOTE", _quote)

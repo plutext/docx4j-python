@@ -5,3 +5,8 @@ tests/fixtures/text-extraction/dpp/**/*.txt -text
 # docx4j CR-068's oracle (CR-027 Phase B, CR-028): copied byte for byte at docx4j-17.3.5 and held to SHA1SUMS, Word's
 # Save As text among it (CR LF lines, CR cells): never converted.
 tests/fixtures/revisions/cr068/** -text
+
+# CR-034 Phase A's oracles, held to SHA1SUMS: docx4j's absent-properties round (UTF-8, CR LF) and the core-dates round
+# (Windows-1252, CR LF), Word's text saves as Word wrote them: never converted.
+tests/fixtures/absent-properties-cr067/** -text
+tests/fixtures/core-dates/** -text

@@ -58,7 +58,10 @@ first needs it (WD 0.66 REQ-801, CR-031 section 4.6, docx4j CR-046 section 10's
 numbering for the first paragraph with a ``w:numId`` (its own or its style's),
 the settings for ``fields_update_on_open`` (so at every reading but one level
 down), forms protection and, where a section has an even header or footer,
-``w:evenAndOddHeaders``.
+``w:evenAndOddHeaders``. A core, application or custom properties part that
+cannot be read is read as absent, and raises ``part.not_read`` once, where a
+field under ``fields: update`` read it or ``metadata`` is on (REQ-801,
+CR-034 Phase A).
 
 A plain-text, WordprocessingML or Flat OPC ``altChunk`` is expanded where it
 is (REQ-513), and under ``embedded: true`` an embedded WordprocessingML package
@@ -673,7 +676,10 @@ class Extractor:
             self._undeclared_prefixes()
             from docx4j_py.model.text import metadata as properties
 
-            properties.read(self.trees.package, metadata)
+            # the maps whatever the options; part.not_read only where the text holds them (REQ-801, CR-034 section 4.6)
+            for part in properties.read(self.trees.package, metadata):
+                if self.options.metadata:
+                    self.warn(TextWarning(TextWarning.PART_NOT_READ, None, part_name=_part_name(part)))
         main = self.trees.main
         error = self.trees.unreadable_error(main)
         if error is not None:
@@ -819,7 +825,20 @@ class Extractor:
         instr = f.instr.strip()
         if f.ff_data is not None and instr[:8].upper() == "FORMTEXT":
             return self._form_text(f.ff_data)
-        return self.field_values().compute(instr, _section_of(story))
+        return self._computed(instr, story)
+
+    def _computed(self, instr: str, story: _Story) -> str | None:
+        """A field's computed result, or None; ``part.not_read`` once for each properties part it could not read.
+
+        REQ-801 (CR-034 section 4.6): the core, application or custom part a
+        property field read, its content not well formed, read as absent. One
+        level down the name is the outer part's, by :meth:`read_nested`'s rule.
+        """
+        values = self.field_values()
+        value = values.compute(instr, _section_of(story))
+        for part in values.unreadable_parts:
+            self.warn(TextWarning(TextWarning.PART_NOT_READ, None, part_name=_part_name(part)))
+        return value
 
     def _form_text(self, ff_data: Any) -> str | None:
         """A FORMTEXT's result under ``fields: update``, as Word's update gives it (measured in Word, docx4j CR-046).
@@ -1749,7 +1768,7 @@ class Extractor:
             and not _in_code(story)
             and not _suppressed(story)
         ):
-            value = self.field_values().compute(instr, _section_of(story))
+            value = self._computed(instr, story)
             if value is not None:
                 self._text(para, value, False, state)
                 para.block.fields.append(TextField(instr, value, True))

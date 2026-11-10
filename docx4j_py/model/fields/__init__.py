@@ -9,7 +9,8 @@
   not a general engine (CR-011 risk 5).
 * :class:`DocPropertyResolver` and :class:`DocVariableResolver`: a
   ``DOCPROPERTY``'s and a ``DOCVARIABLE``'s value, read without changing the
-  package.
+  package; :class:`PropertyAbsentError`, a property with no value, carrying
+  what Word shows there (CR-034 Phase A).
 * :func:`evaluate` and :func:`register`, over
   :mod:`~docx4j_py.model.fields.evaluators`: docx4j's ``FieldEvaluators`` at
   ``c3e9920e5`` (its CR-067 phase 1; CR-025 Phase B), one evaluator per field
@@ -28,6 +29,7 @@ from docx4j_py.model.fields.formatting import (
     FieldFormattingError,
     FieldValueError,
     FldSimpleModel,
+    PropertyAbsentError,
     apply_formatting_switch,
     convert_date_pattern,
     determine_date_format,
@@ -53,6 +55,7 @@ __all__ = [
     "FieldUser",
     "FieldValueError",
     "FldSimpleModel",
+    "PropertyAbsentError",
     "apply_formatting_switch",
     "convert_date_pattern",
     "determine_date_format",

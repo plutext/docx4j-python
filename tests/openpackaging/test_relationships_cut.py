@@ -14,10 +14,12 @@ CR-031 D5 has it, the message naming the option. ``_rels/.rels`` cut before its 
 value, with the part's own parse error, as docx4j refuses it. The save's gate doesn't see the repair: it is the
 caller's, chosen at the load (CR-033 section 4.3).
 
-**The property fields are CR-034's**, which isn't built: over ``broken-part-package-rels.docx`` under ``fields:
-update`` this package keeps their cached results, where Word gives an empty title and company and "Error! Unknown
-document property name." for the custom one. :func:`test_the_property_fields_keep_their_cached_results_until_cr_034`
-holds today's reading, and CR-034 Phase A moves it to Word's.
+**The property fields are CR-034's** (Phase A, 2026-11-10): over ``broken-part-package-rels.docx`` under ``fields:
+update`` the properties parts only a lost relationship named are absent, and each field reads as Word's save has it, an
+empty title and company and "Error! Unknown document property name." for the custom one, with no warning, a part that
+isn't in the package being no part that couldn't be read
+(:func:`test_the_property_fields_read_as_word_reads_them_over_the_lost_parts`). Until Phase A they kept their cached
+results.
 """
 
 from __future__ import annotations
@@ -227,13 +229,16 @@ def _values(value: Any) -> list[Any]:
     return [value]
 
 
-def test_the_property_fields_keep_their_cached_results_until_cr_034() -> None:
-    """CR-034 Phase A moves these three lines to Word's: ``title: ``, ``company: `` and ``custom: Error! Unknown
-    document property name.`` (rows 120's ``defect (e)``). Until then a property field over a part read as absent keeps
-    its cached result, as over a part removed."""
+def test_the_property_fields_read_as_word_reads_them_over_the_lost_parts() -> None:
+    """Word's three lines, ``title: ``, ``company: `` and ``custom: Error! Unknown document property name.`` (row 120's
+    ``defect (e)``, CR-034 Phase A): a property field over a part read as absent reads as over a part removed, and
+    nothing is said of the parts beyond the relationships part's cut. Until Phase A each kept its cached result."""
     package = _package("broken-part-package-rels.docx")
-    text = plain_text(extract(package, scenario_options("accepted", "profile: word-text; list_labels: true; fields: update")))
-    assert ["title: TITLE_FIELD_STALE", "company: COMPANY_FIELD_STALE", "custom: CUSTOM_FIELD_STALE"] == text.splitlines()[12:15]
+    result = extract(package, scenario_options("accepted", "profile: word-text; list_labels: true; fields: update"))
+    word = (FIXTURES / "broken-part-package-rels-word365-utf8.txt").read_text(encoding="utf-8-sig").splitlines()
+    assert ["title: ", "company: ", "custom: Error! Unknown document property name."] == word[12:15]
+    assert plain_text(result).splitlines()[12:15] == word[12:15]
+    assert [(w.kind, w.selector) for w in result.warnings] == [(TextWarning.PART_NOT_READ, PACKAGE_RELS)]
 
 
 # ---------------------------------------------------------------------------
@@ -245,10 +250,10 @@ SUITE = tuple(row["token"] for row in TOKENS)
 ROWS = [row for row in TOKENS if row["case"] in ("119", "120")]
 
 _CR029 = "w:caps by the run's language and by a style, and small_caps (REQ-607): CR-029"
-_CR034 = "a property field over a part read as absent, as Word evaluates it (defect (e)): CR-034 Phase A"
 
 #: The checks of rows 119 and 120 this package doesn't meet yet, by (case, token, view, scenario), each with the CR
-#: that moves it; every other check passes.
+#: that moves it; every other check passes. Row 120's twelve property-field checks (``defect (e)``) pended on CR-034
+#: Phase A until 2026-11-10, and are checked since.
 PENDING = {
     **{
         ("119", token, view, scenario): _CR029
@@ -261,16 +266,6 @@ PENDING = {
         for token in ("SMALL_CAPS_BY_STYLE", "small_caps_by_style")
         for view in VIEWS
     },
-    **{
-        ("120", token, view, "option"): _CR034
-        for token in (
-            "TITLE_FIELD_STALE",
-            "COMPANY_FIELD_STALE",
-            "CUSTOM_FIELD_STALE",
-            "Error! Unknown document property name.",
-        )
-        for view in VIEWS
-    },
 }
 
 
@@ -281,7 +276,8 @@ def _text(name: str, view: str, scenario: str) -> str:
 
 def test_rows_119_and_120_read_as_word_read_them_but_the_pending() -> None:
     """Each token in each view, under the default and the row's option, as docx4j's harness checks it: 168 checks,
-    every one as Word read the file but :data:`PENDING`'s 36, each the CR-029 or CR-034 reading."""
+    every one as Word read the file but :data:`PENDING`'s 24, each the CR-029 reading (row 120's twelve CR-034 ones
+    checked since its Phase A)."""
     assert len(ROWS) == 28
     failed = {}
     for row in ROWS:
@@ -292,6 +288,7 @@ def test_rows_119_and_120_read_as_word_read_them_but_the_pending() -> None:
                 except CheckFailed as error:
                     key = (row["case"], row["token"], view, "default" if scenario == "default" else "option")
                     failed[key] = str(error)
+    assert len(PENDING) == 24
     assert failed.keys() == PENDING.keys()
 
 

@@ -594,7 +594,8 @@ class TextWarning:
     #: (REQ-801, WD 0.66; CR-031 section 4.6, docx4j CR-046 section 10). Once a part, with no address; its selector
     #: is the part's name. Also a relationships part the load's ``repair: word`` read as far as its error (WD 0.76 (3);
     #: CR-033 Phase D), the parts only a lost relationship named read as absent: its :attr:`detail` the relationships
-    #: kept.
+    #: kept. Also a core, application or custom properties part not well formed, read as absent, where a field under
+    #: ``fields: update`` read it or ``metadata`` is on (REQ-801; CR-034 Phase A).
     PART_NOT_READ = "part.not_read"
     #: An image the describer failed to describe: it has no description (REQ-514, REQ-801).
     IMAGE_NOT_DESCRIBED = "image.not_described"

@@ -212,7 +212,10 @@ def extract(
             0.66 REQ-801, CR-031 section 4.6). A relationships part the load
             read as far as its error (``LoadOptions(repair="word")``, CR-033
             Phase D) raises one ``part.not_read`` naming it, its ``detail`` the
-            relationships kept.
+            relationships kept. A core, application or custom properties part
+            that cannot be read is read as absent, with one ``part.not_read``
+            naming it where a field under ``fields: update`` reads it or
+            ``metadata`` is on (CR-034 Phase A).
         TypeError: a part that is no story part (use the package), or one
             that belongs to no package.
     """

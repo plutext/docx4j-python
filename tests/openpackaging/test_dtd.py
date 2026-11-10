@@ -124,7 +124,8 @@ WORD_REPAIRS = {
     "dtd-10-styles-bare": ("/word/styles.xml", [(TextWarning.PART_NOT_READ, "/word/styles.xml")]),
     "dtd-11-styles-entity-used": ("/word/styles.xml", [(TextWarning.PART_NOT_READ, "/word/styles.xml")]),
     "dtd-12-settings-bare": ("/word/settings.xml", [(TextWarning.PART_NOT_READ, "/word/settings.xml")]),
-    # pinned: the properties are read only for metadata or a property field, which this document has none of (CR-034)
+    # the properties are read only for metadata or a property field, which this reading has neither of (CR-034
+    # Phase A: under metadata, part.not_read)
     "dtd-14-core-bare": ("/docProps/core.xml", []),
     # pinned: a store is read only for a binding, which this document has none of (WD 0.69)
     "dtd-15-store-bare": ("/customXml/item1.xml", []),
@@ -218,11 +219,14 @@ def test_word_s_repairs_lose_what_the_part_held():
     assert not any(entry.startswith("customXml/") for entry in _word_saved("dtd-15-store-bare"))
 
 
-def test_the_core_properties_read_as_absent_with_nothing_said():
-    """Pinned (CR-034, not built): ``metadata`` has no ``core`` and no warning, where Word's repair reads the part as
-    absent and WD 0.76 asks ``part.not_read`` under ``metadata``."""
+def test_the_core_properties_read_as_absent_with_part_not_read_under_metadata():
+    """CR-034 Phase A (REQ-801, WD 0.76): ``metadata`` has no ``core``, as Word's repair reads the part as absent, and
+    ``part.not_read`` names it; with ``metadata`` off nothing is said, the text holding no metadata. Until Phase A
+    nothing was said either way."""
     result = extract(load(_round("dtd-14-core-bare")), metadata=True)
-    assert result.metadata.get("core") is None and result.warnings == []
+    assert result.metadata.get("core") is None
+    assert [(w.kind, w.part_name) for w in result.warnings] == [(TextWarning.PART_NOT_READ, "/docProps/core.xml")]
+    assert extract(load(_round("dtd-14-core-bare"))).warnings == []
     assert extract(load(_round("dtd-00-control")), metadata=True).metadata["core"] == {"title": "CORE_TITLE"}
 
 

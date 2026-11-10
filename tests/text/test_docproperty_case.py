@@ -76,7 +76,7 @@ def test_the_probe_files_are_docx4js():
         assert hashlib.sha1((PROBE / name).read_bytes()).hexdigest() == digest
 
 
-def test_the_probe_updated_gives_words_results_but_for_a_missing_property():
+def test_the_probe_updated_gives_words_results():
     word = _results(load(PROBE / "docprop-case-word365.docx"))
     assert word == {
         **{k: "Acme Ltd" for k in ("K1", "K2", "K3", "K4")},
@@ -86,8 +86,9 @@ def test_the_probe_updated_gives_words_results_but_for_a_missing_property():
     }
     probe = load(PROBE / "docprop-case.docx")
     assert set(_results(probe).values()) == {"OLD"}  # cached results by default
-    # Word's every result, but K7's: no such property, so the field keeps its cached result (docx4j keeps the old one)
-    assert _results(probe, fields="update") == {**word, "K7": "OLD"}
+    # Word's every result, K7's too since CR-034 Phase A (docx4j 6e6483a0f): no such property is Word's error text,
+    # where until then the field kept its cached result
+    assert _results(probe, fields="update") == word
 
 
 def test_a_custom_name_is_matched_exactly_first_then_in_any_case():
