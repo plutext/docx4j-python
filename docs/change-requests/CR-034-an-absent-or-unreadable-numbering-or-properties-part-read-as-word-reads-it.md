@@ -21,8 +21,13 @@ field reads by the property, not the part; the date fields keep their cached res
 per part, the evaluators' three changes, the public route's None), `part.not_read` for a properties part a field or the
 metadata read, and Q9's picture; docx4j's `absent-properties` round and the `core-dates` round copied as fixtures; the
 20 fields docx4j computes as Word does equal Word's text saves in all six files, the broken-part family's rows 115 to 117
-and row 120's 12 pending checks pass, no harness row or golden moved. Phases B and C to come. Questions in section 8,
-each with a recommendation.
+and row 120's 12 pending checks pass, no harness row or golden moved. **Phase B done 2026-11-10** (section 13; the user:
+"do CR-034 phase B then phase C"): Word's default definition (`model/listnumbering/default_definition.py`) counts a
+numbered paragraph over a numbering part absent or unreadable, its level indents Word's, with `part.absent`, new, or
+`part.not_read`; the four list files equal Word's text saves, docx4j's rows 103, 104 and 107 to 109 (264 checks) pass,
+CR-033 section 14's cuts read as Word read them, the WD's three unmeasured cases pinned; part-not-read's moved lines and
+rows listed as CR-034's, docx4j's addendum not landed; no harness row or golden moved. **Phase C done 2026-11-10** (the
+records). **Complete.** Questions in section 8, each with a recommendation.
 
 *The number:* CR-032 and CR-033 are drafted beside this one the same day.
 
@@ -707,4 +712,199 @@ CR-067 section 16, D36), with these points. Section 4.5 is superseded where sect
 - **PRINTDATE over a present `cp:lastPrinted`** keeps its cached result in the text model, as REQ-506 has it, where
   Word reads it to the minute (section 10's finding).
 - **Phase B** (numbering) and **Phase C** (the records, CLAUDE.md's sentence) are not this phase's. docx4j is to be
-  told of Q9's picture (section 11.4), which is the coordinator's.
+  told of Q9's picture (section 11.4), which is the coordinator's. *Both done 2026-11-10: section 13.*
+
+## 13. Phase B: implementation notes (2026-11-10)
+
+The user: "do CR-034 phase B then phase C". Built as sections 4.1 to 4.4 have it, with Q5 to Q8 as recommended. The
+behaviour follows core-ts `f769515`'s `PackageTrees.numberingFor` (its CR-012 section 28.6). Nothing in the WD had
+changed on this since 0.76. The points below are where this differs or chooses.
+
+### 13.1 What was built
+
+- **`model/listnumbering/default_definition.py`**: new and hand written. It is listed in `codegen/clean.py`'s `KEEP`,
+  as other files inside `model` are, though `model` is kept whole.
+  - **`default_numbering(style_num_ids)`** is section 4.1's `w:numbering` lxml tree:
+    - one `w:abstractNum` 0, `multiLevelType` multilevel;
+    - nine levels, each `w:start` 1, `w:numFmt` decimal, `w:lvlText` `%{n+1}.` and `w:lvlJc` left;
+    - each level's `w:pPr` holding a `num` tab and `w:ind` left 720·(n+1), hanging 720;
+    - a plain `w:num` for each `w:numId` given, once each;
+    - no `w:pStyle`.
+  - **`restarting_num(num_id)`** is the other kind of `w:num`, with a `w:startOverride` of 1 at every level.
+  - **`NUMBERING_PART_NAME`** is `/word/numbering.xml`.
+  - **`DefaultNumberingEmulator(Emulator)`**:
+    - Its `_ensure` reads the tree through `read_definitions`. It makes a plain instance for each `w:numId` that a
+      paragraph style's own `w:numPr` names in the emulator's style map.
+    - `read_styles` is honoured. With False there is no style map, so every `w:numId` restarts.
+    - Its instances are a mapping that makes a restarting instance for any other `w:numId` the first time it is asked
+      for.
+    - Its `part` is the tree, never None, so `number_of` counts.
+    - Its `resolver` is a `DefaultNumberingResolver` over the package. It is None where the styles aren't read, or
+      the package has no styles part.
+    - No counting code changed: section 3.1's probe held.
+  - **`DefaultNumberingResolver(PropertyResolver)`**: its `numbering_indents` is the default emulator, so the merge
+    gives a numbered level Word's indent. This is section 4.4's `_DefaultNumberingResolver`. It is public here because
+    the emulator makes it and the text model tests for it.
+- **`PackageTrees.default_numbering`** (`model/text/trees.py`): the emulator, over the package, made the first time
+  it's needed and then kept. It reads the styles unless the styles part was found unreadable.
+- **`trees.resolve_paragraph(resolver, source, absent, default)`** replaces CR-031's `without_numbering` and
+  `_WithoutNumbering`, which are gone. With `refused_numbering`, it is CR-031's test: the numbering part's own
+  `unreadable`, and nothing else. It returns a paragraph's or a style's effective properties and the resolver to read
+  on with. It resolves over the given resolver first. It resolves again over the default definition's resolver in two
+  cases, and the reading then goes on over that resolver:
+  - where the first resolution meets the numbering part's refusal;
+  - where the part is absent and the merge met a `w:numPr`.
+- **`Extractor._properties`** resolves a paragraph through `resolve_paragraph`. It does so only where it must: after
+  an exception, or where the effective `w:numPr` is set and the part is absent. `_without_numbering` is gone.
+- **`Extractor._numbering_emulator`** returns the default definition:
+  - where the part is absent, after `part.absent`;
+  - where `consult` finds the part unreadable, after `part.not_read`.
+
+  It is asked where it was asked before: at a paragraph whose effective `w:numPr` names a `w:numId` other than 0,
+  before the owner test. Content with no main part gets neither the default nor a warning. The extractor keeps the
+  emulator it returned. `_counting_emulator` counts with it where the part is absent or known unreadable. Before the
+  first paragraph naming a list it is None, since no paragraph before that one needs counting.
+- **`TextWarning.PART_ABSENT = "part.absent"`** (`model/text/result.py`), described with the other kinds:
+  - raised once, with no address;
+  - its selector `/word/numbering.xml`;
+  - one level down, the outer part's name, by `read_nested`'s rule, as for `part.not_read`.
+- **Markdown** (`model/text/markdown.py`): the quote style's own indent goes through `resolve_paragraph` too, with the
+  package's `absent`. A quote's depth is its indent beyond its style's, so both are read over the same definition.
+- **The content API is unchanged** (Q7):
+  - Its list readers refuse an unreadable numbering part, and read an absent one as no list.
+  - The package's resolver and emulator are never the default definition's.
+
+### 13.2 The numbers
+
+- **Word's text saves:** the four list files read as Word's `-word365-utf8.txt` saves in their list lines:
+  - `1. 2. 1. 2.` and `1. 1. 2. 3. 4.`, Word's space after a label against the level's tab;
+  - in the three views, under `list_labels: true` and under the preset, 24 readings;
+  - one warning each, with labels on or off: `part.not_read` on the two cut files, `part.absent` on the two absent ones.
+
+  `numbering-unneeded` raises nothing, and its numbering part is never read.
+- **docx4j's harness rows 103, 104 and 107 to 109** (the five list files): 44 rows and 264 checks, under the default
+  and each row's option in the three views, and all pass. Nothing ran them here before, since the old reading gave no
+  label. Findings rows 103 and 108 (`part.not_read` once) hold in every view.
+- **CR-033 section 14's round:** the intact twin's document relationships cut as `rr-s02` to `rr-s05`, built in the
+  test as `test_relationships_cut.py` builds its cuts, and read under `repair="word"`.
+  - **Styles and numbering both lost:** the headings are unlabelled, and the direct items are `1.` and `2.`.
+  - **Styles kept:** the headings are `1.` and `2.` too.
+
+  Each cut gives Word's labels. Each raises the relationships part's `part.not_read`, then `part.absent`: the
+  numbering part no relationship names is absent here.
+- **`TextNumbering`:** format `decimal`, level text `%1.`, start 1, abstract `0` and the counted value.
+  `indent_left` and `indent_hanging` are 720 and 720 at level 0, and 1440 and 720 at level 1. Markdown writes the
+  direct items as an ordered list, where it wrote bullets.
+- **The part-not-read pins** (section 5.3): docx4j's CR-046 has no section 11 yet, so its files stay byte for byte and
+  `test_the_copy_is_docx4js` is unchanged. `test_part_not_read.py` lists the moves as CR-034's:
+  - `CR034_LABELS`, 24 lines: the four list lines of the numbering and numbering-absent files in three views, each
+    docx4j's unlabelled line with `1.` or `2.` and a tab before it;
+  - `CR034_WARNINGS`, numbering-absent's three warning rows, `part.absent /word/numbering.xml` where docx4j's are
+    empty.
+- **The conformance harness and the goldens:** nothing moved, as section 3.3's scan predicted. `phase0/` stands at
+  1,294 pass, 0 fail and 478 pending, and `dpp/` at 9, 0 and 183.
+- **Cost:** none measured, at best of fifteen, against `HEAD` before this phase.
+  - Readings of five samples are within noise, with and without labels: `Symbols.docx` 45.1 against 45.4 ms,
+    `tables.docx` 4.69 against 4.70, and `toc.docx`, `invoice2013.docx` and `sample-docx.docx` alike. The first four
+    have no numbering part.
+  - A first build made the default definition's resolver the reading's wherever the part was absent. It cost
+    `toc.docx` 4.84 against 4.27 ms, because the fresh resolver's style caches start cold on every reading. Section
+    13.4's swap replaced it.
+- **The fast suite:** 10,750 passed and 8 skipped, from 10,689 and 8: the 61 new tests, the moved ones keeping their
+  count. The text model's slow tests (`test_agreement.py`, `test_private_readers.py`, `test_performance.py`,
+  `test_threads_and_import.py`) pass, 2,072.
+- **The commits:** `56a56ac` (the code, the tests and our two fixture READMEs), and this section with the Status line,
+  the index, the CHANGELOG, `CLAUDE.md` and `tests/README.md`.
+
+### 13.3 Tests
+
+- **New in `tests/text/test_absent_or_unreadable_parts.py`:** 60 tests in Phase B's section.
+  - **Word's saves:** the four list files against Word's text saves (24); their warning with labels off (4);
+    `part.absent`'s kind and form.
+  - **The model:** `TextNumbering` and the indents (4); Markdown's ordered lists, with labels and without;
+    `numbering-unneeded` (2).
+  - **Parts lost:** styles and numbering both lost (2); the relationships cuts (4); one level down, the chunk's name (2).
+  - **docx4j's tables:** rows 103, 104 and 107 to 109; findings rows 103 and 108 (3).
+  - **Q7:** the content API unchanged; a reading writing nothing.
+  - **The definition:** checked level by level against Word's repaired `numbering.xml`
+    (`broken-part-numbering-word365.docx`), except level 0's `w:pStyle`; an instance made for a `w:numId` the first
+    time it's asked for, on the one abstract definition.
+  - **Cases built in the test:** the WD's three unmeasured cases (below); each paragraph at its own level; a second
+    style at one level; a list named nowhere raising nothing; a `w:numId` 0 reading the same before and after the first
+    list (section 13.4).
+- **The WD's unmeasured cases are pinned as the model predicts them** (section 5.2). Each is built in the test with a
+  styles part whose Heading1 names `w:numId` 2.
+  - **A plain instance after the restarting one has counted** goes on with the count: item, item, heading reads
+    `1. 2. 3.`.
+  - **Two direct `w:numId`s** each restart at their first paragraph, and the shared count goes on from the last:
+    heading, a, a, b, b, heading reads `1. 1. 2. 1. 2. 3.`.
+  - **With no style-numbered paragraph** the direct items count `1. 2. 3.`, with a styles part or without one.
+- **New in `tests/content/test_list_readers_refused.py`:** two tests in place of one:
+  - `test_resolve_paragraph_answers_only_the_numbering_part_s_own_refusal`, which replaces
+    `test_without_numbering_answers_only_the_numbering_part_s_own_refusal`: the level's indent is 720 and 720, and the
+    content API still refuses;
+  - `test_resolve_paragraph_over_an_absent_part_swaps_only_where_the_merge_met_a_num_pr`.
+- **Moved,** each for the reason section 5.4 gives or its own:
+  - `test_part_not_read.py`:
+    - `test_each_fixture_reads_as_docx4j_expects`: the six numbering readings, by `CR034_LABELS` and `CR034_WARNINGS`.
+    - `test_a_part_that_cannot_be_read_reads_as_a_part_that_is_absent`, for numbering: the equality kept, the absent
+      file's warning now `part.absent`, as section 5.4 predicted.
+    - `test_each_cut_part_reads_as_the_part_removed[numbering]`: the same; the heading and the direct item each read
+      `1.`, where every label was gone.
+    - `test_one_warning_a_part_however_often_the_reading_needs_it`: its Markdown holds the twenty direct items `1.` to
+      `20.`, where it held no label.
+  - `tests/content/test_list_readers_refused.py`:
+    `test_the_text_model_reads_a_numbered_quote_style_as_without_the_numbering` is renamed
+    `..._as_with_the_part_absent`, and its equality is unchanged. The dry run's test passes as it was.
+- **Our fixture READMEs:** `tests/fixtures/part-not-read/README.md` says what moved, and
+  `tests/fixtures/broken-part/README.md` says which tests read which rows.
+
+### 13.4 Departures, and choices section 4 didn't make
+
+- **The swap to the default definition's resolver.** Section 4.4 gives the absent part's reading the default
+  definition's resolver. Here the reading keeps the package's resolver until a paragraph's merge meets a `w:numPr`, any
+  `w:numId` included, and then swaps for the rest of the reading.
+  - **Why it gives the same results:** a merge reaches the numbering only through a layer's `w:numPr`, so every
+    paragraph reads as it would were the default definition the document's from the start. In particular, CR-036's
+    rule applies before the first list paragraph as after it: a `w:numId` 0 clears the inherited left, hanging and
+    first-line indents where the inherited `w:numPr` names a list that exists, and on the default definition it does.
+    A test pins this.
+  - **Why not from the start:** a document with no numbering part keeps the package's cached resolver, so it costs
+    nothing (section 13.2).
+  - **The unreadable part** swaps where CR-031 swapped: at the first merge that touches a `w:numPr`, which meets the
+    refusal.
+- **An instance is made on any lookup** of a `w:numId` (`get`, `in` or indexing), not only at a paragraph.
+  - The merge's numbering-off rule asks `in` for an inherited `w:numId`.
+  - On the default definition, every `w:numId` other than 0 names a list.
+  - A key that is 0, or not in the emulator's decimal form, names none, as in a real part's map.
+- **A restarting instance is read by `ListNumberingDefinition`,** over the emulator's own abstract definitions. That
+  is the constructor `read_definitions` uses for a `w:num`; section 4.1 has it read by `read_definitions` of a
+  one-`w:num` tree.
+  - **Why:** a second reading would make a second abstract definition, and REQ-510's owner rule compares abstract
+    definitions by identity.
+  - The new `w:num` is appended to the tree, so `part` shows every instance made.
+- **"The styles name"** is read as a paragraph style's own `w:numPr`, as core-ts reads it.
+  - A numbering style's `w:numPr` names no plain instance, since the default definition has no `w:numStyleLink`.
+  - A style based on a numbered one inherits its `w:numId`, which is plain already.
+- **Markdown's absent case too.** Section 4.4 names only the refusal for Markdown's style indents. Without the absent
+  case, a numbered quote style's depth would count the level's indent in the block and not in the style.
+- **core-ts builds every instance at the first numbered paragraph,** walking every story for a `w:numPr`. This package
+  builds each when it is asked for. The counting is the same, since the counters are per abstract definition and
+  level.
+- **`without_numbering` is gone** from `trees.__all__`. It had no caller outside the text model and its tests, and no
+  CHANGELOG line.
+- **The owner rule over one abstract definition** (unmeasured, and pinned):
+  - Two paragraph styles naming different `w:numId`s at one level both name the default definition's level.
+  - The level belongs to the first of them in styles.xml order (REQ-510), so a paragraph in the second has no label
+    and isn't counted.
+  - That paragraph still raises `part.absent`, having needed the definitions.
+  - Word's repaired save names Heading1 at level 0, so it would read the same where Heading1 comes first.
+
+### 13.5 Left
+
+- **docx4j's CR-046 section 11 addendum** will regenerate `part-not-read/`'s expected texts and warning rows.
+  - The re-copy then removes `CR034_LABELS` and `CR034_WARNINGS`.
+  - It also brings `7af22e9dd`'s ISTANBUL lines, which are CR-029's.
+- **A Word round** is needed for the unmeasured cases above, and for a second style at one level.
+- **`expected-findings.tsv`** has no `part.absent` row for rows 104 and 109, since docx4j doesn't raise it. The test
+  checks this package's one warning beside the table.

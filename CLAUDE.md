@@ -442,7 +442,9 @@ CR-002 section 12.3.
   with a document type declaration, any DOCTYPE, as Word reads it (CR-031 section 14, `openpackaging/dtd.py`). The
   load stays lazy and an untouched save writes its bytes; a relationships part not well formed, or in a wrong namespace, refuses
   the load, unless `repair="word"` reads it as Word's repair does (its relationships before the error, `part.not_read`; by
-  local name). The text model reads around such a styles, numbering or settings part with `part.not_read`;
+  local name). The text model reads around such a styles, numbering, settings or properties part with `part.not_read`,
+  as it reads one absent, and counts a numbered paragraph over a numbering part absent or not well formed by Word's
+  default definition (`model/listnumbering/default_definition.py`, the absent part `part.absent`; CR-034);
   the content API's resolver and list readers raise; `misplaced()` reports it as `part.not_well_formed`. A
   container holding two entries of one name is refused (`DuplicateEntryException`, WD REQ-206), unless
   `LoadOptions(repair="word")`, which reads the first of each, records a `DuplicateEntry` per name

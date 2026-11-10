@@ -158,6 +158,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   cell or an out-of-range value this session introduced. One the source file already held is saved as
   it is and listed on `package.last_save.findings`, never repaired. A refused save leaves the target
   untouched. The default is `check=False`; the test suite saves checked throughout.
+- **`TextWarning.PART_ABSENT`** (`part.absent`; [CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase B; WD REQ-801, 0.76): a part the reading needed
+  that the package doesn't hold, where the reading supplies what it would have. Today that is the numbering part for a
+  numbered paragraph, counted by Word's default definition (Changed, below). Raised once, at the first paragraph naming
+  a list, with no address; its selector is `/word/numbering.xml`, the name the package would have held it under. One
+  level down, it names the outer part, as `part.not_read` does.
 
 ### Changed
 
@@ -180,6 +185,19 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   lexical form, `2001-02-03T04:05:06Z`, whatever the picture. Without a picture it is unchanged. `formats_itself()` in
   `docx4j_py.model.fields.evaluators` takes an instruction as well as a name, and `register(..., formats_itself=)` a test of
   the instruction as well as a bool.
+- **A numbered paragraph with no numbering part, or one not well formed, is counted as Word counts it**
+  ([CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase B, section [13](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md#13-phase-b-implementation-notes-2026-11-10); WD 0.76 REQ-510), in the text
+  model. It had no label, no format and no value, and Markdown wrote its list as bullets. Now it is counted by Word's
+  default definition, built in memory and never saved: nine decimal levels, `%1.` to `%9.`, each at Word's indent,
+  720·(n+1) twips, hanging 720.
+  - A `w:numId` a paragraph style names is one plain list. Any other restarts at its first paragraph and then shares
+    the style's count, so heading, item, item, heading, item reads `1.`, `1.`, `2.`, `3.`, `4.`, as Word 365's text
+    saves of docx4j's broken-part files read.
+  - Under `list_labels: true` the labels are those; `TextNumbering` gives `decimal`, `%1.` and the counted value.
+    Markdown writes an ordered list.
+  - The absent part raises the new `part.absent`, and the unreadable one `part.not_read`, as before.
+  - The content API's list readers are unchanged: an absent numbering part is no list there, and an unreadable one is
+    refused.
 
 - **Upgrading from 0.2.0: some files 0.2.0 loaded are now refused, each refusal naming its remedy.** 0.2.0 read
   these silently, some as Word doesn't. Under the default `LoadOptions(repair="refuse")` (WD REQ-207, which keeps
