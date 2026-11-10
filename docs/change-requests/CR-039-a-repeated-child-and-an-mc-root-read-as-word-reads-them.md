@@ -1,6 +1,6 @@
 # CR-039: A repeated child and an `mc:AlternateContent` root, read as Word reads them
 
-**Status:** Complete 2026-11-07: Phases B and C built, Phase A folded into B, and the Word check passed through the bridge at the user's word (section 9.4). Amended the same day for WD 0.100's REQ-322, Word's merge rule (section 9.6), and WD 0.101's REQ-317 and REQ-322 (section 9.8), at the user's word. **Amended 2026-11-08** for WD 0.103's REQ-318 and REQ-319: six roots of docx4j's `cr079-root-questions` round read as Word reads them (section 9.10). A child given twice in one parent, measured by Word on 2026-11-08 and already read as Word reads it (section 9.12). Decided 2026-11-07 (the user: "yes update Q9 then take decisions as recommended, commit then start phase b"): Q9 changed to read both roots as Word does, every other question as recommended. Proposed 2026-11-06 (the user: "write the CR - we may defer implementation of it indefinitely..."), on the objects session's message of that day and section 7.15 of the portfolio's `text_extraction_behaviour_model.md` (uncommitted when read). Nothing is built and nothing waits on it. Phases B and C are planned (the user, 2026-11-07: "CR-039: we'll implement phases B and C shortly"), with D after them, which answers Q7. Phase A is folded into B and the rest dropped (Q10). Which release they go in isn't said. Phase B built 2026-11-07 (section 8), then amended to WD 0.98's REQ-318 to REQ-320, with Phase C and a `w:body` in a `w:body` (section 9, the user: "go"). Amended 2026-11-07 on core-ts's message of that day, which relays the user's word that this repository consider its CRs: section 2.4 is new, and sections 3.2, 3.4, 3.5 and 3.6 and Q2 to Q6 changed, with Q9 new. As first written, Phase B refused every root but `w:document`, and Word opens several of them.
+**Status:** Complete 2026-11-07: Phases B and C built, Phase A folded into B, and the Word check passed through the bridge at the user's word (section 9.4). Amended the same day for WD 0.100's REQ-322, Word's merge rule (section 9.6), and WD 0.101's REQ-317 and REQ-322 (section 9.8), at the user's word. **Amended 2026-11-08** for WD 0.103's REQ-318 and REQ-319: six roots of docx4j's `cr079-root-questions` round read as Word reads them (section 9.10). **Amendment proposed 2026-11-10** (section 10, the user: "draft the amendment"): a repeated child in a header or a footer read as Word reads it, after the objects session's CR-022 D7 (c), with a paragraph's repeated `w:pPr` there keeping the first copy whole. It adds Phases E and F, nothing is built, and Q11 to Q15 are with the user. A child given twice in one parent, measured by Word on 2026-11-08 and already read as Word reads it (section 9.12). Decided 2026-11-07 (the user: "yes update Q9 then take decisions as recommended, commit then start phase b"): Q9 changed to read both roots as Word does, every other question as recommended. Proposed 2026-11-06 (the user: "write the CR - we may defer implementation of it indefinitely..."), on the objects session's message of that day and section 7.15 of the portfolio's `text_extraction_behaviour_model.md` (uncommitted when read). Nothing is built and nothing waits on it. Phases B and C are planned (the user, 2026-11-07: "CR-039: we'll implement phases B and C shortly"), with D after them, which answers Q7. Phase A is folded into B and the rest dropped (Q10). Which release they go in isn't said. Phase B built 2026-11-07 (section 8), then amended to WD 0.98's REQ-318 to REQ-320, with Phase C and a `w:body` in a `w:body` (section 9, the user: "go"). Amended 2026-11-07 on core-ts's message of that day, which relays the user's word that this repository consider its CRs: section 2.4 is new, and sections 3.2, 3.4, 3.5 and 3.6 and Q2 to Q6 changed, with Q9 new. As first written, Phase B refused every root but `w:document`, and Word opens several of them.
 
 **Depends on:** nothing to build. The WD says nothing about either shape, and the portfolio drafts it (Q1). Phase B starts ahead of that at the user's word and is amended to it, as CR-037 was. **CR-033** is the save's half (section 2.3). Nothing here waits on phase 0 of the two counterparts (Word check 81), which isn't scheduled and has no date: core-ts's CR-028 may be deferred indefinitely too. Phase B rests on rounds already run, and Phase C builds what's measured. Phase 0 would only widen C.
 
@@ -475,3 +475,140 @@ The files are fixtures (`ur-*`, copied unedited from the `-a` runs).
 `test_a_second_grid_stays_as_it_was_since_word_builds_its_own` holds `ur-12`. docx4j's and core-ts's keep-the-last
 reading matches Word on `ur-14`, `ur-21`, `ur-22`, `ur-30` and `ur-32`, and not on `ur-10`, `ur-11`, `ur-13`, `ur-20`
 and `ur-31`. The portfolio has the table for REQ-322.
+
+## 10. A repeated child in a header or a footer (proposed 2026-11-10)
+
+The user asked for this draft ("draft the amendment"). Nothing is built, and Q11 to Q15 are open.
+
+### 10.1 Why
+
+On 2026-11-10 the user decided D7 of the objects session's CR-022 as (c) ("D7 (c) as recommended"), after two Word rounds that
+measured a header and a footer. Objects reads REQ-322 by class in any part. In a header or a footer, though, a paragraph's
+repeated `w:pPr` keeps the first copy whole. This package reads REQ-322 in the main part alone (section 3.2's "Main part
+only", `repeated.repair`), so the two engines now differ. The portfolio's note of that day leaves it to the user whether this
+package follows.
+
+The D7 row of objects' CR-022 says the main part's reading alone ("docx4j and python, the last copy") matches none of the 23
+header and footer files. That's true of docx4j only. Outside the main part this package keeps the fork's reading: the first
+copy stays and the later ones are listed. On these files that matches Word 11 times (section 10.3).
+
+### 10.2 What Word reads, checked here from the raw saves
+
+Objects built two rounds, and the portfolio ran them on 10 November, on Word 16.0.20326.20232 (objects records bridge
+`da85101`):
+- `header-repeats` (`hr-*`, 8 files) put seven measured main-part cases into `word/header1.xml` as they are.
+- `header-footer-repeats` (`hf-*`, 20 files) took a header's `w:pPr` through seven forms, three copies of the other shapes,
+  the same shapes in a footer, and main-part twins of the new markup.
+
+Each file ran twice. All 56 jobs opened silently, with no dialog and no timeout (`result.json`), and the two runs of each file
+give the same paragraphs, properties and words. This section is read from `bridge/portfolio/<case>-a/` and `-b/` (the
+`.word.docx` and the `.txt`), not from objects' summary, and it agrees with that summary.
+
+| Given more than once, in a header or a footer | Files | Word |
+|---|---|---|
+| `w:sdtContent` in a block control | `hr-11`, `hf-18` (three), `hf-24` (footer) | Joined in order, as in the main part |
+| `w:txbxContent` in a VML box | `hr-12`, `hf-19` (three), `hf-25` (footer) | Joined in reverse, the last copy's words first, as in the main part (section 10.5) |
+| `w:rPr` in a run | `hr-23`, `hf-17` (three), `hf-23` (footer) | Applied in order to one object |
+| `w:tblPr` | `hr-60` | The same: the first copy's `w:jc` stays |
+| `w:ind` twice in one `w:pPr`, `w:rFonts` twice in one `w:rPr` | `hr-70`, `hr-73` | The same: the attributes merge |
+| A paragraph's `w:pPr` | `hr-21`, `hf-10` to `hf-15`, `hf-20` to `hf-22` | **The first copy, whole.** Each later copy is ignored, in every form: values (center, then right, gives center), reversed (`w:ind`, then `w:jc`, gives `w:ind`), three copies, three values (left, center, right gives left, which Word's save leaves out), an empty first copy (which leaves none), and no `w:jc` |
+| A paragraph mark's `w:rPr`, one in each of two `w:pPr` | `hf-16` | The first copy's `w:b` on the mark, and the later copy's `w:i` on the paragraph's run. The PDF embeds Aptos Italic, which the control's doesn't. One file, with one run |
+
+The main-part twins of the new `w:pPr` markup (`hf-51`, `hf-54`, `hf-55`) merge, as REQ-322 says. So what decides is where
+the paragraph stands, not the markup.
+
+**Not measured:** a footnote, an endnote or a comment; a header's paragraph in a table cell, a text box or a block control; and
+`wps:txbx` in a header.
+
+### 10.3 What this package reads today (measured 2026-11-10 at `9f565b6`)
+
+`repeated.repair` returns at once on a root that isn't `w:document`. So in a header or a footer the fork's reading stands: the
+first copy is kept and each later copy goes in `part.skipped`. The probe:
+- read each `-a` input and the story part's `contents`;
+- compared the marshalled tree with Word's save, paragraph by paragraph: the words, the `w:pPr`, and each run's `w:rPr`.
+
+| Shape | Files | Here |
+|---|---|---|
+| A paragraph's `w:pPr` | 11 | The first copy kept, so Word's reading on 10: 8 exactly, and 2 to the same effect (`hf-13`'s `w:jc left` and `hf-14`'s empty `w:pPr`, defaults that Word's save leaves out). `hf-16`'s run isn't italic |
+| `w:tblPr` | `hr-60` | Word's reading, since the first copy holds everything the second does |
+| `w:sdtContent` | 3 | **The later copies' words lost:** `SECOND CONTROL WORDS`, and `THIRD` in `hf-18`, are missing from `extract`'s text, with nothing in `TextResult.warnings` |
+| `w:txbxContent` | 3 | The first box's words alone |
+| `w:rPr`, `w:ind`, `w:rFonts` | 5 | The first copy alone: `w:b` without `w:i` and `w:u`, `w:left` without `w:right`, `w:ascii` without `w:hAnsi` |
+
+So 11 of the 23 read as Word reads them, and they do so because of the fork's reading, not because this package was designed
+to. The controls and the main-part twins agree with Word. Two more things a caller sees:
+- **`strict=True` refuses each file** at `contents`, since `part.skipped` isn't empty. Tried on `hr-21` and `hr-11`.
+  `hf-51`, the twin, loads.
+- **An edited save is refused.** The later copies are the fork's skipped content, not Word's reading. So after an edit to the
+  part, CR-033's gate raises `SaveLossError`. That happened on all six files tried, among them `hr-21` and `hf-10`, where what
+  goes is what Word ignores. A save with the part read but not changed writes its bytes and passes.
+
+### 10.4 Design
+
+- **Read by class in a header and a footer.** `repeated.repair` reads a `w:hdr` or `w:ftr` root as it reads a `w:document`:
+  every row of REQ-322's table and of section 9.13, with the same code. No new trigger is needed. For these parts the skipped
+  report already reaches `repair` (`XmlPart._parse`), which today stops at the test of the root.
+- **A paragraph's repeated `w:pPr` keeps the first copy whole** where the paragraph's story is the header or the footer. Each
+  later copy goes, listed in `part.skipped` as Word's reading (`TakenAsWord`). So `strict=True` still refuses the file, and
+  CR-033's gate writes the part without the later copies and lists them on `last_save.dropped`. Repeated children inside the
+  first copy are still read as one (`hr-70`).
+- **The story is the nearest `w:hdr`, `w:ftr` or `w:txbxContent` above the paragraph,** through tables, controls and `mc`
+  branches, as objects reads it. Word treats a text box as a story of its own, so a paragraph in a header's text box merges, as
+  it would in the main part. None of this is measured (Q13).
+- **`hf-16` isn't followed** (Q12). The later copy's mark `w:rPr` goes with its copy, and the run stays as it was. It's a
+  pinned exception in the tests.
+- **The report** is section 3.4's: one `part.read_as_word` on the part, with the count. A part that only joined, `hr-11` say,
+  then loads under `strict=True`.
+- **Notes and comments stay as they are** (Q15).
+- **canon and the round trip.** `canon.compare(..., repaired=True)` runs the pass on a header or a footer too and counts
+  `read-as-word` there (today only `main_part=True` does), and `scripts/roundtrip.py` passes that for those parts. `samples/`
+  holds no repeated child, so nothing there moves.
+- **The WD.** REQ-322 names no part, and every file behind it is a main part's. The header and footer rule needs a sentence in
+  it, which is the portfolio's to draft. Phase E is built ahead of that at the user's word, as Phase B was, and is amended to
+  it when it lands.
+
+### 10.5 Q6 again: a VML box's copies
+
+Six files now give `w:txbxContent` more than once in a VML `v:textbox`, and Word joins the copies in reverse in all six:
+- in the main part, `rc-12` (two copies), `rt-12` (three) and `rt-13` (four);
+- in a header or a footer, `hr-12` and `hf-25` (two) and `hf-19` (three).
+
+Q6 waited for "a second shape and three copies". The three copies are there. The second shape, `wps:txbx` (`c79-33`), keeps the
+second copy alone, so the rule depends on the shape. Objects joins VML's copies in reverse (its CR-022 section 4). The proposal
+(Q14) is to join a VML box's copies in reverse in every story, and to leave `wps:txbx` as it is, since it rests on one file.
+
+With section 10.4 and Q14, this package reads 22 of the 23 files as Word does, 2 of them to the same effect, and `hf-16` is
+the exception. Without Q14 it reads 19.
+
+### 10.6 Tests and oracles
+
+- **The fixtures:** the 28 `-a` inputs, Word's saves and text saves, copied unedited into `tests/fixtures/repeated/` as `hr-*`
+  and `hf-*`, with `SHA1SUMS`: 660 KB.
+- **Each save held to Word's:** the words, and every `w:pPr` and run `w:rPr` by `canon`, as
+  `test_a_save_holds_what_word_s_save_holds` holds them. `hf-13` and `hf-14` are compared as Word's defaults. `hf-16` is
+  pinned and strict both ways: the test fails if the run turns italic or the mark loses `w:b`.
+- **An edited save of each passes the gate,** with what went listed on `last_save.dropped`.
+- **The text:** `extract` of `hr-11`, `hf-18` and `hf-24` holds every control's words.
+- **Nothing else moves:** the main-part twins, the corpus round trip, `check76/`, and the empty `part.skipped` on `samples/`.
+- **Mutants:** the header rule off, the text box counted as the header's story, and the first-copy rule applied in the main
+  part.
+
+### 10.7 Phases and cost
+
+| Phase | Work | Cost |
+|---|---|---|
+| E | Section 10.4, and Q14 if decided: `repeated.py` (about 40 lines), `canon.py` and `roundtrip.py` (about 10), the tests (about 150), the fixtures and the records | ½ day |
+| F | The Word check of E's saves through the bridge, at the user's word: the 28 files read and saved, and a few with a paragraph added to the header | ¼ day |
+| 0, optional | A round for Q13 and Q15: a footnote's, an endnote's and a comment's repeated `w:pPr` and `w:rPr`, and a header's paragraph in a table cell, a text box and a block control, each run twice | ¼ day here, plus the bridge |
+
+A clean file pays nothing, since the trigger is the skipped report.
+
+### 10.8 Questions (proposed 2026-11-10, with the user)
+
+| # | Question | Recommendation |
+|---|---|---|
+| Q11 | Follow objects' D7 (c) in headers and footers? | **Yes.** With Q14 this package matches Word on 22 of the 23 files, against 11 today, and those 11 match by accident. The engines that read by class then agree, and an edited save of a header with a repeated child is no longer refused. docx4j still reads the main part alone, which stays a recorded difference |
+| Q12 | Follow `hf-16`, the later copy's mark `w:rPr` put on the paragraph's run? | **No, pinned.** It's one file with one run. With several runs, which of them take it isn't known, and objects doesn't follow it either |
+| Q13 | Where does the header rule stop? A text box is a story of its own, and tables and controls are passed through | **As objects has it.** It's unmeasured, but the two engines then agree, and phase 0's round covers it if it runs |
+| Q14 | Q6 again: join a VML box's copies in reverse, in every story? | **Yes, VML only.** Six files, with two, three and four copies across three stories, all go one way. `wps:txbx` keeps the second copy alone (`c79-33`) and stays as it is. This changes the main part's reading too (`rc-12`, `rt-12`, `rt-13`) |
+| Q15 | Notes and comments: read by class, as objects does, or as today until measured? | **Measure first** (phase 0), and keep today's reading until then: the first copy kept, the rest listed. Objects reads them by class without a measurement. Everything measured outside a header says merge, but a header turned out otherwise for `w:pPr`, so a note might too |
