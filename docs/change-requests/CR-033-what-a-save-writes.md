@@ -8,7 +8,8 @@ engines and portfolio for their view"). Rewritten the same day for WD 0.102 and 
 this package now reads its children as Word does (CR-039 section 9.13). **Phase A done 2026-11-09** (the user: "do
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
-section 13). Phases E and F not built; E is held until docx4j CR-075 D10's count (Jason, 2026-11-10; section 4.7). **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+section 13). **Phase E closed, not built, 2026-11-12** (the user: "keep refuse; close Phase E"; section 4.7): D10's count found
+the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -22,7 +23,8 @@ What this CR now builds, in seven phases (section 6, about 2¾ days):
 - **`repair` reads, and never opens the gate.** `duplicate_entries`, unreleased, is dropped: `repair="word"` takes its
   readings. Under `word` a relationships part in a wrong namespace is read by local name, and one not well formed as
   far as its error, each saved as Word's repaired save holds it.
-- **`repair="word"` as the default,** with `strict=True` keeping every refusal, once the WD's table says so.
+- ~~**`repair="word"` as the default,** with `strict=True` keeping every refusal, once the WD's table says so.~~ Closed
+  2026-11-12, not built: `refuse` stays (section 4.7).
 - **A Word round** on the repeated children REQ-322 doesn't measure, such as a second `w:tcPr`.
 
 **Depends on:**
@@ -371,6 +373,8 @@ of that part's source per package, not one per save.
 
 ### 4.7 `repair`'s default (Phase E; D7, Q14)
 
+**Closed 2026-11-12, not built.** The user: "keep refuse; close Phase E". The count came back: docx4j CR-075 D10's count over 3,242,806 documents of the portfolio's corpus (`~/fidelity-cc/owed/2026-11-12/docs-cr075-d10.json`): no zip entry name given twice, four documents with two internal `officeDocument` relationships, none with an `External` one beside an internal one, and five with a relationships part in another namespace (three in Office 2007's beta namespace, `http://schemas.microsoft.com/package/2005/06/relationships`, two in `https://schemas.openxmlformats.org/package/2006/relationships`). So the 0.2.0 regression section 3.6 argued from (a `refuse` default raising on files 0.2.0 loaded) reaches about three documents in a million, and `refuse` keeps a producer's defect visible, as docx4j 17.3.6 and core-ts's CR-031 D9 do. `repair` stays `"refuse"` by default; every refusal names its `repair` value as the remedy, and `CHANGELOG.md` carries the upgrade note (`cabf70f`). The rule below is kept as designed, not built. Not measured: whether Word reads the beta namespace without a repair, as the `rn-*` round's invented namespaces were not; if it does, `refuse` is stricter than Word for those three files.
+
 - **When.** Once the WD's table gives `word` as the default. Until then `refuse` stays.
 - **Held, 2026-11-10.** Jason, in the portfolio session: "keep refuse in the WD for now, and decide on the D10 count".
   `portfolio/wd-repair-default` is deferred (registry `98f96d0`), and REQ-207 keeps `refuse`. The count is docx4j
@@ -421,7 +425,7 @@ content, so `w:tblGrid` stays in the last row. `repeated.py` reads each as Word 
   - Under `repair="word"`, a relationships part in a wrong namespace is read by local name
     (`package.relationships_namespace`), and one not well formed as far as its error (`part.not_read`), where the load
     was refused.
-  - Phase E: `repair` defaults to `"word"`, and to `"refuse"` under `strict=True`.
+  - ~~Phase E: `repair` defaults to `"word"`, and to `"refuse"` under `strict=True`.~~ Not built (section 4.7).
 - **Added:** `pkg.check_loss_on_save`, `last_save.introduced`, `last_save.dropped`, `last_save.lost`, `SaveLossError`,
   `ContentLost`, `RelationshipsCut`.
 - **Removed** (unreleased): `LoadOptions(duplicate_entries=)` and `TextOptions`' `duplicate_entries`, which
@@ -482,10 +486,10 @@ against their Word 365 saves:
 | B | D3, D4: the gate, its classes and their Word files, the copy through `source_tree()`, `check_loss_on_save`, `SaveLossError`, the tests | ⅝ day |
 | C | D4, D5: `duplicate_entries` dropped; a relationships part in a wrong namespace read under `word`, the `rn-*` fixtures | ⅜ day |
 | D | D6: a relationships part read as far as its error under `word`, CR-031 D5 amended, the fixtures and tests | ½ day |
-| E | D7: `repair="word"` as the default, `strict=True` keeping `refuse`. Waits on the WD | ¼ day |
+| E | D7: `repair="word"` as the default, `strict=True` keeping `refuse`. **Closed 2026-11-12, not built** (4.7) | ¼ day |
 | F | The records: CHANGELOG, CLAUDE.md (the engine paragraph and "Nothing may be dropped silently"), `tests/README.md`, CR-020, CR-031 and CR-032 pointers, the index | ¼ day |
 
-0 runs beside A to D. F follows D; E lands later, with its own CHANGELOG line.
+0 runs beside A to D. F follows D. E is closed and not built (4.7).
 
 ## 7. Risks
 
@@ -516,7 +520,7 @@ against their Word 365 saves:
 | Q11 | Is an element `mc:Ignorable` properly covers a loss? (`ui-06`.) | **Decided 2026-11-09: no, where Word doesn't understand its namespace** (1a): Word's save drops it too. Yes where Word understands it and this model doesn't (1b). |
 | Q12 | A class per measured shape, and an unmeasured shape not tier 1? (core-ts's refinements.) | **Decided 2026-11-09: yes.** |
 | Q13 | Drop `duplicate_entries`, which `repair="word"` reads the same? | **Decided 2026-11-09: yes**, while it is unreleased, as core-ts's CR-031 D1 now does. |
-| Q14 | `repair="word"` as the default? (Jason, on core-ts's CR-031.) | **Decided 2026-11-09: yes, once the WD's table says so**, with `strict=True` keeping `refuse` (4.7). **Held 2026-11-10:** the WD keeps `refuse` until docx4j CR-075 D10's count (4.7). |
+| Q14 | `repair="word"` as the default? (Jason, on core-ts's CR-031.) | **Decided 2026-11-09: yes, once the WD's table says so**, with `strict=True` keeping `refuse` (4.7). **Held 2026-11-10:** the WD keeps `refuse` until docx4j CR-075 D10's count (4.7). **Closed 2026-11-12: `refuse` stays** (the user: "keep refuse; close Phase E"), after D10's count: 9 documents of 3,242,806 (4.7). |
 | Q15 | A Word round on the repeated children REQ-322 doesn't measure? | **Decided 2026-11-09: yes** (Phase 0), staged at the user's word. |
 | Q16 | A save after a cut that lost the comments part is a file Word repairs (section 14). Make Word's empty comments under `repair="word"`? | **Open, the user's.** Recommended: yes, as Word's repair makes them (Phase G, about ⅜ day). |
 
