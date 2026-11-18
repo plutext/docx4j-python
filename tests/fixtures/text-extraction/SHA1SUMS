@@ -82,3 +82,5 @@ b9393ba4a5cfa253e869ccb6faf350eb126376e5  phase0/extraction-probe-structure.mark
 a1242030f69a0de6744825ec158e54c9584860d0  phase0/extraction-probe-structure.md
 b9393ba4a5cfa253e869ccb6faf350eb126376e5  phase0/extraction-probe-structure.original.txt
 3ea616a82dee5723ef5e8e19b9c4528a7ca13589  phase0/goldens.tsv
+0898cb73de9283d38e6f4cef45ce79efbfafb0b2  support/inspect-fonts/OFL.txt
+28c0afd24ab03335ebd5ee30945bb507807328ca  support/inspect-fonts/README.md

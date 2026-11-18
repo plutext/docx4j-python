@@ -313,7 +313,7 @@ def test_the_copy_is_every_file_sha1sums_lists():
         *(f"level-owner/{p.name}" for p in (SUITE / "level-owner").iterdir()),
     }
     assert present == sorted([*listed, *others])
-    assert len(listed) == 84
+    assert len(listed) == 86
     assert not (PHASE0 / "expected-inspection-html-status.tsv").exists()  # 4a37702eb deleted it
 
 

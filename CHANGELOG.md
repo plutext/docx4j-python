@@ -414,6 +414,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **The source distribution carries the licence of the fonts a test fixture embeds**: `tests/fixtures/text-extraction/phase0/extraction-probe-inspect.docx`, docx4j's, embeds ten fonts cut from Liberation Sans, under the SIL Open Font License 1.1, which asks every copy to carry its notice. 0.2.0's sdist shipped the fixture without it. docx4j's `OFL.txt` and its README for those fonts are now copied beside the suite, in `tests/fixtures/text-extraction/support/inspect-fonts/`, as docx4j keeps them.
+
 - **A properties part not well formed is reported** ([CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase A; WD REQ-801): a core, application or custom
   part whose XML isn't well formed now raises `part.not_read` once, naming it, where a field under `fields: update` read it
   or `metadata` is on, and is read as absent. A property field over it kept its stale cached result with nothing said, and
