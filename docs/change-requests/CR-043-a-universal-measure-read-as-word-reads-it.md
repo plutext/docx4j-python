@@ -298,3 +298,265 @@ The options as they were put follow.
 - This package: CR-021 (sections 4.1 to 4.5), CR-022, `docx4j_py/model/values.py` (`integer`),
   `docx4j_py/openpackaging/normalise.py` (`integer_attributes`, `_integer_tables`), `docx4j_py/validator.py`
   (`_range`), `docx4j_py/model/content/describe.py` (the lxml page setup).
+
+## 10. Phase A implementation notes (2026-11-29)
+
+Phase A as built, on the user's "start phase A", with Q1 to Q6 as decided (section 7). Phases B (the records) and C
+(the Word check) are not started. docx4j's `8005a5dda` (`LenientInteger.universal`, `LenientIntegerTest`) was read for
+its semantics; Word's round `cr089-j1` is the oracle.
+
+**Commits.**
+- `2d78e00`: the fixtures, `tests/fixtures/universal-measures/` (10.2).
+- `b5d7c05`: Phase A: the reader, the table and its script, the pass, the lxml readers, the tests.
+- the commit after `b5d7c05`: this section.
+
+### 10.1 What landed
+
+| piece | where | what |
+|---|---|---|
+| the reading (D1) | `docx4j_py/model/values.py` | `universal_measure(text, unit)`, `MEASURE_UNITS`; `integer(value, measure=None)` |
+| the text in the tree (D3, Q1) | `docx4j_py/model/values.py` | `MeasureText`, a `str` with `reading` and `unit` |
+| the table (D2, Q2) | `docx4j_py/resources/universal-measures.json`, `scripts/generate_universal_measures.py` | 62 element/attribute pairs and 55 (class, field) rows (10.3); `values.universal_measures()` reads it once, as `UniversalMeasures` |
+| the pass (D3) | `docx4j_py/openpackaging/universal_measures.py`, `docx4j_py/runtime.py` | `read(root, kept)`, `triggers(kept)`, `measured_fields()`; run from `UncheckedXmlParser.parse` (10.6 item 1) |
+| the lxml readers | `describe.py`, `normalise.py`, `listnumbering/definitions.py`, `listnumbering/emulator.py` | `integer(text, measure="twips")` in `describe()`'s page over an unread main part; the unit by element, else by holder, in `normalise_tree` (the canon's mirror); the numbering emulator's `w:ind` readers (10.6 item 2) |
+| the records | `normalise.py`, `validator.py` | a `Normalised` row's `before` and a `ValueOutOfRange`'s `value` are the plain text, never a `MeasureText` |
+| the tests | `tests/content/test_universal_measures.py`; `tests/content/test_integer_readers.py` | 104 tests (10.5); the census's two new `int(` calls (10.7) |
+
+### 10.2 The fixtures
+
+`tests/fixtures/universal-measures/cr089-j1/`: the 13 inputs from the bridge's `staging/cr089-j1/<job>/` and Word's 13
+saves from `portfolio/<job>/<job>.word.docx`, copied unedited on 2026-11-29. Each input is the same bytes as its copy in
+`portfolio/<job>/` (`cmp`), and each save is the bytes its `result.json`'s SHA-256 names. Every `result.json` gives Word
+16.0.20326.20318, `"opened": "silent"`, no dialog, no problem, `"complete": true`. `README.md` has the provenance and
+section 3's table; `SHA1SUMS` lists the 26 files. The `result.json`, `job.json`, `taken.json`, `bridge.log` and PDFs
+stay on the share. `tests/README.md` has the fixture row and the test file's row.
+
+### 10.3 The table
+
+The script reads `schemas/wml/wml.xsd` with lxml and finds **46 attribute declarations**: every attribute typed
+`ST_TwipsMeasure`, `ST_SignedTwipsMeasure` or `ST_SignedHpsMeasure`, and `CT_HpsMeasure`'s `w:val`. They sit in 19
+complex types: 26 declarations in 14 named types, and 20 in five anonymous ones (`w:spacing`, `w:ind`, `w:pgSz`,
+`w:pgMar` and `w:legacy`). None is in an attribute group. The script raises if a later copy puts one
+anywhere else. No other schema of the copy declares a `w:` attribute of these types.
+
+It resolves each declaring type to the model's classes through the `XmlContext`:
+- **a named type** is the `docx4j_py.wml` class whose own `Meta.name` is the type's, with its subclasses (none today);
+- **an anonymous type** is the class the model binds that element to, in each class of the type or group that declares
+  it. So `w:pgMar` and `w:pgSz`, in `EG_SectPrContents`, are two classes each (`CtSectPrPgMar` and
+  `CtSectPrBasePgMar`), while `w:ind` and `w:spacing`, in `CT_PPrBase`, are one each (`PPr` inherits `PPrBase`'s
+  field).
+
+Each field is checked to be typed `int`. The element names are the model's, from `normalise._bound()`, the canon's own
+rule (CR-021 Q5: only a class that declares the attribute counts).
+
+**The counts, which agree with section 4.2's census:**
+- **62 element/attribute pairs:** 54 in twips (36 `ST_TwipsMeasure`, 18 `ST_SignedTwipsMeasure`) and 8 in half-points
+  (7 `CT_HpsMeasure/@w:val`, 1 `ST_SignedHpsMeasure`). 60 are keyed by element alone.
+- **Two pairs need a holder,** because the element name also binds a class whose attribute of that name is not a
+  measure:
+  - `w:rPr/w:sz/@w:val`: a frame's and a frameset's `w:sz` are `CT_String`;
+  - `w:framesetSplitbar/w:w/@w:val`: a run's `w:w` is `CT_TextScale`. This is section 4.2's "`w:w`".
+- **55 (class, field) rows over 21 classes.** There are fewer rows than pairs because one class binds several element
+  names: `CTTwipsMeasure` 7, `CTSignedTwipsMeasure` 5 and `HpsMeasure` 7. There are more classes than declaring types
+  for `w:pgMar` and `w:pgSz` (14 and 4 rows), where one anonymous type is two classes. By schema type, the 55 rows are
+  37 `ST_TwipsMeasure`, 16 `ST_SignedTwipsMeasure`, 1 `ST_SignedHpsMeasure` and 1 `CT_HpsMeasure/@w:val`.
+
+**The file's form.**
+- It has a head (`about`, `source`, `units`, `counts`) and then one row per line under `attributes` (`w:pgMar/@w:top`,
+  with its unit and schema type) and `fields` (class, module, field, attribute, unit, schema type).
+- The path spelling with a holder is `integer-limits.json`'s.
+- The script takes 1.3 s; `--check` compares, and `test_the_script_would_write_what_is_committed` runs it.
+
+### 10.4 The rules as built
+
+1. **`universal_measure(text, unit)`** uses docx4j's pattern, `([+-]?)([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(mm|cm|in|pt|pc|pi)`,
+   with `re.fullmatch`. It is case-sensitive, ASCII digits only, with no whitespace or exponent.
+   - The arithmetic is `Decimal(number) * factor` in a local context of `len(number) + 8` digits, so the product is
+     exact at any length. For `"half-points"` it divides by 10 before the one `int()`, which truncates toward zero.
+   - The sign group is matched and never applied (WD-005, with docx4j's comment).
+   - It returns `None` where the text is no universal measure, and raises `ValueError` for a unit other than `"twips"`
+     or `"half-points"`.
+2. **`MeasureText(text, reading, unit)`** is a `str` subclass. A `str` subclass can't have `__slots__`, so `reading`
+   and `unit` live in its `__dict__`.
+   - It equals and hashes as its text, and `str(m)` is a plain `str`.
+   - `copy` and `deepcopy` return the object itself, and a pickle keeps the reading.
+   - Its `repr` is `MeasureText('10mm', reading=567, unit='twips')`.
+3. **`integer(value, measure=None)`** reads a `MeasureText` as its `reading`, whatever `measure` says.
+   - Given `measure`, a `str` ending in a letter is tried as a universal measure first, then read by CR-021's rule.
+     This is docx4j's `parseMeasure`: `"720.5"` with a unit is still 720.
+   - Without `measure`, a plain `str` reads exactly as before, so `"10mm"` is `None`.
+4. **The pass** runs after every parse of `runtime.parser()`'s parser.
+   - It does nothing unless the parse's `skipped.kept` holds a `KeptValue` whose (`parent_class`, `field_name`) is in
+     the table and whose text ends in a letter (`str.isalpha` on the last character, docx4j's
+     `Character.isLetter`).
+   - It then walks the tree once (`iter_nodes(..., mce="all")`, wildcards skipped). Each table field holding exactly a
+     `str` that `universal_measure` reads in the field's unit becomes a `MeasureText`.
+   - The walk matches classes, not names. `KeptValue.parent_class` is a bare name, and one name of the table is shared:
+     math's `CTTwipsMeasure`, a union that holds the text and is never kept. So a shared name could cost a walk but
+     never change a reading (`test_math_s_twips_measure_is_its_own`).
+5. **The save** goes through CR-021's typed integer row (`_changes`), unchanged. `integer(MeasureText)` is the reading,
+   so the field is set to the `int` for the render and the `MeasureText` is put back after it (`_Change.before` holds
+   the object). The record is `Normalised(..., before="10mm", after="567")`.
+6. **The canon's mirror** (`normalise_tree`) handles an integer attribute of kind `"word"` whose text ends in a letter.
+   It looks up the unit by (element, attribute), else by (holder, element, attribute), and passes it to `integer`. A
+   pair outside the table reads as before.
+
+### 10.5 The results, per fixture
+
+Each reading over the input equals the same reading over Word's save, in the facade and in the content API
+(`test_the_facade_and_the_content_api_read_word_s_value`). The one exception is the content API's effective
+`font.size` where no run states one: Word's save adds a styles part (Normal at 12 pt) that the input lacks (10 pt).
+The measured paragraph is the second (`MEASURED LINE`, `paragraphs[1]`).
+
+"Default save" is the measured attributes in this package's save after the main part was read, compared with Word's
+save, and the rows it recorded. "Canon" is `compare(normalise=True)` against the default save, then `compare()` against
+`normalise=False`'s save, each `identical` with `word-normal-form` counting the rows.
+
+| Job | input | Word's save | facade | content API | default save (rows) | `normalise=False` | canon |
+|---|---|---|---|---|---|---|---|
+| j00 | `w:pgMar` ×4 `567` | 567 | margins 360,045 EMU | | 567 (0) | 567 | 0 / 0 |
+| j01 | `10mm` | 567 | 360,045 EMU | | 567 (4) | `10mm` | 0 (4) / 0 |
+| j02 | `1cm` | 567 | 360,045 EMU | | 567 (4) | `1cm` | 0 (4) / 0 |
+| j03 | `0.5in` | 720 | 457,200 EMU | | 720 (4) | `0.5in` | 0 (4) / 0 |
+| j04 | `36pt` | 720 | 457,200 EMU | | 720 (4) | `36pt` | 0 (4) / 0 |
+| j05 | `3pc` | 720 | 457,200 EMU | | 720 (4) | `3pc` | 0 (4) / 0 |
+| j06 | `3pi` | 720 | 457,200 EMU | | 720 (4) | `3pi` | 0 (4) / 0 |
+| j07 | `12.7mm` | 720 | 457,200 EMU | | 720 (4) | `12.7mm` | 0 (4) / 0 |
+| j08 | `w:pgSz` `148mm` × `210mm` | 8391 × 11907 | page 5,328,285 × 7,560,945 EMU | `describe()` 419.55 × 595.35 pt, over the part unread | 8391 × 11907 (2) | `148mm` × `210mm` | 0 (2) / 0 |
+| j09 | `w:ind/@w:left` `2cm` | 1134 | `left_indent` 720,090 EMU | `left_indent` 56.7 | 1134 (1) | `2cm` | 0 (1) / 0 |
+| j10 | `w:ind/@w:left` `-0.5cm` | 283 | 179,705 EMU | 14.15 | 283 (1) | `-0.5cm` | 0 (1) / 0 |
+| j11 | `w:spacing/@w:before` `36pt` | 720 | `space_before` 457,200 EMU | `space_before` 36.0 | 720 (1) | `36pt` | 0 (1) / 0 |
+| j12 | `w:rPr/w:sz/@w:val` `24pt` | 48 | run size 304,800 EMU (24 pt) | `font.size` 24.0 | 48 (1) | `24pt` | 0 (1) / 0 |
+
+`part.kept` lists each value as before (`reason="invalid"`), and the fork warns once per value (Q4). `describe()`'s
+page reads the same over j01's main part unread (lxml) and read (typed). A save that never reads the main part writes it
+byte for byte, with no rows. After a save, the field is the `MeasureText` again, and a
+second save writes the same bytes.
+
+**Beyond the round** (`test_universal_measures.py`, 104 tests):
+- **The readings:**
+  - section 3's values; `210mm` 11,907 and `148mm` 8,391;
+  - `0.7in` 1,008 and `0.35in` 504, where a float gives 1,007 and 503;
+  - a half-point a tenth truncated once (`1mm` 5, `1cm` 56, `0.4pt` 0);
+  - `-0.5cm` 283 and `-24pt` 48 against `-283` -283; `.5in` 720 and `10.mm` 567;
+  - 21 forms that are none (docx4j's `10px`, `10 mm`, `10MM`, and others: an exponent, whitespace, a trailing
+    newline, Arabic-Indic and fullwidth digits).
+- **The forms that are none, dropped as CR-021 drops them,** over one document:
+  - a unit on `w:numId` and on `w:tblW`'s `w:w` (`ST_DecimalNumber`);
+  - a border's `w:sz="4pt"`;
+  - `w:spacing`'s `10px`, `10 mm` and `10MM`.
+
+  That's eight rows: six drops, and two reads beside them (`w:ind`'s `1cm` 567, `w:gridCol`'s `1in` 1,440).
+  `compare(normalise=True)` is identical, with 8 `word-normal-form`.
+- **Range:** `100cm` on `w:ind/@w:left` (56,700 twips) is reported `value.out_of_range`, `word_reads` -8,836, and not
+  clamped. The content API reads 2,835 pt.
+- **Holders:** `w:rPr`'s `w:sz` 48, `w:szCs` 56 and a run's `w:w="10mm"` dropped (text scale); a frameset's `w:sz`
+  left; its splitbar's `w:w` 567.
+- **Readers beyond the parts:**
+  - the numbering emulator's lxml `w:ind` (`1cm` 567, `0.25in` 360, `12pt` 240, a `w:leftChars="2cm"` not read);
+  - a block-level `mc:AlternateContent` kept whole, both branches' `w:ind` read and saved;
+  - `wml('<w:ind w:left="1cm"/>')` 567, `deep_copy` and `copy.deepcopy` keeping the reading;
+  - `insert_ooxml` reading 56.7 pt;
+  - a Reject restoring a `w:sectPrChange`'s `w:pgMar` of `10mm` read back as 567.
+- **The cost,** counted:
+  - `Symbols.docx`, `sample-docx.docx` and j00 never call the pass;
+  - three parts that keep a value the pass needn't read (a decimal `w:ind`, a misspelt `w:jc`, `w:numId="1mm"`) call
+    it and start no walk;
+  - j01 starts one walk, and a `10px` in `w:ind` one, which reads nothing.
+
+### 10.6 Departures and choices, with why
+
+1. **The pass runs in `runtime.UncheckedXmlParser.parse`, after every parse of the package's parser,** rather than in
+   `XmlPart._parse` and `fragments._parse_one` alone.
+   - That covers what the CR names: a part's parse, the repair pass's reparse (each parse's own tree against its own
+     kept list), `wml(...)` and `insert_ooxml`.
+   - It also covers two routes that read a typed tree back from XML and that the CR doesn't name:
+     - **`revisions/props.convert`.** A Reject of a `w:sectPrChange` writes the recorded properties as XML and reads
+       them back as `SectPr`. Without the pass the restored `w:pgMar` held a plain `"10mm"`, which reads `None`, and
+       the save dropped it.
+     - **`revisions/islands.Island`.** A text box kept as a wildcard is made typed this way (no test here reaches
+       it with a measure).
+   - `tests/test_misplaced.py` already holds every parser of the package to `runtime.parser()`, so no later route is
+     missed. A parse that kept nothing pays one `getattr` and an empty-list test.
+2. **More lxml readers than section 4.3 names.** The numbering emulator reads `numbering.xml` and `styles.xml` with lxml
+   and read `w:ind`'s six twips attributes through `integer` with no unit. Those are `definitions.Indent.of`,
+   `emulator._read_styles` and `emulator._ind_model`. Each module gains `_twips`, `integer(text, measure="twips")`,
+   for those six. The `*Chars` six are `ST_DecimalNumber` and stay without a unit.
+   - A search for literal `.get(` reads of the table's 34 attribute names found no other reader of a measure.
+   - Two finds were not changed: `repeated._join_tabs`'s `w:tab/@w:pos` (10.9 item 2) and `removals.py`'s ids.
+3. **The exact-type census.** No `type(x) is str`, `type(x) == str`, `__class__ is str` or `str.__eq__` test over a
+   model field's value was found under `docx4j_py/`. The hits compare node classes or kinds: `customxml/kinds.py:84`,
+   `style_util.py:466`, `revisions/trees.py:526` and `529`. The fork's serialiser finds a converter by the MRO, so it
+   writes a `MeasureText` as a `str`. The pass itself tests `type(value) is not str` on purpose, so that a
+   `MeasureText` is not read twice.
+4. **The records carry plain text.** A `Normalised` row's `before` is `str(...)`, and so is a `ValueOutOfRange`'s
+   `value` where it is text. A report then holds no `MeasureText`, and its equality and `to_dict()` are unchanged.
+   The tree keeps the `MeasureText`.
+5. **The brief's `paragraphs[0]`:** the round's measured paragraph is the second (`MEASURED LINE`), so the tests read
+   `paragraphs[1]`.
+6. **`integer(..., measure=...)` raises `ValueError` for an unknown unit,** as `universal_measure` does, rather than
+   reading nothing: a reader naming a unit wrongly is a mistake in the reader.
+7. **The table records each row's schema type and the class's module,** beyond the brief's two keys. The module is how
+   the pass finds the class; the schema type is for review.
+
+**The `w:sz` decision (section 4.4).** `w:sz@w:val` is one of the three pairs CR-021 section 4.3 leaves to the typed
+path, since the element name binds `HpsMeasure` (`int`) and a frame's `CT_String`. Both paths now decide it through the
+table:
+- **The typed path, by the field key `HpsMeasure.val`.** A run's `w:sz` binds `HpsMeasure` and a frame's binds
+  `CtFrameSz`, a class of its own, so the field key reaches the run's alone. The load pass gives j12's `"24pt"` its
+  reading (48 half-points), and CR-021's typed row writes 48.
+- **The lxml path, by the holder key `w:rPr/w:sz/@w:val`.** `_integer_tables`' holder table already gives the pair the
+  kind `"word"` under `w:rPr` (CR-021 section 10.7 item 4), and the measures' holder table gives it the unit, so
+  `normalise_tree` writes 48 too.
+
+A frame's or a frameset's `w:sz` is in neither: it is text, and left as read. The canon is at zero on j12 both ways, and
+`test_the_sz_pair_is_settled_by_its_holder_both_ways` holds the lxml half, with the frameset.
+
+### 10.7 Pre-existing tests whose expectation changed
+
+- **`tests/content/test_integer_readers.py`, the CR-021 census.** It lists two new `int(` calls in `values.py`:
+  - `universal_measure::int(twips)`, the product truncated;
+  - `MeasureText.__new__::int(reading)`.
+
+  Both have a new reason, `UNIVERSAL`. `test_every_listed_call_has_a_reason`'s set of reasons gains it, and the module
+  docstring names the two `_twips`.
+- **Nothing else:** no golden, no ratchet, no Word-save comparison and no acceptance artefact moved.
+
+### 10.8 The gates (at `b5d7c05`)
+
+| gate | result |
+|---|---|
+| the fast suite (`-m "not slow"`) | 10,853 passed, 8 skipped, 2,120 deselected, 1 failed (5 min 19 s): the 104 new tests among the passed; the one failure the Office JS subset's, below |
+| the full suite | 12,972 passed, 8 skipped, 2 failed (10 min 30 s): the 104 new tests among the passed; the two failures below |
+| `scripts/roundtrip.py --models-module docx4j_py.wml --runtime docx4j_xsdata` | 50 of 50 canonically identical, 0 differences, 34 `boolean-spelling`, 0 skipped, 0 kept, 0 normalised: as before (CR-021 section 10.10's numbers), since no sample holds a universal measure |
+| `scripts/generate_universal_measures.py --check` | as generated: 62 attributes (54 twips, 8 half-points), 55 fields |
+| the thread and import checks | in the suite, passed (`tests/openpackaging/test_threads_and_import.py`; the new module imports no model class at module level) |
+
+**The two failures.**
+- **`tests/content/test_office_js_subset.py::test_the_script_would_write_what_is_committed`** fails before this phase
+  and apart from it: `tests/office_js_subset.json` is out of date against core-ts's checkout, which has added members.
+- **`tests/test_performance.py::test_the_list_check_leaves_the_parse_within_ten_percent`** failed in the full run, best
+  244.9 ms against its limit of 211.2 ms, and again when its file ran alone (6 of its 7 tests passed). The machine was at a load
+  average of 14.5, with six Java processes of another session at about 100% CPU each. An interleaved comparison, 15
+  parses of `Symbols.docx`'s main part each, measured both bodies of `UncheckedXmlParser.parse`: without the hook, best
+  218.5 ms and median 231.8 ms; with it, best 222.1 ms and median 231.9 ms. So the parse before this phase misses the
+  same limit under this load, and the hook, one `getattr` and an empty-list test where nothing is kept, costs nothing
+  measurable. At a load average of 9, later, it passed alone (208.1 ms) and failed with its file (215.0 ms): it sits on
+  its limit on this machine today, and wants a re-run on a quiet one.
+
+### 10.9 Found, and not done
+
+1. **A fragment's kept value, inserted into a part whose own parse kept nothing, is written as read.** The save's typed
+   rows run over a part only where `part.kept` (or `_empty_value`) is set, and `insert_ooxml`'s fragment adds nothing
+   to it.
+   - So `insert_ooxml('<w:p><w:pPr><w:ind w:left="2cm" w:right="720.5"/>...')` into j00 saves `w:left="2cm"` and
+     `w:right="720.5"`, with no row.
+   - It reads correctly (56.7 pt), and Word reads both forms. It isn't new: CR-021's decimals and CR-018's on/off values
+     from a fragment behave the same.
+   - A fix (a fragment's kept values added to its part's) would change those rows too, so it's left for a decision.
+2. **`repeated._join_tabs` (CR-039) keys a repeated `w:tabs`' stops by the text of `w:pos`,** so a `1cm` and a `567`
+   are two positions there, as `720.5` and `720` already are. Word's reading of that merge is unmeasured.
+3. **`w:spacing/@w:line` under `lineRule="auto"`** reads `12pt` as 240 (section 8's risk). This is Phase C's probe.
+4. **The fork's `ConverterWarning`** stays, once per value (Q4).
+5. **Phases B and C** are not started: the CHANGELOG, CLAUDE.md, CR-021 section 4.1's pointer and the registry; the
+   Word check and the probe round of the unmeasured forms.
