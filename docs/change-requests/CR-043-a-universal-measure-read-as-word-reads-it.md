@@ -1,7 +1,8 @@
 # CR-043: A universal measure (`10mm`, `0.5in`, `36pt`) in a twips or half-point attribute, read as Word reads it (docx4j CR-089 class J, `8005a5dda`)
 
-**Status:** Proposed 2026-11-29, on the user's "write the CR", after docx4j's hand-off (docx4j-76, 2026-11-29). Q1 to Q6
-(section 7) are the user's.
+**Status:** Proposed 2026-11-29, on the user's "write the CR", after docx4j's hand-off (docx4j-76, 2026-11-29).
+**Decided 2026-11-29: Q1 to Q6 as recommended** (the user: "CR-043's six questions decided as recommended"; section 7).
+Phases A to C not started.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
 reference: `LenientInteger.universal` and its callers, with `LenientIntegerTest`'s two new tests. Word's round
@@ -244,7 +245,17 @@ stays, as it does today for `720.5` (Q4).
 
   Both ports follow what Word does. Each bridge check is the user's to accept.
 
-## 7. Questions (for the user)
+## 7. Questions (decided 2026-11-29, every one as recommended)
+
+The user, 2026-11-29: "CR-043's six questions decided as recommended". So each is (a):
+- **Q1:** a `MeasureText` in the tree.
+- **Q2:** the table generated from the schema copy.
+- **Q3:** the sign dropped.
+- **Q4:** the warning unchanged.
+- **Q5:** docx4j's pattern.
+- **Q6:** one probe round shared through the portfolio.
+
+The options as they were put follow.
 
 - **Q1, where the measure is read.** (a) The text stays in the tree as a `MeasureText`, which `values.integer` reads
   (section 4.3). (b) Converted to `int` in the tree. (c) A unit at each call site. **Recommended: (a).** It's CR-021's
