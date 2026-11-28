@@ -920,13 +920,18 @@ _IND_ATTRIBUTES: tuple[tuple[str, str], ...] = (
 )
 
 
+#: ``w:ind``'s twips measures, which read a universal measure (CR-043); the ``*Chars`` six are ``ST_DecimalNumber``.
+_IND_TWIPS: frozenset[str] = frozenset({"left", "right", "start", "end", "hanging", "firstLine"})
+
+
 def _ind_model(element: Any) -> Any:
     """An lxml ``w:ind`` as the model's ``w:ind``, attribute for attribute."""
     from docx4j_py.wml import CtPprBaseInd
 
     ind = CtPprBaseInd()
     for schema_name, attribute in _IND_ATTRIBUTES:
-        value = _as_int(element.get(_w(schema_name)))
+        text = element.get(_w(schema_name))
+        value = _twips(text) if schema_name in _IND_TWIPS else _as_int(text)
         if value is not None:
             setattr(ind, attribute, value)
     return ind
@@ -999,10 +1004,10 @@ def _read_styles(package: Any) -> tuple[dict[str, StyleNumbering], str | None]:
             ind_element = p_pr.find(_w("ind"))
             if ind_element is not None:
                 ind = Indent(
-                    left=_as_int(_stated(ind_element, "left", "start")),
-                    right=_as_int(_stated(ind_element, "right", "end")),
-                    hanging=_as_int(ind_element.get(_w("hanging"))),
-                    first_line=_as_int(ind_element.get(_w("firstLine"))),
+                    left=_twips(_stated(ind_element, "left", "start")),
+                    right=_twips(_stated(ind_element, "right", "end")),
+                    hanging=_twips(ind_element.get(_w("hanging"))),
+                    first_line=_twips(ind_element.get(_w("firstLine"))),
                 )
         based_on_element = style.find(_w("basedOn"))
         if based_on_element is not None:
@@ -1017,6 +1022,11 @@ def _read_styles(package: Any) -> tuple[dict[str, StyleNumbering], str | None]:
 def _as_int(text: str | None) -> int | None:
     """An integer attribute as Word reads it (CR-021): ``"720.5"`` is 720, ``""`` 0; absent or refused, None."""
     return integer(text)
+
+
+def _twips(text: str | None) -> int | None:
+    """A twips measure (``w:ind``'s) as Word reads it: :func:`_as_int`'s, and a universal measure too (CR-043)."""
+    return integer(text, measure="twips")
 
 
 def _stated(element: Any, first: str, second: str) -> str | None:

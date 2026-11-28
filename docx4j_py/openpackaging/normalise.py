@@ -68,6 +68,13 @@ the same typed walk as the on/off rows:
 A value Word reads as it is (``"240"``) is the serialiser's and is not touched;
 neither is a value equal to its style's, which Word's own save leaves out (D7).
 
+**CR-043's universal measures** go through the same integer row: a ``10mm`` in a
+twips or half-point measure is a :class:`~docx4j_py.model.values.MeasureText`
+after the load pass (:mod:`~docx4j_py.openpackaging.universal_measures`), which
+:func:`~docx4j_py.model.values.integer` reads as Word does, so it is written as
+Word's integer, ``567``, and recorded (``before="10mm"``, ``after="567"``); the
+tree keeps the ``MeasureText``. A ``10px``, which is none, is dropped as before.
+
 **CR-025 Phase B2's rows** (dates; docx4j CR-067 section 12.2, the date-forms
 probe; the user, 2026-10-28: "item 3 as recommended"), found by name in the
 render as Phase B's are, since an offset-free value binds as it is:
@@ -395,6 +402,7 @@ class _Change:
     node: Any
     field: str
     qname: str
+    #: the field's own value, put back after the save: a ``MeasureText`` stays one, its reading kept (CR-043)
     before: str
     #: what the field holds for the save: a ``bool`` (the on/off rows), an ``int`` or a token list's text
     #: (the integer rows), or None for the attribute dropped
@@ -506,7 +514,7 @@ def normalised_tree(root: Any, *, part: str = "") -> Iterator[list[Normalised]]:
     runs.
     """
     changes = _changes(root)
-    records = [Normalised(part, _path(c.node, c.qname), c.before, c.written) for c in changes]
+    records = [Normalised(part, _path(c.node, c.qname), str(c.before), c.written) for c in changes]
     with _applied(changes):
         yield records
 
@@ -539,7 +547,9 @@ def normalised_package(package: OpcPackage, *, enabled: bool = True, skip: Itera
                 continue
             for change in _changes(tree):
                 report.normalised.append(
-                    Normalised(str(part.part_name), _path(change.node, change.qname), change.before, change.written)
+                    Normalised(
+                        str(part.part_name), _path(change.node, change.qname), str(change.before), change.written
+                    )
                 )
                 applied.append(change)
     token = _ACTIVE.set(active)
@@ -711,14 +721,17 @@ def _integer_tables() -> tuple[dict[tuple[str, str], str], dict[tuple[str, str, 
     return _LXML_INTEGERS
 
 
-def _integer_normal_form(value: str, kind: str, exact: bool) -> str | None:
+def _integer_normal_form(value: str, kind: str, exact: bool, measure: str | None = None) -> str | None:
     """What a save writes for an integer attribute's `value`, by its kind: CR-021 sections 4.3 and 4.5.
 
     ``"word"``: Word's reading (:func:`~docx4j_py.model.values.integer`), or
     None for a form Word refuses; where the parse is not exact for ``int``
     (before the fork's stage 14) a value Python's ``int()`` takes binds and the
-    serialiser writes that integer, so it is what the save writes. ``"python"``
-    and ``"tokens"`` (D5): Python's ``int()`` where it takes the value, else the
+    serialiser writes that integer, so it is what the save writes. `measure` is
+    the attribute's unit where it is a twips or half-point measure (CR-043, the
+    universal measures table), so that a universal measure is Word's integer
+    (``"10mm"`` as ``567``), as the load pass reads it. ``"python"`` and
+    ``"tokens"`` (D5): Python's ``int()`` where it takes the value, else the
     value as read.
     """
     if kind == "word":
@@ -726,7 +739,7 @@ def _integer_normal_form(value: str, kind: str, exact: bool) -> str | None:
             bound = _python_int(value)
             if bound is not None:
                 return bound
-        read = integer(value)
+        read = integer(value, measure=measure)
         return None if read is None else str(read)
     bound = _python_int(value, kind == "tokens")
     return value if bound is None else bound
@@ -747,7 +760,10 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
     ST_OnOff attribute whose value is not exactly ``true``, ``false``, ``1`` or
     ``0``); the integer rows (:func:`_integer_tables`, CR-021: any value the
     save would write otherwise, ``"720.5"`` as ``720``, a value the
-    serialiser re-spells too, ``"+240"`` as ``240``); the empty rsid, dropped;
+    serialiser re-spells too, ``"+240"`` as ``240``; a universal measure in
+    an attribute of the universal measures table as Word's integer,
+    ``"10mm"`` as ``567``, CR-043, by the table's element key and, where that
+    does not settle it, its holder key: ``w:rPr/w:sz``); the empty rsid, dropped;
     then the rows a save applies to its render, the very functions
     (:func:`normalise_render`: the enumerations and colours, attribute None for
     an element dropped, the union integers, and CR-025 Phase B2's dates).
@@ -755,8 +771,11 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
     ``word-normal-form`` applies it to a source before comparing a normalised
     save with it, so that nothing else may move.
     """
+    from docx4j_py.model.values import universal_measures
+
     table = _lxml_table()
     integers, by_holder = _integer_tables()
+    measures = universal_measures()
     exact_integers = _exact_integers()
     exact = _EXACT
     rsid = _W + "rsid"
@@ -783,7 +802,16 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
                     kind = by_holder.get((holder, tag, attribute))
                     if kind is None:
                         continue
-                after = _integer_normal_form(value, kind, exact_integers)
+                measure = None
+                if kind == "word" and value[-1:].isalpha():
+                    # CR-043: a twips or half-point measure, by element or, where that is not enough, by holder
+                    measure = measures.attributes.get((tag, attribute))
+                    if measure is None:
+                        if holder is None:
+                            parent = element.getparent()
+                            holder = parent.tag if parent is not None else ""
+                        measure = measures.by_holder.get((holder, tag, attribute))
+                after = _integer_normal_form(value, kind, exact_integers, measure)
                 if after == value:
                     continue
             if after is None:

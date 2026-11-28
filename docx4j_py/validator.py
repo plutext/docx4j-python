@@ -683,7 +683,7 @@ class _Walker:
                     node=node,
                     element=shown,
                     attribute=entry.shown,
-                    value=raw,
+                    value=str(raw) if isinstance(raw, str) else raw,  # a MeasureText as its text (CR-043)
                     word_reads=read.value,
                     storage=read.storage,
                     range=(low, high),

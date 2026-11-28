@@ -76,6 +76,11 @@ def _int(text: str | None) -> int | None:
     return integer(text)
 
 
+def _twips(text: str | None) -> int | None:
+    """A twips measure (``w:ind``'s) as Word reads it: :func:`_int`'s, and a universal measure too (CR-043, ``"1cm"`` 567)."""
+    return integer(text, measure="twips")
+
+
 def decimal(value: Any) -> str | None:
     """A ``w:numId``, ``w:abstractNumId`` or ``w:ilvl`` as the decimal Word reads it as, the emulator's key (CR-021).
 
@@ -148,10 +153,10 @@ class Indent:
         if ind is None:
             return None
         return cls(
-            left=_int(_stated(ind, "left", "start")),
-            right=_int(_stated(ind, "right", "end")),
-            hanging=_int(ind.get(_w("hanging"))),
-            first_line=_int(ind.get(_w("firstLine"))),
+            left=_twips(_stated(ind, "left", "start")),
+            right=_twips(_stated(ind, "right", "end")),
+            hanging=_twips(ind.get(_w("hanging"))),
+            first_line=_twips(ind.get(_w("firstLine"))),
         )
 
     @classmethod

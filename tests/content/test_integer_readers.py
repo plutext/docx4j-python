@@ -25,7 +25,8 @@ size (``paragraph.py``, ``api_script.py``, ``table.py``, ``picture.py``,
 the python-docx facade's (``docx/section.py``, ``table.py``, ``text.py``,
 ``styles.py``); the numbering emulator's indents and its ``w:numId``, ``w:ilvl``
 and ``w:abstractNumId`` keys (``listnumbering/definitions.py``'s ``_int`` and
-``decimal``, ``emulator.py``'s ``_as_int``); the revisions engine's widths, spans
+``decimal``, ``emulator.py``'s ``_as_int``, and the two modules' ``_twips``, which name
+the unit for a universal measure, CR-043); the revisions engine's widths, spans
 and marker ids (``revisions/tables.py``, ``trees.py``, ``removals.py``); and the
 text model's (``text/extractor.py``, ``markdown.py``, ``view.py``); and
 ``read_run_options``' size (``wml/builders.py``), under ``Font`` and ``api_script``.
@@ -61,6 +62,10 @@ KEY = "the numbering emulator's numId or ilvl key, a decimal definitions.decimal
 OWN = "values.integer itself: ASCII digits its expression matched"
 TABLE = "the CR-022 limits table's own numbers (resources/integer-limits.json), not a model field"
 W3CDTF = "a core property's W3CDTF date, its digits matched by a pattern (docProps, CR-025 D8), not a model field"
+UNIVERSAL = (
+    "values.universal_measure and MeasureText themselves: the exact Decimal product of a universal measure's digits, "
+    "matched by docx4j's pattern, and the reading it gave (CR-043 D1)"
+)
 
 #: Every ``int(`` and ``float(`` under ``model/`` and ``docx/`` that does not go through ``values.integer``.
 LISTED: dict[str, str] = {
@@ -198,6 +203,9 @@ LISTED: dict[str, str] = {
     "model/text/link_targets.py::_reference::int(digits, 16 if hexadecimal else 10)": TEXT,
     # the reader itself
     "model/values.py::integer::int(digits)": OWN,
+    # CR-043's universal measure: the product truncated, and the reading the load pass hands a MeasureText
+    "model/values.py::universal_measure::int(twips)": UNIVERSAL,
+    "model/values.py::MeasureText.__new__::int(reading)": UNIVERSAL,
     # CR-022's check: a caller's measurement converted as its setter always converted it, and shown
     "model/values.py::_decimal::float(value)": NUMBER,
     "model/values.py::_decimal::int(value)": NUMBER,
@@ -267,7 +275,7 @@ def test_every_int_and_float_is_listed() -> None:
 
 
 def test_every_listed_call_has_a_reason() -> None:
-    reasons = {ARGUMENT, LENGTH, HEX, TEXT, CONSTANT, NUMBER, OUTSIDE, STRING, MODE, KEY, OWN, TABLE, W3CDTF}
+    reasons = {ARGUMENT, LENGTH, HEX, TEXT, CONSTANT, NUMBER, OUTSIDE, STRING, MODE, KEY, OWN, TABLE, W3CDTF, UNIVERSAL}
     assert set(LISTED.values()) <= reasons
     # the readers CR-021 section 2.3 named are no longer listed: each goes through values.integer
     gone = (

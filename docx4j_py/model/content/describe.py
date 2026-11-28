@@ -310,12 +310,13 @@ def _page(package: Any) -> PageSetup:
     sect_pr = sections[-1]
     size = sect_pr.find(f"{{{_W}}}pgSz")
     margin = sect_pr.find(f"{{{_W}}}pgMar")
-    width = float(integer(size.get(f"{{{_W}}}w")) or 0) if size is not None else 0.0
-    height = float(integer(size.get(f"{{{_W}}}h")) or 0) if size is not None else 0.0
+    # twips, so a universal measure ("148mm") is read as Word reads it (CR-043), as the load pass reads the typed tree
+    width = float(integer(size.get(f"{{{_W}}}w"), measure="twips") or 0) if size is not None else 0.0
+    height = float(integer(size.get(f"{{{_W}}}h"), measure="twips") or 0) if size is not None else 0.0
     orient = size.get(f"{{{_W}}}orient") if size is not None else None
     margins = (
         {
-            key: float(integer(margin.get(f"{{{_W}}}{key}")) or 0) / _TWIPS
+            key: float(integer(margin.get(f"{{{_W}}}{key}"), measure="twips") or 0) / _TWIPS
             for key in ("top", "bottom", "left", "right", "header", "footer")
         }
         if margin is not None

@@ -62,6 +62,19 @@ sign**, a decimal truncated toward zero (``"720.5"`` 720, ``"-121.5"`` -121,
 ``""`` reads 0; any other form (``"abc"``, ``"1e3"``, ``"0x10"``, ``"240,5"``,
 ``" 240 "``) None, unset, because Word refuses the document holding it.
 
+**Universal measures** (CR-043, docx4j CR-089 class J at ``8005a5dda``: round
+``cr089-j1``, Word 365, 2026-11-29). In a twips or half-point measure
+(``ST_TwipsMeasure``, ``ST_SignedTwipsMeasure``, ``ST_SignedHpsMeasure`` and
+``CT_HpsMeasure/@w:val``: the table ``resources/universal-measures.json``,
+:func:`universal_measures`) Word reads a decimal and a unit, ``10mm``, ``0.5in``,
+``36pt``: :func:`universal_measure` is that reading (a millimetre 56.7 twips, a
+centimetre 567, an inch 1,440, a point 20, a pica 240; truncated; a half-point
+measure a tenth of the twips; the minus sign dropped, as Word drops it, WD-005).
+The load pass (:mod:`docx4j_py.openpackaging.universal_measures`) gives such a
+value, kept as its text, Word's reading as a :class:`MeasureText`, which
+:func:`integer` reads; a reader of an lxml tree names the unit,
+``integer(text, measure="twips")``.
+
 **Dates** (CR-025 Phase B2, docx4j CR-067 section 12.2: the date-forms probe, Word 365,
 2026-10-28). :func:`date_time` reads a ``w:date`` or ``w:fullDate`` as Word reads its
 form: an ``xsd:dateTime`` with a ``Z``, an offset or neither is that clock, and a date
@@ -94,9 +107,16 @@ import math
 import re
 import threading
 from collections.abc import Callable
-from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
+from decimal import (
+    MAX_EMAX,
+    MIN_EMIN,
+    ROUND_CEILING,
+    ROUND_FLOOR,
+    Decimal,
+    localcontext,
+)
 from enum import Enum
-from typing import Any
+from typing import Any, Self
 
 __all__ = [
     "AUDITED_NAMESPACES",
@@ -104,16 +124,20 @@ __all__ = [
     "EMU",
     "INTEGER_LIMITS_RESOURCE",
     "LINES",
+    "MEASURE_UNITS",
     "NETSCAPE_COLOURS",
     "OFF",
     "OWN",
     "POINTS",
     "UNDERLINE_ALIASES",
+    "UNIVERSAL_MEASURES_RESOURCE",
     "XSD_FALSE",
     "XSD_TRUE",
     "CallerLimit",
     "IntegerLimit",
+    "MeasureText",
     "Units",
+    "UniversalMeasures",
     "colour",
     "date_time",
     "date_time_normal_form",
@@ -131,6 +155,8 @@ __all__ = [
     "states_colour",
     "theme_colour",
     "underline",
+    "universal_measure",
+    "universal_measures",
     "unmeasured_attributes",
     "vertical_alignment",
     "xsd_boolean",
@@ -433,11 +459,22 @@ def states_colour(value: Any) -> bool:
 _WORD_INTEGER = re.compile(r"([+-]?)([0-9]*)(?:\.[0-9]*)?")
 
 
-def integer(value: Any) -> int | None:
+def integer(value: Any, measure: str | None = None) -> int | None:
     """A WordprocessingML integer attribute as Word 365 reads it: an ``int``, or None for unset.
 
     * an ``int`` is itself (what the parse binds for an integer; a ``bool``,
       which is no integer attribute's value, is None);
+    * a :class:`MeasureText` (a universal measure the load pass read, CR-043)
+      is its :attr:`~MeasureText.reading`, Word's integer: ``"10mm"`` in a page
+      margin 567;
+    * where `measure` names the attribute's unit (``"twips"`` or
+      ``"half-points"``, :data:`MEASURE_UNITS`), a reader of an lxml tree's
+      text for an attribute of the universal measures table, a ``str`` ending in
+      a letter is read first as a universal measure
+      (:func:`universal_measure`), as docx4j's ``LenientInteger.parseMeasure``
+      reads it; one that is no universal measure is read as below. Without
+      `measure` a plain ``str`` is never one: a value set in code, or an
+      attribute outside the table (``"10mm"`` on ``w:numId`` is None);
     * a ``str`` (a value the parse kept as its text: a decimal, ``""``) in
       Word's form, :data:`_WORD_INTEGER`, reads as its integer part with its
       sign, the fraction dropped: truncation toward zero, done on the string,
@@ -464,8 +501,17 @@ def integer(value: Any) -> int | None:
         return None
     if isinstance(value, int):
         return value
+    if isinstance(value, MeasureText):
+        return value.reading
     if not isinstance(value, str):
         return None
+    if measure is not None:
+        if measure not in MEASURE_UNITS:
+            raise ValueError(f"measure must be one of {', '.join(MEASURE_UNITS)}, not {measure!r}")
+        if value[-1:].isalpha():  # docx4j's test, before its pattern
+            read = universal_measure(value, measure)
+            if read is not None:
+                return read
     found = _WORD_INTEGER.fullmatch(value)
     if found is None:
         return None
@@ -477,6 +523,203 @@ def integer(value: Any) -> int | None:
     except ValueError:  # beyond Python's digit limit for a conversion (sys.get_int_max_str_digits)
         return None
     return -whole if sign == "-" else whole
+
+
+# ---------------------------------------------------------------------------
+# universal measures (CR-043)
+# ---------------------------------------------------------------------------
+
+#: The units a twips or half-point measure is in, for :func:`universal_measure` and
+#: :func:`integer`'s `measure`: ``ST_TwipsMeasure`` and ``ST_SignedTwipsMeasure`` in twips,
+#: ``ST_SignedHpsMeasure`` and ``CT_HpsMeasure/@w:val`` in half-points.
+MEASURE_UNITS: tuple[str, ...] = ("twips", "half-points")
+
+#: A universal measure, docx4j's pattern (``LenientInteger.UNIVERSAL``, ``8005a5dda``), matched
+#: whole (:func:`re.fullmatch`): an optional sign, a decimal with digits on at least one side of
+#: its point (``10``, ``12.7``, ``10.``, ``.5``), and a unit, lower case. ASCII ``[0-9]``, never
+#: ``\d``; no whitespace and no exponent. So ``10MM``, ``10 mm``, ``10px`` and ``1e1mm`` are not
+#: one (CR-043 Q5: docx4j's pattern, until Phase C measures the forms Word was not tried on).
+_UNIVERSAL = re.compile(r"([+-]?)([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(mm|cm|in|pt|pc|pi)")
+
+#: Twips in one of each unit, as Word 365 converts (round ``cr089-j1``): a millimetre at
+#: 56.7, not 1440/25.4 (210mm is 11,907 and 148mm 8,391, where the exact factor gives 11,905
+#: and 8,390, and 56.7 rounded 8,392); ``pi`` is a pica, as ``pc``.
+_TWIPS_PER: dict[str, Decimal] = {
+    "mm": Decimal("56.7"),
+    "cm": Decimal(567),
+    "in": Decimal(1440),
+    "pt": Decimal(20),
+    "pc": Decimal(240),
+    "pi": Decimal(240),
+}
+
+
+def universal_measure(text: Any, unit: str) -> int | None:
+    """`text` as Word 365 reads a universal measure in a twips or half-point measure; None where it is none.
+
+    docx4j's ``LenientInteger.universal`` (CR-089 section 8 U8, round
+    ``cr089-j1``: 13 cases, every one opened silently, Word 16.0.20326.20318,
+    2026-11-29):
+
+    * the number times its unit's twips (:data:`_TWIPS_PER`: ``mm`` 56.7,
+      ``cm`` 567, ``in`` 1,440, ``pt`` 20, ``pc`` and ``pi`` 240), in exact
+      decimal arithmetic, never ``float``, truncated toward zero: ``10mm`` is
+      567, ``12.7mm`` 720 (720.09), ``148mm`` 8,391 (8,391.6);
+    * for `unit` ``"half-points"`` a tenth of that, taken before the one
+      truncation: ``24pt`` is 48, ``1mm`` 5 (5.67);
+    * **the sign is matched and not applied**, as Word drops it (CR-043 D5,
+      Q3; the portfolio's Word defect WD-005): ``-0.5cm`` is 283, where the
+      standard reads -283. Measured on ``w:ind/@w:left`` alone (j10); a
+      negative integer, ``"-283"``, is no universal measure and keeps its sign
+      in :func:`integer`.
+
+    Args:
+        text: the attribute's text, as written.
+        unit: the attribute's unit, ``"twips"`` or ``"half-points"``
+            (:data:`MEASURE_UNITS`).
+
+    Raises:
+        ValueError: `unit` is neither.
+    """
+    if unit not in MEASURE_UNITS:
+        raise ValueError(f"unit must be one of {', '.join(MEASURE_UNITS)}, not {unit!r}")
+    if not isinstance(text, str):
+        return None
+    found = _UNIVERSAL.fullmatch(text)
+    if found is None:
+        return None
+    # The sign, group 1, is matched and deliberately not applied: Word drops the minus sign of a universal
+    # measure (w:ind w:left="-0.5cm" is +283 twips in Word, laid out to the right and saved so; round cr089-j1,
+    # j10; WD-005). docx4j reads it as Word does (the user's ruling there, "follow Word's dropped sign"), and so
+    # does this package (CR-043 Q3), so that a document reads as Word shows it.
+    number, symbol = found.group(2), found.group(3)
+    with localcontext() as exact:
+        # enough digits for the product to be exact: the number's, and five more for the factor
+        exact.prec = len(number) + 8
+        exact.Emax, exact.Emin = MAX_EMAX, MIN_EMIN
+        twips = Decimal(number) * _TWIPS_PER[symbol]
+        if unit == "half-points":
+            twips = twips / 10
+    return int(twips)  # toward zero
+
+
+class MeasureText(str):
+    """A universal measure the parse kept as its text, holding Word's reading of it (CR-043 D3, Q1).
+
+    The text is the source's, so the serialiser writes it as read (a save under
+    ``normalise=False`` keeps ``10mm``) and it compares equal to the plain
+    string; :func:`integer` reads :attr:`reading`, so every reader that goes
+    through it reads Word's value. Made by the load pass
+    (:mod:`docx4j_py.openpackaging.universal_measures`) in a field of the
+    universal measures table (:func:`universal_measures`), and only there: a
+    plain ``str`` in a field, a value set in code, reads as CR-021 reads it.
+
+    Immutable, as a ``str`` is: a copy or a deep copy is the object itself, and
+    a pickle keeps the reading.
+
+    Attributes:
+        reading: Word's integer, in :attr:`unit`: ``567`` for ``10mm`` in twips.
+        unit: ``"twips"`` or ``"half-points"``.
+    """
+
+    reading: int
+    unit: str
+
+    def __new__(cls, text: str, reading: int, unit: str) -> Self:
+        """`text` as written, with Word's `reading` of it in `unit`."""
+        if unit not in MEASURE_UNITS:
+            raise ValueError(f"unit must be one of {', '.join(MEASURE_UNITS)}, not {unit!r}")
+        made = super().__new__(cls, text)
+        made.reading = int(reading)
+        made.unit = unit
+        return made
+
+    def __repr__(self) -> str:
+        """``MeasureText('10mm', reading=567, unit='twips')``."""
+        return f"MeasureText({str.__repr__(self)}, reading={self.reading}, unit={self.unit!r})"
+
+    def __copy__(self) -> Self:
+        return self
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        return self
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return MeasureText, (str(self), self.reading, self.unit)
+
+
+#: The universal measures table (CR-043 D2): ``scripts/generate_universal_measures.py``'s, in
+#: ``docx4j_py/resources/``, never hand-edited.
+UNIVERSAL_MEASURES_RESOURCE = "universal-measures.json"
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class UniversalMeasures:
+    """The universal measures table (CR-043 D2), keyed for its two readers.
+
+    Attributes:
+        fields: (the class's module, its name, the field) to the unit, for the
+            typed load pass.
+        kept: (the class's name, the field), as a ``KeptValue`` names them
+            (``parent_class``, ``field_name``): whether a parse's kept list
+            names a measure.
+        attributes: (element qname, attribute qname) to the unit, for an lxml
+            reader, where every class the element name binds that declares the
+            attribute types it a measure.
+        by_holder: (holder qname, element qname, attribute qname) to the unit,
+            where the element name alone does not settle it (``w:rPr/w:sz``).
+    """
+
+    fields: dict[tuple[str, str, str], str]
+    kept: frozenset[tuple[str, str]]
+    attributes: dict[tuple[str, str], str]
+    by_holder: dict[tuple[str, str, str], str]
+
+    def unit_of(self, element: str, attribute: str, holder: str | None = None) -> str | None:
+        """The unit of `attribute` on `element` (qualified names) under `holder`, or None where it is no measure."""
+        found = self.attributes.get((element, attribute))
+        if found is None and holder is not None:
+            found = self.by_holder.get((holder, element, attribute))
+        return found
+
+
+_MEASURES: UniversalMeasures | None = None
+
+
+def universal_measures() -> UniversalMeasures:
+    """The universal measures table, read once (``resources/universal-measures.json``, CR-043 D2)."""
+    global _MEASURES
+    if _MEASURES is not None:
+        return _MEASURES
+    from importlib.resources import files
+
+    data = json.loads(files("docx4j_py.resources").joinpath(UNIVERSAL_MEASURES_RESOURCE).read_text("utf-8"))
+
+    def qualified(name: str) -> str:
+        prefix, local = name.split(":", 1)
+        if prefix != "w":
+            raise ValueError(f"{name}: the universal measures table names w: attributes only")
+        return f"{{{W}}}{local}"
+
+    fields = {(row["module"], row["class"], row["field"]): row["unit"] for row in data["fields"]}
+    attributes: dict[tuple[str, str], str] = {}
+    by_holder: dict[tuple[str, str, str], str] = {}
+    for row in data["attributes"]:
+        path, attribute = row["attribute"].split("/@", 1)
+        steps = [qualified(step) for step in path.split("/")]
+        if len(steps) == 1:
+            attributes[(steps[0], qualified(attribute))] = row["unit"]
+        else:
+            by_holder[(steps[-2], steps[-1], qualified(attribute))] = row["unit"]
+    loaded = UniversalMeasures(
+        fields=fields,
+        kept=frozenset((name, field) for _module, name, field in fields),
+        attributes=attributes,
+        by_holder=by_holder,
+    )
+    with _LIMITS_LOCK:
+        _MEASURES = loaded
+    return loaded
 
 
 # ---------------------------------------------------------------------------

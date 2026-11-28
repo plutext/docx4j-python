@@ -217,14 +217,28 @@ class UncheckedXmlParser(XmlParser):
     this over a ``class_factory`` that unchecks each object it builds, which
     measured dearer than the check itself on ``Symbols.docx`` (CR-020 section
     10.5).
+
+    It is also where a universal measure the parse kept as its text (``10mm``
+    in a page margin) is given Word's reading (CR-043 D3,
+    :mod:`docx4j_py.openpackaging.universal_measures`): after the parse, and
+    only where its kept list (``skipped.kept``) names one, so a parse that kept
+    nothing pays the test of an empty list. Every parse of the package's comes
+    through here: a part's and the repair pass's reparse of it, a fragment's,
+    a Reject's recorded properties read back.
     """
 
     def parse(self, source: Any, clazz: Any = None, ns_map: dict[str | None, str] | None = None) -> Any:
-        """Parse as the fork does, with the list check off for the parse's duration."""
+        """Parse as the fork does, with the list check off for the parse's duration, then read its universal measures."""
         from docx4j_py.child import unchecked
 
         with unchecked():
-            return super().parse(source, clazz, ns_map)
+            obj = super().parse(source, clazz, ns_map)
+        kept = getattr(self.skipped, "kept", None)
+        if kept:
+            from docx4j_py.openpackaging.universal_measures import read
+
+            read(obj, kept)
+        return obj
 
 
 def parser(*, lenient: bool = True, skipped_report: bool = True, **kwargs: Any) -> XmlParser:
