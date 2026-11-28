@@ -2,7 +2,14 @@
 
 **Status:** Proposed 2026-11-29, on the user's "write the CR", after docx4j's hand-off (docx4j-76, 2026-11-29).
 **Decided 2026-11-29: Q1 to Q6 as recommended** (the user: "CR-043's six questions decided as recommended"; section 7).
-Phases A to C not started.
+**Phase A done 2026-11-29** (the user: "start phase A"; `2d78e00`, `b5d7c05`, `96573d2`; section 10), verified by hand:
+- each of the 13 cases reads Word's value through the facade and the content API;
+- the default save writes Word's integer, and `normalise=False` keeps the text;
+- the fast suite: 10,853 passed, 1 failed (the Office JS subset's, which was already failing);
+- the performance tests pass alone.
+
+Phases B and C are not started. Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and
+waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
 reference: `LenientInteger.universal` and its callers, with `LenientIntegerTest`'s two new tests. Word's round
