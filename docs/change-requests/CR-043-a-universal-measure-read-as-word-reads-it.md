@@ -33,7 +33,9 @@ amendment** (section 17: a percentage as Word reads it, after docx4j's round `cr
 Its save round `cr043-d3` passed on 15 of 16 cases; the percentage indent was then dropped whole (`b697401`), and
 `cr043-d4` passed (section 18). **CR-043 is complete, 2026-11-29.** Things found along the way that predate this
 CR:
-- a fragment's kept values inserted into a part that kept nothing are saved as written (section 10.9 item 1);
+- a fragment's kept values inserted into a part that kept nothing are saved as written (section 10.9 item 1).
+  **Decided 2026-11-29: left as it is** (the user: "a fragment inserted into a part - that's ok"). Each such value
+  reads as Word reads it, and Word reads each form as written.
 - ~~the python-docx facade's `_Cell.width` reads `w:tcW` whatever its type~~. **Done 2026-11-29** (the user: "route our
   facade through values.table_width"; section 16).
 Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
@@ -602,6 +604,7 @@ A frame's or a frameset's `w:sz` is in neither: it is text, and left as read. Th
    - It reads correctly (56.7 pt), and Word reads both forms. It isn't new: CR-021's decimals and CR-018's on/off values
      from a fragment behave the same.
    - A fix (a fragment's kept values added to its part's) would change those rows too, so it's left for a decision.
+   - **Decided 2026-11-29: left as it is** (the user: "a fragment inserted into a part - that's ok").
 2. **`repeated._join_tabs` (CR-039) keys a repeated `w:tabs`' stops by the text of `w:pos`,** so a `1cm` and a `567`
    are two positions there, as `720.5` and `720` already are. Word's reading of that merge is unmeasured.
 3. **`w:spacing/@w:line` under `lineRule="auto"`** reads `12pt` as 240 (section 8's risk). This is Phase C's probe.
