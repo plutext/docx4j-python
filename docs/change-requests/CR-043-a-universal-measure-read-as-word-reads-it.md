@@ -28,7 +28,11 @@ then the build. The round is read (section 13.5), and **Q8 and Q9 are decided as
 - the slow suite: 2,120 passed;
 - the round trip: 50/50 clean.
 
-The save round `cr043-d2`, the Word check of the build, is next.
+**Phase D's Word check passed 2026-11-29** (round `cr043-d2`, section 15). **CR-043 is complete.** Two things found
+along the way predate it and wait for the user:
+- a fragment's kept values inserted into a part that kept nothing are saved as written (section 10.9 item 1);
+- the python-docx facade's `_Cell.width` reads `w:tcW` whatever its type, where python-docx returns None unless the
+  type is `dxa`.
 Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
@@ -1057,3 +1061,15 @@ Beyond the round, a type outside the enumeration (`DXA`) beside a universal meas
 4. **The save round `cr043-d2`** (section 13.4: the Word check of this package's saves of the 14 inputs) is not staged.
    That's the user's to stage. The hand-off to docx4j through the portfolio is not done either.
 5. **`docx4j_py/validator.py`'s `__all__` fails ruff's RUF022** (unsorted). That predates this phase, and it's left.
+
+## 15. Phase D's Word check: round `cr043-d2` (2026-11-29): passed
+
+The round was to-vm 542, go 493, under the user's "Run it, and later ones". It ran this package's default saves of
+`cr043-d1`'s 14 inputs, with the main part read, so each width is written as Word's integer and type. That makes 28
+jobs (each run a and b) and 2 controls. Built by `out/cr043-c/build_d2.py`.
+- **All 30 opened silently,** the controls included.
+- **Word's save of each of our saves equals its own `cr043-d1` save of the input,** on every width element's `w:w` and
+  `w:type` and on `w:gridCol`.
+- **Each PDF equals `cr043-d1`'s** in page size and in the position of every measured word (`MEASURED`, `CELL`,
+  `FIRST`, `SECOND`). That includes d04's table 28.35 pt into the left margin, d09's half-width table, and d10 to d12's
+  5 cm tables under `pct`, `auto` and no type.
