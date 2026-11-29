@@ -65,7 +65,7 @@ with no patch.** The five files of docx4j's `xsd/vml/` that `vml-main.xsd`'s imp
   `o:gfxdata` (`xsd:base64Binary`), keep their source spelling through the fork's
   `ParserConfig(lexical_types=)` (stage 12, item 28), not by a patch: the types stay docx4j's.
 * `grep -ro 'docx4j-python' schemas --include='*.xsd'` still finds 26 matches: the VML files carry
-  none. (28 since patches 6 and 7, which are not in the VML files.)
+  none. (28 since patches 6 and 7, and 30 since patch 8, none of which is in the VML files.)
 
 ## `wml/wml.xsd` refreshed from docx4j `46c727bf8` (CR-018 Phase A)
 
@@ -194,15 +194,16 @@ and harmless, but it is the one patch that widens a type used outside a part roo
   `dml-stylesheet.xsd` was valid at `6b8048aab` and since docx4j's CR-021 phase 3 rewrote
   `odrawxml/oart14docprop.xsd` reports, patched or not, an import-order error about `a:AG_Locking`
   that only lxml's standalone parse of that one file sees — the generator starts from the root).
-* `grep -ro 'docx4j-python' schemas --include='*.xsd' | wc -l` = **28** matches: **27** marker
+* `grep -ro 'docx4j-python' schemas --include='*.xsd' | wc -l` = **30** matches: **29** marker
   comments --- 21 wildcards, one for `CT_Dir`/`CT_Bdo`, two for patch 3 (the new complexType and
-  the element's `type=`), one each for patches 6 and 7, and one in `docx4j_python__ROOT.xsd`,
+  the element's `type=`), one each for patches 6 and 7, two for patch 8 (`w:start` and `w:end`),
+  and one in `docx4j_python__ROOT.xsd`,
   which is ours in its entirety and not a patch --- and one mention in docx4j's own comment in
   `odrawxml/office_drawing_2017_03_chart_.xsd` (since `c363a969f`, "Found by the docx4j-python
-  session's schema refresh"), which is not a marker. Twenty-six patch markers, then. (There were
+  session's schema refresh"), which is not a marker. Twenty-eight patch markers, then. (There were
   27 matches between CR-003 Phase A and the 2026-09-20 refresh, when patch 5 was retired, 27
-  again from `c363a969f`, with docx4j's mention, until patch 4 was retired on 2026-10-21, and 26
-  until patches 6 and 7, 2026-10-22.)
+  again from `c363a969f`, with docx4j's mention, until patch 4 was retired on 2026-10-21, 26
+  until patches 6 and 7, 2026-10-22, and 28 until patch 8, 2026-11-29.)
 * Patches 6 and 7 leave lxml's report over the root, `wml/wml.xsd` and `odrawxml/inkml.xsd` as it
   was (the chartex QName for the first two; for `inkml.xsd` alone, its unimported `xml:id`), and
   each is checked for the language it accepts in its own section.
@@ -374,3 +375,35 @@ sequence on the path, which does not repeat, so no field carries a `sequence` ke
 a list written in turn, the schema's order, as any run properties are. Before these two patches the
 generated model carried seven fields with a `sequence` key, all in `CTPictureBase` (two) and
 `TraceGroupType` (five); after them, none.
+
+## 8. `CT_TcMar`: `w:start` and `w:end` (CR-044 Phase A)
+
+`wml/wml.xsd` line ~9665, `CT_TcMar` (`w:tcMar`, a cell's own margins), two marked places: `w:start`
+inserted after `w:left`, and `w:end` after `w:right`. Each is typed `CT_TblWidth`, `minOccurs="0"
+maxOccurs="1"`, with its documentation, exactly as docx4j `5a2d20619` (CR-089 phase 5, 2026-11-29)
+declares them: the type's region, less comments, equals docx4j's at that commit.
+
+**Why.** ECMA-376 gives a cell's margins `w:start` and `w:end` from its second edition, as
+`w:tblCellMar` already has them in this copy. docx4j's copy at `46c727bf8` gives `CT_TcMar` only
+`w:top`, `w:left`, `w:bottom` and `w:right`, so a cell's `w:start` or `w:end` was skipped at load
+("Skipped unknown element ... start in CT_TcMar"): listed in `part.skipped`, refused under
+`LoadOptions(strict=True)`, and an edited save raised `SaveLossError`, the gate unable to call the loss
+Word's own. Word 365 reads `w:start` over `w:left` and `w:end` over `w:right`, in either order, and its
+save writes the winner as `w:left` or `w:right` (docx4j's round `cr089-w2`, CR-044 section 2).
+
+**Not a refresh.** docx4j's `wml.xsd` has changed by about 440 lines since `46c727bf8`, CR-091's
+`mc:AlternateContent` in run properties (this repository's CR-042, open) among them, so the one change
+is taken as a patch (CR-044 D1).
+
+**The language.** Both elements are optional, so every document the old type accepted it still accepts;
+it adds `w:start` and `w:end` in the schema's order. The fork's parser binds the margin elements by name
+in any order (docx4j-xsdata, CR-044's **Depends on**); a save writes them in the schema's order, which
+Word accepts (CR-044 D5). lxml's report over `wml/wml.xsd` is the one it was (the chartex QName).
+
+**Regeneration:** `docx4j_py.wml.TcMar` gains `start` and `end`, `None | TblWidth`, after `left` and
+`right`; `codegen/el_tables/wml.json` adds `TcMar` to the scopes of its `start` and `end` defaults
+(`el.start` and `el.end` are `TblWidth` still). No other module and no other `el` entry changes;
+`resources/universal-measures.json` is unchanged (its width rows are by element name, and `w:start` and
+`w:end` were there from `w:tblCellMar`). `generate.sh --check` is byte identical.
+
+**Retires** at the next refresh, if docx4j's copy then declares the same (it does at `5a2d20619`).

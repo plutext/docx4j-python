@@ -986,7 +986,8 @@
         "class": "TblWidth",
         "chosen_by": "most reachable scope",
         "scopes": [
-          "CTTblCellMar"
+          "CTTblCellMar",
+          "TcMar"
         ]
       },
       "scoped": [
@@ -2341,7 +2342,8 @@
         "class": "TblWidth",
         "chosen_by": "most reachable scope",
         "scopes": [
-          "CTTblCellMar"
+          "CTTblCellMar",
+          "TcMar"
         ]
       },
       "scoped": [

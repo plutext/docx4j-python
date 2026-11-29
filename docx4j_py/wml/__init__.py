@@ -9515,6 +9515,13 @@ class TcMar(Child):
             "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         },
     )
+    start: None | TblWidth = field(
+        default=None,
+        metadata={
+            "type": "Element",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
     bottom: None | TblWidth = field(
         default=None,
         metadata={
@@ -9523,6 +9530,13 @@ class TcMar(Child):
         },
     )
     right: None | TblWidth = field(
+        default=None,
+        metadata={
+            "type": "Element",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    end: None | TblWidth = field(
         default=None,
         metadata={
             "type": "Element",

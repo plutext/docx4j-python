@@ -861,7 +861,11 @@ def test_a_width_s_measure_text_says_what_it_read() -> None:
 
 
 def test_the_width_rows_are_ct_tbl_width_s() -> None:
-    """``CT_TblWidth/@w:w`` by name: its four classes, and its 15 holders under 12 element names, each a width."""
+    """``CT_TblWidth/@w:w`` by name: its four classes, and its holders under 12 element names, each a width.
+
+    CR-044 gave ``w:tcMar`` ``w:start`` and ``w:end`` (schema patch 8): two more holders under names the table
+    already had from ``w:tblCellMar``, so no row and no count here moved.
+    """
     import json
 
     from docx4j_py.model.values import WIDTH_TYPE_FIELD

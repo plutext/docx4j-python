@@ -19,10 +19,11 @@ read a universal measure (``10mm``, ``0.5in``, ``36pt``). So the table is:
   universal measure there (round ``cr043-d1``, Q7 to Q9), so the rule is the round's: twips with the
   sign kept, the width ``dxa`` whatever ``w:type`` says, and a percentage under ``pct`` in fiftieths
   of a percent (:func:`docx4j_py.model.values.table_width`). Its holders are the type's
-  15 elements, 12 names: ``w:tblW``, ``w:tblInd``, ``w:tblCellSpacing`` (``w:tblPr``'s and
+  elements, 12 names: ``w:tblW``, ``w:tblInd``, ``w:tblCellSpacing`` (``w:tblPr``'s and
   ``w:trPr``'s), ``w:tcW``, ``w:wBefore``, ``w:wAfter``, and the cell margins ``w:top``,
-  ``w:left``, ``w:start``, ``w:bottom``, ``w:right`` and ``w:end`` (``w:tblCellMar``'s, and
-  ``w:tcMar``'s four).
+  ``w:left``, ``w:start``, ``w:bottom``, ``w:right`` and ``w:end`` (``w:tblCellMar``'s six, and
+  ``w:tcMar``'s six since schema patch 8, CR-044, which gave it ``w:start`` and ``w:end``; the
+  rows are by name, so that patch moved none). ``wml.xsd`` declares 22 elements of the type.
 
 No other schema of the copy declares a ``w:`` attribute of those types (the math
 namespace's ``CT_TwipsMeasure`` is its own, a union holding the text, and out of scope).

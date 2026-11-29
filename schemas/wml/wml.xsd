@@ -9662,6 +9662,17 @@ PRINCIPLES:
 						Exception</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<!-- docx4j-python: w:start after w:left, as w:tblCellMar has it (ECMA-376
+			     2nd edition on), declared as docx4j 5a2d20619 declares it. docx4j's
+			     copy at 46c727bf8 gives CT_TcMar only top, left, bottom and right, so a
+			     cell's w:start was skipped at load. Word reads w:start over w:left
+			     (round cr089-w2). CR-044 D1; PATCHES.md patch 8. -->
+			<xsd:element name="start" type="CT_TblWidth" minOccurs="0" maxOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation>Table Cell Start Margin
+						Exception</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="bottom" type="CT_TblWidth" minOccurs="0"
 				maxOccurs="1">
 				<xsd:annotation>
@@ -9673,6 +9684,16 @@ PRINCIPLES:
 				maxOccurs="1">
 				<xsd:annotation>
 					<xsd:documentation>Table Cell Right Margin
+						Exception</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!-- docx4j-python: w:end after w:right, as w:tblCellMar has it, declared as
+			     docx4j 5a2d20619 declares it. Word reads w:end over w:right (round
+			     cr089-w2). CR-044 D1; PATCHES.md patch 8. -->
+			<xsd:element name="end" type="CT_TblWidth" minOccurs="0"
+				maxOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation>Table Cell End Margin
 						Exception</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
