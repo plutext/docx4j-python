@@ -29,7 +29,7 @@ reference: `LenientInteger.universal` and its callers, with `LenientIntegerTest`
 holding letters is refused) for the attributes section 4.2 lists.
 
 **Counterpart:** docx4j CR-089 section 8 U8; core-ts gets the same hand-off from docx4j. The portfolio's
-`word_defects.md` drafts the dropped minus sign as WD-005 (uncommitted, awaiting the user's word).
+`word_defects.md` records the dropped minus sign as WD-005 (portfolio `995b865`). Its amendment, that the sign belongs to the type (kept in half-points and table widths, section 13.6), is drafted there, uncommitted.
 
 ## 1. Why
 
