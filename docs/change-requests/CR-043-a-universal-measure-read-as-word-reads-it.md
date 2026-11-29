@@ -17,7 +17,10 @@ with Phase A.
   `cr089-j1` results.
 - **The probes changed Q3.** Word keeps the minus sign on a half-point measure, so the user ruled "keep the minus
   sign on half-point measurements as Word does" (section 4.5, built).
-- **They also found table widths (Q7, section 12)**, outside this CR's scope and open with the user.
+- **They also found table widths (Q7, section 12)**, outside this CR's scope.
+
+**Q7 decided 2026-11-29** (the user: "do a Phase D"). **Phase D (section 13)** is the probe round `cr043-d1` first,
+then the build.
 Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
@@ -670,3 +673,58 @@ Q5's pattern is confirmed: `.5in`, `10.mm` and `+1cm` are read, and `10MM` and a
 Should a universal measure in `CT_TblWidth/@w:w` be read as Word reads it (p10)? It would come as a Phase D, after a
 probe of the unmeasured forms of 11.4 item 1. **Recommended: yes,** through a probe round first and then docx4j. It's
 the same kind of loss as class J, though docx4j hasn't met it in a document.
+
+**Q7 decided 2026-11-29.** The user: "do a Phase D". Phase D is section 13.
+
+## 13. Phase D: a table width (`CT_TblWidth/@w:w`) read as Word reads it
+
+### 13.1 Why
+
+Word reads `w:tblW w:w="5cm" w:type="dxa"` as 2835 and fits the grid to it (section 11.2, p10). This package drops the
+width on save, as docx4j does, so the table loses its width: the same loss as class J, in another type.
+- **In docx4j's schema** (first edition), `CT_TblWidth/@w:w` is `ST_DecimalNumber`.
+- **In the second edition** it's `ST_MeasurementOrPercent`: an integer, a percentage (`50%`), or a universal measure.
+
+### 13.2 Where
+
+`CT_TblWidth/@w:w` is on 15 elements: `w:tblW`, `w:tblInd` and `w:tblCellSpacing` (in `w:tblPr`, the tracked
+original's too), `w:tcW`, `w:wBefore`, `w:wAfter` and `w:tblCellSpacing` (in `w:trPr`), and the cell margins. The
+cell margins are `w:tblCellMar`'s `w:top`, `w:left`, `w:start`, `w:bottom`, `w:right` and `w:end`, and `w:tcMar`'s
+`w:top`, `w:left`, `w:bottom` and `w:right`. Its sibling `w:type` is `dxa`, `pct`, `auto` or `nil`.
+
+### 13.3 First, the probe round `cr043-d1`
+
+Only `w:tblW` under `dxa` has been measured, so the rule comes from a round first. Each probe is a small table with
+borders and text, so the PDF shows the widths. The cases:
+- **every holder under `dxa`:**
+  - d01 `w:tblW` `5cm` (p10 again);
+  - d02 `w:tcW` `3cm`;
+  - d03 `w:tblInd` `1cm`;
+  - d05 `w:tblCellMar/w:left` `5mm`;
+  - d06 `w:tcMar/w:left` `5mm`;
+  - d07 `w:tblCellSpacing` `2mm`;
+  - d08 `w:wBefore` `2cm` under `w:gridBefore`.
+- **the sign:**
+  - d04 `w:tblInd` `-1cm`, where a negative indent means something;
+  - d14 `w:tblW` `-5cm`.
+- **the types:**
+  - d09 `w:tblW` `50%` under `pct`;
+  - d10 `5cm` under `pct`;
+  - d11 `5cm` under `auto`;
+  - d12 `5cm` with no `w:type`;
+  - d13 `w:tcW` `50%` under `pct`.
+
+Two of those are a percentage rather than a universal measure (d09, d13). CR-021 drops one today, and docx4j drops one
+too. They're measured here, since they're the same attribute, but reading one is a choice beyond this CR's title. If
+Word reads them, that choice goes to the user.
+
+### 13.4 Then the build (after the round)
+
+A sketch, to be fixed by the round's results:
+- `CT_TblWidth/@w:w` joins the universal measures table in twips, generated as the rest are.
+- Its unit or reading may depend on `w:type`. The load pass has the node, so it can read the sibling, and the table
+  would record the condition.
+- The sign follows what d04 and d14 show.
+- Tests come from the round's inputs and Word's saves, as `cr089-j1`'s did. A save round (`cr043-d2`) then checks this
+  package's saves in Word, as Part 1 of `cr043-c` did.
+- docx4j gets the finding and the round through the portfolio.
