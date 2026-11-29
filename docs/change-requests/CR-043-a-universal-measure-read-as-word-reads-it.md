@@ -1141,3 +1141,30 @@ here. Word 16.0.20326.20318 opened all 16 cases silently.
 - **Suite:** `test_universal_measures.py` is 230 passed.
 - **Next:** a save round, `cr043-d3`, is the Word check.
 
+
+## 18. Q8's Word check: round `cr043-d3`, and a percentage indent dropped whole (2026-11-29)
+
+The round was to-vm 548, go 499: this package's default saves of `cr089-w1`'s 16 inputs, built by
+`out/cr043-c/build_d3.py`. That's 32 jobs (x01 to x16, each a and b) and 2 controls.
+- **All 34 opened silently.**
+- **15 of the 16 match Word's own `cr089-w1` results,** in both runs: Word's save of each equals its save of the
+  w-input on every width attribute and type, and each PDF equals the w-input's in page size and word positions.
+  - That includes the w:start margins (x15, x16): kept as `w:start` here, read and saved by Word exactly as w15 and w16.
+- **x13 differs.** It's the percentage indent, which this package's save wrote as `<w:tblInd w:type="pct"/>` with the
+  `w:w` dropped.
+  - **Word reads a `w:tblInd` with no `w:w` as 0:** its save has no `w:tblInd`, and the table border is at 55.94 pt.
+  - **Word's reading of the original ignored the percentage,** keeping its no-style default indent of 10: its save has
+    `w:tblInd` 10 `dxa`, with the border at 56.42 pt.
+  - **So an indent with no width isn't an absent one.** The portfolio read the same, to the hundredth of a point.
+
+**The fix (the user's rule, faithfully saved).**
+- **The typed save** drops a `w:tblInd` whose `w:w` is a percentage, whole: a change on its holder's `tbl_ind`, restored
+  after the save. Word's default indent then applies, as it does to the original.
+- **The record** names the element with no attribute: `.../w:tblPr/w:tblInd`, before `10%`, after None.
+- **The lxml mirror** drops the element the same way, so the canon is at zero against the source.
+- **`normalise=False`** keeps the source's `10%`.
+- **Tests:** `test_a_default_save_writes_word_s_percentage`'s w13 case now holds no `w:tblInd` and the one record.
+- **Gates:** fast suite 10,979 passed, 1 failed (the Office JS subset's, which was already failing); round trip 50/50
+  clean.
+
+A confirming round, `cr043-d4`, runs x13's new save through Word.

@@ -423,6 +423,17 @@ class _Change:
     after: Any
     #: what the save writes, for the record: ``"1"``, ``"0"``, ``"720"``; None for the attribute dropped
     written: str | None
+    #: for an element dropped (a ``w:tblInd`` whose width is a percentage, which Word ignores; CR-043 section 17):
+    #: the element, whose path the record names with no attribute, and its ``w:w`` as read
+    dropped: Any = None
+    dropped_text: str | None = None
+
+
+def _record(part: str, change: _Change) -> Normalised:
+    """The record of one change: an attribute's, or (:attr:`_Change.dropped`) an element dropped whole."""
+    if change.dropped is not None:
+        return Normalised(part, _path(change.dropped, None), change.dropped_text, None)
+    return Normalised(part, _path(change.node, change.qname), _shown(change.before), change.written)
 
 
 #: ``xsd:boolean``'s four literals: a value spelt so binds as a ``bool`` and is the serialiser's.
@@ -436,12 +447,24 @@ def _changes(root: Any) -> list[_Change]:
     rows (CR-021 sections 4.3 and 4.5) and the empty rsid (section 4.6).
     """
     from docx4j_py.child import is_any_element
+    from docx4j_py.model.values import percentage
     from docx4j_py.runtime import context
     from docx4j_py.traversal import iter_nodes
 
     out: list[_Change] = []
+    ignored: set[int] = set()  # the w:tblInd nodes dropped whole, met (by their holder) before them in the walk
     for node in iter_nodes(root, context=context(), mce="all"):
         if is_any_element(node) or not dataclasses.is_dataclass(node):
+            continue
+        indent = getattr(node, "tbl_ind", None)
+        if indent is not None:
+            width = getattr(indent, "w", None)
+            if type(width) is str and percentage(width) is not None:
+                # CR-043 section 17 (cr089-w1 w13, cr043-d3 x13): Word ignores a percentage indent, and reads a
+                # w:tblInd with no w:w as 0, so the element goes whole and Word's default indent applies
+                out.append(_Change(node, "tbl_ind", _TBL_IND, indent, None, None, indent, width))
+                ignored.add(id(indent))
+        if id(node) in ignored:
             continue
         cls = type(node)
         for var, absent_is_on in on_off_attributes(cls):
@@ -531,8 +554,8 @@ def _prefixed(qname: str) -> str:
     return f"{prefix}:{local}" if prefix else qname
 
 
-def _path(node: Any, attribute: str) -> str:
-    """`node`'s path from its root, positions counted among same-named siblings, then the attribute."""
+def _path(node: Any, attribute: str | None) -> str:
+    """`node`'s path from its root, positions counted among same-named siblings, then the attribute (None: none)."""
     from docx4j_py.child import iter_children
     from docx4j_py.runtime import context
     from docx4j_py.traversal import element_name
@@ -551,7 +574,8 @@ def _path(node: Any, attribute: str) -> str:
         position = next((i for i, child in enumerate(same, 1) if child is current), 0)
         steps.append(f"{_prefixed(name)}[{position}]" if len(same) > 1 else _prefixed(name))
         current = parent
-    return "/".join(reversed(steps)) + f"/@{_prefixed(attribute)}"
+    path = "/".join(reversed(steps))
+    return path if attribute is None else f"{path}/@{_prefixed(attribute)}"
 
 
 def _written(value: bool | None) -> str | None:
@@ -578,7 +602,7 @@ def normalised_tree(root: Any, *, part: str = "") -> Iterator[list[Normalised]]:
     runs.
     """
     changes = _changes(root)
-    records = [Normalised(part, _path(c.node, c.qname), _shown(c.before), c.written) for c in changes]
+    records = [_record(part, c) for c in changes]
     with _applied(changes):
         yield records
 
@@ -610,11 +634,7 @@ def normalised_package(package: OpcPackage, *, enabled: bool = True, skip: Itera
             if tree is None:
                 continue
             for change in _changes(tree):
-                report.normalised.append(
-                    Normalised(
-                        str(part.part_name), _path(change.node, change.qname), _shown(change.before), change.written
-                    )
-                )
+                report.normalised.append(_record(str(part.part_name), change))
                 applied.append(change)
     token = _ACTIVE.set(active)
     try:
@@ -840,7 +860,7 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str | None, str | N
     ``word-normal-form`` applies it to a source before comparing a normalised
     save with it, so that nothing else may move.
     """
-    from docx4j_py.model.values import universal_measures
+    from docx4j_py.model.values import percentage, universal_measures
 
     table = _lxml_table()
     integers, by_holder = _integer_tables()
@@ -849,6 +869,7 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str | None, str | N
     exact = _EXACT
     rsid = _W + "rsid"
     out: list[tuple[str, str | None, str | None, str | None]] = []
+    ignored: list[Any] = []  # w:tblInd elements dropped whole (CR-043 section 17), removed after the walk
     for element in root.iter():
         tag = element.tag
         if not isinstance(tag, str):
@@ -883,6 +904,11 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str | None, str | N
                             holder = parent.tag if parent is not None else ""
                         measure = measures.by_holder.get((holder, tag, attribute))
                 if measure == "width":
+                    if tag == _TBL_IND and percentage(value) is not None:
+                        # CR-043 section 17: an ignored percentage indent goes whole, after this walk
+                        ignored.append(element)
+                        out.append((element.getroottree().getpath(element), None, value, None))
+                        break
                     out.extend(_width_rows(element, attribute, value))  # CR-043 Phase D: the width and its type
                     continue
                 after = _integer_normal_form(value, kind, exact_integers, measure)
@@ -893,6 +919,8 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str | None, str | N
             else:
                 element.set(attribute, after)
             out.append((element.getroottree().getpath(element), attribute, value, after))
+    for element in ignored:
+        element.getparent().remove(element)
     rows = _render_rows(root)
     out.extend((row.element.getroottree().getpath(row.element), row.attribute, row.before, row.after) for row in rows)
     _apply_rows(rows)

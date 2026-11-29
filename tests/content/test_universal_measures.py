@@ -1257,7 +1257,8 @@ def test_a_default_save_writes_word_s_percentage(case: str) -> None:
     """Q8 as amended: this package's default save of each ``cr089-w1`` input writes Word's width and type.
 
     Where Word's save differs from the reading itself it is noted: w13's indent, a percentage Word ignores and
-    replaces with its default (this package drops the ``w:w``, as CR-021 drops an unread value); w15's start margin,
+    replaces with its default (this package drops the ``w:tblInd`` whole, since Word reads one with no ``w:w`` as 0:
+    round ``cr043-d3``, x13; CR-043 section 17); w15's start margin,
     Word's default, which its save leaves out; w16's, which Word writes as ``w:left`` and this package keeps as
     ``w:start``, the same 280.
     """
@@ -1269,7 +1270,10 @@ def test_a_default_save_writes_word_s_percentage(case: str) -> None:
     saved = zipfile.ZipFile(io.BytesIO(package.save())).read("word/document.xml")
     element, expected = W1[case]
     if case.startswith("w13"):
-        assert _width_attributes(saved, "tblInd") == (None, "pct")
+        assert etree.fromstring(saved).find(f".//{W}tblInd") is None  # dropped whole, so Word's default applies
+        assert [(n.path.rsplit("/", 1)[-1], n.before, n.after) for n in package.last_save.normalised] == [
+            ("w:tblInd", "10%", None)
+        ]
     elif case.startswith("w15"):
         assert _width_attributes(saved, "start") == ("108", "dxa")
     elif case.startswith("w16"):
