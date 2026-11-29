@@ -166,6 +166,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **The python-docx facade's `Cell.width` is None unless the width is in twips**, as python-docx's is
+  ([CR-043](docs/change-requests/CR-043-a-universal-measure-read-as-word-reads-it.md) section 16). A percentage
+  (`w:type="pct"`), an `auto` width or a width with no type is None; the facade used to read a `pct` `2500` as 2500
+  twips. The width is read as Word reads it first, so `3cm` is `Twips(1701)`, where python-docx raises `ValueError`.
+
 - **Under `fields: update`, a property field whose property has no value reads as Word reads it** ([CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase A,
   section [12](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md#12-phase-a-implementation-notes-2026-11-10); the WD's NOTE of 7 November 2026 to 0.72 (4), docx4j `6e6483a0f`).
   It kept its cached result. Word goes by the property, not the part: a properties part absent, not well formed, named by no
