@@ -728,3 +728,66 @@ A sketch, to be fixed by the round's results:
 - Tests come from the round's inputs and Word's saves, as `cr089-j1`'s did. A save round (`cr043-d2`) then checks this
   package's saves in Word, as Part 1 of `cr043-c` did.
 - docx4j gets the finding and the round through the portfolio.
+
+### 13.5 The round `cr043-d1` (2026-11-29, Word 16.0.20326.20318)
+
+The round was to-vm 540, go 491, under the user's "Run it, and later ones".
+- **Runs:** 28 jobs and 2 controls. Every one opened silently, the percentages included.
+- **Agreement:** the a and b runs agree on every saved value and every PDF.
+- **Word's own additions:** every save also adds a `w:tblInd` and a `w:tblCellMar/w:left` of its own, 10 twips (283
+  under a 5 mm cell margin). Those are Word's, not the reading.
+
+| Probe | Input | Word's save | Layout (PDF) |
+|---|---|---|---|
+| d01 | `w:tblW` `5cm` `dxa` | 2835 `dxa`, the grid fitted to it | |
+| d02 | `w:tcW` `3cm` `dxa` | 1701 `dxa`, the grid column 1701 | |
+| d03 | `w:tblInd` `1cm` `dxa` | 567 | the text 28.35 pt right of d01's |
+| d04 | `w:tblInd` `-1cm` `dxa` | **-567**: the sign kept | the text 28.35 pt **left** of the margin's |
+| d05 | `w:tblCellMar/w:left` `5mm` | 283 | the text 14.15 pt right |
+| d06 | `w:tcMar/w:left` `5mm` | 283 | the same |
+| d07 | `w:tblCellSpacing` `2mm` | 113 (113.4 truncated) | |
+| d08 | `w:wBefore` `2cm` | 1134 | |
+| d09 | `w:tblW` `50%` `pct` | **2500 `pct`**: fiftieths of a percent | |
+| d10 | `w:tblW` `5cm` `pct` | **2835 `dxa`**: the type becomes `dxa` | as d01 |
+| d11 | `w:tblW` `5cm` `auto` | **2835 `dxa`** | as d01 |
+| d12 | `w:tblW` `5cm`, no `w:type` | **2835 `dxa`** | as d01 |
+| d13 | `w:tcW` `50%` `pct` | **2500 `pct`** | |
+| d14 | `w:tblW` `-5cm` `dxa` | **-2835 `dxa`**: the sign kept | |
+
+### 13.6 Word's rule for `CT_TblWidth/@w:w`, and what it asks
+
+**A universal measure is a width in twips.**
+- **The conversion** is the twips one: a millimetre 56.7, truncated (d01 to d08).
+- **The sign is kept** (d04, d14), unlike `ST_TwipsMeasure` and `ST_SignedTwipsMeasure` (WD-005). So the sign is the
+  type's, not the unit's: kept in a half-point measure and a table width, dropped in the two twips types.
+- **The type becomes `dxa`,** whatever `w:type` says: `pct`, `auto` or none (d10 to d12).
+
+**A percentage, `N%`,** is N fiftieths of a percent times 50, under `pct`: `50%` is 2500 (d09, d13). That's the second
+edition's `ST_Percentage`, not a universal measure.
+
+**Unmeasured:**
+- a percentage under `dxa`, `auto` or no type;
+- a decimal percentage (`33.3%`);
+- a negative one.
+
+**Questions for the user** (Q8 and Q9):
+- **Q8, a percentage.** (a) Read `N%` under `pct` as Word does, N x 50, truncated, in the same pass; leave it unread
+  under any other type until measured. (b) Leave percentages as CR-021 leaves them: unread, and dropped by a save.
+  **Recommended: (a).** It's the same loss in the same attribute: a table at half the page loses its width.
+- **Q9, the type.**
+  - (a) A width read from a universal measure is `dxa` to every reader, whatever its `w:type` says. The default save
+    writes Word's form, `w:w="2835" w:type="dxa"`. `normalise=False` keeps the source's `w:w` and `w:type`, which Word
+    reads the same.
+  - (b) Keep the stated type, so `5cm` under `pct` reads 2835 fiftieths.
+
+  **Recommended: (a), as Word reads it and saves it.** It's the first normal-form row that writes a sibling attribute,
+  and Phase D records it in `last_save.normalised` like the others.
+
+The sign needs no question. It's kept, as Word keeps it, which is the user's rule ("as Word does") applied to a new type.
+
+**The build, once Q8 and Q9 are decided:**
+- `CT_TblWidth/@w:w` on its 15 holders joins the table, with a new unit: a width in twips with its sign kept;
+- the type rule from Q9;
+- the percentage reading from Q8;
+- the round's 14 inputs and Word's 14 saves as fixtures (`tests/fixtures/universal-measures/cr043-d1/`);
+- then the save round `cr043-d2`, the Word check of this package's saves.
