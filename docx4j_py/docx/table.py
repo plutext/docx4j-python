@@ -32,7 +32,7 @@ from docx4j_py.docx.enums import (
 )
 from docx4j_py.docx.shared import Inches, Length, Twips, twips_of
 from docx4j_py.model.content.table import Table as ContentTable
-from docx4j_py.model.values import EMU, integer, is_on, measure_in_range
+from docx4j_py.model.values import EMU, integer, is_on, measure_in_range, table_width
 from docx4j_py.wml import Tbl, Tc, Tr, el
 
 if TYPE_CHECKING:  # pragma: no cover - annotations only
@@ -839,11 +839,20 @@ class _Cell(BlockItemContainer):
 
     @property
     def width(self) -> Length | None:
-        """``w:tcW/@w``, or None when no explicit width is set."""
+        """``w:tcW/@w`` in twips, or None when no explicit width in twips is set.
+
+        python-docx's ``CT_TblWidth.width``: None unless the width's type is
+        ``dxa``, so a percentage (``w:type="pct"``) or an ``auto`` width is
+        None. The width and its type are read as Word reads them
+        (:func:`~docx4j_py.model.values.table_width`, CR-043 Phase D): a
+        decimal is truncated (CR-021), and a universal measure is twips whatever
+        ``w:type`` says, so ``3cm`` is ``Twips(1701)``, where python-docx 1.2.0
+        raises ``ValueError``.
+        """
         tc_pr = getattr(self._tc, "tc_pr", None)
         tc_w = getattr(tc_pr, "tc_w", None) if tc_pr else None
-        value = integer(getattr(tc_w, "w", None)) if tc_w is not None else None  # as Word reads it (CR-021)
-        return None if value is None else Twips(value)
+        value, kind = table_width(tc_w)
+        return Twips(value) if value is not None and kind == "dxa" else None
 
     @width.setter
     def width(self, value: int | Length | None) -> None:

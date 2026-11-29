@@ -1173,3 +1173,25 @@ def test_insert_ooxml_reads_a_width() -> None:
         "</w:tcPr><w:p><w:r><w:t>new</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
     )
     assert package.body.tables[-1].rows[0].cells[0].width == 85.05
+
+
+def test_the_facade_s_cell_width_is_python_docx_s_over_word_s_reading() -> None:
+    """``_Cell.width``: python-docx's rule, None unless the width is ``dxa``, over :func:`table_width`.
+
+    python-docx 1.2.0's ``CT_TblWidth.width`` returns None unless ``w:type`` is
+    ``dxa``, and its ``XsdInt`` raises ``ValueError`` on ``3cm``. The facade
+    reads the width as Word does (CR-043 Phase D) and then applies that rule:
+    ``3cm`` is Word's 1701 twips, a percentage None, as python-docx gives it.
+    """
+    from docx4j_py.docx import Document
+    from docx4j_py.docx.shared import Twips
+
+    d1 = WIDTHS
+    first, second = Document(d1 / "d02-tcw-3cm.docx").tables[0].rows[0].cells
+    assert first.width == Twips(1701)  # 3cm under dxa: python-docx raises here
+    assert second.width == Twips(3000)
+    assert [cell.width for cell in Document(d1 / "d13-tcw-50pct.docx").tables[0].rows[0].cells] == [None, None]
+    assert Document(d1 / "d01-tblw-5cm.docx").tables[0].rows[0].cells[0].width is None  # no w:tcW
+    # Word's own saves read the same
+    assert Document(d1 / "d02-tcw-3cm.word.docx").tables[0].rows[0].cells[0].width == Twips(1701)
+    assert [cell.width for cell in Document(d1 / "d13-tcw-50pct.word.docx").tables[0].rows[0].cells] == [None, None]

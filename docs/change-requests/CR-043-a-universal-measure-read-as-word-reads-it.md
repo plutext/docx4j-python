@@ -31,8 +31,8 @@ then the build. The round is read (section 13.5), and **Q8 and Q9 are decided as
 **Phase D's Word check passed 2026-11-29** (round `cr043-d2`, section 15). **CR-043 is complete.** Two things found
 along the way predate it and wait for the user:
 - a fragment's kept values inserted into a part that kept nothing are saved as written (section 10.9 item 1);
-- the python-docx facade's `_Cell.width` reads `w:tcW` whatever its type, where python-docx returns None unless the
-  type is `dxa`.
+- ~~the python-docx facade's `_Cell.width` reads `w:tcW` whatever its type~~. **Done 2026-11-29** (the user: "route our
+  facade through values.table_width"; section 16).
 Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
@@ -1073,3 +1073,25 @@ jobs (each run a and b) and 2 controls. Built by `out/cr043-c/build_d2.py`.
 - **Each PDF equals `cr043-d1`'s** in page size and in the position of every measured word (`MEASURED`, `CELL`,
   `FIRST`, `SECOND`). That includes d04's table 28.35 pt into the left margin, d09's half-width table, and d10 to d12's
   5 cm tables under `pct`, `auto` and no type.
+
+## 16. The facade's `_Cell.width` through `table_width` (2026-11-29)
+
+The user: "route our facade through values.table_width".
+- **The rule.** `docx4j_py.docx.table._Cell.width` reads `w:tcW` through `values.table_width` and returns `Twips(value)`
+  only where the effective type is `dxa`; anything else is None. That's python-docx 1.2.0's own rule
+  (`CT_TblWidth.width`), applied after Word's reading:
+  - `3cm` under any type is `Twips(1701)`, where python-docx raises `ValueError`, since its `w` is an `XsdInt`;
+  - a percentage, `50%` or `2500` under `pct`, is None. The facade used to read `2500` as 2500 twips.
+  - an `auto` width is None;
+  - a `w:tcW` with no `w:type` is None. That agrees with the content API's `TableCell.width`, which reads 0 there, while
+    python-docx raises, since it treats the type as required. Word's reading of an integer width with no type is
+    unmeasured.
+- **`_Column.width`** reads `w:gridCol`, which is always twips, and is unchanged.
+- **Test:** `test_the_facade_s_cell_width_is_python_docx_s_over_word_s_reading`, over d01, d02 and d13 and Word's
+  saves of them.
+- **Suite:** the fast suite is 10,947 passed, 1 failed (the Office JS subset's, which was already failing). No other test
+  changed.
+- **Upstream:** python-docx's `CT_TblWidth` says in its source that `w` is "actually ST_MeasurementOrPercent" and that
+  the semantics of other values are "not entirely clear". Section 13.5 measures them. No python-docx issue asks for
+  this (searched 2026-11-29: #1030, #1305, #360 and #247 are the nearest). Filing one is the user's call.
+
