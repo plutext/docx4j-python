@@ -28,8 +28,9 @@ then the build. The round is read (section 13.5), and **Q8 and Q9 are decided as
 - the slow suite: 2,120 passed;
 - the round trip: 50/50 clean.
 
-**Phase D's Word check passed 2026-11-29** (round `cr043-d2`, section 15). **CR-043 is complete.** Two things found
-along the way predate it and wait for the user:
+**Phase D's Word check passed 2026-11-29** (round `cr043-d2`, section 15). **Reopened the same day for Q8's
+amendment** (section 17: a percentage as Word reads it, after docx4j's round `cr089-w1`; built in `3d6b4b9`). Its save
+round, `cr043-d3`, is with the VM. Things found along the way that predate this CR:
 - a fragment's kept values inserted into a part that kept nothing are saved as written (section 10.9 item 1);
 - ~~the python-docx facade's `_Cell.width` reads `w:tcW` whatever its type~~. **Done 2026-11-29** (the user: "route our
   facade through values.table_width"; section 16).
