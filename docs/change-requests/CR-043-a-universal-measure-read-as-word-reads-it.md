@@ -793,3 +793,260 @@ The sign needs no question. It's kept, as Word keeps it, which is the user's rul
 - the percentage reading from Q8;
 - the round's 14 inputs and Word's 14 saves as fixtures (`tests/fixtures/universal-measures/cr043-d1/`);
 - then the save round `cr043-d2`, the Word check of this package's saves.
+
+## 14. Phase D implementation notes (2026-11-29)
+
+Phase D's build, on the user's "Q8 and Q9 as recommended, please start", with Q8 (a) and Q9 (a) as decided (section
+13.6). Word's round `cr043-d1` (section 13.5) is the oracle. The save round `cr043-d2` (the Word check of this
+package's saves, section 13.4) is not staged.
+
+**Commits.**
+- `7a8a039`: the fixtures, `tests/fixtures/universal-measures/cr043-d1/` (14.2).
+- `fbf0edd`: Phase D: the table, the reading, the pass, the readers, the save, the tests.
+- the commit after `fbf0edd`: this section.
+
+### 14.1 What landed
+
+| piece | where | what |
+|---|---|---|
+| the unit | `docx4j_py/model/values.py` | `MEASURE_UNITS` gains `"width"`; `universal_measure(text, "width")` is the twips with the sign applied (`_SIGNED_UNITS`: half-points and width) |
+| the percentage (Q8) | `docx4j_py/model/values.py` | `percentage(text) -> int \| None`: `ST_Percentage`'s pattern, `(-?)([0-9]+(?:\.[0-9]+)?)%` matched whole, N x 50 in `Decimal`, truncated toward zero, the sign applied |
+| the text in the tree | `docx4j_py/model/values.py` | `MeasureText(text, reading, unit, kind="measure")`: `kind` is `"measure"` or `"percent"` (`MEASURE_KINDS`), a percentage in a `"width"` only |
+| the pair (Q9) | `docx4j_py/model/values.py` | `table_width(node) -> (int \| None, str \| None)`, the typed reader; `table_width_text(w, type_)`, its lxml form; `width_type(value)`, `w:type` read exactly through `in_enumeration`; `WIDTH_TYPE_FIELD` (`"type_value"`) and `MEASURE_WIDTH_TYPE` (`"dxa"`) |
+| the table | `scripts/generate_universal_measures.py`, `docx4j_py/resources/universal-measures.json` | `CT_TblWidth/@w:w` by name (`WORD_BY_PATH`, beside docx4j's `DOCX4J_BY_PATH`), unit `"width"`; 74 pairs and 59 fields (14.3); `UniversalMeasures.widths` |
+| the pass | `docx4j_py/openpackaging/universal_measures.py` | `triggers` also on a width's text ending in `%`; `_walk` reads a width's universal measure, and its percentage where the node's own `w:type` is `pct` |
+| the readers | `model/content/table.py`, `model/revisions/tables.py`, `validator.py` | onto `table_width` (14.5) |
+| the save (Q9) | `docx4j_py/openpackaging/normalise.py` | `_width_changes` (typed) and `_width_rows` (the canon's lxml mirror): `w:w` as `table_width` reads it, and for a universal measure a `w:type="dxa"` row of its own; `Normalised.before` is `str \| None` |
+| the tests | `tests/content/test_universal_measures.py`, `tests/content/test_integer_readers.py` | 91 new tests, 14 of them with the fixtures (14.6), and the census's one new `int(` (14.9) |
+
+### 14.2 The fixtures
+
+`tests/fixtures/universal-measures/cr043-d1/`: the 14 inputs from the bridge's
+`staging/cr043-d1/cr043-d1-<stem>-a/<stem>.docx` and Word's 14 saves from
+`portfolio/cr043-d1-<stem>-a/<stem>.word.docx`, the a runs only, copied unedited on 2026-11-29.
+- Each input is the same bytes as its copy in `portfolio/cr043-d1-<stem>-a/` and as the b run's input (`cmp`).
+- Each save is the bytes its `result.json`'s SHA-256 names.
+- Every `result.json`, a and b and both controls, gives Word 16.0.20326.20318, `"opened": "silent"`, no dialog, no
+  problem, `"complete": true`.
+- The a and b saves differ in bytes, as two of Word's saves do, and agree on every `CT_TblWidth` element's `w:w` and
+  `w:type`.
+
+`README.md` has the provenance (round `cr043-d1`, to-vm 540, go 491), section 13.5's table and what Word's saves add that
+is not the reading. `SHA1SUMS` lists the 28 files beside `cr089-j1`'s 26. `tests/README.md` has the fixture row, and the
+test file's row gains Phase D. The `result.json`, `job.json`, `taken.json`, `bridge.log`, PDFs, b runs and controls stay
+on the share.
+
+### 14.3 The table
+
+The script adds `CT_TblWidth`'s `w:w` by name, as docx4j's binding adds `CT_HpsMeasure/@w:val`, but in a constant of its
+own (`WORD_BY_PATH`): it is not docx4j's binding. It is `ST_DecimalNumber` in this copy and
+`ST_MeasurementOrPercent` in the second edition, and the rule is the round's. The type resolves to `TblWidth` and its
+three subclasses (`TblCellSpacing`, `WAfter`, `WBefore`, the `w:trPr` holders), each field checked to be `int`.
+
+**The counts:**
+- **74 element/attribute pairs** (was 62): 54 in twips, 8 in half-points, **12 widths**. 72 are keyed by element alone;
+  the same two need a holder (`w:rPr/w:sz`, `w:framesetSplitbar/w:w`).
+- **The 12 widths** are the 15 holders of section 13.2 under their 12 element names: `w:tblW`, `w:tcW`, `w:tblInd`,
+  `w:tblCellSpacing` (`w:tblPr`'s and `w:trPr`'s), `w:wBefore`, `w:wAfter`, and the margins `w:top`, `w:left`,
+  `w:start`, `w:bottom`, `w:right`, `w:end` (`w:tblCellMar`'s six; `w:tcMar`'s four share the names). None needs a
+  holder: no other class those names bind declares a `w:w` (a border edge's `w:left` has none), CR-021 Q5's rule.
+- **59 (class, field) rows** (was 55): the 4 width classes.
+- **`units`** gains `"CT_TblWidth/@w:w": "width"`, and **`counts`** gains `"width": 12`.
+
+### 14.4 The rules as built
+
+1. **`universal_measure(text, "width")`** is the twips one, docx4j's pattern and factors, **the sign applied** (d04
+   `-1cm` -567, d14 `-5cm` -2835). `integer(text, measure="width")` reads it for an lxml reader, and reads no
+   percentage, since a percentage needs its type.
+2. **`percentage(text)`**: `50%` is 2500, `33.3%` 1665, `-50%` -2500, `-0.01%` 0; `+50%`, `.5%`, `5.%`, whitespace,
+   `%%`, an exponent and other scripts' digits are none.
+3. **`MeasureText`** gains `kind`. `"percent"` is refused outside a `"width"`. `copy` and `deepcopy` return the object,
+   a pickle keeps `reading`, `unit` and `kind`, and `repr` adds `kind='percent'` only where it isn't the default, so
+   Phase A's repr is unchanged.
+4. **The pass.** A width field's plain `str` that is a universal measure becomes a `MeasureText` of kind `"measure"`.
+   One that is a percentage, where the same node's `w:type` reads `pct` (`width_type`, exact), becomes one of kind
+   `"percent"`. Anything else stays a `str`. `triggers` fires on a kept text ending in a letter in any table field, as
+   before, or ending in `%` in a width field only (`UniversalMeasures.widths`), so a `%` elsewhere (`w:ind
+   w:left="50%"`) starts no walk.
+5. **`table_width(node)`**:
+   - a measure `MeasureText` is (reading, `"dxa"`), whatever `w:type` says;
+   - a percent one is (reading, `"pct"`) while the stated type is `pct`, else (None, the stated type);
+   - anything else is (`integer(w)`, `width_type(type_value)`), so a stated type outside the enumeration is None.
+
+   `table_width_text(w, type_)` is the same over the texts.
+6. **The save (typed, `_width_changes`).** For a width `MeasureText`, `w:w` is written as `table_width` reads it, and,
+   for kind `"measure"` where `width_type` of the stated type isn't `dxa`, `type_value` is set to `CtTblWidthType.DXA`
+   for the render and put back after it, recorded as its own row. A percentage under `pct` is written as its
+   fiftieths, the type left.
+7. **The canon's mirror (`_width_rows`).** A width attribute whose text ends in a letter or `%` is read with
+   `table_width_text`, and a universal measure's `w:type` is set to `dxa` where it reads otherwise, with the same rows.
+8. **The records.** `_shown` gives a row's `before` as the plain text, an enumeration's value (`"pct"`), or None where
+   the type was absent.
+
+### 14.5 The reader census
+
+Every reader of a `CT_TblWidth` node's `w` under `docx4j_py/model`, `docx4j_py/docx`, the revision engine and the
+validator, found by the fields that hold one (`tbl_w`, `tc_w`, `tbl_ind`, `tbl_cell_spacing`, `w_before`, `w_after`,
+`tbl_cell_mar`, `tc_mar`), by `type_value`, and by the element names as text:
+
+| reader | reads | now |
+|---|---|---|
+| `model/content/table.py` `TableCell.width` (Office JS) | `w` with `type_value`: 0 unless `dxa` | **moved** onto `table_width`: `3cm` under `pct` is 85.05 pt, `50%` under `pct` 0 |
+| `model/revisions/tables.py` `remove_cell` (check 27's widened neighbour) | both cells' `w` with `type_value`: the sum where both are `dxa` | **moved** onto `table_width`; where the neighbour's stated type isn't `dxa` (a universal measure under `pct`), the sum is written with `w:type="dxa"` (14.8 item 5) |
+| `validator.py` `_Walker._range` (CR-022's report) | `w` with `type_value` as the limits row's context | **moved**: a width `MeasureText` takes `table_width`'s value and type as the context, so `100cm` under `auto` (dxa, 56,700) is reported and `40000` under `auto` (no row, CR-022 Q3) is not, as before |
+| `model/content/table.py` `Table.column_widths_twips` | with no `w:tblGrid`, the first row's `w:tcW` `w` alone, through `values.integer` | unchanged: it gets the reading (14.11 item 1) |
+| `docx/table.py` `_Cell.width` (python-docx facade) | `tcW`'s `w` alone, through `values.integer` | unchanged: it gets the reading (14.11 item 1) |
+| `model/property_catalogue.py` `_merge_tbl_width`, `_merge_tbl_cell_mar`, `_merge_tc_mar` | copy `w` and `type_value` together | unchanged: a copy, not a reading, so the pair travels whole |
+| `model/property_catalogue.py` `_is_empty_tbl_width` | `w is None` | unchanged |
+| `model/property_resolver.py` `_twips`, `docx/table.py`, `wml/builders.py`, `model/markdown/importer.py`, `content/table.py`'s setter | write an `int` and `"dxa"` | writers, unchanged |
+| `openpackaging/repeated.py` (CR-039) | a repeated `w:tcW`, the later copy whole | by element, no reading |
+
+No lxml reader of `w:tblW`, `w:tcW` or the other holders' `w:w` was found outside the normaliser's mirror: a search
+for the twelve element names as text and as `{W}` names found only `repeated.py`'s `_w("tcW")`. So `table_width_text`'s
+only caller is the mirror.
+
+### 14.6 The results, per fixture
+
+"load pass" is the measured node's `MeasureText` kind and reading; "`table_width`" its reading with the type. "Default
+save" is the measured `w:w` and `w:type` in this package's save after the main part was read, equal to Word's save on
+both, with the rows it recorded. "Canon" is `compare(normalise=True)` against the default save, then `compare()` against
+`normalise=False`'s save, each `identical`, `word-normal-form` counting the rows. Only the measured attribute and its
+type are compared with Word's save, which also adds a `w:tblInd`, a `w:tblCellMar` and fits the grid.
+
+| Probe | input | Word's save | load pass | `table_width` | default save (rows) | `normalise=False` | canon |
+|---|---|---|---|---|---|---|---|
+| d01 `w:tblW` | `5cm` `dxa` | `2835` `dxa` | `measure` 2835 | 2835 `dxa` | `2835` `dxa` (1) | `5cm` `dxa` | 0 (1) / 0 |
+| d02 the first `w:tcW` | `3cm` `dxa` | `1701` `dxa` | `measure` 1701 | 1701 `dxa` | `1701` `dxa` (1) | `3cm` `dxa` | 0 (1) / 0 |
+| d03 `w:tblInd` | `1cm` `dxa` | `567` `dxa` | `measure` 567 | 567 `dxa` | `567` `dxa` (1) | `1cm` `dxa` | 0 (1) / 0 |
+| d04 `w:tblInd` | `-1cm` `dxa` | `-567` `dxa` | `measure` -567 | -567 `dxa` | `-567` `dxa` (1) | `-1cm` `dxa` | 0 (1) / 0 |
+| d05 `w:tblCellMar/w:left` | `5mm` `dxa` | `283` `dxa` | `measure` 283 | 283 `dxa` | `283` `dxa` (1) | `5mm` `dxa` | 0 (1) / 0 |
+| d06 `w:tcMar/w:left` | `5mm` `dxa` | `283` `dxa` | `measure` 283 | 283 `dxa` | `283` `dxa` (1) | `5mm` `dxa` | 0 (1) / 0 |
+| d07 `w:tblPr/w:tblCellSpacing` | `2mm` `dxa` | `113` `dxa` | `measure` 113 | 113 `dxa` | `113` `dxa` (1) | `2mm` `dxa` | 0 (1) / 0 |
+| d08 the second row's `w:wBefore` | `2cm` `dxa` | `1134` `dxa` | `measure` 1134 | 1134 `dxa` | `1134` `dxa` (1) | `2cm` `dxa` | 0 (1) / 0 |
+| d09 `w:tblW` | `50%` `pct` | `2500` `pct` | `percent` 2500 | 2500 `pct` | `2500` `pct` (1) | `50%` `pct` | 0 (1) / 0 |
+| d10 `w:tblW` | `5cm` `pct` | `2835` `dxa` | `measure` 2835 | 2835 `dxa` | `2835` `dxa` (2) | `5cm` `pct` | 0 (2) / 0 |
+| d11 `w:tblW` | `5cm` `auto` | `2835` `dxa` | `measure` 2835 | 2835 `dxa` | `2835` `dxa` (2) | `5cm` `auto` | 0 (2) / 0 |
+| d12 `w:tblW` | `5cm` no type | `2835` `dxa` | `measure` 2835 | 2835 `dxa` | `2835` `dxa` (2) | `5cm` no type | 0 (2) / 0 |
+| d13 the first `w:tcW` | `50%` `pct` | `2500` `pct` | `percent` 2500 | 2500 `pct` | `2500` `pct` (1) | `50%` `pct` | 0 (1) / 0 |
+| d14 `w:tblW` | `-5cm` `dxa` | `-2835` `dxa` | `measure` -2835 | -2835 `dxa` | `-2835` `dxa` (1) | `-5cm` `dxa` | 0 (1) / 0 |
+
+The same readings over Word's saves, where each width is an integer: every probe's `table_width` there equals the input's
+(`test_the_load_pass_reads_each_probe_as_word_s_save`). `part.kept` lists each value as before (`reason="invalid"`), and
+the fork warns once per value (Q4). After a save the field is the `MeasureText` again and `type_value` the stated one
+(d10 `CtTblWidthType.PCT`, d12 None); a second save writes the same bytes. The content API's `TableCell.width` reads d02's first cell
+85.05 pt over the input and Word's save, and d13's 0 (`pct`). No probe is reported out of range: -2835 is within
+`w:tblW`'s int16 row.
+
+**Beyond the round** (`test_universal_measures.py`, 197 tests, 91 of them new):
+- **The readings:**
+  - `-0.5mm` -28 (toward zero), `+1cm` 567, and twips' `-1cm` still 567;
+  - `percentage`'s 16 texts that are none, and None and an `int`;
+  - `table_width_text` over 18 pairs: `5cm` is `dxa` under `pct`, `auto`, `nil`, `PCT` and none; `50%` is read only
+    under `pct`; `720.5` is 720; `""` is 0.
+- **A percentage unread:** under `dxa`, `auto`, no type and `PCT`, a plain `str`; read under `pct`, then its type set to
+  `"dxa"` in code, (None, `dxa`).
+- **The revision engine:** a rejected inserted cell widens a `3cm` `pct` neighbour to 2701 `dxa`; under `dxa`, 2701 as
+  before; a `50%` `pct` neighbour is not summed.
+- **The range:** `100cm` under `auto` and with no type reported (`word_reads` -8,836); `1000%` under `pct` reported
+  (50,000 fiftieths, -15,536); `1000%` under `dxa` (unread) and `40000` under `auto` not.
+- **A type outside the enumeration:** `DXA` (kept as its text) beside `5cm` is written `dxa`, two rows, the canon at
+  zero with 2, and `DXA` put back in the tree.
+- **The save beside other rows:** `5cm` `auto`, a typeless `-1cm` `w:tblInd` and a `50%` `dxa` margin in one table: five
+  rows, the canon at zero with 5.
+- **The mirror:** `normalise_tree` over one table: `w:tblW`, `w:tblInd`, both margins, `w:wBefore` and `w:tcW`, a border's
+  `w:left` untouched.
+- **The cost:** a kept `50%` in `w:ind` calls the pass and starts no walk; `50%` `dxa` in `w:tblW` one walk, nothing
+  read; `50%` `pct` one walk, read.
+- **Fragments and copies:** `wml('<w:tblPr>...')` reads `50%` `pct` and `-1cm`; `deep_copy` and `copy.deepcopy` keep
+  the kind; `w:trPr`'s `w:wAfter` `1in` `auto` (1440 `dxa`) and `w:tblCellSpacing` `2mm` (113 `dxa`); `insert_ooxml` of a
+  `3cm` `auto` cell, 85.05 pt; a plain `"5cm"` set in code, None.
+
+### 14.7 The save's type rows
+
+The first normal-form rows that write a sibling attribute. Each is a `Normalised` of its own, after the `w:w` row of the
+same element, in the typed save and in the canon's mirror alike:
+
+| probe | `w:w` row | `w:type` row |
+|---|---|---|
+| d10 | `5cm` -> `2835` | `w:document/w:body/w:tbl/w:tblPr/w:tblW/@w:type`, `pct` -> `dxa` |
+| d11 | `5cm` -> `2835` | the same path, `auto` -> `dxa` |
+| d12 | `5cm` -> `2835` | the same path, **None** -> `dxa` (the attribute added) |
+
+None is written where the type already reads `dxa` (d01 to d08, d14), and none for a percentage (d09, d13), whose type
+stays `pct`. `normalise=False` writes the source's `w:w` and `w:type` exactly, `w:type` absent where it was absent (d12).
+Beyond the round, a type outside the enumeration (`DXA`) beside a universal measure is written `dxa` too.
+
+### 14.8 Departures and choices, with why
+
+1. **The unit is called `"width"`,** as the brief suggested, not a unit's name such as `"signed-twips"`. Its unit is its
+   type's, not fixed: twips for a universal measure, read as `dxa`, and fiftieths of a percent for a percentage. And
+   `ST_SignedTwipsMeasure` drops the sign, so `"signed-twips"` would mislead.
+2. **`kind`, not `effective_type`, on `MeasureText`.** Every `MeasureText` has a kind (`"measure"` by default), so the
+   field means the same in a twips measure. The mapping to a type (`measure` is `dxa`, `percent` is `pct`) lives in
+   `table_width`, the one place that reads the pair.
+3. **A percentage is read under `pct` as the node now stands.** The load pass reads the sibling at the parse; after it,
+   `table_width` reads a percent `MeasureText` only while the stated type is still `pct`. Code that sets `type_value =
+   "dxa"` over a `50%` gets (None, `dxa`) and a save that drops `w:w`, as CR-021 reads a percentage under `dxa`. A
+   universal measure is `dxa` whatever the type says, before or after code changes it, as Word reads it.
+4. **`nil` and a type outside the enumeration** beside a universal measure are read and written as `dxa`, by Q9's
+   "whatever its `w:type` says". Only `pct`, `auto` and none were measured (d10 to d12).
+5. **The revision engine writes the type with the sum.** docx4j's `Tables.removeCell` sums two `dxa` widths. Read as Word
+   reads them, a universal measure under `pct` is `dxa`, so it is summed. The sum is written as an `int`, which would
+   read in the stated `pct`, so the neighbour's `w:type` is written `dxa` with it. docx4j never meets the case, since it
+   reads no universal measure in a width.
+6. **The validator's context is the effective type.** CR-022's ranges, rows and 16-bit readings are unchanged. Only the
+   context of a width the load pass read is `table_width`'s type rather than the stated one. So a universal measure under
+   `auto` or with no type, which had no row, is now checked against `dxa`'s.
+7. **`Normalised.before` is `str | None`,** None for the `w:type` a save added (d12). Elsewhere it is the plain text as
+   before. An enumeration's `before` is its value (`"pct"`), never the member.
+8. **`integer(..., measure="width")` reads no percentage,** since its reading depends on `w:type`. `table_width_text`
+   reads the pair.
+
+### 14.9 Pre-existing tests whose expectation changed
+
+- **`test_the_table_s_counts`:** 74 pairs, 12 of them widths, and 59 fields, where it was 62 and 55; 72 keyed by element,
+  where it was 60.
+- **`test_every_row_s_class_and_field_exist_in_the_model`:** the units admit `"width"`.
+- **`test_what_is_not_in_the_table`:** `w:tblW`, `w:tcW` and `w:tblInd` leave its list. `w:gridSpan` and `w:gridBefore`
+  join it, so it still names `ST_DecimalNumber` attributes.
+- **`test_a_form_that_is_no_universal_measure_is_dropped_as_cr_021_drops_it`:** its `w:tblW w:w="5cm" w:type="dxa"`, a
+  drop in Phase A, is now read: the row `("5cm", "2835")` replaces `("5cm", None)`. The row count (8) and the canon are
+  unchanged.
+- **`test_the_fixtures_are_as_copied`:** it lists both rounds.
+- **`tests/content/test_integer_readers.py`, the CR-021 census:** one new `int(` call, `percentage::int(fiftieths)`,
+  under `UNIVERSAL`, whose text names `percentage`.
+- **Nothing else:** no golden, no ratchet and no acceptance artefact moved, since no sample holds a universal measure
+  or a percentage in a width (all 1,249 tracked packages scanned: only CR-021's decimals, `9000.5` and the like).
+
+### 14.10 The gates (at `fbf0edd`)
+
+| gate | result |
+|---|---|
+| the fast suite (`-m "not slow"`) | 10,946 passed, 8 skipped, 2,120 deselected, 1 failed (4 min 27 s): the 91 new tests among the passed (Phase C's 10,855 and 91); the failure is the Office JS subset's, which already failed (section 10.8) |
+| the slow suite (`-m slow`) | 2,120 passed, 1 skipped (3 min 19 s), `tests/test_performance.py` among them, passing at a load average of about 4 |
+| `scripts/roundtrip.py --models-module docx4j_py.wml --runtime docx4j_xsdata` | 50 of 50 canonically identical, 0 differences, 34 `boolean-spelling`, 0 skipped, 0 kept, 0 normalised: unchanged (section 10.8), since no sample holds a universal measure or a percentage in a width |
+| `scripts/generate_universal_measures.py --check` | as generated: 74 attributes (54 twips, 8 half-points, 12 width), 59 fields |
+| `ruff check` on the changed files | clean, but for `validator.py`'s `__all__` (RUF022), which predates this phase (14.11 item 5) |
+
+### 14.11 Found, and not done
+
+1. **Two readers read a width's `w:w` without its type:** `Table.column_widths_twips` and the facade's `_Cell.width`.
+   - They read through `values.integer`, so they get the reading. But they treat it as twips, so a `pct` width reads as
+     twips there, as an integer `2500` under `pct` already did.
+   - What's new is that a `50%` under `pct` now reads 2500 in them, where it read None (the facade) or the default width
+     (`column_widths_twips`).
+   - python-docx 1.2.0's `CT_TblWidth.width` returns None unless the type is `dxa`.
+   - They don't combine `w` and `w:type`, so they're outside the brief, and left for a decision.
+2. **Unmeasured, and read by the rule:**
+   - a percentage under `dxa`, `auto` or none (left unread, Q8 (a));
+   - a decimal or negative percentage (read by `ST_Percentage`'s pattern);
+   - `nil` beside a universal measure (`dxa`, 14.8 item 4);
+   - the holders not probed one by one (`w:wAfter`, `w:trPr`'s `w:tblCellSpacing`, the margins' other edges, `w:start`
+     and `w:end`), which share the type;
+   - a percentage past int16 (`1000%`, reported, and Word's reading unmeasured).
+3. **Section 10.9 item 1 holds for widths too:** a fragment's kept width inserted into a part whose own parse kept nothing
+   is written as read, with its `w:type` (`50%` `pct`, `3cm` `auto`; checked over j00, no rows). It reads correctly
+   (85.05 pt), and Word reads both forms.
+4. **The save round `cr043-d2`** (section 13.4: the Word check of this package's saves of the 14 inputs) is not staged.
+   That's the user's to stage. The hand-off to docx4j through the portfolio is not done either.
+5. **`docx4j_py/validator.py`'s `__all__` fails ruff's RUF022** (unsorted). That predates this phase, and it's left.
