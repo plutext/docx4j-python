@@ -84,3 +84,30 @@ the widths. So a test compares only the measured attribute, and its `w:type`, wi
 
 Not copied: each job's `result.json`, `job.json`, `taken.json`, `bridge.log` and PDF, the b runs and
 the controls, which stay on the share; the facts above are read from them.
+
+## `cr089-w1/`: docx4j's round of percentage widths (CR-043 Q8 as amended)
+
+docx4j's Word round `cr089-w1` (docx4j CR-089), staged for docx4j and run through the Word bridge in Word
+16.0.20326.20318 on 2026-11-29. Every one of its 32 jobs opened silently, and each a and b pair holds the
+same input. Copied unedited from the a runs: each input from `staging/cr089-w1/`, and Word's save from
+`portfolio/cr089-w1-<stem>-a/`. Each save is the bytes its `result.json`'s SHA-256 names. Apache-2.0, as
+docx4j's.
+
+| Case | Input | Word's save |
+|---|---|---|
+| `w01` to `w04` | `w:tblW` `50%` under `dxa`, `auto`, no type, `nil` | 2500 `pct`: the type becomes `pct` |
+| `w05`, `w06` | `33.3%`, `33.339%` `pct` | 1650: a whole percent, truncated, times 50 |
+| `w07` | `-50%` `pct` | -2500 |
+| `w08` | `100.0%` `pct` | 5000 |
+| `w09` | `+50%` `pct` | 2500 |
+| `w10` | `.5%` `pct` | 0 |
+| `w11` | `5.%` `pct` | 250 |
+| `w12` | `5cm` `nil` | 2835 `dxa` |
+| `w13` | `w:tblInd` `10%` `pct` | ignored: Word's own default indent, 10 `dxa` |
+| `w14` | `w:wBefore` `10%` `pct` | 500 `pct` |
+| `w15` | `w:tblCellMar/w:start` `5.40pt` | 108, Word's default, left out of the save |
+| `w16` | `w:tblCellMar/w:start` `14pt` | 280, written as `w:left` |
+
+Word's saves add the same defaults as `cr043-d1`'s (above); a test compares only the measured attribute.
+Not copied: the PDFs, `result.json` and the rest, the b runs and the controls.
+

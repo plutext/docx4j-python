@@ -207,7 +207,7 @@ LISTED: dict[str, str] = {
     # CR-043's universal measure and (Phase D) a table width's percentage: the product truncated, and the reading the
     # load pass hands a MeasureText
     "model/values.py::universal_measure::int(twips)": UNIVERSAL,
-    "model/values.py::percentage::int(fiftieths)": UNIVERSAL,
+    "model/values.py::percentage::int(Decimal(number))": UNIVERSAL,
     "model/values.py::MeasureText.__new__::int(reading)": UNIVERSAL,
     # CR-022's check: a caller's measurement converted as its setter always converted it, and shown
     "model/values.py::_decimal::float(value)": NUMBER,

@@ -64,6 +64,28 @@ UNITS = {"pgMar": "twips", "pgSz": "twips", "ind": "twips", "spacing": "twips", 
 
 #: Round ``cr043-d1`` (CR-043 Phase D, section 13.5): the table widths.
 WIDTHS = FIXTURES / "cr043-d1"
+#: docx4j's round ``cr089-w1`` (Word 16.0.20326.20318, 2026-11-29; the a runs): the percentages Q8 was amended to.
+PERCENTS = FIXTURES / "cr089-w1"
+
+#: Each ``cr089-w1`` case: the element measured, and its (``w:w``, ``w:type``) in Word's save (None: no ``w:w``).
+W1: dict[str, tuple[str, tuple[str | None, str | None]]] = {
+    "w01-tblw-50pct-dxa": ("tblW", ("2500", "pct")),
+    "w02-tblw-50pct-auto": ("tblW", ("2500", "pct")),
+    "w03-tblw-50pct-notype": ("tblW", ("2500", "pct")),
+    "w04-tblw-50pct-nil": ("tblW", ("2500", "pct")),
+    "w05-tblw-33.3pct": ("tblW", ("1650", "pct")),
+    "w06-tblw-33.339pct": ("tblW", ("1650", "pct")),
+    "w07-tblw-neg50pct": ("tblW", ("-2500", "pct")),
+    "w08-tblw-100.0pct": ("tblW", ("5000", "pct")),
+    "w09-tblw-plus50pct": ("tblW", ("2500", "pct")),
+    "w10-tblw-dot5pct": ("tblW", ("0", "pct")),
+    "w11-tblw-5dotpct": ("tblW", ("250", "pct")),
+    "w12-tblw-5cm-nil": ("tblW", ("2835", "dxa")),
+    "w13-tblind-10pct": ("tblInd", ("10", "dxa")),  # Word ignores the percentage and writes its own default
+    "w14-wbefore-10pct": ("wBefore", ("500", "pct")),
+    "w15-tblcellmar-start-5.40pt": ("start", (None, None)),  # 108, Word's default, which its save leaves out
+    "w16-tblcellmar-start-14pt": ("left", ("280", "dxa")),  # Word writes the start margin as w:left
+}
 #: Each probe: (the measured element's path below ``w:tbl``, as an lxml ``find`` path with ``w:``; its ``w:w`` as
 #: written and its ``w:type`` as written; Word's save of each). The element is the first the path finds.
 PROBES: dict[str, tuple[str, tuple[str, str | None], tuple[str, str | None]]] = {
@@ -124,7 +146,8 @@ def _with_body(body: str) -> bytes:
 def test_the_fixtures_are_as_copied() -> None:
     """Every file ``SHA1SUMS`` lists, byte for byte, and nothing else: each round's inputs and Word's saves.
 
-    ``cr089-j1``'s 13 and 13 (Phase A), and ``cr043-d1``'s 14 and 14, the a runs (Phase D).
+    ``cr089-j1``'s 13 and 13 (Phase A), ``cr043-d1``'s 14 and 14, the a runs (Phase D), and docx4j's
+    ``cr089-w1``'s 16 and 16, the a runs (Q8 as amended).
     """
     listed = {}
     for line in (FIXTURES / "SHA1SUMS").read_text(encoding="utf-8").splitlines():
@@ -132,12 +155,13 @@ def test_the_fixtures_are_as_copied() -> None:
         listed[name] = digest
     for name, digest in listed.items():
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
-    on_disk = sorted(f"{folder.name}/{p.name}" for folder in (ROUND, WIDTHS) for p in folder.iterdir())
+    on_disk = sorted(f"{folder.name}/{p.name}" for folder in (ROUND, WIDTHS, PERCENTS) for p in folder.iterdir())
     assert on_disk == sorted(listed)
     expected = [f"cr089-j1/{job}{suffix}" for job in JOBS for suffix in (".docx", ".word.docx")]
     expected += [f"cr043-d1/{probe}{suffix}" for probe in PROBES for suffix in (".docx", ".word.docx")]
+    expected += [f"cr089-w1/{case}{suffix}" for case in W1 for suffix in (".docx", ".word.docx")]
     assert sorted(listed) == sorted(expected)
-    assert len(JOBS) == 13 and len(PROBES) == 14
+    assert len(JOBS) == 13 and len(PROBES) == 14 and len(W1) == 16
 
 
 @pytest.mark.parametrize("job", sorted(JOBS))
@@ -765,19 +789,22 @@ def test_a_width_keeps_its_sign_and_twips_still_drop_it() -> None:
 
 
 def test_a_percentage_is_fiftieths_of_a_percent() -> None:
-    """Q8 (a): ``N%`` is N x 50, exact, truncated toward zero (d09 and d13: ``50%`` 2500); ``ST_Percentage``'s pattern."""
+    """Q8 as amended (docx4j's round ``cr089-w1``): a whole percent, truncated toward zero, times 50, the sign applied."""
     from docx4j_py.model.values import percentage
 
-    assert percentage("50%") == 2500
-    assert percentage("100%") == 5000
+    assert percentage("50%") == 2500  # cr043-d1 d09, d13; cr089-w1 w01 to w04
+    assert percentage("33.3%") == 1650  # w05: 33, not 33.3, times 50
+    assert percentage("33.339%") == 1650  # w06
+    assert percentage("-50%") == -2500  # w07
+    assert percentage("100.0%") == 5000  # w08
+    assert percentage("+50%") == 2500  # w09
+    assert percentage(".5%") == 0  # w10
+    assert percentage("5.%") == 250  # w11
     assert percentage("0%") == 0
-    assert percentage("33.3%") == 1665
-    assert percentage("33.33%") == 1666  # 1666.5
-    assert percentage("-50%") == -2500
-    assert percentage("-0.01%") == 0  # -0.5, toward zero
-    assert percentage("0.07%") == 3  # 3.5, truncated
+    assert percentage("-0.5%") == 0  # toward zero
+    assert percentage("-33.9%") == -1650  # toward zero, then the sign
     assert percentage("1" * 30 + "%") == int("1" * 30) * 50
-    for text in ("50", "+50%", ".5%", "5.%", "50 %", " 50%", "50% ", "50%%", "%", "1e2%", "５０%", "٥٠%", "50%\n",
+    for text in ("50", "50 %", " 50%", "50% ", "50%%", "%", ".%", "+%", "1e2%", "５０%", "٥٠%", "50%\n",
                  "", "5cm", "50pct"):
         assert percentage(text) is None, text
     assert percentage(None) is None and percentage(50) is None
@@ -793,20 +820,24 @@ def test_width_type_is_the_enumeration_exactly() -> None:
 
 
 def test_table_width_text_is_word_s_reading_of_the_two_attributes() -> None:
-    """Q9: a universal measure is ``dxa`` whatever ``w:type`` says; Q8: a percentage only under ``pct``."""
+    """Q9: a universal measure is ``dxa`` whatever ``w:type`` says; Q8 as amended: a percentage ``pct`` whatever it says."""
     from docx4j_py.model.values import table_width_text
 
     cases = {
         ("5cm", "dxa"): (2835, "dxa"), ("5cm", "pct"): (2835, "dxa"), ("5cm", "auto"): (2835, "dxa"),
         ("5cm", None): (2835, "dxa"), ("5cm", "nil"): (2835, "dxa"), ("5cm", "PCT"): (2835, "dxa"),
         ("-5cm", "dxa"): (-2835, "dxa"),
-        ("50%", "pct"): (2500, "pct"), ("50%", "dxa"): (None, "dxa"), ("50%", "auto"): (None, "auto"),
-        ("50%", None): (None, None), ("50%", "PCT"): (None, None),
+        ("50%", "pct"): (2500, "pct"), ("50%", "dxa"): (2500, "pct"), ("50%", "auto"): (2500, "pct"),
+        ("50%", None): (2500, "pct"), ("50%", "nil"): (2500, "pct"), ("50%", "PCT"): (2500, "pct"),
+        ("33.3%", "pct"): (1650, "pct"), ("+50%", "pct"): (2500, "pct"),
         ("2835", "pct"): (2835, "pct"), ("720.5", "dxa"): (720, "dxa"), ("", "dxa"): (0, "dxa"),
         ("10px", "dxa"): (None, "dxa"), (None, "dxa"): (None, "dxa"), (None, None): (None, None),
     }
     for (w, kind), expected in cases.items():
         assert table_width_text(w, kind) == expected, (w, kind)
+    # on w:tblInd Word ignores a percentage (cr089-w1 w13): unread, under any type
+    assert table_width_text("10%", "pct", indent=True) == (None, "pct")
+    assert table_width_text("1cm", "dxa", indent=True) == (567, "dxa")
 
 
 def test_a_width_s_measure_text_says_what_it_read() -> None:
@@ -881,19 +912,22 @@ def test_part_kept_lists_each_width_as_before() -> None:
     ]
 
 
-def test_a_percentage_under_any_other_type_stays_unread() -> None:
-    """Q8 (a): under ``dxa``, ``auto``, no type, or a type outside the enumeration, ``50%`` is a plain ``str``."""
+def test_a_percentage_is_pct_under_any_type_but_not_on_an_indent() -> None:
+    """Q8 as amended: ``50%`` is 2500 ``pct`` under ``dxa``, ``auto``, ``nil``, none or ``pct`` (w01 to w04); on ``w:tblInd``, unread (w13)."""
     from docx4j_py.model.values import table_width
     from docx4j_py.wml import wml
 
-    for attributes, stated in (('w:type="dxa"', "dxa"), ('w:type="auto"', "auto"), ("", None), ('w:type="PCT"', None)):
+    for attributes in ('w:type="dxa"', 'w:type="auto"', 'w:type="nil"', "", 'w:type="PCT"', 'w:type="pct"'):
         node = wml(f'<w:tblW w:w="50%" {attributes}/>')
-        assert type(node.w) is str and table_width(node) == (None, stated), attributes
-    node = wml('<w:tblW w:w="50%" w:type="pct"/>')
-    assert isinstance(node.w, MeasureText) and table_width(node) == (2500, "pct")
-    # a percentage read under pct, its type since changed in code: unread under the new type
+        assert isinstance(node.w, MeasureText) and node.w.kind == "percent", attributes
+        assert table_width(node) == (2500, "pct"), attributes
+    # its type changed in code since: still pct, as the save writes it
     node.type_value = "dxa"
-    assert table_width(node) == (None, "dxa")
+    assert table_width(node) == (2500, "pct")
+    # on w:tblInd, Word ignores a percentage: a plain str, unread
+    tbl_pr = wml('<w:tblPr><w:tblW w:w="50%" w:type="pct"/><w:tblInd w:w="10%" w:type="pct"/></w:tblPr>')
+    assert isinstance(tbl_pr.tbl_w.w, MeasureText)
+    assert type(tbl_pr.tbl_ind.w) is str and table_width(tbl_pr.tbl_ind) == (None, "pct")
 
 
 def test_a_universal_measure_in_a_twips_field_still_drops_a_percentage() -> None:
@@ -972,7 +1006,8 @@ def test_the_range_report_reads_a_width_in_word_s_type() -> None:
     """CR-022's report, unchanged but for the type: ``100cm`` under ``auto`` is ``dxa`` (Q9) and past its range.
 
     ``40000`` under ``auto`` has no row (CR-022 Q3) and is not reported, as before; ``1000%`` under ``pct`` is 50,000
-    fiftieths, past its range; ``-5cm`` (d14) is in range. A value is reported, never clamped.
+    fiftieths, past its range, and so under ``dxa``, since a percentage is read as ``pct`` whatever the type (Q8 as
+    amended); ``-5cm`` (d14) is in range. A value is reported, never clamped.
     """
     def findings(attributes: str) -> list[Any]:
         return [f for f in _load(_with_width(attributes)).misplaced() if f.code == "value.out_of_range"]
@@ -982,7 +1017,7 @@ def test_the_range_report_reads_a_width_in_word_s_type() -> None:
     assert len(findings('w:w="100cm"')) == 1
     assert findings('w:w="40000" w:type="auto"') == []
     assert [f.word_reads for f in findings('w:w="1000%" w:type="pct"')] == [50000 - 65536]
-    assert findings('w:w="1000%" w:type="dxa"') == []  # unread
+    assert [f.word_reads for f in findings('w:w="1000%" w:type="dxa"')] == [50000 - 65536]  # pct whatever the type
     assert findings('w:w="-5cm" w:type="dxa"') == []
     assert _load(WIDTHS / "d14-tblw-neg.docx").misplaced() == []
 
@@ -1080,7 +1115,7 @@ def test_normalise_tree_writes_the_width_rows_by_name() -> None:
         ("w:tblW", "w", "5cm", "2835"), ("w:tblW", "type", "pct", "dxa"),
         ("w:tblInd", "w", "-1cm", "-567"), ("w:tblInd", "type", None, "dxa"),
         ("w:left", "w", "5mm", "283"),
-        ("w:right", "w", "50%", None),
+        ("w:right", "w", "50%", "2500"), ("w:right", "type", "dxa", "pct"),  # pct whatever the type (Q8 as amended)
         ("w:wBefore", "w", "2cm", "1134"), ("w:wBefore", "type", None, "dxa"),
         ("w:tcW", "w", "50%", "2500"),
     ]
@@ -1099,16 +1134,16 @@ def test_a_width_s_type_row_is_saved_and_mirrored_alike() -> None:
     _ = package.main_document_part.contents
     saved = zipfile.ZipFile(io.BytesIO(package.save())).read("word/document.xml")
     assert b'<w:tblInd w:w="-567" w:type="dxa"/>' in saved
-    assert b'<w:right w:type="dxa"/>' in saved  # a percentage under dxa, unread, dropped as CR-021 drops it
+    assert b'<w:right w:w="2500" w:type="pct"/>' in saved  # a percentage is pct whatever the type (Q8 as amended)
     rows = [(n.path.rsplit("/", 2)[-2:], n.before, n.after) for n in package.last_save.normalised]
     assert rows == [
         (["w:tblW", "@w:w"], "5cm", "2835"), (["w:tblW", "@w:type"], "auto", "dxa"),
         (["w:tblInd", "@w:w"], "-1cm", "-567"), (["w:tblInd", "@w:type"], None, "dxa"),
-        (["w:right", "@w:w"], "50%", None),
+        (["w:right", "@w:w"], "50%", "2500"), (["w:right", "@w:type"], "dxa", "pct"),
     ]
     report = canon.compare(zipfile.ZipFile(io.BytesIO(source)).read("word/document.xml"), saved, normalise=True)
     assert report.identical, report.diffs[:5]
-    assert report.counts["word-normal-form"] == 5
+    assert report.counts["word-normal-form"] == 6
 
 
 
@@ -1132,7 +1167,7 @@ def test_a_type_outside_the_enumeration_beside_a_measure_is_written_dxa() -> Non
 
 
 def test_a_percentage_starts_a_walk_only_in_a_width(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A kept ``%`` outside a width (``w:ind``) costs no walk; in a width one, read under ``pct`` and not under ``dxa``."""
+    """A kept ``%`` outside a width (``w:ind``) costs no walk; in a width, read under any type, but not on ``w:tblInd``."""
     from docx4j_py.openpackaging import universal_measures as measures
 
     walks: list[Any] = []
@@ -1142,11 +1177,14 @@ def test_a_percentage_starts_a_walk_only_in_a_width(monkeypatch: pytest.MonkeyPa
     assert package.main_document_part.contents is not None and package.main_document_part.kept
     assert walks == []
     package = _load(_with_width('w:w="50%" w:type="dxa"'))
-    assert type(package.main_document_part.contents.body.content[0].tbl_pr.tbl_w.w) is str
+    assert isinstance(package.main_document_part.contents.body.content[0].tbl_pr.tbl_w.w, MeasureText)
     assert len(walks) == 1
     package = _load(_with_width('w:w="50%" w:type="pct"'))
     assert isinstance(package.main_document_part.contents.body.content[0].tbl_pr.tbl_w.w, MeasureText)
     assert len(walks) == 2
+    package = _load(_with_width('w:w="5000" w:type="dxa"', '<w:tblInd w:w="10%" w:type="pct"/>'))
+    assert type(package.main_document_part.contents.body.content[0].tbl_pr.tbl_ind.w) is str  # cr089-w1 w13
+    assert len(walks) == 3
 
 
 def test_a_fragment_reads_a_width_and_a_copy_keeps_it() -> None:
@@ -1195,3 +1233,53 @@ def test_the_facade_s_cell_width_is_python_docx_s_over_word_s_reading() -> None:
     # Word's own saves read the same
     assert Document(d1 / "d02-tcw-3cm.word.docx").tables[0].rows[0].cells[0].width == Twips(1701)
     assert [cell.width for cell in Document(d1 / "d13-tcw-50pct.word.docx").tables[0].rows[0].cells] == [None, None]
+
+
+def _width_attributes(document: bytes, local: str) -> tuple[str | None, str | None]:
+    """The first ``w:<local>`` holding a width in a main part's table (``w:tblPr``, ``w:trPr``, the cell margins): (``w:w``, ``w:type``)."""
+    root = etree.fromstring(document)
+    for element in root.iter(W + local):
+        if element.getparent() is not None and element.getparent().tag in (W + "tblPr", W + "trPr", W + "tblCellMar"):
+            return element.get(W + "w"), element.get(W + "type")
+    return None, None
+
+
+@pytest.mark.parametrize("case", sorted(W1))
+def test_cr089_w1_word_s_saves_hold_the_percentages_q8_follows(case: str) -> None:
+    """docx4j's round ``cr089-w1``, read off Word's saves: what Q8 as amended follows."""
+    element, expected = W1[case]
+    word = zipfile.ZipFile(PERCENTS / f"{case}.word.docx").read("word/document.xml")
+    assert _width_attributes(word, element) == expected
+
+
+@pytest.mark.parametrize("case", sorted(W1))
+def test_a_default_save_writes_word_s_percentage(case: str) -> None:
+    """Q8 as amended: this package's default save of each ``cr089-w1`` input writes Word's width and type.
+
+    Where Word's save differs from the reading itself it is noted: w13's indent, a percentage Word ignores and
+    replaces with its default (this package drops the ``w:w``, as CR-021 drops an unread value); w15's start margin,
+    Word's default, which its save leaves out; w16's, which Word writes as ``w:left`` and this package keeps as
+    ``w:start``, the same 280.
+    """
+    import canon
+
+    source = (PERCENTS / f"{case}.docx").read_bytes()
+    package = _load(source)
+    _ = package.main_document_part.contents
+    saved = zipfile.ZipFile(io.BytesIO(package.save())).read("word/document.xml")
+    element, expected = W1[case]
+    if case.startswith("w13"):
+        assert _width_attributes(saved, "tblInd") == (None, "pct")
+    elif case.startswith("w15"):
+        assert _width_attributes(saved, "start") == ("108", "dxa")
+    elif case.startswith("w16"):
+        assert _width_attributes(saved, "start") == ("280", "dxa")
+    else:
+        assert _width_attributes(saved, element) == expected
+    raw = _load(source)
+    _ = raw.main_document_part.contents
+    kept = zipfile.ZipFile(io.BytesIO(raw.save(normalise=False))).read("word/document.xml")
+    source_xml = zipfile.ZipFile(io.BytesIO(source)).read("word/document.xml")
+    assert canon.compare(source_xml, kept).identical
+    assert canon.compare(source_xml, saved, normalise=True).identical
+

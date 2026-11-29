@@ -25,11 +25,14 @@ describes.
 ``cr043-d1``). A universal measure there is its twips with the sign kept
 (:func:`~docx4j_py.model.values.universal_measure` in ``"width"``), a
 ``MeasureText`` of kind ``"measure"``, which Word reads as ``dxa`` whatever the
-width's ``w:type`` says (Q9). A percentage (``50%``) under ``w:type="pct"``, the
-node's own sibling, is its fiftieths of a percent
-(:func:`~docx4j_py.model.values.percentage`), a ``MeasureText`` of kind
-``"percent"`` (Q8); under any other type, or none, it stays a plain ``str``,
-unread, as CR-021 reads it. :func:`~docx4j_py.model.values.table_width` reads
+width's ``w:type`` says (Q9). A percentage (``50%``) is its fiftieths of a
+percent in whole percents (:func:`~docx4j_py.model.values.percentage`), a
+``MeasureText`` of kind ``"percent"``, which Word reads as ``pct`` whatever the
+type says (Q8 as amended after docx4j's round ``cr089-w1``), except on
+``w:tblInd``, where Word ignores it (w13): there it stays a plain ``str``,
+unread, as CR-021 reads it, and the save drops it. The walk knows a
+``w:tblInd`` by its holder's field, ``tbl_ind``, met first, since the class
+serves eight element names. :func:`~docx4j_py.model.values.table_width` reads
 the pair.
 
 **What it costs.** A parse whose kept list is empty, the norm, pays the test of
@@ -95,10 +98,10 @@ def read(root: Any, kept: Iterable[Any] | None) -> int:
 
     A field of the table holding a plain ``str`` that is a universal measure in
     its unit becomes a :class:`~docx4j_py.model.values.MeasureText`, and so does
-    a table width's percentage under ``w:type="pct"`` (kind ``"percent"``).
-    Anything else is left: an ``int``, a ``MeasureText`` already, a text that is
-    no universal measure (``10px``, ``10 mm``, ``10MM``), and a percentage under
-    any other type, which CR-021 reads as unset and the save drops.
+    a table width's percentage (kind ``"percent"``), under any type. Anything
+    else is left: an ``int``, a ``MeasureText`` already, a text that is no
+    universal measure (``10px``, ``10 mm``, ``10MM``), and a percentage on
+    ``w:tblInd``, which CR-021 reads as unset and the save drops.
     """
     if not kept or root is None or not triggers(kept):
         return 0
@@ -108,20 +111,22 @@ def read(root: Any, kept: Iterable[Any] | None) -> int:
 def _walk(root: Any) -> int:
     from docx4j_py.child import is_any_element
     from docx4j_py.model.values import (
-        WIDTH_TYPE_FIELD,
         MeasureText,
         percentage,
         universal_measure,
-        width_type,
     )
     from docx4j_py.runtime import context
     from docx4j_py.traversal import iter_nodes
 
     fields = measured_fields()
     read_count = 0
+    indents: set[int] = set()  # the w:tblInd nodes, by their holder's field, met before them in the walk
     for node in iter_nodes(root, context=context(), mce="all"):
         if is_any_element(node):
             continue
+        indent = getattr(node, "tbl_ind", None)
+        if indent is not None:
+            indents.add(id(indent))
         measured = fields.get(type(node))
         if measured is None:
             continue
@@ -133,8 +138,8 @@ def _walk(root: Any) -> int:
             if reading is not None:
                 setattr(node, name, MeasureText(value, reading, unit))
                 read_count += 1
-            elif unit == "width" and width_type(getattr(node, WIDTH_TYPE_FIELD, None)) == "pct":
-                # a percentage under pct (CR-043 Q8): its fiftieths; under any other type, unread
+            elif unit == "width" and id(node) not in indents:
+                # a percentage (CR-043 Q8 as amended, cr089-w1): its fiftieths, under any type; on w:tblInd, unread
                 fiftieths = percentage(value)
                 if fiftieths is not None:
                     setattr(node, name, MeasureText(value, fiftieths, unit, kind="percent"))

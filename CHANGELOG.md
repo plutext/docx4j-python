@@ -437,11 +437,12 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - **Table widths** (Phase D): Word reads `CT_TblWidth/@w:w` the same way, on `w:tblW`, `w:tcW`, `w:tblInd`,
     `w:tblCellSpacing`, `w:wBefore`, `w:wAfter` and the cell margins. So `w:tblW w:w="5cm"` is 2835 twips, and its
     sign is kept: `w:tblInd w:w="-1cm"` is -567, the table left of the margin. A width given so is `dxa` whatever its
-    `w:type` says, and the default save writes `w:type="dxa"` with it, as Word's does. A percentage under `pct`, `50%`,
-    is 2500 fiftieths of a percent. `values.table_width(node)` reads a width and its type as Word does, and
+    `w:type` says, and the default save writes `w:type="dxa"` with it, as Word's does. A percentage is read as Word
+    reads it (docx4j's round `cr089-w1`): under any type, as `pct`, the save writing the type; in whole percents,
+    so `50%` is 2500 fiftieths and `33.3%` 1650; `+50%`, `.5%` and `5.%` too; and ignored on `w:tblInd`. `values.table_width(node)` reads a width and its type as Word does, and
     `TableCell.width` reads through it.
   - **Unchanged:** a form that isn't a universal measure (`10px`, `10 mm`, `10MM`, a unit on a decimal number such as
-    `w:numId`) is dropped as before, and so is a percentage under any type but `pct`.
+    `w:numId`) is dropped as before.
 
 - **The source distribution carries the licence of the fonts a test fixture embeds**: `tests/fixtures/text-extraction/phase0/extraction-probe-inspect.docx`, docx4j's, embeds ten fonts cut from Liberation Sans, under the SIL Open Font License 1.1, which asks every copy to carry its notice. 0.2.0's sdist shipped the fixture without it. docx4j's `OFL.txt` and its README for those fonts are now copied beside the suite, in `tests/fixtures/text-extraction/support/inspect-fonts/`, as docx4j keeps them.
 

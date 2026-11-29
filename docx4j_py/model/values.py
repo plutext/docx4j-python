@@ -538,12 +538,12 @@ def integer(value: Any, measure: str | None = None) -> int | None:
 #: ``ST_SignedHpsMeasure`` and ``CT_HpsMeasure/@w:val`` in half-points, and ``CT_TblWidth/@w:w``,
 #: a table width, in ``"width"`` (CR-043 Phase D). A width is named for its attribute rather than
 #: a unit because its unit is its ``w:type``'s: a universal measure there is twips with its sign
-#: kept, and Word reads the width as ``dxa`` whatever ``w:type`` says; a percentage, under ``pct``,
-#: is fiftieths of a percent (:func:`table_width`).
+#: kept, and Word reads the width as ``dxa`` whatever ``w:type`` says; a percentage is fiftieths of a
+#: percent, read as ``pct`` whatever ``w:type`` says (:func:`table_width`).
 MEASURE_UNITS: tuple[str, ...] = ("twips", "half-points", "width")
 
 #: What a :class:`MeasureText` read: a universal measure (``"measure"``), or a table width's
-#: percentage under ``pct`` (``"percent"``, CR-043 Phase D, Q8).
+#: percentage (``"percent"``, CR-043 Phase D, Q8 as amended after docx4j's round ``cr089-w1``).
 MEASURE_KINDS: tuple[str, ...] = ("measure", "percent")
 
 #: A universal measure, docx4j's pattern (``LenientInteger.UNIVERSAL``, ``8005a5dda``), matched
@@ -635,26 +635,27 @@ def universal_measure(text: Any, unit: str) -> int | None:
     return -read if sign == "-" and unit in _SIGNED_UNITS else read
 
 
-#: A table width's percentage, the second edition's ``ST_Percentage`` (``-?[0-9]+(\.[0-9]+)?%``), matched
-#: whole: an optional minus, ASCII digits, optionally a point and ASCII digits, then ``%``. No ``+``, no
-#: whitespace, no digits on one side of the point only.
-_PERCENTAGE = re.compile(r"(-?)([0-9]+(?:\.[0-9]+)?)%")
+#: A table width's percentage as Word 365 reads one (docx4j's round ``cr089-w1``, w05 to w11): an optional
+#: sign, a decimal with digits on at least one side of its point (``50``, ``33.3``, ``5.``, ``.5``), then
+#: ``%``, matched whole, ASCII digits, no whitespace: the universal measure's number with ``%`` for its
+#: unit. Wider than the second edition's ``ST_Percentage`` (``-?[0-9]+(\.[0-9]+)?%``), which has no ``+``,
+#: ``5.`` or ``.5``; Word reads all three (w09 to w11).
+_PERCENTAGE = re.compile(r"([+-]?)([0-9]+(?:\.[0-9]*)?|\.[0-9]+)%")
 
 
 def percentage(text: Any) -> int | None:
-    """A table width's percentage (``"50%"``) as Word 365 reads it under ``w:type="pct"``: fiftieths of a percent.
+    """A table width's percentage (``"50%"``) as Word 365 reads it: fiftieths of a percent, in whole percents.
 
-    CR-043 Phase D, Q8 (a): ``N%`` is N x 50, in exact decimal arithmetic,
-    truncated toward zero, the sign applied: ``50%`` is 2,500, as Word's save
-    writes it (round ``cr043-d1``, d09 on ``w:tblW`` and d13 on ``w:tcW``, both
-    under ``pct``); ``33.3%`` is 1,665 and ``-50%`` -2,500 by the same rule (a
-    decimal and a negative percentage are unmeasured). The pattern is the second
-    edition's ``ST_Percentage``, matched whole (:data:`_PERCENTAGE`). None where
-    the text is no percentage.
+    CR-043 Phase D, Q8 as amended by the user after docx4j's round ``cr089-w1``
+    ("amend Q8 to follow Word's rule"): the number is truncated toward zero to a
+    whole percent, then times 50, the sign applied. ``50%`` is 2,500 (``cr043-d1``
+    d09, d13; ``cr089-w1`` w01 to w04), ``33.3%`` and ``33.339%`` 1,650 (w05,
+    w06), ``-50%`` -2,500 (w07), ``100.0%`` 5,000 (w08), ``+50%`` 2,500 (w09),
+    ``.5%`` 0 (w10), ``5.%`` 250 (w11). The pattern is :data:`_PERCENTAGE`. None
+    where the text is no percentage.
 
-    Only a width under ``pct`` is read so (:func:`table_width`,
-    :func:`table_width_text`); under any other type, or none, a percentage stays
-    unread, as CR-021 reads it, until Word is measured there.
+    A width's percentage is read under any ``w:type``, as ``pct``
+    (:func:`table_width`), except on ``w:tblInd``, where Word ignores it (w13).
     """
     if not isinstance(text, str):
         return None
@@ -663,10 +664,10 @@ def percentage(text: Any) -> int | None:
         return None
     sign, number = found.group(1), found.group(2)
     with localcontext() as exact:
-        exact.prec = len(number) + 4  # the product exact at any length
+        exact.prec = len(number) + 4
         exact.Emax, exact.Emin = MAX_EMAX, MIN_EMIN
-        fiftieths = Decimal(number) * 50
-    read = int(fiftieths)  # toward zero
+        whole = int(Decimal(number))  # toward zero: Word reads whole percents (w05, w06, w10)
+    read = whole * 50
     return -read if sign == "-" else read
 
 
@@ -742,6 +743,10 @@ WIDTH_TYPE_FIELD = "type_value"
 #: (round ``cr043-d1``, d10 to d12: ``pct``, ``auto`` and none each saved ``dxa``; CR-043 Q9 (a)).
 MEASURE_WIDTH_TYPE = "dxa"
 
+#: The type Word reads a table width in where its ``w:w`` is a percentage, whatever ``w:type`` says (docx4j's
+#: round ``cr089-w1``, w01 to w04: ``dxa``, ``auto``, none and ``nil`` each saved ``pct``; CR-043 Q8 as amended).
+PERCENT_WIDTH_TYPE = "pct"
+
 
 def width_type(value: Any) -> str | None:
     """A ``CT_TblWidth/@w:type`` as read: ``"dxa"``, ``"pct"``, ``"auto"`` or ``"nil"``; None absent or outside them.
@@ -764,13 +769,14 @@ def table_width(node: Any) -> tuple[int | None, str | None]:
       ``"measure"``) is its twips, the sign kept, **in** ``"dxa"`` whatever
       ``w:type`` says (``5cm`` under ``pct``, ``auto`` or none is 2835 ``dxa``,
       d10 to d12);
-    * a percentage it read under ``pct`` (kind ``"percent"``) is its fiftieths,
-      in ``"pct"`` (``50%`` is 2500, d09 and d13); where code has since changed
-      the type, a percentage under it is unread, as below;
+    * a percentage it read (kind ``"percent"``) is its fiftieths **in**
+      ``"pct"`` whatever ``w:type`` says (``50%`` is 2500 under ``pct``, d09
+      and d13, and under ``dxa``, ``auto``, ``nil`` or none, ``cr089-w1`` w01 to
+      w04; Q8 as amended);
     * anything else is (:func:`integer` of ``w:w``, the stated type,
       :func:`width_type`): CR-021's reading, so ``"720.5"`` is 720 under its
-      type, and a plain ``"5cm"`` or ``"50%"`` (set in code, or a percentage
-      under ``dxa``, ``auto`` or no type, unmeasured) is None.
+      type, and a plain ``"5cm"`` or ``"50%"`` (set in code, or a percentage on
+      ``w:tblInd``, which Word ignores, w13) is None.
 
     Either half is None where unset. A node of None is (None, None).
     """
@@ -781,18 +787,19 @@ def table_width(node: Any) -> tuple[int | None, str | None]:
     if isinstance(value, MeasureText) and value.unit == "width":
         if value.kind == "measure":
             return value.reading, MEASURE_WIDTH_TYPE
-        return (value.reading, "pct") if stated == "pct" else (None, stated)
+        return value.reading, PERCENT_WIDTH_TYPE
     return integer(value), stated
 
 
-def table_width_text(w: str | None, type_: str | None) -> tuple[int | None, str | None]:
+def table_width_text(w: str | None, type_: str | None, *, indent: bool = False) -> tuple[int | None, str | None]:
     """:func:`table_width` over the attributes' texts as written, for a reader of an lxml tree.
 
     `w` is ``w:w``'s text and `type_` ``w:type``'s (None where absent): a
     universal measure is its twips, the sign kept, in ``"dxa"``
-    (:func:`universal_measure` in ``"width"``); a percentage under ``pct`` its
-    fiftieths (:func:`percentage`); anything else (:func:`integer`, the stated
-    type).
+    (:func:`universal_measure` in ``"width"``); a percentage its fiftieths in
+    ``"pct"``, whatever the type (:func:`percentage`), unless `indent`, the
+    element being ``w:tblInd``, where Word ignores a percentage (``cr089-w1``
+    w13); anything else (:func:`integer`, the stated type).
     """
     stated = width_type(type_)
     if w is None:
@@ -800,10 +807,10 @@ def table_width_text(w: str | None, type_: str | None) -> tuple[int | None, str 
     measured = universal_measure(w, "width")
     if measured is not None:
         return measured, MEASURE_WIDTH_TYPE
-    if stated == "pct":
+    if not indent:
         fiftieths = percentage(w)
         if fiftieths is not None:
-            return fiftieths, "pct"
+            return fiftieths, PERCENT_WIDTH_TYPE
     return integer(w), stated
 
 

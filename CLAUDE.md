@@ -120,7 +120,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   hand-edited) is read as Word reads it (a millimetre 56.7 twips, truncated; the minus sign dropped in twips and kept in half-points, as
   Word does, round `cr043-c`; docx4j CR-089 class J, `8005a5dda`, drops it in both). Phase D adds table widths
   (`CT_TblWidth/@w:w`, unit `width`: twips with the sign kept, `dxa` whatever `w:type` says, the save writing the type;
-  a percentage under `pct` read as fiftieths; `values.table_width`). The load pass (`openpackaging/universal_measures.py`, run from `runtime.UncheckedXmlParser.parse`, keyed on
+  a percentage read as `pct` under any type, in whole percents, ignored on `w:tblInd`, after docx4j's round `cr089-w1`;
+  `values.table_width`). The load pass (`openpackaging/universal_measures.py`, run from `runtime.UncheckedXmlParser.parse`, keyed on
   the parse's kept list) puts a `values.MeasureText` in the field, which `values.integer` reads. So every reader reads
   Word's value, the default save writes Word's integer, and `normalise=False` keeps the text. An lxml reader passes
   `integer(text, measure="twips")`.

@@ -1095,3 +1095,48 @@ The user: "route our facade through values.table_width".
   the semantics of other values are "not entirely clear". Section 13.5 measures them. No python-docx issue asks for
   this (searched 2026-11-29: #1030, #1305, #360 and #247 are the nearest). Filing one is the user's call.
 
+## 17. Q8 amended after docx4j's round `cr089-w1` (2026-11-29)
+
+docx4j's round `cr089-w1` measured what `cr043-d1` left open: percentages under the other types, decimal and
+signed percentages, and three more holders. docx4j-76 reported it through the portfolio, and I read Word's saves
+here. Word 16.0.20326.20318 opened all 16 cases silently.
+
+| Case | Input | Word's save | Q8 as built in Phase D |
+|---|---|---|---|
+| w01 to w04 | `w:tblW` `50%` under `dxa`, `auto`, no type, `nil` | **2500 `pct`**, the type rewritten | dropped |
+| w05, w06 | `33.3%`, `33.339%` `pct` | **1650**: a whole percent, then x 50 | 1665, 1666 |
+| w07 | `-50%` `pct` | -2500 | -2500 |
+| w08 | `100.0%` `pct` | 5000 | 5000 |
+| w09 | `+50%` `pct` | 2500 | dropped |
+| w10 | `.5%` `pct` | 0 | dropped |
+| w11 | `5.%` `pct` | 250 | dropped |
+| w12 | `5cm` `nil` | 2835 `dxa` | 2835 `dxa` (Phase D's untested assumption, confirmed) |
+| w13 | `w:tblInd` `10%` `pct` | **ignored**: Word writes its default indent | 500 `pct` |
+| w14 | `w:wBefore` `10%` `pct` | 500 `pct` | 500 `pct` |
+| w15 | `w:tblCellMar/w:start` `5.40pt` | 108, Word's default, left out | 108 |
+| w16 | `w:tblCellMar/w:start` `14pt` | 280, written as `w:left` | 280, kept as `w:start` |
+
+**The ruling.** The user: "yes, amend Q8 to follow Word's rule as above".
+- **A percentage in `CT_TblWidth/@w:w` is read under any type, as `pct`,** mirroring Q9's `dxa` for a universal
+  measure. The default save writes `w:type="pct"` with the fiftieths, recorded as a row of its own.
+- **Its value is truncated toward zero to a whole percent, then times 50,** the sign applied. The pattern is the
+  universal measure's number with `%`: `([+-]?)([0-9]+(\.[0-9]*)?|\.[0-9]+)%`. That's wider than the second edition's
+  `ST_Percentage`.
+- **On `w:tblInd` a percentage is ignored, as Word ignores it.** It stays a plain `str`, unread, and the save drops the
+  `w:w`, as CR-021 drops any unread value. The load pass knows a `w:tblInd` by its holder's `tbl_ind` field, met first
+  in the walk, since `TblWidth` serves eight element names; the lxml side knows it by its tag.
+
+**Not changed:**
+- w16's `w:start` written as `w:left` is Word's save form for the element, not a reading. The value agrees, and this
+  package keeps `w:start` as read. It's outside this CR.
+- The holders `cr089-w1` didn't probe (`w:tcW` beyond d13, `w:tblCellSpacing`, `w:wAfter`, the cell margins) follow the
+  `w:tblW` rule.
+
+**Built (`values.percentage`, `table_width`, `table_width_text(..., indent=)`, the load pass, `_width_changes`,
+`_width_rows`):**
+- **Tests:** seven of Phase D's tests changed to Word's values, each citing its case. `cr089-w1`'s 16 inputs and Word's
+  16 saves are fixtures in `tests/fixtures/universal-measures/cr089-w1/`. Two parametrised tests check Word's saves and
+  this package's default save of each input; the canon is at zero both ways.
+- **Suite:** `test_universal_measures.py` is 230 passed.
+- **Next:** a save round, `cr043-d3`, is the Word check.
+

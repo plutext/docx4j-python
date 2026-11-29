@@ -474,40 +474,41 @@ def _changes(root: Any) -> list[_Change]:
 
 
 _TYPE = f"{{{W}}}type"
+_TBL_IND = f"{{{W}}}tblInd"
 
 
 def _width_changes(node: Any, var: Any, value: MeasureText) -> list[_Change]:
     """A table width the load pass read, as Word's save writes it: CR-043 Phase D, Q8 and Q9.
 
     ``w:w`` as :func:`~docx4j_py.model.values.table_width` reads it (a universal
-    measure's twips, the sign kept; a percentage's fiftieths under ``pct``,
-    dropped under another type); and, for a universal measure, ``w:type`` as
-    ``dxa`` where it is anything else (``pct``, ``auto``, a value outside the
-    enumeration, or absent), a row of its own.
+    measure's twips, the sign kept; a percentage's fiftieths, in whole
+    percents); and ``w:type`` as Word reads it, a row of its own: ``dxa`` for a
+    universal measure (Q9), ``pct`` for a percentage (Q8 as amended,
+    ``cr089-w1`` w01 to w04), where the stated type is anything else (another
+    type, a value outside the enumeration, or absent).
     """
     from docx4j_py.model.values import (
-        MEASURE_WIDTH_TYPE,
         WIDTH_TYPE_FIELD,
         table_width,
         width_type,
     )
 
     out: list[_Change] = []
-    read, _effective = table_width(node)
+    read, effective = table_width(node)
     written = None if read is None else str(read)
     if written != value:
         out.append(_Change(node, var.name, var.qname, value, read, written))
-    if value.kind == "measure":
-        stated = getattr(node, WIDTH_TYPE_FIELD, None)
-        if width_type(stated) != MEASURE_WIDTH_TYPE:
-            out.append(_Change(node, WIDTH_TYPE_FIELD, _TYPE, stated, _dxa(), MEASURE_WIDTH_TYPE))
+    stated = getattr(node, WIDTH_TYPE_FIELD, None)
+    if effective is not None and width_type(stated) != effective:
+        out.append(_Change(node, WIDTH_TYPE_FIELD, _TYPE, stated, _width_type_member(effective), effective))
     return out
 
 
-def _dxa() -> Any:
+def _width_type_member(value: str) -> Any:
+    """``CtTblWidthType``'s member for a type's value, ``"dxa"`` or ``"pct"``."""
     from docx4j_py.wml import CtTblWidthType
 
-    return CtTblWidthType.DXA
+    return CtTblWidthType(value)
 
 
 def _shown(before: Any) -> str | None:
@@ -899,17 +900,12 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str | None, str | N
 
 
 def _width_rows(element: Any, attribute: str, value: str) -> list[tuple[str, str, str | None, str | None]]:
-    """:func:`_width_changes` over an lxml element, in place: ``w:w`` as Word reads it, and a measure's ``w:type``."""
-    from docx4j_py.model.values import (
-        MEASURE_WIDTH_TYPE,
-        table_width_text,
-        universal_measure,
-        width_type,
-    )
+    """:func:`_width_changes` over an lxml element, in place: ``w:w`` as Word reads it, and the type it reads it in."""
+    from docx4j_py.model.values import table_width_text, width_type
 
     path = element.getroottree().getpath(element)
     stated = element.get(_TYPE)
-    read, _effective = table_width_text(value, stated)
+    read, effective = table_width_text(value, stated, indent=element.tag == _TBL_IND)
     after = None if read is None else str(read)
     rows: list[tuple[str, str, str | None, str | None]] = []
     if after != value:
@@ -918,9 +914,10 @@ def _width_rows(element: Any, attribute: str, value: str) -> list[tuple[str, str
         else:
             element.set(attribute, after)
         rows.append((path, attribute, value, after))
-    if universal_measure(value, "width") is not None and width_type(stated) != MEASURE_WIDTH_TYPE:
-        element.set(_TYPE, MEASURE_WIDTH_TYPE)
-        rows.append((path, _TYPE, stated, MEASURE_WIDTH_TYPE))
+    if effective is not None and read is not None and width_type(stated) != effective:
+        # a universal measure is dxa (Q9), a percentage pct (Q8 as amended), whatever the type said
+        element.set(_TYPE, effective)
+        rows.append((path, _TYPE, stated, effective))
     return rows
 
 
