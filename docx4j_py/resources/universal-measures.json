@@ -1,9 +1,10 @@
 {
- "about": "CR-043 D2: the WordprocessingML attributes a universal measure (10mm, 0.5in, 36pt) is read in, as Word 365 reads it (values.universal_measure). docx4j's binding set (xsd/bindings.xjb at 8005a5dda): every w: attribute typed ST_TwipsMeasure, ST_SignedTwipsMeasure or ST_SignedHpsMeasure, and CT_HpsMeasure/@w:val, read off schemas/wml/wml.xsd and resolved through the model's XmlContext. Written by scripts/generate_universal_measures.py; never hand-edited. fields: each by its class and field, as the fork's KeptValue names them (parent_class, field_name), for the load pass. attributes: each by element and attribute, a holder first where the element name also binds a class whose attribute of that name is no measure (w:rPr/w:sz: a frame's w:sz is text), for the lxml readers.",
+ "about": "CR-043 D2: the WordprocessingML attributes a universal measure (10mm, 0.5in, 36pt) is read in, as Word 365 reads it (values.universal_measure). docx4j's binding set (xsd/bindings.xjb at 8005a5dda): every w: attribute typed ST_TwipsMeasure, ST_SignedTwipsMeasure or ST_SignedHpsMeasure, and CT_HpsMeasure/@w:val, read off schemas/wml/wml.xsd and resolved through the model's XmlContext. Beyond docx4j's set, by name: CT_TblWidth/@w:w, a table width (unit width: twips with the sign kept, read as dxa whatever w:type says, and a percentage under pct in fiftieths; CR-043 Phase D, Word's round cr043-d1). Written by scripts/generate_universal_measures.py; never hand-edited. fields: each by its class and field, as the fork's KeptValue names them (parent_class, field_name), for the load pass. attributes: each by element and attribute, a holder first where the element name also binds a class whose attribute of that name is no measure (w:rPr/w:sz: a frame's w:sz is text), for the lxml readers.",
  "source": "schemas/wml/wml.xsd",
- "units": {"ST_TwipsMeasure": "twips", "ST_SignedTwipsMeasure": "twips", "ST_SignedHpsMeasure": "half-points", "CT_HpsMeasure/@w:val": "half-points"},
- "counts": {"attributes": 62, "twips": 54, "half-points": 8, "fields": 55},
+ "units": {"ST_TwipsMeasure": "twips", "ST_SignedTwipsMeasure": "twips", "ST_SignedHpsMeasure": "half-points", "CT_HpsMeasure/@w:val": "half-points", "CT_TblWidth/@w:w": "width"},
+ "counts": {"attributes": 74, "twips": 54, "half-points": 8, "width": 12, "fields": 59},
  "attributes": [
+  {"attribute": "w:bottom/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
   {"attribute": "w:col/@w:space", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:col/@w:w", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:cols/@w:space", "unit": "twips", "schema": "ST_TwipsMeasure"},
@@ -12,6 +13,7 @@
   {"attribute": "w:drawingGridHorizontalSpacing/@w:val", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:drawingGridVerticalOrigin/@w:val", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:drawingGridVerticalSpacing/@w:val", "unit": "twips", "schema": "ST_TwipsMeasure"},
+  {"attribute": "w:end/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
   {"attribute": "w:fitText/@w:val", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:framePr/@w:h", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:framePr/@w:hSpace", "unit": "twips", "schema": "ST_TwipsMeasure"},
@@ -32,6 +34,7 @@
   {"attribute": "w:ind/@w:right", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
   {"attribute": "w:ind/@w:start", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
   {"attribute": "w:kern/@w:val", "unit": "half-points", "schema": "CT_HpsMeasure/@w:val"},
+  {"attribute": "w:left/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
   {"attribute": "w:legacy/@w:legacyIndent", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
   {"attribute": "w:legacy/@w:legacySpace", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:lnNumType/@w:distance", "unit": "twips", "schema": "ST_TwipsMeasure"},
@@ -52,20 +55,29 @@
   {"attribute": "w:pgSz/@w:w", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:position/@w:val", "unit": "half-points", "schema": "ST_SignedHpsMeasure"},
   {"attribute": "w:rPr/w:sz/@w:val", "unit": "half-points", "schema": "CT_HpsMeasure/@w:val"},
+  {"attribute": "w:right/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
   {"attribute": "w:size/@w:val", "unit": "half-points", "schema": "CT_HpsMeasure/@w:val"},
   {"attribute": "w:spacing/@w:after", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:spacing/@w:before", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:spacing/@w:line", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
   {"attribute": "w:spacing/@w:val", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
+  {"attribute": "w:start/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
   {"attribute": "w:szCs/@w:val", "unit": "half-points", "schema": "CT_HpsMeasure/@w:val"},
   {"attribute": "w:tab/@w:pos", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
+  {"attribute": "w:tblCellSpacing/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"attribute": "w:tblInd/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"attribute": "w:tblW/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
   {"attribute": "w:tblpPr/@w:bottomFromText", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:tblpPr/@w:leftFromText", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:tblpPr/@w:rightFromText", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"attribute": "w:tblpPr/@w:tblpX", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
   {"attribute": "w:tblpPr/@w:tblpY", "unit": "twips", "schema": "ST_SignedTwipsMeasure"},
   {"attribute": "w:tblpPr/@w:topFromText", "unit": "twips", "schema": "ST_TwipsMeasure"},
-  {"attribute": "w:trHeight/@w:val", "unit": "twips", "schema": "ST_TwipsMeasure"}
+  {"attribute": "w:tcW/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"attribute": "w:top/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"attribute": "w:trHeight/@w:val", "unit": "twips", "schema": "ST_TwipsMeasure"},
+  {"attribute": "w:wAfter/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"attribute": "w:wBefore/@w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"}
  ],
  "fields": [
   {"class": "CTColumn", "module": "docx4j_py.wml", "field": "space", "attribute": "w:space", "unit": "twips", "schema": "ST_TwipsMeasure"},
@@ -122,6 +134,10 @@
   {"class": "CtSectPrPgSz", "module": "docx4j_py.wml", "field": "h", "attribute": "w:h", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"class": "CtSectPrPgSz", "module": "docx4j_py.wml", "field": "w", "attribute": "w:w", "unit": "twips", "schema": "ST_TwipsMeasure"},
   {"class": "HpsMeasure", "module": "docx4j_py.wml", "field": "val", "attribute": "w:val", "unit": "half-points", "schema": "CT_HpsMeasure/@w:val"},
-  {"class": "TblGridCol", "module": "docx4j_py.wml", "field": "w", "attribute": "w:w", "unit": "twips", "schema": "ST_TwipsMeasure"}
+  {"class": "TblCellSpacing", "module": "docx4j_py.wml", "field": "w", "attribute": "w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"class": "TblGridCol", "module": "docx4j_py.wml", "field": "w", "attribute": "w:w", "unit": "twips", "schema": "ST_TwipsMeasure"},
+  {"class": "TblWidth", "module": "docx4j_py.wml", "field": "w", "attribute": "w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"class": "WAfter", "module": "docx4j_py.wml", "field": "w", "attribute": "w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"},
+  {"class": "WBefore", "module": "docx4j_py.wml", "field": "w", "attribute": "w:w", "unit": "width", "schema": "CT_TblWidth/@w:w"}
  ]
 }

@@ -63,8 +63,9 @@ OWN = "values.integer itself: ASCII digits its expression matched"
 TABLE = "the CR-022 limits table's own numbers (resources/integer-limits.json), not a model field"
 W3CDTF = "a core property's W3CDTF date, its digits matched by a pattern (docProps, CR-025 D8), not a model field"
 UNIVERSAL = (
-    "values.universal_measure and MeasureText themselves: the exact Decimal product of a universal measure's digits, "
-    "matched by docx4j's pattern, and the reading it gave (CR-043 D1)"
+    "values.universal_measure, values.percentage and MeasureText themselves: the exact Decimal product of a universal "
+    "measure's digits, matched by docx4j's pattern, or of a table width's percentage, matched by ST_Percentage's, and "
+    "the reading it gave (CR-043 D1, Phase D)"
 )
 
 #: Every ``int(`` and ``float(`` under ``model/`` and ``docx/`` that does not go through ``values.integer``.
@@ -203,8 +204,10 @@ LISTED: dict[str, str] = {
     "model/text/link_targets.py::_reference::int(digits, 16 if hexadecimal else 10)": TEXT,
     # the reader itself
     "model/values.py::integer::int(digits)": OWN,
-    # CR-043's universal measure: the product truncated, and the reading the load pass hands a MeasureText
+    # CR-043's universal measure and (Phase D) a table width's percentage: the product truncated, and the reading the
+    # load pass hands a MeasureText
     "model/values.py::universal_measure::int(twips)": UNIVERSAL,
+    "model/values.py::percentage::int(fiftieths)": UNIVERSAL,
     "model/values.py::MeasureText.__new__::int(reading)": UNIVERSAL,
     # CR-022's check: a caller's measurement converted as its setter always converted it, and shown
     "model/values.py::_decimal::float(value)": NUMBER,

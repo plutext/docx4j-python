@@ -636,7 +636,7 @@ class _Walker:
     def _range(
         self, node: Any, cls: type, ranged: tuple[_Ranged, ...], trail: _Trail, name: str, parent_name: str | None
     ) -> None:
-        from docx4j_py.model.values import integer
+        from docx4j_py.model.values import MeasureText, integer, table_width
         from docx4j_py.model.word_integers import reading
 
         attributes = _attributes_of(cls)
@@ -649,13 +649,19 @@ class _Walker:
             raw = getattr(node, var.name, None)
             if raw is None:
                 continue
-            value = integer(raw)
+            # a table width the load pass read (CR-043 Phase D) is read with its type, as Word reads the pair: a
+            # universal measure is dxa whatever w:type says (Q9), a percentage pct
+            width = isinstance(raw, MeasureText) and raw.unit == "width"
+            value, effective = table_width(node) if width else (integer(raw), None)
             if value is None:
                 continue  # not a number Word reads: CR-021's, dropped by the save's normal form
             context = None
             if entry.context is not None:
-                sibling = attributes.get(entry.context)
-                context = None if sibling is None else _token(getattr(node, sibling.name, None), sibling)
+                if width:
+                    context = effective
+                else:
+                    sibling = attributes.get(entry.context)
+                    context = None if sibling is None else _token(getattr(node, sibling.name, None), sibling)
             limit = _limit(entry.path, context)
             if limit is None:
                 continue  # unmeasured, a row height under auto, or no row under this context (a width under auto)

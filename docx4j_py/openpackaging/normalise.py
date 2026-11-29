@@ -75,6 +75,16 @@ after the load pass (:mod:`~docx4j_py.openpackaging.universal_measures`), which
 Word's integer, ``567``, and recorded (``before="10mm"``, ``after="567"``); the
 tree keeps the ``MeasureText``. A ``10px``, which is none, is dropped as before.
 
+**CR-043 Phase D's table widths** (``CT_TblWidth/@w:w``; Q8 and Q9) go through
+it too, read with :func:`~docx4j_py.model.values.table_width`: a universal
+measure is written as its twips, the sign kept (``5cm`` as ``2835``), **and its
+``w:type`` as** ``dxa``, replacing ``pct``, ``auto`` or an absent type, as Word's
+save writes it (round ``cr043-d1``, d10 to d12). That is the first row that
+writes a sibling attribute: it is a row of its own (``@w:type``, ``before`` the
+stated type or None where there was none, ``after="dxa"``). A percentage under
+``pct`` is written as its fiftieths (``50%`` as ``2500``), the type unchanged;
+one under any other type is dropped, as CR-021 drops it.
+
 **CR-025 Phase B2's rows** (dates; docx4j CR-067 section 12.2, the date-forms
 probe; the user, 2026-10-28: "item 3 as recommended"), found by name in the
 render as Phase B's are, since an offset-free value binds as it is:
@@ -120,9 +130,10 @@ import contextvars
 import dataclasses
 import threading
 from collections.abc import Iterable, Iterator
+from enum import Enum
 from typing import TYPE_CHECKING, Any
 
-from docx4j_py.model.values import integer, on_off_normal_form
+from docx4j_py.model.values import MeasureText, integer, on_off_normal_form
 
 if TYPE_CHECKING:  # pragma: no cover
     from docx4j_py.openpackaging.packages.opc_package import OpcPackage
@@ -228,7 +239,9 @@ class Normalised:
             name, then ``@`` and the attribute (``w:document/w:body/w:p[3]/w:r[2]/w:rPr/w:b/@w:val``);
             for an element dropped (Phase B's rows), the element's path alone.
         before: the value as read (and as the tree still holds it); for an
-            element dropped, the element as read (``<w:highlight w:val="YELLOW"/>``).
+            element dropped, the element as read (``<w:highlight w:val="YELLOW"/>``);
+            None for an attribute the save added: a table width's ``w:type``
+            written ``dxa`` where the source had none (CR-043 Phase D, Q9).
         after: what the save wrote: ``"1"`` or ``"0"``, ``"FF0000"``,
             ``"auto"``, ``"none"``; or None for the attribute, or the element,
             dropped.
@@ -236,7 +249,7 @@ class Normalised:
 
     part: str
     path: str
-    before: str
+    before: str | None
     after: str | None
 
 
@@ -402,8 +415,9 @@ class _Change:
     node: Any
     field: str
     qname: str
-    #: the field's own value, put back after the save: a ``MeasureText`` stays one, its reading kept (CR-043)
-    before: str
+    #: the field's own value, put back after the save: a ``MeasureText`` stays one, its reading kept (CR-043);
+    #: for a table width's ``w:type`` (CR-043 Phase D) the stated member, its text, or None
+    before: Any
     #: what the field holds for the save: a ``bool`` (the on/off rows), an ``int`` or a token list's text
     #: (the integer rows), or None for the attribute dropped
     after: Any
@@ -440,6 +454,9 @@ def _changes(root: Any) -> list[_Change]:
             value = getattr(node, var.name, None)
             if not isinstance(value, str):
                 continue  # bound as an int (or absent): the serialiser's, as before
+            if word and isinstance(value, MeasureText) and value.unit == "width":
+                out.extend(_width_changes(node, var, value))  # CR-043 Phase D: the width and its type
+                continue
             if word:
                 read = integer(value)
                 written = None if read is None else str(read)
@@ -454,6 +471,52 @@ def _changes(root: Any) -> list[_Change]:
             if getattr(node, var.name, None) == "":
                 out.append(_Change(node, var.name, var.qname, "", None, None))
     return out
+
+
+_TYPE = f"{{{W}}}type"
+
+
+def _width_changes(node: Any, var: Any, value: MeasureText) -> list[_Change]:
+    """A table width the load pass read, as Word's save writes it: CR-043 Phase D, Q8 and Q9.
+
+    ``w:w`` as :func:`~docx4j_py.model.values.table_width` reads it (a universal
+    measure's twips, the sign kept; a percentage's fiftieths under ``pct``,
+    dropped under another type); and, for a universal measure, ``w:type`` as
+    ``dxa`` where it is anything else (``pct``, ``auto``, a value outside the
+    enumeration, or absent), a row of its own.
+    """
+    from docx4j_py.model.values import (
+        MEASURE_WIDTH_TYPE,
+        WIDTH_TYPE_FIELD,
+        table_width,
+        width_type,
+    )
+
+    out: list[_Change] = []
+    read, _effective = table_width(node)
+    written = None if read is None else str(read)
+    if written != value:
+        out.append(_Change(node, var.name, var.qname, value, read, written))
+    if value.kind == "measure":
+        stated = getattr(node, WIDTH_TYPE_FIELD, None)
+        if width_type(stated) != MEASURE_WIDTH_TYPE:
+            out.append(_Change(node, WIDTH_TYPE_FIELD, _TYPE, stated, _dxa(), MEASURE_WIDTH_TYPE))
+    return out
+
+
+def _dxa() -> Any:
+    from docx4j_py.wml import CtTblWidthType
+
+    return CtTblWidthType.DXA
+
+
+def _shown(before: Any) -> str | None:
+    """A :class:`_Change`'s value as read, for its record: the plain text, an enumeration's value, or None."""
+    if before is None:
+        return None
+    if isinstance(before, Enum):
+        return before.value
+    return str(before)
 
 
 def _prefixed(qname: str) -> str:
@@ -514,7 +577,7 @@ def normalised_tree(root: Any, *, part: str = "") -> Iterator[list[Normalised]]:
     runs.
     """
     changes = _changes(root)
-    records = [Normalised(part, _path(c.node, c.qname), str(c.before), c.written) for c in changes]
+    records = [Normalised(part, _path(c.node, c.qname), _shown(c.before), c.written) for c in changes]
     with _applied(changes):
         yield records
 
@@ -548,7 +611,7 @@ def normalised_package(package: OpcPackage, *, enabled: bool = True, skip: Itera
             for change in _changes(tree):
                 report.normalised.append(
                     Normalised(
-                        str(part.part_name), _path(change.node, change.qname), str(change.before), change.written
+                        str(part.part_name), _path(change.node, change.qname), _shown(change.before), change.written
                     )
                 )
                 applied.append(change)
@@ -752,7 +815,7 @@ def _exact_integers() -> bool:
     return int in EXACT_TYPES
 
 
-def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
+def normalise_tree(root: Any) -> list[tuple[str, str | None, str | None, str | None]]:
     """Write the normal form into an lxml tree of a part, in place: (element path, attribute, before, after).
 
     The same rows as a save's, found by name rather than by the parse: the
@@ -766,7 +829,12 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
     does not settle it, its holder key: ``w:rPr/w:sz``); the empty rsid, dropped;
     then the rows a save applies to its render, the very functions
     (:func:`normalise_render`: the enumerations and colours, attribute None for
-    an element dropped, the union integers, and CR-025 Phase B2's dates).
+    an element dropped, the union integers, and CR-025 Phase B2's dates). A
+    table width (CR-043 Phase D) is read with
+    :func:`~docx4j_py.model.values.table_width_text`, as the typed save reads
+    it: a universal measure's twips, with a row of its own setting ``w:type`` to
+    ``dxa`` where it says otherwise or nothing (``before`` None where it was
+    absent); a percentage under ``pct`` its fiftieths.
     ``scripts/canon.py``'s
     ``word-normal-form`` applies it to a source before comparing a normalised
     save with it, so that nothing else may move.
@@ -779,7 +847,7 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
     exact_integers = _exact_integers()
     exact = _EXACT
     rsid = _W + "rsid"
-    out: list[tuple[str, str, str, str | None]] = []
+    out: list[tuple[str, str | None, str | None, str | None]] = []
     for element in root.iter():
         tag = element.tag
         if not isinstance(tag, str):
@@ -803,14 +871,19 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
                     if kind is None:
                         continue
                 measure = None
-                if kind == "word" and value[-1:].isalpha():
-                    # CR-043: a twips or half-point measure, by element or, where that is not enough, by holder
+                last = value[-1:]
+                if kind == "word" and (last.isalpha() or last == "%"):
+                    # CR-043: a twips or half-point measure, or a table width, by element or, where that is not
+                    # enough, by holder
                     measure = measures.attributes.get((tag, attribute))
                     if measure is None:
                         if holder is None:
                             parent = element.getparent()
                             holder = parent.tag if parent is not None else ""
                         measure = measures.by_holder.get((holder, tag, attribute))
+                if measure == "width":
+                    out.extend(_width_rows(element, attribute, value))  # CR-043 Phase D: the width and its type
+                    continue
                 after = _integer_normal_form(value, kind, exact_integers, measure)
                 if after == value:
                     continue
@@ -823,6 +896,32 @@ def normalise_tree(root: Any) -> list[tuple[str, str | None, str, str | None]]:
     out.extend((row.element.getroottree().getpath(row.element), row.attribute, row.before, row.after) for row in rows)
     _apply_rows(rows)
     return out
+
+
+def _width_rows(element: Any, attribute: str, value: str) -> list[tuple[str, str, str | None, str | None]]:
+    """:func:`_width_changes` over an lxml element, in place: ``w:w`` as Word reads it, and a measure's ``w:type``."""
+    from docx4j_py.model.values import (
+        MEASURE_WIDTH_TYPE,
+        table_width_text,
+        universal_measure,
+        width_type,
+    )
+
+    path = element.getroottree().getpath(element)
+    stated = element.get(_TYPE)
+    read, _effective = table_width_text(value, stated)
+    after = None if read is None else str(read)
+    rows: list[tuple[str, str, str | None, str | None]] = []
+    if after != value:
+        if after is None:
+            del element.attrib[attribute]
+        else:
+            element.set(attribute, after)
+        rows.append((path, attribute, value, after))
+    if universal_measure(value, "width") is not None and width_type(stated) != MEASURE_WIDTH_TYPE:
+        element.set(_TYPE, MEASURE_WIDTH_TYPE)
+        rows.append((path, _TYPE, stated, MEASURE_WIDTH_TYPE))
+    return rows
 
 
 # ---------------------------------------------------------------------------

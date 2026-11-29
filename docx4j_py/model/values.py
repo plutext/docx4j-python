@@ -468,14 +468,17 @@ def integer(value: Any, measure: str | None = None) -> int | None:
     * a :class:`MeasureText` (a universal measure the load pass read, CR-043)
       is its :attr:`~MeasureText.reading`, Word's integer: ``"10mm"`` in a page
       margin 567;
-    * where `measure` names the attribute's unit (``"twips"`` or
-      ``"half-points"``, :data:`MEASURE_UNITS`), a reader of an lxml tree's
-      text for an attribute of the universal measures table, a ``str`` ending in
-      a letter is read first as a universal measure
+    * where `measure` names the attribute's unit (``"twips"``,
+      ``"half-points"`` or ``"width"``, :data:`MEASURE_UNITS`), a reader of an
+      lxml tree's text for an attribute of the universal measures table, a
+      ``str`` ending in a letter is read first as a universal measure
       (:func:`universal_measure`), as docx4j's ``LenientInteger.parseMeasure``
       reads it; one that is no universal measure is read as below. Without
       `measure` a plain ``str`` is never one: a value set in code, or an
-      attribute outside the table (``"10mm"`` on ``w:numId`` is None);
+      attribute outside the table (``"10mm"`` on ``w:numId`` is None). A
+      table width's percentage (``"50%"``) is not read here, since its reading
+      depends on the sibling ``w:type``: :func:`table_width` and
+      :func:`table_width_text` read it;
     * a ``str`` (a value the parse kept as its text: a decimal, ``""``) in
       Word's form, :data:`_WORD_INTEGER`, reads as its integer part with its
       sign, the fraction dropped: truncation toward zero, done on the string,
@@ -530,10 +533,18 @@ def integer(value: Any, measure: str | None = None) -> int | None:
 # universal measures (CR-043)
 # ---------------------------------------------------------------------------
 
-#: The units a twips or half-point measure is in, for :func:`universal_measure` and
-#: :func:`integer`'s `measure`: ``ST_TwipsMeasure`` and ``ST_SignedTwipsMeasure`` in twips,
-#: ``ST_SignedHpsMeasure`` and ``CT_HpsMeasure/@w:val`` in half-points.
-MEASURE_UNITS: tuple[str, ...] = ("twips", "half-points")
+#: The units a measure attribute of the universal measures table is in, for :func:`universal_measure`
+#: and :func:`integer`'s `measure`: ``ST_TwipsMeasure`` and ``ST_SignedTwipsMeasure`` in twips,
+#: ``ST_SignedHpsMeasure`` and ``CT_HpsMeasure/@w:val`` in half-points, and ``CT_TblWidth/@w:w``,
+#: a table width, in ``"width"`` (CR-043 Phase D). A width is named for its attribute rather than
+#: a unit because its unit is its ``w:type``'s: a universal measure there is twips with its sign
+#: kept, and Word reads the width as ``dxa`` whatever ``w:type`` says; a percentage, under ``pct``,
+#: is fiftieths of a percent (:func:`table_width`).
+MEASURE_UNITS: tuple[str, ...] = ("twips", "half-points", "width")
+
+#: What a :class:`MeasureText` read: a universal measure (``"measure"``), or a table width's
+#: percentage under ``pct`` (``"percent"``, CR-043 Phase D, Q8).
+MEASURE_KINDS: tuple[str, ...] = ("measure", "percent")
 
 #: A universal measure, docx4j's pattern (``LenientInteger.UNIVERSAL``, ``8005a5dda``), matched
 #: whole (:func:`re.fullmatch`): an optional sign, a decimal with digits on at least one side of
@@ -554,9 +565,13 @@ _TWIPS_PER: dict[str, Decimal] = {
     "pi": Decimal(240),
 }
 
+#: The units whose universal measure keeps its minus sign, as Word keeps it (CR-043 section 4.5's amendment,
+#: and Phase D): a half-point measure and a table width. Twips drop it (WD-005).
+_SIGNED_UNITS = frozenset({"half-points", "width"})
+
 
 def universal_measure(text: Any, unit: str) -> int | None:
-    """`text` as Word 365 reads a universal measure in a twips or half-point measure; None where it is none.
+    """`text` as Word 365 reads a universal measure in a twips, half-point or table width measure; None where it is none.
 
     docx4j's ``LenientInteger.universal`` (CR-089 section 8 U8, round
     ``cr089-j1``: 13 cases, every one opened silently, Word 16.0.20326.20318,
@@ -577,15 +592,22 @@ def universal_measure(text: Any, unit: str) -> int | None:
       user's ruling of 2026-11-29, "keep the minus sign on half-point
       measurements as Word does", a departure from docx4j ``8005a5dda``, which
       drops it in both units). A negative integer, ``"-283"``, is no universal
-      measure and keeps its sign in :func:`integer`.
+      measure and keeps its sign in :func:`integer`;
+    * for `unit` ``"width"`` (``CT_TblWidth/@w:w``, CR-043 Phase D) the twips,
+      **the sign applied**, as Word keeps it: ``-1cm`` on ``w:tblInd`` is -567,
+      the table moved left, and ``-5cm`` on ``w:tblW`` -2835 (round ``cr043-d1``,
+      d04 and d14). So the sign is the type's, not the unit's: kept in a
+      half-point measure and a table width, dropped in the two twips types.
+      Word reads such a width as ``dxa`` whatever its ``w:type`` says
+      (:func:`table_width`).
 
     Args:
         text: the attribute's text, as written.
-        unit: the attribute's unit, ``"twips"`` or ``"half-points"``
-            (:data:`MEASURE_UNITS`).
+        unit: the attribute's unit, ``"twips"``, ``"half-points"`` or
+            ``"width"`` (:data:`MEASURE_UNITS`).
 
     Raises:
-        ValueError: `unit` is neither.
+        ValueError: `unit` is none of them.
     """
     if unit not in MEASURE_UNITS:
         raise ValueError(f"unit must be one of {', '.join(MEASURE_UNITS)}, not {unit!r}")
@@ -599,7 +621,8 @@ def universal_measure(text: Any, unit: str) -> int | None:
     # round cr089-j1, j10, and cr043-c, p01 to p03; WD-005), and this package reads it as Word does (CR-043 Q3).
     # In half-points Word keeps it (w:position w:val="-3pt" is -6, the text lowered; cr043-c, p04), and so does
     # this package (the user, 2026-11-29: "keep the minus sign on half-point measurements as Word does").
-    # docx4j 8005a5dda drops it in both units.
+    # docx4j 8005a5dda drops it in both units. In a table width Word keeps it too (w:tblInd w:w="-1cm" is -567,
+    # the table moved left; cr043-d1, d04 and d14), and so does this package (CR-043 Phase D, the same rule).
     sign, number, symbol = found.group(1), found.group(2), found.group(3)
     with localcontext() as exact:
         # enough digits for the product to be exact: the number's, and five more for the factor
@@ -609,7 +632,42 @@ def universal_measure(text: Any, unit: str) -> int | None:
         if unit == "half-points":
             twips = twips / 10
     read = int(twips)  # toward zero
-    return -read if sign == "-" and unit == "half-points" else read
+    return -read if sign == "-" and unit in _SIGNED_UNITS else read
+
+
+#: A table width's percentage, the second edition's ``ST_Percentage`` (``-?[0-9]+(\.[0-9]+)?%``), matched
+#: whole: an optional minus, ASCII digits, optionally a point and ASCII digits, then ``%``. No ``+``, no
+#: whitespace, no digits on one side of the point only.
+_PERCENTAGE = re.compile(r"(-?)([0-9]+(?:\.[0-9]+)?)%")
+
+
+def percentage(text: Any) -> int | None:
+    """A table width's percentage (``"50%"``) as Word 365 reads it under ``w:type="pct"``: fiftieths of a percent.
+
+    CR-043 Phase D, Q8 (a): ``N%`` is N x 50, in exact decimal arithmetic,
+    truncated toward zero, the sign applied: ``50%`` is 2,500, as Word's save
+    writes it (round ``cr043-d1``, d09 on ``w:tblW`` and d13 on ``w:tcW``, both
+    under ``pct``); ``33.3%`` is 1,665 and ``-50%`` -2,500 by the same rule (a
+    decimal and a negative percentage are unmeasured). The pattern is the second
+    edition's ``ST_Percentage``, matched whole (:data:`_PERCENTAGE`). None where
+    the text is no percentage.
+
+    Only a width under ``pct`` is read so (:func:`table_width`,
+    :func:`table_width_text`); under any other type, or none, a percentage stays
+    unread, as CR-021 reads it, until Word is measured there.
+    """
+    if not isinstance(text, str):
+        return None
+    found = _PERCENTAGE.fullmatch(text)
+    if found is None:
+        return None
+    sign, number = found.group(1), found.group(2)
+    with localcontext() as exact:
+        exact.prec = len(number) + 4  # the product exact at any length
+        exact.Emax, exact.Emin = MAX_EMAX, MIN_EMIN
+        fiftieths = Decimal(number) * 50
+    read = int(fiftieths)  # toward zero
+    return -read if sign == "-" else read
 
 
 class MeasureText(str):
@@ -623,29 +681,45 @@ class MeasureText(str):
     universal measures table (:func:`universal_measures`), and only there: a
     plain ``str`` in a field, a value set in code, reads as CR-021 reads it.
 
+    In a table width (`unit` ``"width"``, CR-043 Phase D) it says which it read
+    (:attr:`kind`): a universal measure, which Word reads as ``dxa`` whatever
+    the width's ``w:type`` says (Q9), or a percentage under ``pct``, in
+    fiftieths of a percent (Q8). :func:`table_width` reads the pair.
+
     Immutable, as a ``str`` is: a copy or a deep copy is the object itself, and
-    a pickle keeps the reading.
+    a pickle keeps the reading and the kind.
 
     Attributes:
-        reading: Word's integer, in :attr:`unit`: ``567`` for ``10mm`` in twips.
-        unit: ``"twips"`` or ``"half-points"``.
+        reading: Word's integer, in :attr:`unit`: ``567`` for ``10mm`` in twips;
+            for a percentage, fiftieths of a percent (``2500`` for ``50%``).
+        unit: ``"twips"``, ``"half-points"`` or ``"width"``
+            (:data:`MEASURE_UNITS`).
+        kind: ``"measure"`` (a universal measure) or ``"percent"`` (a table
+            width's percentage, in a ``"width"`` only), :data:`MEASURE_KINDS`.
     """
 
     reading: int
     unit: str
+    kind: str
 
-    def __new__(cls, text: str, reading: int, unit: str) -> Self:
-        """`text` as written, with Word's `reading` of it in `unit`."""
+    def __new__(cls, text: str, reading: int, unit: str, kind: str = "measure") -> Self:
+        """`text` as written, with Word's `reading` of it in `unit`, a universal measure or (a width's) a percentage."""
         if unit not in MEASURE_UNITS:
             raise ValueError(f"unit must be one of {', '.join(MEASURE_UNITS)}, not {unit!r}")
+        if kind not in MEASURE_KINDS:
+            raise ValueError(f"kind must be one of {', '.join(MEASURE_KINDS)}, not {kind!r}")
+        if kind == "percent" and unit != "width":
+            raise ValueError(f"a percentage is read in a table width only, not in {unit!r}")
         made = super().__new__(cls, text)
         made.reading = int(reading)
         made.unit = unit
+        made.kind = kind
         return made
 
     def __repr__(self) -> str:
-        """``MeasureText('10mm', reading=567, unit='twips')``."""
-        return f"MeasureText({str.__repr__(self)}, reading={self.reading}, unit={self.unit!r})"
+        """``MeasureText('10mm', reading=567, unit='twips')``; ``kind='percent'`` added for a percentage."""
+        kind = "" if self.kind == "measure" else f", kind={self.kind!r}"
+        return f"MeasureText({str.__repr__(self)}, reading={self.reading}, unit={self.unit!r}{kind})"
 
     def __copy__(self) -> Self:
         return self
@@ -654,7 +728,83 @@ class MeasureText(str):
         return self
 
     def __reduce__(self) -> tuple[Any, ...]:
-        return MeasureText, (str(self), self.reading, self.unit)
+        return MeasureText, (str(self), self.reading, self.unit, self.kind)
+
+
+# ---------------------------------------------------------------------------
+# table widths (CR-043 Phase D)
+# ---------------------------------------------------------------------------
+
+#: The field of a ``CT_TblWidth`` class (``TblWidth`` and its three subclasses) holding ``w:type``.
+WIDTH_TYPE_FIELD = "type_value"
+
+#: The type Word reads a table width in where its ``w:w`` is a universal measure, whatever ``w:type`` says
+#: (round ``cr043-d1``, d10 to d12: ``pct``, ``auto`` and none each saved ``dxa``; CR-043 Q9 (a)).
+MEASURE_WIDTH_TYPE = "dxa"
+
+
+def width_type(value: Any) -> str | None:
+    """A ``CT_TblWidth/@w:type`` as read: ``"dxa"``, ``"pct"``, ``"auto"`` or ``"nil"``; None absent or outside them.
+
+    A member of ``CtTblWidthType`` is its value; a ``str`` (one set in code,
+    ``type_value="dxa"``, or one the exact parse kept) is read by
+    :func:`in_enumeration`, exactly, so ``"DXA"`` is None, as CR-018 reads an
+    enumeration.
+    """
+    member = in_enumeration(value, _enumeration("CtTblWidthType"))
+    return None if member is None else member.value
+
+
+def table_width(node: Any) -> tuple[int | None, str | None]:
+    """A ``CT_TblWidth`` node (``w:tblW``, ``w:tcW``, ``w:tblInd``, a margin, ...) as Word 365 reads it: (``w:w``, its type).
+
+    CR-043 Phase D (round ``cr043-d1``; Q8 (a) and Q9 (a)):
+
+    * a universal measure the load pass read (a :class:`MeasureText` of kind
+      ``"measure"``) is its twips, the sign kept, **in** ``"dxa"`` whatever
+      ``w:type`` says (``5cm`` under ``pct``, ``auto`` or none is 2835 ``dxa``,
+      d10 to d12);
+    * a percentage it read under ``pct`` (kind ``"percent"``) is its fiftieths,
+      in ``"pct"`` (``50%`` is 2500, d09 and d13); where code has since changed
+      the type, a percentage under it is unread, as below;
+    * anything else is (:func:`integer` of ``w:w``, the stated type,
+      :func:`width_type`): CR-021's reading, so ``"720.5"`` is 720 under its
+      type, and a plain ``"5cm"`` or ``"50%"`` (set in code, or a percentage
+      under ``dxa``, ``auto`` or no type, unmeasured) is None.
+
+    Either half is None where unset. A node of None is (None, None).
+    """
+    if node is None:
+        return None, None
+    value = getattr(node, "w", None)
+    stated = width_type(getattr(node, WIDTH_TYPE_FIELD, None))
+    if isinstance(value, MeasureText) and value.unit == "width":
+        if value.kind == "measure":
+            return value.reading, MEASURE_WIDTH_TYPE
+        return (value.reading, "pct") if stated == "pct" else (None, stated)
+    return integer(value), stated
+
+
+def table_width_text(w: str | None, type_: str | None) -> tuple[int | None, str | None]:
+    """:func:`table_width` over the attributes' texts as written, for a reader of an lxml tree.
+
+    `w` is ``w:w``'s text and `type_` ``w:type``'s (None where absent): a
+    universal measure is its twips, the sign kept, in ``"dxa"``
+    (:func:`universal_measure` in ``"width"``); a percentage under ``pct`` its
+    fiftieths (:func:`percentage`); anything else (:func:`integer`, the stated
+    type).
+    """
+    stated = width_type(type_)
+    if w is None:
+        return None, stated
+    measured = universal_measure(w, "width")
+    if measured is not None:
+        return measured, MEASURE_WIDTH_TYPE
+    if stated == "pct":
+        fiftieths = percentage(w)
+        if fiftieths is not None:
+            return fiftieths, "pct"
+    return integer(w), stated
 
 
 #: The universal measures table (CR-043 D2): ``scripts/generate_universal_measures.py``'s, in
@@ -672,6 +822,8 @@ class UniversalMeasures:
         kept: (the class's name, the field), as a ``KeptValue`` names them
             (``parent_class``, ``field_name``): whether a parse's kept list
             names a measure.
+        widths: those of :attr:`kept` whose unit is ``"width"`` (a table width,
+            CR-043 Phase D), where a kept text ending in ``%`` names one too.
         attributes: (element qname, attribute qname) to the unit, for an lxml
             reader, where every class the element name binds that declares the
             attribute types it a measure.
@@ -681,6 +833,7 @@ class UniversalMeasures:
 
     fields: dict[tuple[str, str, str], str]
     kept: frozenset[tuple[str, str]]
+    widths: frozenset[tuple[str, str]]
     attributes: dict[tuple[str, str], str]
     by_holder: dict[tuple[str, str, str], str]
 
@@ -723,6 +876,7 @@ def universal_measures() -> UniversalMeasures:
     loaded = UniversalMeasures(
         fields=fields,
         kept=frozenset((name, field) for _module, name, field in fields),
+        widths=frozenset((name, field) for (_module, name, field), unit in fields.items() if unit == "width"),
         attributes=attributes,
         by_holder=by_holder,
     )

@@ -63,7 +63,13 @@ from docx4j_py.model.content.text_model import (
     rows_of,
     text_run,
 )
-from docx4j_py.model.values import CallerLimit, integer, is_on, measure_in_range
+from docx4j_py.model.values import (
+    CallerLimit,
+    integer,
+    is_on,
+    measure_in_range,
+    table_width,
+)
 from docx4j_py.namespaces import WML_NS
 from docx4j_py.traversal import element_name, text_of
 from docx4j_py.wml import P, Tbl, Tc, Tr, el, tbl, to_xml, tr
@@ -1081,6 +1087,10 @@ class TableCell:
     def width(self) -> float:
         """The cell width in points (``w:tcW`` of type ``dxa``); 0 when it is not fixed.
 
+        The width and its type as Word reads them (:func:`~docx4j_py.model.values.table_width`):
+        a universal measure is ``dxa`` whatever ``w:type`` says (CR-043 Q9), so
+        ``3cm`` is 85.05 pt under ``pct`` too; a percentage is ``pct``, so 0.
+
         Setting a negative width is refused, as Office JS refuses it, and one
         beyond 1,638.35 pt, which Word would read wrapped where Office JS lets
         it (CR-022): ``MeasureRangeError``, before anything changes.
@@ -1089,9 +1099,7 @@ class TableCell:
         tc_w = getattr(tc_pr, "tc_w", None) if tc_pr is not None else None
         if tc_w is None:
             return 0.0
-        kind = getattr(tc_w, "type_value", None)
-        kind = getattr(kind, "value", kind)
-        width = integer(tc_w.w)
+        width, kind = table_width(tc_w)
         if kind != "dxa" or width is None:
             return 0.0
         return width / TWIPS_PER_POINT

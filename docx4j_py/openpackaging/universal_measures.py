@@ -21,11 +21,23 @@ class on a Reject (:func:`docx4j_py.model.revisions.props.convert`) and a text
 box made typed (``islands.Island``). Each parse's tree is the one its kept list
 describes.
 
+**Table widths** (``CT_TblWidth/@w:w``, unit ``"width"``, CR-043 Phase D, round
+``cr043-d1``). A universal measure there is its twips with the sign kept
+(:func:`~docx4j_py.model.values.universal_measure` in ``"width"``), a
+``MeasureText`` of kind ``"measure"``, which Word reads as ``dxa`` whatever the
+width's ``w:type`` says (Q9). A percentage (``50%``) under ``w:type="pct"``, the
+node's own sibling, is its fiftieths of a percent
+(:func:`~docx4j_py.model.values.percentage`), a ``MeasureText`` of kind
+``"percent"`` (Q8); under any other type, or none, it stays a plain ``str``,
+unread, as CR-021 reads it. :func:`~docx4j_py.model.values.table_width` reads
+the pair.
+
 **What it costs.** A parse whose kept list is empty, the norm, pays the test of
 an empty list. Otherwise the list is looked at, and the tree is walked once only
 where a kept value's (``parent_class``, ``field_name``) is in the table and its
-text ends in a letter (docx4j's test, ``LenientInteger.parseMeasure``). The walk
-reaches every ``mc`` branch (``mce="all"``), as the save's typed rows do.
+text ends in a letter (docx4j's test, ``LenientInteger.parseMeasure``), or, for
+a table width, in ``%``. The walk reaches every ``mc`` branch (``mce="all"``), as
+the save's typed rows do.
 """
 
 from __future__ import annotations
@@ -60,13 +72,20 @@ def measured_fields() -> dict[type, tuple[tuple[str, str], ...]]:
 
 
 def triggers(kept: Iterable[Any]) -> bool:
-    """Whether a parse's kept values name a field of the table whose text ends in a letter."""
+    """Whether a parse's kept values name a field of the table whose text ends in a letter, or a width's in ``%``."""
     from docx4j_py.model.values import universal_measures
 
-    keys = universal_measures().kept
+    table = universal_measures()
+    keys, widths = table.kept, table.widths
     for item in kept:
         text = getattr(item, "text", None)
-        if isinstance(text, str) and text[-1:].isalpha() and (item.parent_class, item.field_name) in keys:
+        if not isinstance(text, str):
+            continue
+        last = text[-1:]
+        if last.isalpha():
+            if (item.parent_class, item.field_name) in keys:
+                return True
+        elif last == "%" and (item.parent_class, item.field_name) in widths:
             return True
     return False
 
@@ -75,10 +94,11 @@ def read(root: Any, kept: Iterable[Any] | None) -> int:
     """Give each universal measure in `root` Word's reading, where `kept` (its parse's) names one; how many.
 
     A field of the table holding a plain ``str`` that is a universal measure in
-    its unit becomes a :class:`~docx4j_py.model.values.MeasureText`. Anything
-    else is left: an ``int``, a ``MeasureText`` already, and a text that is no
-    universal measure (``10px``, ``10 mm``, ``10MM``), which CR-021 reads as
-    unset and the save drops.
+    its unit becomes a :class:`~docx4j_py.model.values.MeasureText`, and so does
+    a table width's percentage under ``w:type="pct"`` (kind ``"percent"``).
+    Anything else is left: an ``int``, a ``MeasureText`` already, a text that is
+    no universal measure (``10px``, ``10 mm``, ``10MM``), and a percentage under
+    any other type, which CR-021 reads as unset and the save drops.
     """
     if not kept or root is None or not triggers(kept):
         return 0
@@ -87,7 +107,13 @@ def read(root: Any, kept: Iterable[Any] | None) -> int:
 
 def _walk(root: Any) -> int:
     from docx4j_py.child import is_any_element
-    from docx4j_py.model.values import MeasureText, universal_measure
+    from docx4j_py.model.values import (
+        WIDTH_TYPE_FIELD,
+        MeasureText,
+        percentage,
+        universal_measure,
+        width_type,
+    )
     from docx4j_py.runtime import context
     from docx4j_py.traversal import iter_nodes
 
@@ -107,4 +133,10 @@ def _walk(root: Any) -> int:
             if reading is not None:
                 setattr(node, name, MeasureText(value, reading, unit))
                 read_count += 1
+            elif unit == "width" and width_type(getattr(node, WIDTH_TYPE_FIELD, None)) == "pct":
+                # a percentage under pct (CR-043 Q8): its fiftieths; under any other type, unread
+                fiftieths = percentage(value)
+                if fiftieths is not None:
+                    setattr(node, name, MeasureText(value, fiftieths, unit, kind="percent"))
+                    read_count += 1
     return read_count

@@ -51,7 +51,7 @@ from docx4j_py.child import (
 )
 from docx4j_py.model.revisions import props, trees
 from docx4j_py.model.revisions.trees import View
-from docx4j_py.model.values import integer
+from docx4j_py.model.values import integer, table_width, width_type
 from docx4j_py.traversal import element_name
 
 __all__ = [
@@ -787,18 +787,24 @@ def remove_cell(tc: Any, tr: Any, removals: Any, story: Any) -> None:
     _set(kept, "grid_span", el.gridSpan(val=_span(neighbour) + _span(tc)))
     mine = tc.tc_pr.tc_w if tc.tc_pr is not None else None
     theirs = kept.tc_w
-    # each width as Word reads it (CR-021): "4500.5" is 4500; a refused form is unset
-    mine_w = integer(mine.w) if mine is not None else None
-    theirs_w = integer(theirs.w) if theirs is not None else None
+    # each width and its type as Word reads them (CR-021: "4500.5" is 4500, a refused form unset; CR-043 Q9: a
+    # universal measure is dxa whatever w:type says, so "3cm" under pct is 1701 dxa)
+    mine_w, mine_type = table_width(mine)
+    theirs_w, theirs_type = table_width(theirs)
     if (
         mine is not None
         and theirs is not None
-        and _value(mine.type_value) == "dxa"
-        and _value(theirs.type_value) == "dxa"
+        and mine_type == "dxa"
+        and theirs_type == "dxa"
         and mine_w is not None
         and theirs_w is not None
     ):
         theirs.w = theirs_w + mine_w
+        if width_type(theirs.type_value) != "dxa":
+            # the sum is written as an integer, which reads in the stated type: a universal measure's width was dxa
+            from docx4j_py.wml import CtTblWidthType
+
+            theirs.type_value = CtTblWidthType.DXA
 
 
 def _index_in(cells: list[tuple[Any, list]], tc: Any) -> int:

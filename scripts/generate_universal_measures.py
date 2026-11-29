@@ -12,7 +12,17 @@ read a universal measure (``10mm``, ``0.5in``, ``36pt``). So the table is:
 
 * every attribute of ``schemas/wml/wml.xsd`` typed one of the three simple types, in
   twips or, for ``ST_SignedHpsMeasure``, in half-points;
-* ``CT_HpsMeasure``'s ``w:val``, in half-points.
+* ``CT_HpsMeasure``'s ``w:val``, in half-points;
+* ``CT_TblWidth``'s ``w:w``, a table width, in ``"width"`` (CR-043 Phase D): added by name, as
+  ``CT_HpsMeasure``'s is, but **not docx4j's binding**. It is ``ST_DecimalNumber`` in this copy
+  (the first edition's) and ``ST_MeasurementOrPercent`` in the second edition, and Word 365 reads a
+  universal measure there (round ``cr043-d1``, Q7 to Q9), so the rule is the round's: twips with the
+  sign kept, the width ``dxa`` whatever ``w:type`` says, and a percentage under ``pct`` in fiftieths
+  of a percent (:func:`docx4j_py.model.values.table_width`). Its holders are the type's
+  15 elements, 12 names: ``w:tblW``, ``w:tblInd``, ``w:tblCellSpacing`` (``w:tblPr``'s and
+  ``w:trPr``'s), ``w:tcW``, ``w:wBefore``, ``w:wAfter``, and the cell margins ``w:top``,
+  ``w:left``, ``w:start``, ``w:bottom``, ``w:right`` and ``w:end`` (``w:tblCellMar``'s, and
+  ``w:tcMar``'s four).
 
 No other schema of the copy declares a ``w:`` attribute of those types (the math
 namespace's ``CT_TwipsMeasure`` is its own, a union holding the text, and out of scope).
@@ -70,7 +80,12 @@ SIMPLE_TYPES = {
     "ST_SignedHpsMeasure": "half-points",
 }
 #: The one attribute docx4j binds by path: ``CT_HpsMeasure``'s ``w:val`` (``xsd:unsignedLong`` in the copy).
-BY_PATH = {("CT_HpsMeasure", "val"): "half-points"}
+DOCX4J_BY_PATH = {("CT_HpsMeasure", "val"): "half-points"}
+#: The attribute this package adds by name from Word's round, beyond docx4j's binding set (CR-043 Phase D):
+#: ``CT_TblWidth``'s ``w:w`` (``ST_DecimalNumber`` in the copy), a table width.
+WORD_BY_PATH = {("CT_TblWidth", "w"): "width"}
+#: Every attribute added by name: docx4j's, then the round's.
+BY_PATH = {**DOCX4J_BY_PATH, **WORD_BY_PATH}
 
 
 def _q(tag: str) -> str:
@@ -280,7 +295,9 @@ def table() -> dict[str, Any]:
             "CR-043 D2: the WordprocessingML attributes a universal measure (10mm, 0.5in, 36pt) is read in, as Word 365 "
             "reads it (values.universal_measure). docx4j's binding set (xsd/bindings.xjb at 8005a5dda): every w: "
             "attribute typed ST_TwipsMeasure, ST_SignedTwipsMeasure or ST_SignedHpsMeasure, and CT_HpsMeasure/@w:val, "
-            "read off schemas/wml/wml.xsd and resolved through the model's XmlContext. Written by "
+            "read off schemas/wml/wml.xsd and resolved through the model's XmlContext. Beyond docx4j's set, by name: "
+            "CT_TblWidth/@w:w, a table width (unit width: twips with the sign kept, read as dxa whatever w:type says, "
+            "and a percentage under pct in fiftieths; CR-043 Phase D, Word's round cr043-d1). Written by "
             "scripts/generate_universal_measures.py; never hand-edited. fields: each by its class and field, as the "
             "fork's KeptValue names them (parent_class, field_name), for the load pass. attributes: each by element and "
             "attribute, a holder first where the element name also binds a class whose attribute of that name is no "
@@ -292,6 +309,7 @@ def table() -> dict[str, Any]:
             "attributes": len(rows),
             "twips": units.count("twips"),
             "half-points": units.count("half-points"),
+            "width": units.count("width"),
             "fields": len(fields),
         },
         "attributes": rows,
@@ -327,8 +345,8 @@ def main(argv: list[str] | None = None) -> int:
     written = text()
     counts = json.loads(written)["counts"]
     summary = (
-        f"{counts['attributes']} attributes ({counts['twips']} twips, {counts['half-points']} half-points), "
-        f"{counts['fields']} fields"
+        f"{counts['attributes']} attributes ({counts['twips']} twips, {counts['half-points']} half-points, "
+        f"{counts['width']} width), {counts['fields']} fields"
     )
     if args.check:
         same = OUT.exists() and OUT.read_text(encoding="utf-8") == written
