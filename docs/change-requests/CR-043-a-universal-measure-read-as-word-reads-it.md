@@ -20,7 +20,8 @@ with Phase A.
 - **They also found table widths (Q7, section 12)**, outside this CR's scope.
 
 **Q7 decided 2026-11-29** (the user: "do a Phase D"). **Phase D (section 13)** is the probe round `cr043-d1` first,
-then the build.
+then the build. The round is read (section 13.5), and **Q8 and Q9 are decided as recommended** (section 13.6). The
+build has started.
 Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
@@ -770,7 +771,8 @@ edition's `ST_Percentage`, not a universal measure.
 - a decimal percentage (`33.3%`);
 - a negative one.
 
-**Questions for the user** (Q8 and Q9):
+**Questions for the user** (Q8 and Q9). **Decided 2026-11-29, both as recommended** (the user: "Q8 and Q9 as
+recommended, please start"): Q8 (a), Q9 (a). The build is section 14.
 - **Q8, a percentage.** (a) Read `N%` under `pct` as Word does, N x 50, truncated, in the same pass; leave it unread
   under any other type until measured. (b) Leave percentages as CR-021 leaves them: unread, and dropped by a save.
   **Recommended: (a).** It's the same loss in the same attribute: a table at half the page loses its width.
