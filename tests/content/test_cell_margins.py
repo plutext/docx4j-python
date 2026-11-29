@@ -268,36 +268,36 @@ def _widths(tc_mar: Any) -> dict[str, int]:
     return {side: getattr(tc_mar, side).w for side in SCHEMA_ORDER if getattr(tc_mar, side) is not None}
 
 
-def test_the_merge_keeps_a_style_s_start_beside_a_cell_s_left() -> None:
-    """D3: ``w:start`` and ``w:end`` merged side by side with ``w:left`` and ``w:right``, each over its own kind.
+def test_each_level_s_start_is_taken_over_its_left_and_held_as_left() -> None:
+    """D3 as amended after Phase A, docx4j's ``apply`` since ``5a2d20619`` (``CellMargins``, round ``cr089-w2``).
 
-    A ``w:tcMar`` holding only ``w:start`` or ``w:end`` is not empty (it was, so a style's was dropped), and no
-    side takes another's place: which of ``w:start`` and ``w:left`` a cell is laid out by is a reader's rule (D4).
+    At each level the start is taken over the left and the end over the right, as Word reads a margin, and the
+    result is held as ``w:left`` and ``w:right``, as Word saves it; ``w:start`` and ``w:end`` are cleared. So a
+    cell's left 280 over a style's start 560 is 280, as docx4j's ``CellMarginsTest`` has it. A margin holding only
+    ``w:start`` or ``w:end`` is not empty.
     """
     from docx4j_py.child import deep_copy
     from docx4j_py.model import property_catalogue as catalogue
     from docx4j_py.wml import wml
 
-    tc_mar = catalogue.named_property(catalogue.CELL, "tc_mar")
-    style = wml("<w:tcMar><w:start w:w='560' w:type='dxa'/><w:end w:w='840' w:type='dxa'/></w:tcMar>")
-    cell = wml("<w:tcMar><w:left w:w='280' w:type='dxa'/><w:right w:w='420' w:type='dxa'/></w:tcMar>")
-    assert not tc_mar.is_empty(wml("<w:tcMar><w:start w:w='560' w:type='dxa'/></w:tcMar>"))
-    assert not tc_mar.is_empty(wml("<w:tcMar><w:end w:w='840' w:type='dxa'/></w:tcMar>"))
-    assert tc_mar.is_empty(wml("<w:tcMar><w:start w:type='dxa'/></w:tcMar>"))  # no w:w: says nothing
-    merged = tc_mar.merge(cell, deep_copy(style))
-    assert _widths(merged) == {"left": 280, "start": 560, "right": 420, "end": 840}
-    # the other way up: a style's left under a cell's start
-    merged = tc_mar.merge(deep_copy(style), deep_copy(cell))
-    assert _widths(merged) == {"left": 280, "start": 560, "right": 420, "end": 840}
-    # a cell's start over a style's start: the more specific wins, side by side
-    over = wml("<w:tcMar><w:start w:w='100' w:type='dxa'/></w:tcMar>")
-    assert _widths(tc_mar.merge(over, deep_copy(style))) == {"start": 100, "end": 840}
-    # a start-only style's margins reach an empty destination
-    assert _widths(tc_mar.merge(deep_copy(style), None)) == {"start": 560, "end": 840}
+    for properties, name, element in ((catalogue.CELL, "tc_mar", "tcMar"), (catalogue.TABLE, "tbl_cell_mar", "tblCellMar")):
+        margin = catalogue.named_property(properties, name)
+        style = wml(f"<w:{element}><w:start w:w='560' w:type='dxa'/><w:end w:w='840' w:type='dxa'/></w:{element}>")
+        cell = wml(f"<w:{element}><w:left w:w='280' w:type='dxa'/><w:right w:w='420' w:type='dxa'/></w:{element}>")
+        assert not margin.is_empty(wml(f"<w:{element}><w:start w:w='560' w:type='dxa'/></w:{element}>"))
+        assert not margin.is_empty(wml(f"<w:{element}><w:end w:w='840' w:type='dxa'/></w:{element}>"))
+        assert margin.is_empty(wml(f"<w:{element}><w:start w:type='dxa'/></w:{element}>"))  # no w:w: says nothing
+        assert _widths(margin.merge(cell, deep_copy(style))) == {"left": 280, "right": 420}, element
+        assert _widths(margin.merge(deep_copy(style), deep_copy(cell))) == {"left": 560, "right": 840}, element
+        over = wml(f"<w:{element}><w:start w:w='100' w:type='dxa'/></w:{element}>")
+        assert _widths(margin.merge(over, deep_copy(style))) == {"left": 100, "right": 840}, element
+        assert _widths(margin.merge(deep_copy(style), None)) == {"left": 560, "right": 840}, element
+        both = wml(f"<w:{element}><w:start w:w='560' w:type='dxa'/><w:left w:w='280' w:type='dxa'/></w:{element}>")
+        assert _widths(margin.merge(both, None)) == {"left": 560}, element  # c02, c09: start wins, in either order
 
 
 def test_a_table_style_s_start_reaches_the_effective_style() -> None:
-    """Through the resolver: a based-on style's ``w:tcMar`` start, under the derived style's left, keeps both."""
+    """Through the resolver: a based-on style's ``w:tcMar`` start is its left, and the derived style's left wins."""
     from docx4j_py.model.property_resolver import PropertyResolver
     from docx4j_py.wml import wml
 
@@ -311,6 +311,6 @@ def test_a_table_style_s_start_reaches_the_effective_style() -> None:
     )
     resolver = PropertyResolver(styles=styles)
     effective = resolver.get_effective_table_style(wml("<w:tblPr><w:tblStyle w:val='Derived'/></w:tblPr>"))
-    assert _widths(effective.tc_pr.tc_mar) == {"left": 280, "start": 560, "end": 840}
+    assert _widths(effective.tc_pr.tc_mar) == {"left": 280, "right": 840}
     alone = resolver.get_effective_table_style(wml("<w:tblPr><w:tblStyle w:val='Base'/></w:tblPr>"))
-    assert _widths(alone.tc_pr.tc_mar) == {"start": 560}
+    assert _widths(alone.tc_pr.tc_mar) == {"left": 560}

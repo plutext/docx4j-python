@@ -2,6 +2,13 @@
 
 **Status:** Proposed and decided 2026-11-29, on the user's "items 2 and 4 yes": item 4 of docx4j's phase 5 hand-off,
 relayed by the portfolio. The design is section 3, with no open questions.
+**Phase A done 2026-11-29** (`16403db`, `08460fc`, `3807d30`, `377a217`; section 7) and verified by hand:
+- the file `strict=True` refused now loads, with `part.skipped` empty;
+- an edited save keeps `w:start`.
+
+**D3 was amended the same day to docx4j's merge** (section 8). Each level's start is taken over its left and held as
+left, in `w:tcMar` and `w:tblCellMar` alike. The fast suite is 11,048 passed, 1 failed (the Office JS subset's, which
+was already failing); the parity goldens are unchanged. Phase B, the Word check, waits for the user's go.
 
 **Depends on:** nothing. docx4j `5a2d20619` is the reference: its `CT_TcMar` gains `w:start` and `w:end`, and its
 `org.docx4j.model.table.CellMargins` takes `w:start` over `w:left` and `w:end` over `w:right`. The oracle is docx4j's
@@ -50,8 +57,11 @@ The margins tried were left 280, start 560, right 420 and end 840.
   `el` tables and the CR-043 universal measures table are regenerated where they change. The table holds width pairs by
   element name, and `w:start` and `w:end` are already there from `w:tblCellMar`.
 - **D3, the property merge.** `property_catalogue`'s `w:tcMar` merge (`_merge_tc_mar`, `_is_empty_tc_mar`) carries
-  `start` and `end` side by side, as its `w:tblCellMar` merge does.
-- **D4, no precedence here.** `w:start` over `w:left` is a reader's or a layout's rule, and this package has no
+  `start` and `end` side by side, as its `w:tblCellMar` merge does. **Amended after Phase A** (section 8): the merge is
+  docx4j's since `5a2d20619`, in both margin types. Each level's start is taken over its left, and its end over its
+  right, and the result is held as `w:left` and `w:right`.
+- **D4, no precedence here** (superseded by section 8, which takes it in the merge, as docx4j does). `w:start` over
+  `w:left` is a reader's or a layout's rule, and this package has no
   cell-margin reader: the content API has no `getCellPadding`, and nothing lays a cell out. The values are kept and
   merged. A future reader takes `w:start` over `w:left` and `w:end` over `w:right`, as docx4j's `CellMargins` does, and
   this section is its reference.
@@ -241,3 +251,25 @@ saves drop, lose and introduce nothing, and write each side the input gives, in 
   canonically identical, 0 differences, 0 skipped (34 benign respellings)". Its `--json` records equal those of the
   same run at `28581e8` in every field but `parse_ms` and `ser_ms`. No corpus part holds a `w:tcMar` `w:start` or
   `w:end`.
+
+## 8. D3 amended: docx4j's merge, in both margin types (2026-11-29)
+
+Section 7.6 items 1 and 2 found that D3 departed from docx4j. This package follows docx4j's behaviour unless a CR records
+a departure (`CLAUDE.md`), and D3's departure was a misreading of `w:tblCellMar`'s merge, not a decision. So the merge
+is docx4j's `StyleUtil.apply` since `5a2d20619`:
+- **Per level:** at each level the start is taken over the left and the end over the right (`_margin_side`, docx4j's
+  `CellMargins`), as Word reads one margin (round `cr089-w2`, section 2).
+- **The result** is merged onto the level beneath, held as `w:left` and `w:right`, as Word saves it. `w:start` and
+  `w:end` are cleared (`_merge_margin_sides`).
+- **Empty:** `_is_empty_tbl_cell_mar` and `_is_empty_tc_mar` both count `w:start` and `w:end`.
+
+So a cell's `w:left` 280 over its style's `w:start` 560 is 280, as `CellMarginsTest.eachLevelIsReadAsWordReadsItBeforeTheyAreMerged`
+pins it. A style's start 560 under nothing is left 560. Across levels this is unmeasured in Word, as docx4j's test notes;
+it's docx4j's reading.
+- **Tests:** `test_each_level_s_start_is_taken_over_its_left_and_held_as_left` (both margin types) and
+  `test_a_table_style_s_start_reaches_the_effective_style` replace Phase A's side-by-side tests.
+- **Suite:** the fast suite is 11,048 passed, 1 failed (the Office JS subset's, which was already failing). The parity
+  goldens are unchanged, since none holds a `w:start` or `w:end` margin.
+- **D4's "future reader"** isn't needed for the precedence: the merged result already holds the winner.
+- **Section 7.6 items 1 and 2 are done.** Items 3 to 6 stand. Item 4 is corrected in CR-043 section 13.2.
+

@@ -705,7 +705,8 @@ width on save, as docx4j does, so the table loses its width: the same loss as cl
 
 ### 13.2 Where
 
-`CT_TblWidth/@w:w` is on 15 elements: `w:tblW`, `w:tblInd` and `w:tblCellSpacing` (in `w:tblPr`, the tracked
+`CT_TblWidth/@w:w` is on 17 elements (19 since CR-044 gave `w:tcMar` its `w:start` and `w:end`; corrected 2026-11-29,
+CR-044 section 7.6 item 4): `w:tblW`, `w:tblInd` and `w:tblCellSpacing` (in `w:tblPr`, the tracked
 original's too), `w:tcW`, `w:wBefore`, `w:wAfter` and `w:tblCellSpacing` (in `w:trPr`), and the cell margins. The
 cell margins are `w:tblCellMar`'s `w:top`, `w:left`, `w:start`, `w:bottom`, `w:right` and `w:end`, and `w:tcMar`'s
 `w:top`, `w:left`, `w:bottom` and `w:right`. Its sibling `w:type` is `dxa`, `pct`, `auto` or `nil`.

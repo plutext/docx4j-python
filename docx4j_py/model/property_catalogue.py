@@ -380,11 +380,13 @@ def _is_empty_tbl_width(value: Any) -> bool:
 
 
 def _is_empty_tbl_cell_mar(value: Any) -> bool:
-    # w:start / w:end are not read: docx4j's isEmpty / apply pair does not read them
+    # w:start and w:end count, as docx4j's isEmpty(CTTblCellMar) has counted them since 5a2d20619 (CR-044 D3)
     return value is None or (
         _is_empty_tbl_width(value.bottom)
         and _is_empty_tbl_width(value.left)
+        and _is_empty_tbl_width(value.start)
         and _is_empty_tbl_width(value.right)
+        and _is_empty_tbl_width(value.end)
         and _is_empty_tbl_width(value.top)
     )
 
@@ -832,6 +834,31 @@ def _merge_tbl_width(source: Any, destination: Any) -> Any:
     return out
 
 
+def _margin_side(margin: Any, logical: str, physical: str) -> Any:
+    """A cell margin's side as Word reads it: ``w:start`` over ``w:left``, ``w:end`` over ``w:right``.
+
+    docx4j's ``org.docx4j.model.table.CellMargins`` (``5a2d20619``), after the
+    round ``cr089-w2``: Word takes the logical side whichever comes first, in
+    ``w:tblCellMar`` and ``w:tcMar`` alike (CR-044 section 2).
+    """
+    side = getattr(margin, logical, None)
+    if side is not None and side.w is not None:
+        return side
+    return getattr(margin, physical, None)
+
+
+def _merge_margin_sides(source: Any, out: Any) -> None:
+    """docx4j's ``apply`` for a cell margin since ``5a2d20619``: each level's start over its left, held as left.
+
+    The result is held as ``w:left`` and ``w:right``, as Word saves it, and
+    ``w:start`` and ``w:end`` are cleared (CR-044 D3 as amended after Phase A).
+    """
+    out.left = _merge_tbl_width(_margin_side(source, "start", "left"), _margin_side(out, "start", "left"))
+    out.start = None
+    out.right = _merge_tbl_width(_margin_side(source, "end", "right"), _margin_side(out, "end", "right"))
+    out.end = None
+
+
 def _merge_tbl_cell_mar(source: Any, destination: Any) -> Any:
     from docx4j_py.wml import CTTblCellMar
 
@@ -839,8 +866,7 @@ def _merge_tbl_cell_mar(source: Any, destination: Any) -> Any:
         return destination
     out = CTTblCellMar() if destination is None else destination
     out.bottom = _merge_tbl_width(source.bottom, out.bottom)
-    out.left = _merge_tbl_width(source.left, out.left)
-    out.right = _merge_tbl_width(source.right, out.right)
+    _merge_margin_sides(source, out)
     out.top = _merge_tbl_width(source.top, out.top)
     return out
 
@@ -884,13 +910,7 @@ def _merge_tc_mar(source: Any, destination: Any) -> Any:
         return destination
     out = TcMar() if destination is None else destination
     out.bottom = _merge_tbl_width(source.bottom, out.bottom)
-    # w:start beside w:left and w:end beside w:right, each merged as given, with no precedence: that is a
-    # reader's rule (CR-044 D3 and D4). docx4j's merge since 5a2d20619 takes each level's w:start over its
-    # w:left and keeps the result as w:left (CR-044 section 7 records the difference)
-    out.left = _merge_tbl_width(source.left, out.left)
-    out.start = _merge_tbl_width(source.start, out.start)
-    out.right = _merge_tbl_width(source.right, out.right)
-    out.end = _merge_tbl_width(source.end, out.end)
+    _merge_margin_sides(source, out)
     out.top = _merge_tbl_width(source.top, out.top)
     return out
 
