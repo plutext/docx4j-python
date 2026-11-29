@@ -414,10 +414,13 @@ def _is_empty_tc_borders(value: Any) -> bool:
 
 
 def _is_empty_tc_mar(value: Any) -> bool:
+    # w:start and w:end count, as docx4j's isEmpty(TcMar) has counted them since 5a2d20619 (CR-044 D3)
     return value is None or (
         _is_empty_tbl_width(value.bottom)
         and _is_empty_tbl_width(value.left)
+        and _is_empty_tbl_width(value.start)
         and _is_empty_tbl_width(value.right)
+        and _is_empty_tbl_width(value.end)
         and _is_empty_tbl_width(value.top)
     )
 
@@ -881,8 +884,13 @@ def _merge_tc_mar(source: Any, destination: Any) -> Any:
         return destination
     out = TcMar() if destination is None else destination
     out.bottom = _merge_tbl_width(source.bottom, out.bottom)
+    # w:start beside w:left and w:end beside w:right, each merged as given, with no precedence: that is a
+    # reader's rule (CR-044 D3 and D4). docx4j's merge since 5a2d20619 takes each level's w:start over its
+    # w:left and keeps the result as w:left (CR-044 section 7 records the difference)
     out.left = _merge_tbl_width(source.left, out.left)
+    out.start = _merge_tbl_width(source.start, out.start)
     out.right = _merge_tbl_width(source.right, out.right)
+    out.end = _merge_tbl_width(source.end, out.end)
     out.top = _merge_tbl_width(source.top, out.top)
     return out
 
