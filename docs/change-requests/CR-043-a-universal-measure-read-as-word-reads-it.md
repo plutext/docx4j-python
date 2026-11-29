@@ -20,8 +20,15 @@ with Phase A.
 - **They also found table widths (Q7, section 12)**, outside this CR's scope.
 
 **Q7 decided 2026-11-29** (the user: "do a Phase D"). **Phase D (section 13)** is the probe round `cr043-d1` first,
-then the build. The round is read (section 13.5), and **Q8 and Q9 are decided as recommended** (section 13.6). The
-build has started.
+then the build. The round is read (section 13.5), and **Q8 and Q9 are decided as recommended** (section 13.6).
+**The build is done 2026-11-29** (`7a8a039`, `fbf0edd`, `160a2ee`; section 14) and verified by hand:
+- every measured width in this package's default save of the 14 inputs equals Word's own save, value and type;
+- `normalise=False` writes each source exactly;
+- the fast suite: 10,946 passed, 1 failed (the Office JS subset's, which was already failing);
+- the slow suite: 2,120 passed;
+- the round trip: 50/50 clean.
+
+The save round `cr043-d2`, the Word check of the build, is next.
 Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the

@@ -429,8 +429,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - **What a caller sees:** every reader gives Word's value, the default save writes Word's integer (recorded in
     `last_save.normalised`), and `save(normalise=False)` keeps `10mm`. The field holds a `MeasureText`, a `str` that
     `values.integer` reads; `values.universal_measure(text, unit)` reads one from text.
+  - **Table widths** (Phase D): Word reads `CT_TblWidth/@w:w` the same way, on `w:tblW`, `w:tcW`, `w:tblInd`,
+    `w:tblCellSpacing`, `w:wBefore`, `w:wAfter` and the cell margins. So `w:tblW w:w="5cm"` is 2835 twips, and its
+    sign is kept: `w:tblInd w:w="-1cm"` is -567, the table left of the margin. A width given so is `dxa` whatever its
+    `w:type` says, and the default save writes `w:type="dxa"` with it, as Word's does. A percentage under `pct`, `50%`,
+    is 2500 fiftieths of a percent. `values.table_width(node)` reads a width and its type as Word does, and
+    `TableCell.width` reads through it.
   - **Unchanged:** a form that isn't a universal measure (`10px`, `10 mm`, `10MM`, a unit on a decimal number such as
-    `w:numId`) is dropped as before.
+    `w:numId`) is dropped as before, and so is a percentage under any type but `pct`.
 
 - **The source distribution carries the licence of the fonts a test fixture embeds**: `tests/fixtures/text-extraction/phase0/extraction-probe-inspect.docx`, docx4j's, embeds ten fonts cut from Liberation Sans, under the SIL Open Font License 1.1, which asks every copy to carry its notice. 0.2.0's sdist shipped the fixture without it. docx4j's `OFL.txt` and its README for those fonts are now copied beside the suite, in `tests/fixtures/text-extraction/support/inspect-fonts/`, as docx4j keeps them.
 
