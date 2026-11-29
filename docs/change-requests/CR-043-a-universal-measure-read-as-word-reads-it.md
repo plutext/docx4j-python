@@ -752,7 +752,7 @@ The round was to-vm 540, go 491, under the user's "Run it, and later ones".
 | d11 | `w:tblW` `5cm` `auto` | **2835 `dxa`** | as d01 |
 | d12 | `w:tblW` `5cm`, no `w:type` | **2835 `dxa`** | as d01 |
 | d13 | `w:tcW` `50%` `pct` | **2500 `pct`** | |
-| d14 | `w:tblW` `-5cm` `dxa` | **-2835 `dxa`**: the sign kept | |
+| d14 | `w:tblW` `-5cm` `dxa` | **-2835 `dxa`**: the sign kept | laid out fitted to its content, 91.23 pt wide: the negative width is saved and ignored for layout (the portfolio's reading) |
 
 ### 13.6 Word's rule for `CT_TblWidth/@w:w`, and what it asks
 
