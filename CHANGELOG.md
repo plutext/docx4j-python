@@ -419,6 +419,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A cell margin given as `w:start` or `w:end` (`w:tcMar`) is kept on load**
+  ([CR-044](docs/change-requests/CR-044-start-and-end-in-a-cells-margins.md); docx4j `5a2d20619`). The schema copy gave a
+  cell's margins only `w:top`, `w:left`, `w:bottom` and `w:right`, so both were skipped: `strict=True` refused such a
+  file, and an edited save raised `SaveLossError`. A marked schema patch (patch 8) gives `CT_TcMar` the two sides
+  `w:tblCellMar` has. The property merge now follows docx4j's: at each level, `w:start` is taken over `w:left` and
+  `w:end` over `w:right`, as Word reads them (docx4j's round `cr089-w2`), and the result is held as `w:left` and
+  `w:right`. That applies in `w:tcMar` and `w:tblCellMar` alike.
+
 - **A universal measure (`10mm`, `0.5in`, `36pt`) in a twips or half-point attribute is read as Word reads it**
   ([CR-043](docs/change-requests/CR-043-a-universal-measure-read-as-word-reads-it.md), section
   [10](docs/change-requests/CR-043-a-universal-measure-read-as-word-reads-it.md#10-phase-a-implementation-notes-2026-11-29);
