@@ -29,8 +29,10 @@ then the build. The round is read (section 13.5), and **Q8 and Q9 are decided as
 - the round trip: 50/50 clean.
 
 **Phase D's Word check passed 2026-11-29** (round `cr043-d2`, section 15). **Reopened the same day for Q8's
-amendment** (section 17: a percentage as Word reads it, after docx4j's round `cr089-w1`; built in `3d6b4b9`). Its save
-round, `cr043-d3`, is with the VM. Things found along the way that predate this CR:
+amendment** (section 17: a percentage as Word reads it, after docx4j's round `cr089-w1`; built in `3d6b4b9`).
+Its save round `cr043-d3` passed on 15 of 16 cases; the percentage indent was then dropped whole (`b697401`), and
+`cr043-d4` passed (section 18). **CR-043 is complete, 2026-11-29.** Things found along the way that predate this
+CR:
 - a fragment's kept values inserted into a part that kept nothing are saved as written (section 10.9 item 1);
 - ~~the python-docx facade's `_Cell.width` reads `w:tcW` whatever its type~~. **Done 2026-11-29** (the user: "route our
   facade through values.table_width"; section 16).
@@ -1167,4 +1169,6 @@ The round was to-vm 548, go 499: this package's default saves of `cr089-w1`'s 16
 - **Gates:** fast suite 10,979 passed, 1 failed (the Office JS subset's, which was already failing); round trip 50/50
   clean.
 
-A confirming round, `cr043-d4`, runs x13's new save through Word.
+**The confirming round `cr043-d4` passed** (to-vm 550, go 501). It ran x13's new save, with no `w:tblInd`, as y13 a and
+b, plus 2 controls. All 4 opened silently. Word's save of y13 equals its own `cr089-w1` save of w13 (`w:tblInd` 10
+`dxa`), and its PDF the w13 PDF, the measured text at 57.144 pt in both. Q8 as amended is Word-checked.
