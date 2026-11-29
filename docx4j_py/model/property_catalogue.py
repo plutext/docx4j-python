@@ -33,6 +33,7 @@ from docx4j_py.child import deep_copy
 from docx4j_py.model.values import (
     emphasis_mark,
     highlight,
+    integer,
     is_on,
     states_colour,
     theme_colour,
@@ -140,6 +141,28 @@ def is_true(value: Any) -> bool:
 def is_empty_val(value: Any) -> bool:
     """A leaf whose only content is ``w:val``: absent, or with no value."""
     return value is None or _empty_scalar(value.val)
+
+
+def is_empty_size(value: Any) -> bool:
+    """A half-point size (``w:sz``, ``w:szCs``, ``w:kern``): empty as a ``w:val`` leaf is, or negative.
+
+    CR-043 section 19: a negative size counts as absent when run properties are
+    merged, so the inherited size stands. This is docx4j 17.3.8's rule (CR-089
+    phase 5, ``5a2d20619``), on the user's ruling there, "Use the run's
+    inherited size instead". Word draws one at its largest size, wrapping
+    ``-24`` to 65,512 (round ``cr043-c``, p14; the portfolio's Word defect
+    WD-006). ``w:position`` is not one of these: a negative position lowers the
+    text, as Word reads it.
+    """
+    if is_empty_val(value):
+        return True
+    read = integer(value.val)
+    return read is not None and read < 0
+
+
+def _size(name: str, xml_name: str) -> Property:
+    """A half-point size member, empty where negative (:func:`is_empty_size`)."""
+    return _prop(name, xml_name, _lazy_merge_val("HpsMeasure", is_empty_size), is_empty_size)
 
 
 def _is_empty_enumerated(read: Callable[[Any], Any]) -> Callable[[Any], bool]:
@@ -1043,10 +1066,10 @@ RUN: tuple[Property, ...] = (
     _prop("color", "color", merge_color, is_empty_color),
     _val("spacing", "spacing", "CTSignedTwipsMeasure"),
     _val("w", "w", "CTTextScale"),
-    _val("kern", "kern", "HpsMeasure"),
+    _size("kern", "kern"),
     _val("position", "position", "CTSignedHpsMeasure"),
-    _val("sz", "sz", "HpsMeasure"),
-    _val("sz_cs", "szCs", "HpsMeasure"),
+    _size("sz", "sz"),
+    _size("sz_cs", "szCs"),
     _enumerated("highlight", "highlight", "Highlight", highlight),
     _prop("u", "u", merge_u, is_empty_u),
     _val("effect", "effect", "CTTextEffect"),

@@ -441,6 +441,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
     reads it (docx4j's round `cr089-w1`): under any type, as `pct`, the save writing the type; in whole percents,
     so `50%` is 2500 fiftieths and `33.3%` 1650; `+50%`, `.5%` and `5.%` too; and ignored on `w:tblInd`. `values.table_width(node)` reads a width and its type as Word does, and
     `TableCell.width` reads through it.
+  - **A negative font size** (`w:sz`, `w:szCs`, `w:kern`) counts as absent when run properties are merged, so the
+    inherited size stands and `Font.size` reads it, as docx4j 17.3.8 does
+    ([CR-043](docs/change-requests/CR-043-a-universal-measure-read-as-word-reads-it.md) section 19); it read -12.0 for
+    `w:sz w:val="-24"`. Word draws such a run at its largest size. `w:position` keeps its sign.
   - **Unchanged:** a form that isn't a universal measure (`10px`, `10 mm`, `10MM`, a unit on a decimal number such as
     `w:numId`) is dropped as before.
 

@@ -1175,3 +1175,20 @@ The round was to-vm 548, go 499: this package's default saves of `cr089-w1`'s 16
 **The confirming round `cr043-d4` passed** (to-vm 550, go 501). It ran x13's new save, with no `w:tblInd`, as y13 a and
 b, plus 2 controls. All 4 opened silently. Word's save of y13 equals its own `cr089-w1` save of w13 (`w:tblInd` 10
 `dxa`), and its PDF the w13 PDF, the measured text at 57.144 pt in both. Q8 as amended is Word-checked.
+
+## 19. A negative size counts as absent when run properties are merged (2026-11-29)
+
+docx4j's phase 5 (`5a2d20619`) draws a negative `w:sz` at the run's inherited size. That's the user's ruling there:
+"Use the run's inherited size instead, record Word's behaviour as a defect". Word wraps `-24` to 65,512 and draws the
+run at its largest size, 1638.48 pt (`cr043-c` p14; the portfolio's WD-006). This package read `font.size` as -12.0,
+matching neither. The user, here: "items 2 and 4 yes".
+- **The rule.** `property_catalogue.is_empty_size`: a `w:sz`, `w:szCs` or `w:kern` whose value reads negative is empty
+  in the merge, so the inherited size stands, and `Font.size` reads it.
+  - **`w:position` is not one of them:** its sign is kept, since a negative position lowers the text, as Word reads it
+    (p04).
+  - **The direct view** (`get_font(direct=True)`) reads the run's own value.
+  - **The file** keeps the value as written, and CR-022's report flags it.
+- **Tests:** `test_a_negative_size_is_the_inherited_size` (the resolver, the four elements) and
+  `test_a_negative_size_reads_inherited_through_font`.
+- **Suite:** the fast suite is 10,981 passed, 1 failed (the Office JS subset's, which was already failing).
+- **No Word check:** this changes reads, not what a save writes.

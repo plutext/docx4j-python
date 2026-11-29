@@ -1287,3 +1287,47 @@ def test_a_default_save_writes_word_s_percentage(case: str) -> None:
     assert canon.compare(source_xml, kept).identical
     assert canon.compare(source_xml, saved, normalise=True).identical
 
+
+
+# -- section 19: a negative size counts as absent when run properties are merged ---------------------------------
+
+
+def test_a_negative_size_is_the_inherited_size() -> None:
+    """CR-043 section 19, docx4j 17.3.8's rule (``5a2d20619``; Word draws one at its largest size, WD-006).
+
+    A negative ``w:sz``, ``w:szCs`` or ``w:kern`` is empty in the merge, so the style's stands; ``w:position``'s
+    sign is kept, since a negative position lowers the text. The direct view reads the run's own value.
+    """
+    from docx4j_py.model import property_catalogue as catalogue
+    from docx4j_py.model.property_resolver import PropertyResolver
+    from docx4j_py.wml import wml
+
+    styles = wml(
+        "<w:styles><w:style w:type='paragraph' w:styleId='Big'>"
+        "<w:rPr><w:kern w:val='16'/><w:sz w:val='28'/><w:szCs w:val='30'/></w:rPr></w:style></w:styles>"
+    )
+    resolver = PropertyResolver(styles=styles)
+    p_pr = wml("<w:pPr><w:pStyle w:val='Big'/></w:pPr>")
+    r_pr = wml(
+        "<w:rPr><w:kern w:val='-2'/><w:position w:val='-6'/><w:sz w:val='-24'/><w:szCs w:val='-12pt'/></w:rPr>"
+    )
+    effective = resolver.get_effective_rpr(r_pr, p_pr)
+    assert integer(effective.sz.val) == 28 and integer(effective.sz_cs.val) == 30 and integer(effective.kern.val) == 16
+    assert integer(effective.position.val) == -6
+    positive = resolver.get_effective_rpr(wml("<w:rPr><w:sz w:val='24'/></w:rPr>"), p_pr)
+    assert integer(positive.sz.val) == 24
+    assert catalogue.is_empty_size(wml("<w:sz w:val='-1'/>")) and not catalogue.is_empty_size(wml("<w:sz w:val='0'/>"))
+
+
+def test_a_negative_size_reads_inherited_through_font() -> None:
+    """``Font.size`` is the merged size, so a run sized ``-12pt`` reads its paragraph style's; the direct view, its own."""
+    source = _with_body(
+        '<w:p><w:r><w:rPr><w:sz w:val="-12pt"/></w:rPr><w:t>neg</w:t></w:r></w:p>'
+        '<w:p><w:r><w:rPr><w:sz w:val="28"/></w:rPr><w:t>pos</w:t></w:r></w:p>'
+    )
+    package = _load(source)
+    negative, positive = package.body.paragraphs[0], package.body.paragraphs[1]
+    default = _load(_with_body('<w:p><w:r><w:t>plain</w:t></w:r></w:p>')).body.paragraphs[0].font.size
+    assert negative.font.size == default
+    assert negative.get_font(direct=True).size == -12.0
+    assert positive.font.size == 14.0
