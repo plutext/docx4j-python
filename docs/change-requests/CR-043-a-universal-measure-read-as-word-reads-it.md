@@ -8,8 +8,10 @@
 - the fast suite: 10,853 passed, 1 failed (the Office JS subset's, which was already failing);
 - the performance tests pass alone.
 
-Phases B and C are not started. Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and
-waits for the user.
+**Phase B done 2026-11-29** (the user: "do phases B and C"): the records. That covers `CHANGELOG.md`'s Fixed entry,
+`CLAUDE.md` (the CR-021 bullet, the resources list) and CR-021 section 4.1's pointer. `tests/README.md`'s two rows came
+with Phase A. Phase C, the Word check and the shared probe round, is staged on the bridge, and no result is in.
+Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
 reference: `LenientInteger.universal` and its callers, with `LenientIntegerTest`'s two new tests. Word's round

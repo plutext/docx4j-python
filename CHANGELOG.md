@@ -414,6 +414,23 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A universal measure (`10mm`, `0.5in`, `36pt`) in a twips or half-point attribute is read as Word reads it**
+  ([CR-043](docs/change-requests/CR-043-a-universal-measure-read-as-word-reads-it.md), section
+  [10](docs/change-requests/CR-043-a-universal-measure-read-as-word-reads-it.md#10-phase-a-implementation-notes-2026-11-29);
+  docx4j CR-089 class J, `8005a5dda`; Word's round `cr089-j1`). ECMA-376 allows one from its second edition, and Word
+  opens it silently. It read as unset, and the default save dropped it: `<w:pgMar>` lost the margins it was given and
+  `<w:sz/>` its `w:val`, so a page set in millimetres came back at the default size and margins.
+  - **Word's conversion:** a millimetre is 56.7 twips, a centimetre 567, an inch 1,440, a point 20, a pica (`pc`, `pi`)
+    240, truncated; a half-point measure (`w:sz`) a tenth of that. The minus sign is dropped, as Word drops it:
+    `-0.5cm` is +283.
+  - **Where:** docx4j's binding set, 62 `w:` element/attribute pairs (`w:pgSz`, `w:pgMar`, `w:ind`, `w:spacing`, `w:tab`,
+    `w:sz`, `w:position` and the rest).
+  - **What a caller sees:** every reader gives Word's value, the default save writes Word's integer (recorded in
+    `last_save.normalised`), and `save(normalise=False)` keeps `10mm`. The field holds a `MeasureText`, a `str` that
+    `values.integer` reads; `values.universal_measure(text, unit)` reads one from text.
+  - **Unchanged:** a form that isn't a universal measure (`10px`, `10 mm`, `10MM`, a unit on a decimal number such as
+    `w:numId`) is dropped as before.
+
 - **The source distribution carries the licence of the fonts a test fixture embeds**: `tests/fixtures/text-extraction/phase0/extraction-probe-inspect.docx`, docx4j's, embeds ten fonts cut from Liberation Sans, under the SIL Open Font License 1.1, which asks every copy to carry its notice. 0.2.0's sdist shipped the fixture without it. docx4j's `OFL.txt` and its README for those fonts are now copied beside the suite, in `tests/fixtures/text-extraction/support/inspect-fonts/`, as docx4j keeps them.
 
 - **A properties part not well formed is reported** ([CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase A; WD REQ-801): a core, application or custom

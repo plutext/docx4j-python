@@ -114,7 +114,14 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   decided 2026-10-26 (Q1 to Q6 and Q8 as recommended; Q7 discussed separately). Phases 0 (the fork's stage 14,
   docx4j-xsdata 26.2.4, `int` in `runtime.EXACT_TYPES`), A (`values.integer` under every reader, a census) and B
   (the normaliser's integer rows, the empty rsid dropped, today's output outside `w`, `w14`, `w15`) done 2026-10-26;
-  C done, its Word check passed (section 10.13): complete, 2026-10-26.
+  C done, its Word check passed (section 10.13): complete, 2026-10-26. **CR-043** amends it for the twips and half-point
+  measures: a universal measure (`10mm`, `0.5in`, `36pt`) in one of docx4j's binding set (62 `w:` pairs,
+  `resources/universal-measures.json`, written by `scripts/generate_universal_measures.py` from the schema copy, never
+  hand-edited) is read as Word reads it (a millimetre 56.7 twips, truncated, the minus sign dropped; docx4j CR-089 class J,
+  `8005a5dda`). The load pass (`openpackaging/universal_measures.py`, run from `runtime.UncheckedXmlParser.parse`, keyed on
+  the parse's kept list) puts a `values.MeasureText` in the field, which `values.integer` reads. So every reader reads
+  Word's value, the default save writes Word's integer, and `normalise=False` keeps the text. An lxml reader passes
+  `integer(text, measure="twips")`.
 - **CR-022** (integer measurements refused beyond Word's range as code sets them, after Word's 16-bit wrap; the shared
   probe's round 5 is phase 0, done, with round 6 and core-ts's check 71): decided 2026-10-26 (Q1 to Q7 as
   recommended). Phase A done 2026-10-26 (section 10; the user's four decisions in 10.13: `Font.size = 0` still
@@ -266,7 +273,8 @@ hand-written files are exactly those in `codegen/clean.py`'s `KEEP`, listed by p
   compound file's one stream, an OLE 1.0 package's names)
 - `resources/`: the parts `warm_up()` parses, docx4j's default styles, numbering and fontTable,
   `understood-namespaces.txt` (docx4j's published understood set, what Word was measured to understand, copied at `824565363`; CR-040) and
-  `traversal-namespaces.txt` (the old list, which nothing reads),
+  `traversal-namespaces.txt` (the old list, which nothing reads), `universal-measures.json` (CR-043's table of the
+  twips and half-point measures, written by `scripts/generate_universal_measures.py`),
   and `resources/fonts/` — docx4j's substitution tables as committed JSON with the three Office
   theme parts, written by `scripts/generate_fonts.py` and never hand-edited
 - `docx/`: CR-003 Phase J's python-docx facade (`Document`, `Paragraph`, `Run`, `Font`, `Table`,
