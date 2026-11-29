@@ -40,3 +40,47 @@ stay on the share; the facts above are read from them.
 
 `tests/content/test_universal_measures.py` holds `values.universal_measure`, the load pass, the
 readers and the saves to Word's values (CR-043 Phase A).
+
+## `cr043-d1/`: table widths (CR-043 Phase D)
+
+This package's Word round `cr043-d1` (CR-043 section 13.5): 14 probes of `CT_TblWidth/@w:w`, each run
+twice (`-a`, `-b`), with two controls, staged as to-vm 540 and run as go 491 through the Word bridge in
+Word 16.0.20326.20318 on 2026-11-29. All 28 probe jobs (and both controls) opened silently: every
+`result.json` says `"opened": "silent"`, with no dialog and no problem, and `"complete": true`. The a
+and b runs had the same input bytes, and their saves the same widths and types on every
+`CT_TblWidth` element (the saves' bytes differ, as two of Word's saves do). Copied unedited on
+2026-11-29, from the **a** runs only: the inputs from the bridge's
+`staging/cr043-d1/cr043-d1-<stem>-a/<stem>.docx`, each the same bytes as the copy in
+`portfolio/cr043-d1-<stem>-a/` (`cmp`); Word's saves from
+`portfolio/cr043-d1-<stem>-a/<stem>.word.docx`, each the bytes its `result.json`'s SHA-256 names.
+
+| File | What it is |
+|---|---|
+| `cr043-d1/<stem>.docx` | the input: a main part only, a labelling paragraph, then one bordered table holding the probe |
+| `cr043-d1/<stem>.word.docx` | Word 365's save of it |
+
+| Probe | Input | Word's save |
+|---|---|---|
+| `d01-tblw-5cm` | `w:tblW w:w="5cm" w:type="dxa"` | 2835 `dxa` |
+| `d02-tcw-3cm` | the first cell's `w:tcW` `3cm` `dxa` | 1701 `dxa` |
+| `d03-tblind-1cm` | `w:tblInd` `1cm` `dxa` | 567 |
+| `d04-tblind-neg` | `w:tblInd` `-1cm` `dxa` | -567: the sign kept |
+| `d05-tblcellmar-5mm` | `w:tblCellMar/w:left` `5mm` `dxa` | 283 |
+| `d06-tcmar-5mm` | `w:tcMar/w:left` `5mm` `dxa` | 283 |
+| `d07-cellspacing-2mm` | `w:tblPr/w:tblCellSpacing` `2mm` `dxa` | 113 (113.4 truncated) |
+| `d08-wbefore-2cm` | the second row's `w:wBefore` `2cm` `dxa`, under `w:gridBefore` 1 | 1134 |
+| `d09-tblw-50pct` | `w:tblW` `50%` `pct` | 2500 `pct`: fiftieths of a percent |
+| `d10-tblw-5cm-pct` | `w:tblW` `5cm` `pct` | 2835 `dxa`: the type becomes `dxa` |
+| `d11-tblw-5cm-auto` | `w:tblW` `5cm` `auto` | 2835 `dxa` |
+| `d12-tblw-5cm-notype` | `w:tblW` `5cm`, no `w:type` | 2835 `dxa` |
+| `d13-tcw-50pct` | the first cell's `w:tcW` `50%` `pct` | 2500 `pct` |
+| `d14-tblw-neg` | `w:tblW` `-5cm` `dxa` | -2835 `dxa`: the sign kept |
+
+**Word's saves add what is not the reading.** Every save gains a `w:tblInd w:w="10"` and a
+`w:tblCellMar` (`w:left` and `w:right` 10, `w:top` and `w:bottom` 0), Word's defaults with no table
+style; where a cell margin or the spacing is given, `w:tblInd` is rewritten too (283 in d05 and d06,
+246 in d07); d07's save also writes the spacing on its row's `w:trPr`; and Word fits `w:gridCol` to
+the widths. So a test compares only the measured attribute, and its `w:type`, with Word's save.
+
+Not copied: each job's `result.json`, `job.json`, `taken.json`, `bridge.log` and PDF, the b runs and
+the controls, which stay on the share; the facts above are read from them.

@@ -57,6 +57,27 @@ JOBS: dict[str, tuple[str, dict[str, tuple[str, str]], bool]] = {
 #: The unit of each measured attribute.
 UNITS = {"pgMar": "twips", "pgSz": "twips", "ind": "twips", "spacing": "twips", "sz": "half-points"}
 
+#: Round ``cr043-d1`` (CR-043 Phase D, section 13.5): the table widths.
+WIDTHS = FIXTURES / "cr043-d1"
+#: Each probe: (the measured element's path below ``w:tbl``, as an lxml ``find`` path with ``w:``; its ``w:w`` as
+#: written and its ``w:type`` as written; Word's save of each). The element is the first the path finds.
+PROBES: dict[str, tuple[str, tuple[str, str | None], tuple[str, str | None]]] = {
+    "d01-tblw-5cm": ("w:tblPr/w:tblW", ("5cm", "dxa"), ("2835", "dxa")),
+    "d02-tcw-3cm": ("w:tr/w:tc/w:tcPr/w:tcW", ("3cm", "dxa"), ("1701", "dxa")),
+    "d03-tblind-1cm": ("w:tblPr/w:tblInd", ("1cm", "dxa"), ("567", "dxa")),
+    "d04-tblind-neg": ("w:tblPr/w:tblInd", ("-1cm", "dxa"), ("-567", "dxa")),
+    "d05-tblcellmar-5mm": ("w:tblPr/w:tblCellMar/w:left", ("5mm", "dxa"), ("283", "dxa")),
+    "d06-tcmar-5mm": ("w:tr/w:tc/w:tcPr/w:tcMar/w:left", ("5mm", "dxa"), ("283", "dxa")),
+    "d07-cellspacing-2mm": ("w:tblPr/w:tblCellSpacing", ("2mm", "dxa"), ("113", "dxa")),
+    "d08-wbefore-2cm": ("w:tr/w:trPr/w:wBefore", ("2cm", "dxa"), ("1134", "dxa")),
+    "d09-tblw-50pct": ("w:tblPr/w:tblW", ("50%", "pct"), ("2500", "pct")),
+    "d10-tblw-5cm-pct": ("w:tblPr/w:tblW", ("5cm", "pct"), ("2835", "dxa")),
+    "d11-tblw-5cm-auto": ("w:tblPr/w:tblW", ("5cm", "auto"), ("2835", "dxa")),
+    "d12-tblw-5cm-notype": ("w:tblPr/w:tblW", ("5cm", None), ("2835", "dxa")),
+    "d13-tcw-50pct": ("w:tr/w:tc/w:tcPr/w:tcW", ("50%", "pct"), ("2500", "pct")),
+    "d14-tblw-neg": ("w:tblPr/w:tblW", ("-5cm", "dxa"), ("-2835", "dxa")),
+}
+
 
 def _document(path: Path) -> etree._Element:
     return etree.fromstring(zipfile.ZipFile(path).read("word/document.xml"))
@@ -96,16 +117,22 @@ def _with_body(body: str) -> bytes:
 
 
 def test_the_fixtures_are_as_copied() -> None:
-    """Every file ``SHA1SUMS`` lists, byte for byte, and nothing else: the 13 inputs and Word's 13 saves."""
+    """Every file ``SHA1SUMS`` lists, byte for byte, and nothing else: each round's inputs and Word's saves.
+
+    ``cr089-j1``'s 13 and 13 (Phase A), and ``cr043-d1``'s 14 and 14, the a runs (Phase D).
+    """
     listed = {}
     for line in (FIXTURES / "SHA1SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split("  ", 1)
         listed[name] = digest
     for name, digest in listed.items():
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
-    on_disk = sorted(f"cr089-j1/{p.name}" for p in ROUND.iterdir())
+    on_disk = sorted(f"{folder.name}/{p.name}" for folder in (ROUND, WIDTHS) for p in folder.iterdir())
     assert on_disk == sorted(listed)
-    assert sorted(listed) == sorted(f"cr089-j1/{job}{suffix}" for job in JOBS for suffix in (".docx", ".word.docx"))
+    expected = [f"cr089-j1/{job}{suffix}" for job in JOBS for suffix in (".docx", ".word.docx")]
+    expected += [f"cr043-d1/{probe}{suffix}" for probe in PROBES for suffix in (".docx", ".word.docx")]
+    assert sorted(listed) == sorted(expected)
+    assert len(JOBS) == 13 and len(PROBES) == 14
 
 
 @pytest.mark.parametrize("job", sorted(JOBS))
@@ -114,6 +141,22 @@ def test_each_input_and_word_s_save_hold_section_3_s_values(job: str) -> None:
     _element, attributes, _paragraph = JOBS[job]
     assert _values(_document(ROUND / f"{job}.docx"), job) == {name: written for name, (written, _w) in attributes.items()}
     assert _values(_document(ROUND / f"{job}.word.docx"), job) == {name: word for name, (_t, word) in attributes.items()}
+
+
+def _width(root: etree._Element, probe: str) -> tuple[str | None, str | None]:
+    """The probe's measured ``CT_TblWidth`` element's ``w:w`` and ``w:type``, in the document's first table."""
+    path, _written, _word = PROBES[probe]
+    found = next(root.iter(W + "tbl")).find(path, namespaces={"w": W_NS})
+    assert found is not None, (probe, path)
+    return found.get(W + "w"), found.get(W + "type")
+
+
+@pytest.mark.parametrize("probe", sorted(PROBES))
+def test_each_probe_and_word_s_save_hold_section_13_5_s_values(probe: str) -> None:
+    """CR-043 section 13.5, read off the files: the input's ``w:w`` and ``w:type``, and what Word's save wrote."""
+    _path, written, word = PROBES[probe]
+    assert _width(_document(WIDTHS / f"{probe}.docx"), probe) == written
+    assert _width(_document(WIDTHS / f"{probe}.word.docx"), probe) == word
 
 
 # ---------------------------------------------------------------------------
