@@ -158,6 +158,11 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   of setting an option recorded so that the preset fills the rest, its 24 values with `list_labels: true` after docx4j
   `87c421731`, `drop_caps` and `small_caps` being CR-029's; E, the records. `phase0/` 1,294 pass, 0 fail, 478 pending;
   `dpp/` 9, 0, 183, six of Word's own text saves checked. No Word check: extraction writes no file.
+- **CR-044** (`w:start` and `w:end` in a cell's own margins, `w:tcMar`, kept on load; docx4j `5a2d20619`): complete
+  2026-11-30. Schema patch 8 gives `CT_TcMar` the two sides; the property merge is docx4j's, each level's start taken over
+  its left and its end over its right, held as `w:left` and `w:right`, in `w:tcMar` and `w:tblCellMar` alike. A save
+  writes `w:start` after `w:left` (docx4j's order, not ECMA-376's), which Word reads, saves and draws as the input (round
+  `cr044-b`, Word-checked).
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.

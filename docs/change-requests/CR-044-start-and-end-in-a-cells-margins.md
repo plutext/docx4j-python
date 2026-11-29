@@ -8,7 +8,9 @@ relayed by the portfolio. The design is section 3, with no open questions.
 
 **D3 was amended the same day to docx4j's merge** (section 8). Each level's start is taken over its left and held as
 left, in `w:tcMar` and `w:tblCellMar` alike. The fast suite is 11,048 passed, 1 failed (the Office JS subset's, which
-was already failing); the parity goldens are unchanged. Phase B, the Word check, waits for the user's go.
+was already failing); the parity goldens are unchanged.
+**Phase B done 2026-11-30, Word-checked** (round `cr044-b`, section 9): Word reads, saves and draws each of this
+package's saves of the 11 inputs as it does the input. **Complete, 2026-11-30.**
 
 **Depends on:** nothing. docx4j `5a2d20619` is the reference: its `CT_TcMar` gains `w:start` and `w:end`, and its
 `org.docx4j.model.table.CellMargins` takes `w:start` over `w:left` and `w:end` over `w:right`. The oracle is docx4j's
@@ -232,7 +234,7 @@ saves drop, lose and introduce nothing, and write each side the input gives, in 
 4. **CR-043 section 13.2's count of `CT_TblWidth`'s holders**, "15 elements", doesn't add up by its own list, which comes
    to 17. The copy declares 20 elements of the type, and 22 since patch 8. `generate_universal_measures.py`'s docstring
    no longer gives a number for the holders; it gives the 22 declarations. CR-043 isn't edited.
-5. **Phase B**, the Word check of this package's saves of the 11 inputs, waits for the user's go. No round is staged.
+5. **Phase B**, the Word check of this package's saves of the 11 inputs, waits for the user's go. No round is staged. (Done, section 9.)
 6. **The portfolio's registry.** Phase A's status change belongs in `../docx4j-portfolio/tasks.yaml`, through the
    docx4j-portfolio session; it isn't edited here. The CR index's row in `docs/change-requests/README.md` and this CR's
    Status line are also unchanged.
@@ -273,3 +275,32 @@ it's docx4j's reading.
 - **D4's "future reader"** isn't needed for the precedence: the merged result already holds the winner.
 - **Section 7.6 items 1 and 2 are done.** Items 3 to 6 stand. Item 4 is corrected in CR-043 section 13.2.
 
+
+## 9. Phase B, the Word check: round `cr044-b` (2026-11-30): passed
+
+The user: "stage the phase B word check". The round was to-vm 579, go 540: the user's "Run it, and later ones" in the
+VM's session, which the VM records as a standing permission for CR-044 save rounds. It ran on bridge `958f35f`, Word
+16.0.20326.20318, from 09:55 to 10:00:18.
+- **The inputs:** this package's default saves of `cr089-w2`'s 11 inputs (c00 to c10, renamed s00 to s10), each loaded,
+  its main part read so it's re-marshalled, and saved by default. That makes 22 jobs (each run a and b), with docx and
+  PDF, and the two controls (`cr044-b-mu-control-a`, `-b`). Built by `out/cr044-b/build.py`; read by
+  `out/cr044-b/read_results.py`.
+- **Each save writes its input's margin values,** and drops, loses and introduces nothing. s02, s04, s06 and s09 move
+  the winner after its rival: `w:start` after `w:left`, `w:end` after `w:right`, docx4j's schema order (section 7.5
+  item 2). The others are in the order they were given.
+- **All 24 jobs opened silently,** with no dialog, `complete` true, a and b agreeing, and the inputs the bytes built here.
+- **Word's save of each of our saves equals its own `cr089-w2` save of the input,** on every child of `w:tblCellMar` and
+  `w:tcMar`, in order, including the default margins Word adds.
+- **Each PDF equals `cr089-w2`'s** in the position of `LEFTLINE` and `RIGHTLINE`, in both runs.
+
+| Case | Word's save, both rounds | `LEFTLINE` x |
+|---|---|---|
+| s00 | `w:tblCellMar` left 280, right 420 | 70.82 |
+| s01, **s02** | left 560, right 10 | 84.74 |
+| s03, **s04** | left 10, right 840 | 57.14 |
+| s05, **s06** (`w:bidiVisual`) | left 560, right 840 | 316.68 |
+| s07, s08, **s09** | `w:tcMar` left 560 | 84.74 |
+| s10 | `w:tcMar` right 840 | 57.14 |
+
+So the order this package's save writes changes nothing Word reads, saves or draws: the start still wins over the left,
+and the end over the right. D5 stands. **CR-044 is complete.**
