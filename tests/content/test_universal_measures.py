@@ -4,7 +4,8 @@ The oracle is docx4j's Word round ``cr089-j1`` (``tests/fixtures/universal-measu
 ``README.md``): 13 inputs and Word 365's save of each, every one opened silently. The rule is
 docx4j's ``LenientInteger.universal`` at ``8005a5dda``: a millimetre 56.7 twips, a centimetre
 567, an inch 1,440, a point 20, a pica (``pc``, ``pi``) 240, truncated; a half-point measure a
-tenth of the twips; the minus sign matched and not applied (WD-005).
+tenth of the twips; the minus sign dropped in twips (WD-005) and kept in half-points, as Word does
+(round ``cr043-c``, p01 to p04; the user's ruling of 2026-11-29).
 """
 
 from __future__ import annotations
@@ -153,13 +154,48 @@ def test_a_half_point_measure_is_a_tenth_truncated_once() -> None:
     assert universal_measure("0.4pt", "half-points") == 0  # 0.8
 
 
-def test_the_sign_is_matched_and_not_applied() -> None:
-    """WD-005: ``-0.5cm`` is +283, as Word lays it out and saves it; a negative integer keeps its sign (Q3)."""
+def test_the_sign_is_dropped_in_twips() -> None:
+    """WD-005: ``-0.5cm`` is +283, as Word lays it out and saves it (j10; cr043-c p01 to p03); a negative integer keeps its sign (Q3)."""
     assert universal_measure("-0.5cm", "twips") == 283
     assert universal_measure("+1cm", "twips") == 567
-    assert universal_measure("-24pt", "half-points") == 48
     assert integer("-283", measure="twips") == -283
     assert integer("-283") == -283
+
+
+def test_the_sign_is_kept_in_half_points() -> None:
+    """Round ``cr043-c`` p04: ``w:position w:val="-3pt"`` is -6, as Word saves it and lowers the text (the user, 2026-11-29)."""
+    assert universal_measure("-3pt", "half-points") == -6
+    assert universal_measure("-24pt", "half-points") == -48
+    assert universal_measure("-1mm", "half-points") == -5  # -5.67, toward zero
+    assert universal_measure("+3pt", "half-points") == 6
+    assert integer("-3pt", measure="half-points") == -6
+    assert integer(MeasureText("-3pt", -6, "half-points")) == -6
+
+
+def test_a_lowered_run_reads_and_saves_lowered() -> None:
+    """The load pass gives ``w:position``'s ``-3pt`` -6, and the default save writes ``-6``, as Word's save does (p04)."""
+    from docx4j_py import load
+    from docx4j_py.wml import wml
+
+    p = wml('<w:p><w:r><w:rPr><w:position w:val="-3pt"/></w:rPr><w:t>x</w:t></w:r></w:p>')
+    position = p.content[0].r_pr.position.val
+    assert isinstance(position, MeasureText)
+    assert integer(position) == -6
+
+    source = zipfile.ZipFile(ROUND / "j00-twips.docx")
+    document = source.read("word/document.xml").replace(
+        b"<w:body>", b'<w:body><w:p><w:r><w:rPr><w:position w:val="-3pt"/></w:rPr><w:t>x</w:t></w:r></w:p>', 1
+    )
+    built = io.BytesIO()
+    with zipfile.ZipFile(built, "w") as z:
+        for info in source.infolist():
+            z.writestr(info, document if info.filename == "word/document.xml" else source.read(info))
+    pkg = load(io.BytesIO(built.getvalue()))
+    _ = pkg.body.paragraphs  # read: the part is saved anew, in Word's normal form
+    out = io.BytesIO()
+    pkg.save(out)
+    saved = zipfile.ZipFile(io.BytesIO(out.getvalue())).read("word/document.xml")
+    assert b'<w:position w:val="-6"/>' in saved
 
 
 def test_docx4j_s_pattern_and_nothing_else() -> None:

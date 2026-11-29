@@ -69,7 +69,8 @@ sign**, a decimal truncated toward zero (``"720.5"`` 720, ``"-121.5"`` -121,
 :func:`universal_measures`) Word reads a decimal and a unit, ``10mm``, ``0.5in``,
 ``36pt``: :func:`universal_measure` is that reading (a millimetre 56.7 twips, a
 centimetre 567, an inch 1,440, a point 20, a pica 240; truncated; a half-point
-measure a tenth of the twips; the minus sign dropped, as Word drops it, WD-005).
+measure a tenth of the twips; in twips the minus sign dropped, as Word drops it, WD-005,
+and in half-points kept, as Word keeps it).
 The load pass (:mod:`docx4j_py.openpackaging.universal_measures`) gives such a
 value, kept as its text, Word's reading as a :class:`MeasureText`, which
 :func:`integer` reads; a reader of an lxml tree names the unit,
@@ -567,11 +568,16 @@ def universal_measure(text: Any, unit: str) -> int | None:
       567, ``12.7mm`` 720 (720.09), ``148mm`` 8,391 (8,391.6);
     * for `unit` ``"half-points"`` a tenth of that, taken before the one
       truncation: ``24pt`` is 48, ``1mm`` 5 (5.67);
-    * **the sign is matched and not applied**, as Word drops it (CR-043 D5,
-      Q3; the portfolio's Word defect WD-005): ``-0.5cm`` is 283, where the
-      standard reads -283. Measured on ``w:ind/@w:left`` alone (j10); a
-      negative integer, ``"-283"``, is no universal measure and keeps its sign
-      in :func:`integer`.
+    * **in twips the sign is matched and not applied**, as Word drops it
+      (CR-043 D5, Q3; the portfolio's Word defect WD-005): ``-0.5cm`` is 283,
+      where the standard reads -283. Measured on ``w:ind``'s ``left`` (j10),
+      ``firstLine``, ``hanging`` and ``right`` (round ``cr043-c``, p01 to p03);
+    * **in half-points the sign is applied**, as Word keeps it: ``-3pt`` on
+      ``w:position`` is -6, the text lowered 3 pt (round ``cr043-c``, p04; the
+      user's ruling of 2026-11-29, "keep the minus sign on half-point
+      measurements as Word does", a departure from docx4j ``8005a5dda``, which
+      drops it in both units). A negative integer, ``"-283"``, is no universal
+      measure and keeps its sign in :func:`integer`.
 
     Args:
         text: the attribute's text, as written.
@@ -588,11 +594,13 @@ def universal_measure(text: Any, unit: str) -> int | None:
     found = _UNIVERSAL.fullmatch(text)
     if found is None:
         return None
-    # The sign, group 1, is matched and deliberately not applied: Word drops the minus sign of a universal
-    # measure (w:ind w:left="-0.5cm" is +283 twips in Word, laid out to the right and saved so; round cr089-j1,
-    # j10; WD-005). docx4j reads it as Word does (the user's ruling there, "follow Word's dropped sign"), and so
-    # does this package (CR-043 Q3), so that a document reads as Word shows it.
-    number, symbol = found.group(2), found.group(3)
+    # The sign, group 1. In twips it is matched and deliberately not applied: Word drops the minus sign of a
+    # universal measure there (w:ind w:left="-0.5cm" is +283 twips in Word, laid out to the right and saved so;
+    # round cr089-j1, j10, and cr043-c, p01 to p03; WD-005), and this package reads it as Word does (CR-043 Q3).
+    # In half-points Word keeps it (w:position w:val="-3pt" is -6, the text lowered; cr043-c, p04), and so does
+    # this package (the user, 2026-11-29: "keep the minus sign on half-point measurements as Word does").
+    # docx4j 8005a5dda drops it in both units.
+    sign, number, symbol = found.group(1), found.group(2), found.group(3)
     with localcontext() as exact:
         # enough digits for the product to be exact: the number's, and five more for the factor
         exact.prec = len(number) + 8
@@ -600,7 +608,8 @@ def universal_measure(text: Any, unit: str) -> int | None:
         twips = Decimal(number) * _TWIPS_PER[symbol]
         if unit == "half-points":
             twips = twips / 10
-    return int(twips)  # toward zero
+    read = int(twips)  # toward zero
+    return -read if sign == "-" and unit == "half-points" else read
 
 
 class MeasureText(str):

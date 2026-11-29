@@ -421,8 +421,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   opens it silently. It read as unset, and the default save dropped it: `<w:pgMar>` lost the margins it was given and
   `<w:sz/>` its `w:val`, so a page set in millimetres came back at the default size and margins.
   - **Word's conversion:** a millimetre is 56.7 twips, a centimetre 567, an inch 1,440, a point 20, a pica (`pc`, `pi`)
-    240, truncated; a half-point measure (`w:sz`) a tenth of that. The minus sign is dropped, as Word drops it:
-    `-0.5cm` is +283.
+    240, truncated; a half-point measure (`w:sz`, `w:position`) a tenth of that. Word drops the minus sign of a
+    twips measure, so `-0.5cm` on an indent is +283; it keeps it on a half-point measure, so `-3pt` on `w:position` is
+    -6, and this package reads both as Word does.
   - **Where:** docx4j's binding set, 62 `w:` element/attribute pairs (`w:pgSz`, `w:pgMar`, `w:ind`, `w:spacing`, `w:tab`,
     `w:sz`, `w:position` and the rest).
   - **What a caller sees:** every reader gives Word's value, the default save writes Word's integer (recorded in

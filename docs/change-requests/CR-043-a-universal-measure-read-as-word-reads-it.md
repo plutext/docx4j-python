@@ -10,7 +10,14 @@
 
 **Phase B done 2026-11-29** (the user: "do phases B and C"): the records. That covers `CHANGELOG.md`'s Fixed entry,
 `CLAUDE.md` (the CR-021 bullet, the resources list) and CR-021 section 4.1's pointer. `tests/README.md`'s two rows came
-with Phase A. Phase C, the Word check and the shared probe round, is staged on the bridge, and no result is in.
+with Phase A.
+
+**Phase C done 2026-11-29** (section 11): rounds `cr043-c` and `cr043-c2`.
+- **The Word check of the 13 saves passed.** Both runs open silently, and Word's save and PDF of each match its own
+  `cr089-j1` results.
+- **The probes changed Q3.** Word keeps the minus sign on a half-point measure, so the user ruled "keep the minus
+  sign on half-point measurements as Word does" (section 4.5, built).
+- **They also found table widths (Q7, section 12)**, outside this CR's scope and open with the user.
 Section 10.9 item 1, a fragment's kept values saved as written, predates this CR and waits for the user.
 
 **Depends on:** nothing, to build. docx4j's `8005a5dda` (CR-089 phase 4, class J, committed 2026-11-29) is the
@@ -194,6 +201,18 @@ Dropped, as Word drops it (WD-005), on every attribute in the table. docx4j does
 "follow Word's dropped sign". A negative integer (`-283`) keeps its sign, since only the universal form loses it. It was
 measured on `w:ind/@w:left` alone, and Phase C measures the rest.
 
+**Amended 2026-11-29, after Phase C's round `cr043-c`.**
+- **Twips drop the sign, as before.** Word drops it on `w:ind`'s `firstLine`, `hanging` and `right` too (p01 to p03,
+  each saved as 283).
+- **Half-points keep it.** Word keeps it on `w:position`: `-3pt` is saved as -6 and the text is lowered about 3 pt
+  (p04, both runs; the portfolio read the PDF too).
+- **The user ruled:** "keep the minus sign on half-point measurements as Word does". So `universal_measure` applies the
+  sign where the unit is half-points (`-3pt` is -6, `-1mm` is -5, toward zero) and drops it in twips.
+- **This departs from docx4j `8005a5dda`,** which drops the sign in both units. docx4j has the finding through the
+  portfolio, marked provisional.
+- **The negative `w:sz` probe** (p14, an unsigned half-point measure) is in round `cr043-c2`, not yet run. The ruling
+  covers it ahead of its result.
+
 ### 4.6 What a load says (D6, Q4)
 
 Nothing new. The value is read, not repaired or lost:
@@ -227,7 +246,8 @@ stays, as it does today for `720.5` (Q4).
   - docx4j's `assertNull` cases are `None`;
   - the arithmetic is exact: 210mm is 11907, not 11905, and 148mm is 8391, not 8392;
   - a half-point is a tenth: `1mm` on `w:sz` is 5;
-  - the sign is dropped: `-0.5cm` is 283, while `-283` is -283.
+  - the sign is dropped in twips: `-0.5cm` is 283, while `-283` is -283. Since section 4.5's amendment it's kept in
+    half-points: `-3pt` is -6.
 - **The fixtures:** `tests/fixtures/universal-measures/cr089-j1/` holds the 13 inputs (from the staging folder) and
   Word's 13 saves, unedited. It gets a `SHA1SUMS` and a `tests/README.md` row: docx4j's round, Word 16.0.20326.20318,
   2026-11-29. For each case:
@@ -259,7 +279,8 @@ stays, as it does today for `720.5` (Q4).
 The user, 2026-11-29: "CR-043's six questions decided as recommended". So each is (a):
 - **Q1:** a `MeasureText` in the tree.
 - **Q2:** the table generated from the schema copy.
-- **Q3:** the sign dropped.
+- **Q3:** the sign dropped. Amended 2026-11-29 by the user after p04 ("keep the minus sign on half-point measurements
+  as Word does"): dropped in twips, kept in half-points (section 4.5).
 - **Q4:** the warning unchanged.
 - **Q5:** docx4j's pattern.
 - **Q6:** one probe round shared through the portfolio.
@@ -569,3 +590,83 @@ A frame's or a frameset's `w:sz` is in neither: it is text, and left as read. Th
 4. **The fork's `ConverterWarning`** stays, once per value (Q4).
 5. **Phases B and C** are not started: the CHANGELOG, CLAUDE.md, CR-021 section 4.1's pointer and the registry; the
    Word check and the probe round of the unmeasured forms.
+
+## 11. Phase C: the Word check and the probe round (2026-11-29)
+
+The user: "do phases B and C". The round was `cr043-c`, built by `out/cr043-c/build.py` and staged for the VM as
+to-vm 534 (go 485; the user told the VM "Run it, and later ones").
+- **Jobs:** 27 documents, each run twice (`-a`, `-b`), each saved to docx and PDF.
+- **The interruption:** it stopped at 44 of 56 jobs, when low memory on the Linux machine ended the portfolio's
+  runner. Nothing failed on the bridge.
+- **The rest:** the other 12 ran as `cr043-c2` (go 488), the same bytes, re-pinned.
+- **Word:** 16.0.20326.20318.
+- **Controls:** all four were silent.
+- **Reading:** the a and b runs agree on every value and every PDF. The portfolio read the round separately and agrees.
+- **Results:** `portfolio/cr043-c-*` and `portfolio/cr043-c2-*` on the bridge. `out/cr043-c/read_results.py` reads them.
+
+### 11.1 Part 1, the Word check of this package's saves: passed
+
+Each input is this package's default save of a `cr089-j1` input, with its main part read, so each value is written as
+Word's integer.
+- **All 26 jobs** (`s00` to `s12`, a and b) open silently.
+- **Word's save** of each equals Word's own `cr089-j1` save of the original on every measured attribute.
+- **Each PDF** equals `cr089-j1`'s in page size and word positions. For example: the `2cm` indent's word at x 85.0 pt,
+  the `-0.5cm` one's at 70.8, the `148mm` x `210mm` page 419.52 x 595.44 pt, the `36pt` space before at y 81.4.
+
+### 11.2 Part 2, the probes of the unmeasured forms
+
+| Probe | Input | Word | This package (as amended, 11.3) |
+|---|---|---|---|
+| p01 | `w:ind w:firstLine="-0.5cm"` | silent, saves 283, the first line 14.15 pt right | 283 |
+| p02 | `w:hanging="-0.5cm"` | silent, 283, the first line hangs | 283 |
+| p03 | `w:right="-0.5cm"` | silent, 283 | 283 |
+| p04 | `w:position w:val="-3pt"` | silent, **-6**, the text lowered about 3 pt | -6 (was +6) |
+| p05 | `w:pgMar` `.5in` | silent, 720 | 720 |
+| p06 | `10.mm` | silent, 567 | 567 |
+| p07 | `+1cm` | silent, 567 | 567 |
+| p08 | `w:spacing w:line="12pt"` under `auto` | silent, 240, read as 240ths (single spacing) | 240 |
+| p09 | the same under `exact` | silent, 240, lines 12 pt apart | 240 |
+| p10 | `w:tblW w:w="5cm" w:type="dxa"` | silent, **2835** (and the grid fitted to it) | **dropped**: `<w:tblW w:type="dxa"/>` (11.4) |
+| p11 | `w:pgMar` `10MM` | **refused**: "Word experienced an error trying to open the file" | dropped, as CR-021 drops a refused form |
+| p12 | `w:ind w:left="1e1mm"` | **refused** | dropped |
+| p13 | `w:sz w:val="11.3pt"` | silent, 22 (22.6 truncated) | 22 |
+| p14 | `w:sz w:val="-12pt"` | silent, **65512**: -24 wrapped to 16 bits, drawn at Word's largest size (1638.48 pt) | -24, reported `value.out_of_range` (CR-021 Q7: the wrap isn't emulated) |
+
+Q5's pattern is confirmed: `.5in`, `10.mm` and `+1cm` are read, and `10MM` and an exponent are refused. Q3 is not
+(11.3).
+
+### 11.3 The sign: amended
+
+- **What the round shows:**
+  - **twips** drop the sign, on every attribute tried (j10, p01 to p03);
+  - **half-points** keep it, signed (`w:position`, p04) or unsigned (`w:sz`, p14). An unsigned one is then wrapped to
+    16 bits.
+- **What docx4j does:** `8005a5dda` drops the sign in both units, as did Phase A.
+- **The ruling.** The user, after p04: "keep the minus sign on half-point measurements as Word does".
+  `universal_measure` now applies the sign where the unit is half-points (`-3pt` is -6, `-1mm` is -5, toward zero).
+- **Where it's recorded:** section 4.5's amendment, Q3's, `CHANGELOG.md` and `CLAUDE.md`.
+- **Tests:** `test_the_sign_is_kept_in_half_points` and `test_a_lowered_run_reads_and_saves_lowered` (the load pass,
+  and a default save writing `-6`). `test_the_sign_is_dropped_in_twips` replaces the old sign test.
+- **Suite:** the fast suite is 10,855 passed, 1 failed (the Office JS subset's, which was already failing).
+- **Who knows:** the portfolio holds the finding for docx4j and the WD-005 draft, which says "a twips measure".
+
+### 11.4 Found, and not done
+
+1. **A table width takes a universal measure in Word (p10).** `CT_TblWidth/@w:w` is `ST_DecimalNumber` in docx4j's
+   schema, `ST_MeasurementOrPercent` in the second edition. Word reads `5cm` under `dxa` as 2835 and fits the grid to
+   it. Neither docx4j's binding set nor this table holds it, so the default save drops the width. That's outside this
+   CR's scope (section 4.8), and it's the user's call (Q7).
+   - Only `w:tblW` under `dxa` was measured. Unmeasured:
+     - `w:tcW`, `w:tblInd`, `w:tblCellSpacing`, the cell margins and `w:wBefore`/`w:wAfter`;
+     - the `pct` and `auto` types;
+     - a percentage (`50%`).
+2. **p14's wrap.** Word stores `-24` in 16 bits as 65512, and draws its largest size. This package reads -24, writes
+   `-24` and reports it out of range, CR-021 Q7's choice for every integer. Nothing changes here.
+3. **p11 and p12, which Word refuses, are dropped by a save,** as CR-021 drops every refused form. So a document Word
+   won't open comes out openable. That's CR-021's standing behaviour, not new.
+
+## 12. Q7 (for the user): table widths
+
+Should a universal measure in `CT_TblWidth/@w:w` be read as Word reads it (p10)? It would come as a Phase D, after a
+probe of the unmeasured forms of 11.4 item 1. **Recommended: yes,** through a probe round first and then docx4j. It's
+the same kind of loss as class J, though docx4j hasn't met it in a document.
