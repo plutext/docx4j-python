@@ -1,13 +1,16 @@
 # CR-047: Word's defaults where a package states none (no styles part, or no `w:rPrDefault` / `w:pPrDefault`), the port of docx4j CR-085
 
 **Status:** Proposed 2026-12-13, on the user's "yes" to writing it, after docx4j CR-085's phase 2 hand-off (relayed by
-the portfolio). Nothing is built. Section 9 holds the user's questions, each with a recommendation.
+the portfolio). Nothing is built. Section 9 holds the user's questions, each with a recommendation. Amended the same
+day for docx4j CR-085's phase 1b, three style rules (section 5.5, Q2 and Q7).
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
 style; `c8bd76ba8` adds §1's note on East Asian and complex-script runs). docx4j is the reference; its oracle is Word
 365 for Windows (16.0.20326.20440) and for Mac (16.115.3), rounds `word-defaults`, `word-defaults-modes` and
-`word-defaults-2`, read 2026-11-15 and 2026-12-13. Registry: `docx4j/CR-085.1`.
+`word-defaults-2`, read 2026-11-15 and 2026-12-13. Registry: `docx4j/CR-085.1`. And docx4j CR-085 phase 1b, the
+three style rules, done 2026-12-13 at `34b1c918b` (unpushed), measured in rounds `normal-default` and
+`style-fallbacks` on both Words. Registry: `docx4j/CR-085.1b`.
 
 ## 1. Why
 
@@ -28,6 +31,12 @@ docx4j's load survey (CR-085 §4: 3,242,806 Common Crawl documents) puts about 7
 Here, 379 of the 1,300 `.docx` files under `tests/` and `samples/` with a main part are such forms: 302 with no styles
 part, 74 whose styles part has no `w:docDefaults`, and 3 with `w:pPrDefault` absent (the `cr043/comments` revisions
 fixtures). That count comes from a scan of each fixture's `word/styles.xml`, run in a scratch directory.
+
+Three style rules of Word's go with these (docx4j's phase 1b, section 5.5), and this package reads each unlike Word
+today: a paragraph style named Normal that isn't marked as the default is still the default; a table style named
+"Normal Table" is Word's built-in unless it's custom, and a table with no style in a package without that built-in
+has 10-twip margins; a `w:pStyle` naming a character, table or missing style reads as the default paragraph style. Of
+`StyleFallbacksTest`'s 30 checks on docx4j's 23 probes, 9 agree today.
 
 ## 2. What Word does (docx4j CR-085 §1, measured)
 
@@ -220,6 +229,10 @@ names. `model` is in `codegen/clean.py`'s `KEEP` already, and the file gets its 
 
 ### 5.3 Table cell margins (D3)
 
+*Amended by section 5.5 (B):* the condition below, "no table style at all", is phase 1's. Phase 1b's measurement
+(wps04) replaced it with "the table resolves to no style and the package has no built-in Normal Table", and decides the
+built-in by name. Section 5.5 is the design to build; this section stands for the 10-twip style itself.
+
 `get_effective_table_style` puts a new `_without_table_styles()` under a table where the built-in underlies it today
 and the package has no table style at all. That style has `w:tblCellMar` top 0, left 10, bottom 0 and right 10, and
 `w:tblInd` 0.
@@ -241,6 +254,57 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
   a departure.
 - The East Asian and complex-script slots with no theme part, which are unmeasured.
 
+### 5.5 The three style rules (D5; docx4j CR-085 phase 1b, `34b1c918b`)
+
+docx4j-76 measured three more of Word's style rules on 2026-12-13 and built them as CR-085's phase 1b (CR-085 section
+1, "Three style rules", and section 5, "Phase 1b"). The rounds are `normal-default` (wnd01 to wnd10) and
+`style-fallbacks` (wcs01 to wcs08, wps01 to wps05). Word for Windows and Word for Mac agree within 0.03 pt. Word's
+numbers are `StyleFallbacksTest`'s constants (docx4j-core-tests).
+
+**Today**, measured 2026-12-13 at `f2820ba` over the 23 probes, through `get_default_paragraph_style_id`, the content
+API's `Font.name` and `Font.size` of the body's second paragraph, and `get_effective_table_style`'s left cell margin:
+9 of 30 checks agree.
+
+| Probe | What it holds | Word | This package |
+|---|---|---|---|
+| wnd01, 03, 07, 09, 10 | a paragraph style named Normal, not marked `w:default="1"` (09: `w:default="0"`; 03: no `w:docDefaults`; 07: another style first; 10: mode 12) | Normal is the default: Arial 14 | no default paragraph style: Times New Roman 10 |
+| wnd05 | named Normal, id `BodyCopy`, unmarked | `BodyCopy` is the default: Arial 14 | none: Times New Roman 10 |
+| wnd02, 04 | Normal unmarked but custom; id Normal named "Body Copy" | none: Times New Roman 10 | the same (agrees) |
+| wnd06, 08 | a marked default | it | the same (agrees) |
+| wcs02, 03, 07 | the default table style named "Normal Table" (07: "Table Normal") with `w:customStyle="1"`, stating 0, 300, 0 | as written: 0, 300, 0 | 108 |
+| wcs06 | the table names a non-custom "Normal Table"; another style is the default | 108 | 0 |
+| wcs08, wps01-05, wnd01, wnd06 | a table naming no style, no built-in Normal Table in the package | 10 | 108 |
+| wcs01, 04, 05 | built-in (04: `w:customStyle="0"`); the table names a custom one | 108, 108, 0 | the same (agrees) |
+| wps01, 02 | `w:pStyle` naming a character style (02: linked to a paragraph style) | the default, Normal: Arial 14 | the character style's run properties: Georgia 18 |
+| wps04 | `w:pStyle` naming a table style | Normal: Arial 14 | Times New Roman 10 |
+| wps03, 05 | a missing style; the paragraph style itself | Normal; the style (Courier New 16) | the same (agrees) |
+
+- **(A) The default paragraph style.** The paragraph style marked `w:default` (on/off, so `"0"` is unmarked), else the
+  first paragraph style whose `w:name` is exactly "Normal" and which isn't `w:customStyle` on, else, as docx4j and
+  unmeasured, one named "Default", else one of id `style0`. That's docx4j's
+  `StyleDefinitionsPart.defaultParagraphStyleOf` and the fallbacks after it. Today `PropertyResolver._init`
+  (`model/property_resolver.py:205-217`) takes the marked one only. It is a read: nothing is written into the part. The
+  16 readers of `default_paragraph_style_id` take it from there; the implementation lists any code that reads
+  `w:default` itself (grep) and routes it through the resolver.
+- **(B) The built-in Normal Table.** `is_built_in_normal_table(style)`, as docx4j's public static
+  `isBuiltInNormalTable`: `w:name` exactly "Normal Table" and not `w:customStyle` on (a style with no name isn't). It,
+  not the default flag, decides where the built-in (108) stands in for a style's own layer, in
+  `get_effective_table_style` and the table style chains (`_reaches_default`, `_built_in_table_normal`, `:740-800`).
+  - A custom style of that name, or "Table Normal", applies as written, as the default or named by the table.
+  - The 10 twips (5.3's style) apply where the table resolves to no style and the package has no built-in Normal
+    Table, or has no styles part (docx4j's `packageHasNoBuiltInNormalTable()`). That replaces 5.3's "no table style at
+    all": wps04 has a table style, neither the default nor Normal Table, and Word gives 10.
+  - Kept as docx4j keeps it, unmeasured: a table naming no style, with no default table style, in a package that holds
+    a built-in Normal Table, has 108.
+- **(C) A `w:pStyle` naming no paragraph style** resolves to the default paragraph style: a character style (linked or
+  not), a table or numbering style, or a missing id. A style with no `w:type` counts as a paragraph style. Every
+  resolution of a paragraph's style takes it (`get_effective_ppr`, `get_effective_rpr`, the chains), and a public
+  `paragraph_style_id_for(style_id)` gives the answer, as docx4j's `paragraphStyleIdFor`. Logged once per id.
+  - The save keeps the `w:pStyle` as it stands, as docx4j does; Word's own save drops it. An untouched part is byte for
+    byte anyway (Q7).
+  - The content API's `Paragraph.style` and `style_built_in` keep reading the stated `w:pStyle`. What Office JS reports
+    for such a paragraph is unmeasured.
+
 ## 6. Tests and oracles
 
 - **Fixtures.** The 36 probes, copied unedited from `../docx4j/docx4j-core-tests/src/test/resources/word-defaults/`
@@ -248,6 +312,9 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
   - The README names the commit, the generator (`docx4j-layout-fidelity/tools/word_defaults_probes.py`) and the three
     rounds.
   - Purpose-built probes, Apache-2.0 as docx4j's tests are.
+- **The 23 phase 1b probes** (wnd01-10, wcs01-08, wps01-05), copied unedited from the same directory at `34b1c918b`
+  into the same fixture directory, the README naming the two rounds and the generators (`word_defaults_probes.py`,
+  `word_style_probes.py`).
 - **`tests/content/test_document_defaults.py`** (new) holds `DocumentDefaultsTest`'s constants as Word's numbers:
   - `DocumentDefaults` per form: which elements it states, Word's elements where one is absent, empty for the
     childless forms;
@@ -255,8 +322,12 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
     the face by `default_font_of`, for all 36;
   - the content API: `Font.name` and `Font.size` of the first paragraph of wdd01, wdd07, wdd22, wdd23 and wdd28;
   - fonts in use: Aptos (Calibri for wdd02) where the run defaults are absent;
-  - cell margins: 10 on wdd01 to wdd34, 108 on wdd35 and wdd36. A table style added to wdd07 brings 108 back
-    (docx4j's `aTableStyleAddedLaterIsSeen`). The cr089-w2 inputs (no styles part) read 10;
+  - cell margins: 10 on wdd01 to wdd34, 108 on wdd35 and wdd36. As docx4j's `aTableStyleAddedLaterIsSeen` holds it
+    since phase 1b, a table style added to wdd07 that is neither the default nor Normal Table leaves 10, and one named
+    Normal Table brings 108. The cr089-w2 inputs (no styles part) read 10;
+  - phase 1b: `StyleFallbacksTest`'s three tables (the default paragraph style's id, face and size per wnd probe; the
+    cell margins of every wcs and wps probe and of wnd01 and wnd06; each wps probe's resolved style, face, size, bold
+    and italic), `is_built_in_normal_table`'s five forms and `paragraph_style_id_for`'s five cases;
   - nothing added: the part list after every read and after a default save equals the source's;
   - the two writes of section 4.3 on wdd07: `format_span` writes `w:sz` 20 for 10 and nothing for 12, and `look_of`
     carries `w:sz` 24. These are the held behaviour of Phase B's inputs.
@@ -274,12 +345,14 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
 
 ## 7. Phases
 
-- **A (1 day): sections 5 and 6.** Built by an agent, verified here by hand against `DocumentDefaultsTest`'s numbers.
+- **A (1½ days): sections 5 and 6, section 5.5 included.** Built by an agent, verified here by hand against
+  `DocumentDefaultsTest`'s and `StyleFallbacksTest`'s numbers.
   - Records: a CHANGELOG entry under "Behaviour changes". A document that states no defaults now reads 12 pt in its
     theme's minor font with 8 pt after and 1.16 lines, and a table with no table style has 10-twip cell margins.
   - The implementation notes go in this CR's section 10.
 - **B (½ day): the Word check of section 4.3's writes**, a save round staged with the user's go.
-  - Inputs, for each of wdd01 (no styles part), wdd07 (no `w:docDefaults`) and wdd22 (`w:pPrDefault` absent):
+  - Inputs, for each of wdd01 (no styles part), wdd07 (no `w:docDefaults`), wdd22 (`w:pPrDefault` absent), wnd05
+    (Normal by name, another id) and wps01 (`w:pStyle` naming a character style):
     - a range across two paragraphs set to 10 pt;
     - the same range set to 12 pt;
     - a replacement carried into a paragraph of another style. In wdd07, a `Heading1` added by `ensure_style`.
@@ -294,7 +367,8 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
   gets different numbers. The CHANGELOG says so.
 - **The Word version.** D1 (a) fixes this package to Word 365. Word 2016 draws Calibri 11 for the same file.
 - **Unmeasured cases follow docx4j's guesses:**
-  - a package with table styles but none named Normal Table (108);
+  - a table naming no style, with no default table style, in a package holding a built-in Normal Table (108);
+  - the default paragraph style's "Default" and `style0` fallbacks (docx4j's, for OpenOffice's conversions);
   - East Asian and complex-script runs with no theme part;
   - Word's 12 pt counting as stated for CR-008's size exception.
 
@@ -307,9 +381,10 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
 - **Q1. The rule as docx4j built it:** per element, Word 365's values, present-even-childless keeping the standard's,
   no language, Aptos with no theme. **Recommended: yes.** It's docx4j's D1 (a), D2, D4 (a) and D5 (a), as Jason
   decided them, and docx4j is the oracle.
-- **Q2. Cell margins of 10 where the package has no table style at all**, which is docx4j's code. CR-085 §1's sentence
-  says "no table style named Normal Table", but no probe has other table styles without one.
-  **Recommended: docx4j's code.** The unmeasured case is recorded in section 8.
+- **Q2. The 10 twips and the built-in Normal Table as phase 1b has them:** the built-in decided by name ("Normal
+  Table", not custom), and the 10 twips where the table resolves to no style and the package has no built-in Normal
+  Table. **Recommended: yes.** It replaces phase 1's "no table style at all", which this question asked about before
+  Word answered it (wps04).
 - **Q3. The python-docx facade stays as python-docx reads**, with direct values only. **Recommended: yes.** python-docx
   is its oracle, and it reads no defaults.
 - **Q4. `ensure_style` keeps adding no styles part to a package that has none.** It writes the style id, which Word
@@ -323,6 +398,12 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
 - **Q6. Phase B, the Word check of the two writes.** **Recommended: yes**, per the repository's rule for a change to
   the content API's writes. The reads are held to docx4j's Word numbers in Phase A, and need no round of their own.
 
+- **Q7. The default paragraph style and the `w:pStyle` rule as docx4j's phase 1b built them** (section 5.5 (A) and
+  (C)): Normal by its name where nothing is marked, docx4j's unmeasured "Default" and `style0` fallbacks after it, a
+  `w:pStyle` naming no paragraph style read as the default, and the save keeping that `w:pStyle`, which Word's save
+  drops. **Recommended: yes.** docx4j is the oracle. Dropping the `w:pStyle` on save would be a normal-form change of
+  its own, unmeasured beyond Word's save, and could be a later CR.
+
 ## 10. Sources
 
 - **docx4j:**
@@ -332,7 +413,10 @@ and the package has no table style at all. That style has `w:tblCellMar` top 0, 
   - `PropertyResolver` (`init`, `getEffectiveTableStyle`, `packageHasNoTableStyle`, `withoutTableStyles`,
     `activateStyle`);
   - `DocumentDefaultsTest`, and `export-fo-tests`' `WordDefaultsPdfTest`;
-  - the fixtures `docx4j-core-tests/src/test/resources/word-defaults/wdd01` to `wdd36`.
+  - the fixtures `docx4j-core-tests/src/test/resources/word-defaults/wdd01` to `wdd36`;
+  - phase 1b (`34b1c918b`): `StyleDefinitionsPart.defaultParagraphStyleOf`, `PropertyResolver.isBuiltInNormalTable`,
+    `packageHasNoBuiltInNormalTable`, `paragraphStyleIdFor`; `StyleFallbacksTest` and `StyleFallbacksPdfTest`; the
+    fixtures wnd01 to wnd10, wcs01 to wcs08 and wps01 to wps05 beside the wdd ones.
 - **This package:**
   - `model/property_resolver.py`, `model/fonts/run_font_selector.py`, `model/fonts/fonts_in_use.py`,
     `model/content/span_edits.py`, `model/content/styles.py` and `model/text/markdown.py`;
