@@ -1,0 +1,342 @@
+# CR-047: Word's defaults where a package states none (no styles part, or no `w:rPrDefault` / `w:pPrDefault`), the port of docx4j CR-085
+
+**Status:** Proposed 2026-12-13, on the user's "yes" to writing it, after docx4j CR-085's phase 2 hand-off (relayed by
+the portfolio). Nothing is built. Section 9 holds the user's questions, each with a recommendation.
+
+**Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
+`ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
+style; `c8bd76ba8` adds §1's note on East Asian and complex-script runs). docx4j is the reference; its oracle is Word
+365 for Windows (16.0.20326.20440) and for Mac (16.115.3), rounds `word-defaults`, `word-defaults-modes` and
+`word-defaults-2`, read 2026-11-15 and 2026-12-13. Registry: `docx4j/CR-085.1`.
+
+## 1. Why
+
+A package can leave Word's document defaults unstated in three ways: no styles part; a styles part with no
+`w:docDefaults`; or a `w:docDefaults` with no `w:rPrDefault` or no `w:pPrDefault`. Word then sets the text in its own
+new-document defaults: the theme's minor font at 12 pt, 8 pt after, line 278 auto (1.16). This package reads every
+such form as if the element were present and empty: Times New Roman 10 pt, nothing after, single. So for these
+documents every effective read is wrong: `Font.name` and `Font.size`, the resolver's `w:rPr` and `w:pPr`, the fonts in
+use. Two content-API writes that compare effective formatting then write the wrong thing (section 4.3).
+
+docx4j's load survey (CR-085 §4: 3,242,806 Common Crawl documents) puts about 75,600 (2.3%) under the rule:
+- 6,588 with no styles part;
+- 15,448 whose styles part has no `w:docDefaults`;
+- 736 with an empty `w:styles`;
+- 52,680 with `w:pPrDefault` absent and `w:rPrDefault` present (PHPWord 39,028);
+- 152 with `w:rPrDefault` absent and `w:pPrDefault` present.
+
+Here, 379 of the 1,300 `.docx` files under `tests/` and `samples/` with a main part are such forms: 302 with no styles
+part, 74 whose styles part has no `w:docDefaults`, and 3 with `w:pPrDefault` absent (the `cr043/comments` revisions
+fixtures). That count comes from a scan of each fixture's `word/styles.xml`, run in a scratch directory.
+
+## 2. What Word does (docx4j CR-085 §1, measured)
+
+- **The rule is per element.**
+  - An absent `w:rPrDefault` takes Word's run defaults:
+    - `w:rFonts` `asciiTheme` and `hAnsiTheme` `minorHAnsi`, `eastAsiaTheme` `minorEastAsia`, `cstheme` `minorBidi`;
+    - `w:kern` 2;
+    - `w:sz` and `w:szCs` 24;
+    - no `w:lang`. Word applies the installation's `w:lang`, and docx4j's D4 (a) leaves it unstated.
+  - An absent `w:pPrDefault` takes `w:spacing` after 160, line 278, `lineRule` auto.
+  - Each holds under the other element present (wdd22: Times New Roman 10 with Word's spacing; wdd23: Aptos 12 with
+    none).
+- **Absent forms.** No styles part, an empty `w:styles`, no `w:docDefaults` and an empty `<w:docDefaults/>` leave both
+  elements absent (wdd01 to wdd12, wdd14, wdd17 to wdd21, wdd32, wdd33).
+- **Present means the element is there, whatever it holds.** `<w:rPrDefault/>`, `<w:pPrDefault/>`, an empty `w:rPr` or
+  `w:pPr`, and an `w:rPrDefault` holding only `w:lang` all keep the standard's defaults: Times New Roman 10 pt, single,
+  nothing after (wdd13, wdd24 to wdd27).
+  - Word itself writes `<w:pPrDefault/>`, in 1,125,791 of the survey's documents.
+- **The face comes from the theme, never the compatibility mode.**
+  - With no theme part it is the 2023 Office theme's Aptos, at modes 11, 12, 14 and 15 (wdd03, wdd17 to wdd21, both
+    Words).
+  - The 2013 theme gives Calibri (wdd02, wdd08, wdd20).
+- **A Normal style applies over Word's defaults as over stated ones.** wdd28 (Normal states 14 pt) is Aptos 14 with
+  Word's spacing; wdd29 (Normal states spacing) is Aptos 12, single.
+- **Theme references with no theme part are Aptos** (wdd30, wdd31).
+- **Headers and footers take the same defaults as the body** (wdd32 to wdd34).
+- **Table cell margins.**
+  - Where the styles part has no table style, under every form, Word's save writes `w:tblCellMar` left 10 and right
+    10. The text is 0.74 pt inside the 0.5 pt border (wdd01 to wdd34; and CR-089's rounds `cr043-d1`, `cr089-w1` and
+    `cr089-w2`, whose inputs are this repository's `tests/fixtures/cell-margins/cr089-w2/`).
+  - A default table style named Normal Table gives 108, whether it states nothing (wdd35) or 108 (wdd36).
+- **Unmeasured:**
+  - whether the values come from the installation's Normal template (docx4j D5 (a): not measured);
+  - East Asian and complex-script runs with no theme part (§1 at `c8bd76ba8`);
+  - a package that has table styles but none named Normal Table (section 3, D7).
+
+Word's numbers per probe are the constants of docx4j's `DocumentDefaultsTest` (`docx4j-core-tests`,
+`org.docx4j.model.styles`): face, `w:sz`, after and line for the 36 forms, and the cell margins.
+
+## 3. What docx4j does (CR-085 §3 and §5, at `605cf60dd`)
+
+- **One rule, one place:** `org.docx4j.model.styles.DocumentDefaults`.
+  - Constructors: `of(DocDefaults)`, `of(Styles)`, `of(StyleDefinitionsPart)`, each taking null for none.
+  - Readers: `getRPr()` and `getPPr()` give copies of what is stated, or `wordRunDefaults()` and
+    `wordParagraphDefaults()` where the element is absent. `statesRunDefaults()` and `statesParagraphDefaults()` say
+    which. A childless element is an empty `w:rPr` or `w:pPr`.
+  - Constants: `WORD_SZ` 24, `WORD_KERN` 2, `WORD_SPACING_AFTER` 160, `WORD_SPACING_LINE` 278.
+  - Nothing is made explicit there.
+- **`PropertyResolver.init`** takes `documentDefaultRPr` and `documentDefaultPPr` from it. The 10 pt of a present
+  `w:rPr` with no size is still made explicit there. Word's 12 pt counts as a stated size for the table-style size
+  exception (`docDefaultsStateSize`; not measured).
+- **The other readers:**
+  - `StyleTree` takes the defaults as copies, and `StyleDefinitionsPart`'s three default strings are deprecated;
+  - `MainDocumentPart.fontsInUse()` counts the effective defaults' fonts, so Aptos is offered to the mapper;
+  - `RunFontSelector.getDefaultFont` already read the resolver's defaults, and needed no change;
+  - the comment balloons' font.
+- **Table cell margins (`bcd226ab7`).** `getEffectiveTableStyle` puts `withoutTableStyles()` (10 left and right; top,
+  bottom and `w:tblInd` 0) under a table where Normal Table underlies it and the package has no table style at all.
+  - "No table style at all" (`packageHasNoTableStyle()`) means no styles part, or no style of `w:type="table"`. It
+    rescans the styles list when its count changes, so a table style added later is seen (`aTableStyleAddedLaterIsSeen`).
+  - Every other case is as before: 108 under a style named Normal Table, and 108 in a package with table styles but no
+    default one (not measured).
+- **D3 (c): a render adds no styles part** (Jason: "follow REQ-204 strictly now").
+  - `getPropertyResolver()` gives the resolver over the default styles held apart where the package has none.
+  - Activating a style is an edit, and adds docx4j's default styles part (`9a4eba48d`). That part states Word 2010's
+    defaults, so Word draws the whole document in them after such an edit.
+- **Out of scope in docx4j:**
+  - `createPackage`'s defaults (Word 2010's, stated explicitly);
+  - the language of fields where the defaults state none.
+- **Decisions** (Jason, 2026-12-13, "CR-085 remaining decisions as recommended"):
+  - D1 (a): Word 365's defaults;
+  - D2: per element, settled by phase 0;
+  - D3 (c): add nothing on render;
+  - D4 (a): the language stays unstated;
+  - D5 (a): the Normal template is not measured.
+
+## 4. What this package does today (verified by hand, 2026-12-13, main `261a646`)
+
+### 4.1 The code
+
+- **`model/property_resolver.py:225-237`, `PropertyResolver._init`.** An absent `w:docDefaults`, `w:pPrDefault` or
+  `w:rPrDefault` gives an empty `PPr()` or `RPr()`, the same as present but empty. `w:sz` 20 is then made explicit.
+  This is docx4j's `init` before 17.3.9.
+- **`model/fonts/run_font_selector.py:282-314`, `default_font_of` and `default_font`.** These read the resolver's
+  default `w:rFonts`: Times New Roman where the defaults name no font.
+  - `theme_font` (:233-255) already answers a themeless package's Latin slots from the package's default theme (2023,
+    Aptos, by `pkg.default_theme`).
+  - It answers nothing for `minorEastAsia` and `minorBidi`, as docx4j's default theme does.
+- **`model/fonts/fonts_in_use.py:208-237`.** It reads `w:rPrDefault` straight from the styles tree, and nothing where
+  there is no styles part, so the default font it adds is Times New Roman.
+- **`model/property_resolver.py:740-800`, `get_effective_table_style`.** Word's built-in Normal Table, 108 left and
+  right, underlies any table that names no style or reaches the default table style, whether or not the package has a
+  table style. (It decides "reaches" by the default style's id, where docx4j 17.3.1 decides by the name Normal Table:
+  that is CR-008's, proposed, and doesn't touch this CR, as section 5.3 shows.)
+- **Never adding a styles part.** This package already does what docx4j's D3 (c) asks, and more.
+  - `WordprocessingMLPackage.get_property_resolver` (`openpackaging/packages/wordprocessingml_package.py:124-144`) reads
+    the styles part with `read_contents()` and never adds one (`PropertyResolver._read_source`, :180-195).
+  - `ensure_style` (`model/content/styles.py:568-572`) writes a style id as it stands in a package with no styles part,
+    so no edit adds one either. docx4j's `activateStyle` does add its Word 2010 part.
+  - The python-docx facade (`docx/styles.py`) adds none.
+  - The comment at `model/text/markdown.py:320` ("asking a package with no styles part for a resolver would add one to
+    it") is stale.
+- **`create_package`** (`wordprocessingml_package.py:380-382`) states Word 2010's defaults explicitly
+  (`resources/openpackaging/styles.xml`: `minorHAnsi`, `w:sz` 22, after 200, line 276), as docx4j's `createPackage`
+  does. It is out of scope, as in docx4j.
+- **The defaults' language.** `customxml/bindings.py:388-405` `document_language` reads the XML, unchanged by D4 (a).
+
+### 4.2 The 36 probes
+
+Each probe went through the resolver in docx4j's test's own shape: `get_effective_rpr(None, None)`,
+`get_effective_ppr(None)`, `default_font_of(get_document_default_rpr().r_fonts)`, and the first table's
+`get_effective_table_style`. Each was compared with `DocumentDefaultsTest`'s constants.
+
+| Probes | Word | This package today |
+|---|---|---|
+| wdd01-12, 14, 17-21, 32, 33 (both absent) | the minor font (Aptos; Calibri for wdd02, 08, 20), 24, 160/278 | Times New Roman, 20, none |
+| wdd22 (`pPrDefault` absent), wdd27 (lang only, `pPrDefault` absent) | Times New Roman, 20, **160/278** | Times New Roman, 20, none |
+| wdd23 (`rPrDefault` absent) | **Aptos, 24**, none | Times New Roman, 20, none |
+| wdd28 (Normal 14 pt) | **Aptos**, 28, **160/278** | Times New Roman, 28, none |
+| wdd29 (Normal spacing) | **Aptos, 24**, 0/240 | Times New Roman, 20, 0/240 |
+| wdd31 (theme refs, no size, no theme) | Aptos, 20, **160/278** | Aptos, 20, none |
+| wdd13, 15, 16, 24-26, 30, 34-36 | as stated | the same as Word |
+
+- **Face, size and spacing together:** 10 of 36 agree with Word, and 26 don't.
+- **Cell margins:** 2 of 36 agree (wdd35, wdd36: 108). The other 34 read 108 where Word gives 10.
+- **The package:** no read or save added a part to any probe.
+
+The same comparison with the rule applied in a scratch module (`_init` given Word's elements where one is absent;
+not the implementation) gave face, size and spacing 36 of 36. Under it, `tests/content/test_properties.py` (28 tests)
+passes unchanged.
+
+### 4.3 Two writes that follow the effective read
+
+- **`model/content/span_edits.py:1113`, `format_span`.** A `font` write over a range across paragraphs goes only where
+  a run doesn't already read the value (`_reads`, :1083, effective; core-ts's check 54 case 23).
+  - On wdd07 today, `font.size = 10` over paragraphs 1 and 2 **writes nothing**: the runs read 10 here, but Word shows
+    them at 12. `font.size = 12` writes `w:sz` 24.
+  - On wdd15 (Word's defaults stated) it is the reverse, which is what Word's own setter does.
+  - Under the scratch rule, wdd07 behaves as wdd15.
+  - Writes over a single paragraph's range, and `Font.size` on a paragraph, write whatever is asked and don't move.
+- **`span_edits.py:896`, `look_of`.** Text carried into a paragraph of another style keeps the look the first replaced
+  character had, as its effective properties.
+  - Today that look's size is the resolver's 20 (10 pt), and it names no font, where Word showed 12 pt Aptos.
+  - Under the rule it carries `w:sz` 24, the theme `w:rFonts` and `w:kern` 2, which is what Word drew.
+
+So the defaults change what an edit writes, in these two places. Nothing else this package saves reads them: the
+save, the normaliser and the gate never ask the resolver.
+
+### 4.4 Readers that don't move
+
+- **The text model** (`model/text/extractor.py:1513-1525`, `:2483-2500`) reads `w:vanish`, bold, italic and strike
+  from the effective `w:rPr`, and a monospace face from an explicit `w:ascii`. The defaults state none of these.
+- **The numbering emulator** (`listnumbering/emulator.py:416`) and the text model's trees (`text/trees.py:179`) read
+  `w:numPr` and `w:ind`. Word's paragraph defaults add only `w:spacing`.
+- **The content API's paragraph spacing readers** (`Paragraph.space_after`, `line_spacing`, `paragraph.py:796-840`)
+  read the paragraph's own `w:spacing`.
+- **The python-docx facade** reads direct values only, as python-docx does.
+- **`describe()`** reads no run or paragraph properties.
+
+## 5. The change
+
+### 5.1 The rule (D1)
+
+A new hand-written module, `docx4j_py/model/document_defaults.py`, holds docx4j's `DocumentDefaults` under snake_case
+names. `model` is in `codegen/clean.py`'s `KEEP` already, and the file gets its own line there by the convention.
+- `DocumentDefaults.of(doc_defaults)` and `of_styles(styles)` take None for none. `of_package(package)` reads the
+  styles part with `read_contents()`, so nothing is unmarshalled.
+- `r_pr()` and `p_pr()` give private copies: the stated element, an empty `RPr()` or `PPr()` for a childless one, and
+  Word's elements for an absent one.
+- `states_run_defaults` and `states_paragraph_defaults` say which.
+- `word_run_defaults()` gives the rule's run elements: `w:rFonts` with the four theme references, `w:kern` 2,
+  `w:sz` and `w:szCs` 24, no `w:lang`. `word_paragraph_defaults()` gives `w:spacing` after 160, line 278,
+  `lineRule` auto.
+- The constants are `WORD_SZ`, `WORD_KERN`, `WORD_SPACING_AFTER` and `WORD_SPACING_LINE`.
+- Nothing is made explicit in the module.
+
+### 5.2 The readers (D2)
+
+- **`PropertyResolver._init`** takes its two defaults from `DocumentDefaults.of_styles(self._styles)`. The `w:sz` 20
+  stays, applied only where a stated `w:rPr` has no size, as docx4j's does.
+  - `get_document_default_rpr`'s and `get_document_default_ppr`'s docstrings say so.
+  - `states_size` (docx4j's `docDefaultsStateSize`) is recorded for CR-008's size exception, which this package hasn't
+    built (section 9, Q5).
+- **`fonts_in_use`** adds the resolver's effective default `w:rFonts`, as docx4j's `fontsInUse` does, in place of
+  reading `w:rPrDefault` from the tree. This holds with no styles part too. `default_font_of` is then given those
+  `w:rFonts`.
+- **`RunFontSelector`** doesn't change: it reads the resolver's defaults, and the themeless answer is already Aptos.
+- **The stale comment** at `model/text/markdown.py:320` is corrected. `_resolver_of`'s guard can stay: the Markdown
+  writer asks the resolver only for a block quote's style indent.
+
+### 5.3 Table cell margins (D3)
+
+`get_effective_table_style` puts a new `_without_table_styles()` under a table where the built-in underlies it today
+and the package has no table style at all. That style has `w:tblCellMar` top 0, left 10, bottom 0 and right 10, and
+`w:tblInd` 0.
+- "No table style at all" (`_package_has_no_table_style`) means no styles part, or no style of `w:type="table"` at the
+  last scan. The resolver's `_scanned_style_count` already notices a style added later, so a table style that
+  `ensure_style` adds (`TableGrid`, from `insert_markdown`) is seen.
+- The new constant is `WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS = 10`, beside `WORD_DEFAULT_CELL_MARGIN_TWIPS`.
+- In a package with no table style, our id-based "reaches the default" and docx4j's by-name "Normal Table underlies"
+  agree for every table: there is no default table style, so a table naming none, or naming a missing style, takes it.
+  CR-008 can change the condition later without changing this rule.
+
+### 5.4 What isn't changed
+
+- `create_package`'s explicit Word 2010 defaults, as docx4j §3 says.
+- The language (D4 (a)).
+- The python-docx facade's direct reads.
+- `ensure_style` with no styles part: it adds no part today, which is REQ-204's reading and keeps Word's look. docx4j
+  adds its Word 2010 part on `activateStyle`. This package doesn't follow docx4j there, and section 9 Q4 records it as
+  a departure.
+- The East Asian and complex-script slots with no theme part, which are unmeasured.
+
+## 6. Tests and oracles
+
+- **Fixtures.** The 36 probes, copied unedited from `../docx4j/docx4j-core-tests/src/test/resources/word-defaults/`
+  at `605cf60dd` into `tests/fixtures/word-defaults/`, with `SHA1SUMS` and a `README.md`.
+  - The README names the commit, the generator (`docx4j-layout-fidelity/tools/word_defaults_probes.py`) and the three
+    rounds.
+  - Purpose-built probes, Apache-2.0 as docx4j's tests are.
+- **`tests/content/test_document_defaults.py`** (new) holds `DocumentDefaultsTest`'s constants as Word's numbers:
+  - `DocumentDefaults` per form: which elements it states, Word's elements where one is absent, empty for the
+    childless forms;
+  - through the resolver: `w:sz`, after and line of `get_effective_rpr(None, None)` and `get_effective_ppr(None)`, and
+    the face by `default_font_of`, for all 36;
+  - the content API: `Font.name` and `Font.size` of the first paragraph of wdd01, wdd07, wdd22, wdd23 and wdd28;
+  - fonts in use: Aptos (Calibri for wdd02) where the run defaults are absent;
+  - cell margins: 10 on wdd01 to wdd34, 108 on wdd35 and wdd36. A table style added to wdd07 brings 108 back
+    (docx4j's `aTableStyleAddedLaterIsSeen`). The cr089-w2 inputs (no styles part) read 10;
+  - nothing added: the part list after every read and after a default save equals the source's;
+  - the two writes of section 4.3 on wdd07: `format_span` writes `w:sz` 20 for 10 and nothing for 12, and `look_of`
+    carries `w:sz` 24. These are the held behaviour of Phase B's inputs.
+- **Existing tests.** Each that fails is read and changed only where it tested the old fallback. Otherwise it is given
+  its own `w:docDefaults` (docx4j §5's rule). Three test files build `PropertyResolver(styles=...)` over a tree with no
+  `w:docDefaults`, in seven calls (`test_properties.py` 5, `test_cell_margins.py` 1, `test_universal_measures.py` 1).
+  `test_properties.py` passes under the scratch rule.
+- **The parity goldens don't move.** Every one of the 46 with a fixture here states both elements and has table
+  styles (checked from each fixture's styles part). `tests/content/goldens.py`'s `PINS` is unchanged.
+- **The gates:**
+  - the fast suite, then the slow suite, run one at a time;
+  - the text conformance suites (`phase0/`, `dpp/`), unchanged;
+  - `scripts/acceptance.py`'s twelve documents, compared with `scripts/compare_acceptance.py`. They are made by
+    `create_package`, which states its defaults, so they should be identical.
+
+## 7. Phases
+
+- **A (1 day): sections 5 and 6.** Built by an agent, verified here by hand against `DocumentDefaultsTest`'s numbers.
+  - Records: a CHANGELOG entry under "Behaviour changes". A document that states no defaults now reads 12 pt in its
+    theme's minor font with 8 pt after and 1.16 lines, and a table with no table style has 10-twip cell margins.
+  - The implementation notes go in this CR's section 10.
+- **B (½ day): the Word check of section 4.3's writes**, a save round staged with the user's go.
+  - Inputs, for each of wdd01 (no styles part), wdd07 (no `w:docDefaults`) and wdd22 (`w:pPrDefault` absent):
+    - a range across two paragraphs set to 10 pt;
+    - the same range set to 12 pt;
+    - a replacement carried into a paragraph of another style. In wdd07, a `Heading1` added by `ensure_style`.
+  - Expected: each opens silently. Word's PDF draws the edited text at the size and face this package reads. Word's
+    save keeps the `w:sz` written, and writes none where nothing was written.
+  - The control set is `cr043-c-control`'s two jobs, renamed, as round `cr044-b` did.
+- **Registry:** `python/CR-047`, `.A` and `.B`, proposed, sent to the portfolio when this CR is committed.
+
+## 8. Risks
+
+- **Numbers change for 2.3% of real documents.** That's the point, but a caller that measured text on such a package
+  gets different numbers. The CHANGELOG says so.
+- **The Word version.** D1 (a) fixes this package to Word 365. Word 2016 draws Calibri 11 for the same file.
+- **Unmeasured cases follow docx4j's guesses:**
+  - a package with table styles but none named Normal Table (108);
+  - East Asian and complex-script runs with no theme part;
+  - Word's 12 pt counting as stated for CR-008's size exception.
+
+  docx4j records each, and a later docx4j round may change them.
+- **`ensure_style` and docx4j diverge** (Q4). docx4j's edit adds Word 2010's defaults; this package's keeps Word's look.
+  A docx4j parity test of "a style activated in a package with no styles part" would differ.
+
+## 9. Questions for the user
+
+- **Q1. The rule as docx4j built it:** per element, Word 365's values, present-even-childless keeping the standard's,
+  no language, Aptos with no theme. **Recommended: yes.** It's docx4j's D1 (a), D2, D4 (a) and D5 (a), as Jason
+  decided them, and docx4j is the oracle.
+- **Q2. Cell margins of 10 where the package has no table style at all**, which is docx4j's code. CR-085 §1's sentence
+  says "no table style named Normal Table", but no probe has other table styles without one.
+  **Recommended: docx4j's code.** The unmeasured case is recorded in section 8.
+- **Q3. The python-docx facade stays as python-docx reads**, with direct values only. **Recommended: yes.** python-docx
+  is its oracle, and it reads no defaults.
+- **Q4. `ensure_style` keeps adding no styles part to a package that has none.** It writes the style id, which Word
+  resolves against its latent styles. docx4j adds its Word 2010 part instead. **Recommended: keep ours, recorded as a
+  departure in CR-002 section 12.3.**
+  - It is REQ-204's reading, and keeps the Word 365 look this CR is for.
+  - docx4j's part would switch the whole document to 11 pt with 10 pt after in Word.
+- **Q5. Word's 12 pt counts as a stated size for the table-style size exception when CR-008 builds it.** This is
+  docx4j's `docDefaultsStateSize`, unmeasured. **Recommended: yes, recorded now as a rule for CR-008.** CR-008 gets a
+  line naming this CR, and docx4j's `77d96dad5` fix (a paragraph with no style in such a table) goes with it.
+- **Q6. Phase B, the Word check of the two writes.** **Recommended: yes**, per the repository's rule for a change to
+  the content API's writes. The reads are held to docx4j's Word numbers in Phase A, and need no round of their own.
+
+## 10. Sources
+
+- **docx4j:**
+  - `docs/developer/change-requests/CR-085-word-defaults-where-a-package-states-none.md` (§1 at `c8bd76ba8`; §3 to
+    §6);
+  - `org.docx4j.model.styles.DocumentDefaults`;
+  - `PropertyResolver` (`init`, `getEffectiveTableStyle`, `packageHasNoTableStyle`, `withoutTableStyles`,
+    `activateStyle`);
+  - `DocumentDefaultsTest`, and `export-fo-tests`' `WordDefaultsPdfTest`;
+  - the fixtures `docx4j-core-tests/src/test/resources/word-defaults/wdd01` to `wdd36`.
+- **This package:**
+  - `model/property_resolver.py`, `model/fonts/run_font_selector.py`, `model/fonts/fonts_in_use.py`,
+    `model/content/span_edits.py`, `model/content/styles.py` and `model/text/markdown.py`;
+  - CR-008 (the by-name rule, proposed);
+  - CR-044 (the cr089-w2 fixtures).
+- **The survey scripts** (scratch, not committed): the 36-probe comparison, the fixture-form scan, the span-write probe
+  and the scratch rule.
