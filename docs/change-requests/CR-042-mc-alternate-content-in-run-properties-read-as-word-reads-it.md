@@ -2,11 +2,13 @@
 
 **Status:** Proposed 2026-11-28, on the user's ruling for the text-extraction paper's §7.18, relayed by the portfolio:
 "§7.18 option (a), like docx4j". The element is resolved at the default load by REQ-302, as docx4j's CR-091 does. Q1 to
-Q6 (section 7) are the user's.
+Q7 (section 7) are the user's. Amended 2026-12-20 for docx4j CR-091 phase 3 (section 4.7, Q6 settled, Q7 added).
 
 **Depends on:** nothing, to build. docx4j's CR-091 is the reference: accepted 2026-11-28, Phase 1 built and reviewed,
 uncommitted when this was written (`docx4j/CR-091`). Its two unmeasured choices, a branch nested in a branch and a
-property repeated in a branch, come here as its Phase 2 hand-off (`docx4j/CR-091.2`), and Q6 follows them. The caps
+property repeated in a branch, came here as its Phase 2 hand-off (`docx4j/CR-091.2`). Both were measured on
+2026-12-20 (core-ts's check 86 and docx4j's round `reparts-w1`), and docx4j changed where Word differed: its phase 3,
+`8dc4f5b03` on `VERSION_17_3_10` (`docx4j/CR-091.3`, CR-091 section 10.2). Section 4.7 holds the results. The caps
 rows of the shared fixture need **CR-029 Phase A** (`w:caps` and `small_caps` in the text model), which is unbuilt;
 until then they're pending, not failing.
 
@@ -88,6 +90,9 @@ selected branch's children:
   styles'; `w:docDefaults`'; and a tracked change's original, `w:rPrChange/w:rPr`, on a run, a mark and a style.
 - **A property given both ways** (symex4): the later in document order wins. Plain then the element gives the branch;
   the element then plain gives the plain one.
+- **A branch nested in a branch, and a property a branch gives twice** (check 86 and `reparts-w1`, 2026-12-20; section
+  4.7): resolved level by level; given twice, the later wins and two `w:rFonts` merge, in every part and in the tracked
+  originals.
 - **Word's save** writes the selected branch as plain properties and never the element, except its own emoji pair, which
   it keeps on an emoji run.
 
@@ -153,6 +158,62 @@ never needs, since its own save resolves it.
 - The element in `w:pPr`, `w:tblPr`, `w:trPr`, `w:tcPr` and `w:sectPr`: not measured, skipped as today (docx4j CR-091
   section 8).
 
+### 4.7 A branch's repeats, measured (docx4j CR-091 phase 3; Q6, Q7)
+
+**What Word does.**
+- **core-ts's check 86** (six files, Word 16.0.20326.20440, 20 December 2026):
+  - a nested element resolves level by level;
+  - a property a branch gives twice in a run of `document.xml`: the later wins and `w:rFonts` merge.
+
+  docx4j already read both of those as Word does. It differed on two cases:
+  - **P5**, a character style whose branch gives `w:rFonts` twice: Word merges them; docx4j kept the later.
+  - **P6**, a `w:rPrChange` original whose branch gives `w:color` twice: Word's save writes one, the later; docx4j kept
+    both.
+- **docx4j's round `reparts-w1`** (7 files, all silent, results in `~/claude-scratch-archive/docx4j/reparts-w1-results/`)
+  gives a property twice, plainly and in a branch, in many places:
+  - a character and a paragraph style;
+  - the defaults;
+  - a header and a footnote;
+  - a numbering level;
+  - a run's and a mark's tracked original, and a tracked original's paragraph properties;
+  - a mark's own `w:rPr`.
+
+  Word reads every one as it reads a run in the main part: two `w:rFonts`, `w:ind` or `w:spacing` merge, and the later
+  `w:color` wins.
+
+**What docx4j does now (`8dc4f5b03`).**
+- A branch's repeat is read the same way in every part: the later wins and `w:rFonts` merge. That holds in a run's run
+  properties and in a mark's.
+- A branch's `w:rFonts` merges over a plain one read before the element, in every part. Outside the main part's runs
+  this is inferred, not measured.
+- In the tracked-original lists, a property the branch gives twice appears once, at the later's place. The list's own
+  items outside the element are left as they were.
+- A plain repeat outside any element, outside the main part, stays under docx4j's CR-079: only the later is kept.
+  Whether that changes is the user's call there.
+
+**What this CR does.** Section 4.2 already gives Word's reading of a branch's repeats:
+- the pass resolves innermost first, which gives the same result as level by level;
+- the merge then runs over the whole `w:rPr` that held the element, in every part and in the two tracked-original
+  types.
+
+So P5 and P6 come out as Word reads them, as do `reparts-w1`'s branch cases (S2, S4, D2, H2, F2, L2, T2, T4).
+
+**One departure from docx4j.** In a tracked original that held the element, section 4.2 also merges the original's own
+items outside the element. `reparts-w1` measured Word doing that for plain repeats there (T1, T3). docx4j leaves them
+as they were (CR-079's case). This is recorded in CR-002 section 12.3 when Phase A lands, and told to docx4j.
+
+**A gap in this package, outside the element (Q7).** A plain property given twice, in a part other than the main part,
+is read from its first copy. The fork keeps the first copy and lists the second in `part.skipped` as a `SkippedNode`,
+so `strict=True` refuses the part. CR-039's merge runs on the main part only.
+
+Measured 2026-12-20 at `0afa77a`. A character style's `w:rPr` holds `w:rFonts w:ascii="Arial"`, `w:color FF0000`,
+`w:rFonts w:hAnsi="Courier New"`, `w:color 0000FF`:
+- a run in that style reads `#FF0000` and Arial alone;
+- Word reads `#0000FF` with both fonts (`reparts-w1` S1, S3, D1, H1, H3, F1, F3, L1, T1, T3, T5, T6);
+- the same `w:rPr` on a run of the main part already reads as Word does.
+
+This is worse than docx4j, which keeps the later copy. Q7 asks whether CR-042's pass also takes it.
+
 ## 5. Tests and oracles
 
 - **The shared fixture:** the two `mcvanish1` files and Word's rows (section 2), copied with their builder's commit into
@@ -163,6 +224,15 @@ never needs, since its own save resolves it.
 - **Each position of section 3**, built in a test, `w14` and `zz`: the resolved properties through
   `PropertyResolver`; `part.resolved_alternate_content`; an empty `part.skipped`.
 - **symex4's rows** (the later wins), in the main part and in a style.
+- **Section 4.7's cases:**
+  - check 86's P5 and P6;
+  - `reparts-w1`'s branch cases (S2, S4, D2, H2, F2, L2, T2, T4);
+  - with Q7 (a), its plain cases (S1, S3, D1, H1, H3, F1, F3, L1, T1, T3, T5, T6).
+
+  They're read through `PropertyResolver` and held to Word's saves. The seven input files and Word's saves are copied
+  with a SHA1SUMS into `tests/fixtures/mc-rpr/reparts-w1/`: from docx4j's test resources if it commits them, else from
+  the bridge archive. docx4j's `McRunPropertiesTest` `branchRepeatsInEveryPart` and `branchRepeatsInTrackedOriginals`
+  are ported by name.
 - **Word's emoji run:** strict loads; an edited save writes the plain `w:rFonts` with no `SaveLossError`; the timing
   of section 2 again, recorded.
 - **The round trip** over `samples/` and the fixtures, unchanged where nothing held the element, `mc-resolved` where
@@ -171,8 +241,8 @@ never needs, since its own save resolves it.
 
 ## 6. Phases
 
-- **Phase A, the pass** (½ day): the trigger, the replacement and merge, the record, `canon`'s category, the tests
-  of section 5 but the fragment route's, the fixture.
+- **Phase A, the pass** (½ day, ¾ with Q7 (a)): the trigger, the replacement and merge, the record, `canon`'s
+  category, the tests of section 5 but the fragment route's, the fixtures.
 - **Phase B, the fragment route and the records** (¼ day): `insert_ooxml`; `schemas/PATCHES.md`'s note for the next
   refresh; CHANGELOG, CLAUDE.md, `tests/README.md`, the index.
 - **Phase C, the Word check** (¼ day, on the user's word): python's edited saves of the `mcvanish1` files and of an
@@ -187,7 +257,8 @@ never needs, since its own save resolves it.
 | Q3 | What does a load say? (a) Nothing: the elements on `part.resolved_alternate_content`, `strict=True` loads, as docx4j and Word. (b) CR-039's form: a warning a part with a count, and a branch not selected that differs listed as `TakenAsWord` (strict then refuses that file). | **(a).** Word's own output carries the element on every emoji run, so (b) would warn on most documents with an emoji. The branch not taken is formatting for another consumer, not the document's content. |
 | Q4 | A property given both ways outside the main part? (a) Merged in every part by REQ-322's rule, on the run properties that held an element. (b) As CR-039 today, main part only. | **(a).** symex4 measured the later winning; outside the main part the fork keeps the first copy. |
 | Q5 | The fragment routes? (a) `insert_ooxml` resolves as a load does; `wml(...)` refuses. (b) Both refuse. | **(a)**, as docx4j's review found for `XmlUtils.unmarshal`. A fragment copied from a Word document will hold Word's emoji pair. |
-| Q6 | A branch nested in a branch, and a property a branch repeats? | **As docx4j settles them in CR-091.2.** Today's `mce.resolve_alternate_content` resolves innermost first, and section 4.2's merge reads a repeated property, which is what docx4j's review fixed its code to do. |
+| Q6 | A branch nested in a branch, and a property a branch repeats? | **Settled by Word (section 4.7): as section 4.2 builds it.** Check 86 and `reparts-w1` measured level-by-level resolution, with the later winning and `w:rFonts` merged in every part and in the tracked originals. That's section 4.2's result, and docx4j's since `8dc4f5b03`. The one departure: a tracked original's own items outside the element are merged too, as Word does (T1, T3) and docx4j doesn't. |
+| Q7 | A plain property given twice outside the main part, with no element (section 4.7's gap)? (a) CR-042's pass takes it: `repeated._read_as_one_in` runs on any `w:rPr` or `w:pPr` the skipped report names a repeated child in, in every part, as CR-039 does in the main part. (b) Left as today, the first copy read and the rest skipped, until docx4j decides its CR-079. | **(a).** Word's reading is measured in every part `reparts-w1` tried. The pass and the merge are the ones section 4.2 already runs, and today's reading is the first copy, which neither Word nor docx4j reads. It's a departure from docx4j's CR-079 (the later kept, not merged) until the user rules there; docx4j-76 is told. |
 
 ## 8. Risks
 
@@ -206,3 +277,6 @@ never needs, since its own save resolves it.
   and the text-extraction paper's §7.18 (uncommitted), which records this package's results of section 2.
 - CR-012 (block-level `mc:AlternateContent`, `resolved_alternate_content`), CR-030, CR-037 and CR-039 (the repair
   pass), CR-033 (the save gate), CR-029 (caps).
+- docx4j CR-091 section 10.2 (phase 3, `8dc4f5b03` on `VERSION_17_3_10`, 20 December 2026), with core-ts's check 86
+  (core-ts CR-034 section 2.2) and docx4j's round `reparts-w1` (Word 16.0.20326.20440, bridge `958f35f`), handed off by
+  docx4j-76 on 2026-12-20.
