@@ -82,8 +82,9 @@ with nothing between them but `w:bookmarkStart` and `w:bookmarkEnd`, are one tab
 - their `w:tblStyle` differs. No `w:tblStyle` counts as the default table style;
 - their `w:tblpPr` differs: one floats and the other doesn't, or any attribute differs;
 - `w:bidiVisual` differs;
-- their effective `w:tblLayout` differs. A table stating none, with a `w:tblPrChange`, takes the old one, and a row
-  inserted by tracked change has no old one, so it's autofit;
+- their effective `w:tblLayout` differs. A table stating none, with a `w:tblPrChange`, takes the old one in the rows
+  that have old properties: a row carrying a `w:trPrChange`, or one of whose cells carries a `w:tcPrChange`,
+  inserted, deleted or neither. Every other row is autofit (corrected 2026-12-22, below);
 - or both carry a `w:tblPrChange` of their own.
 
 Nothing else keeps them apart: widths, `jc`, `tblInd`, borders, cell margins, cell spacing, shading, `tblLook`, the
@@ -94,6 +95,23 @@ caption and the description. Neither does a different grid: the joined table's g
 
 R3 agrees with all 122 census pairs and gold-w19's 30 probes, and gold-w19b's 11 agree with it. At row level it gives Word's re-save table count for all 872 ndb
 documents.
+
+**Corrected 2026-12-22: which rows have old properties** (docx4j CR-098 section 2.3, "Corrected 2026-12-22", docx4j
+`4e947dc5a`, unpushed). This section first said, after CR-098, that only a row inserted by tracked change lacks old
+properties.
+- **The evidence:**
+  - core-ts's Office JS probe tt-0b-split (2026-12-21);
+  - gold-w24's no-trprchange;
+  - docx4j's round rowsplit-w1 (2026-12-22, Word 16.0.20326.20440, golden, both controls matched).
+- **What it measured.** A row reads the old layout exactly when it carries a `w:trPrChange` or one of its cells a
+  `w:tcPrChange`:
+  - plain rows are autofit, and so is a deleted row with neither change;
+  - one cell's change is enough;
+  - an inserted row with a row change is fixed.
+- **Why the old form matched ndb.** On a compare's output the two forms agree, since every row not inserted carries
+  a `w:trPrChange`.
+- **What it changes here.** Nothing in Phase A, which only writes a paragraph between tables. Phase B's readers
+  take the corrected form when they count Word's tables at row level, after docx4j-core-ts CR-038's D1 design.
 
 **The joined table:**
 - A's `w:tblPr`;
@@ -278,6 +296,8 @@ The recommendation waits for the measurement. If Office JS counts two, Phase B i
 
 - docx4j `docs/developer/change-requests/CR-098-touching-tables-joined-as-word-joins-them.md`: sections 2.1 to 2.4
   (the census, gold-w19, the row rule, gold-w19b) and 4.3 (the ports' hand-off and the importer fix).
+- docx4j `4e947dc5a` (unpushed): CR-098 section 2.3's correction of which rows have old properties, after
+  core-ts's tt-0b-split and round rowsplit-w1 (`TouchingTablesTest.splitWhereOldPropertiesChange`).
 - docx4j `68e8cd41b`: `docx4j-markdown`'s `MarkdownToWmlVisitor` (`separateFromPrecedingTable`, `endsWithTable`),
   `MarkdownImporter.importToMainDocumentPart`, and `MarkdownImportExtensionsTest`.
 - docx4j-core-tests `org.docx4j.convert.out.common.preprocess.TouchingTablesTest` (36) and `HtmlTouchingTablesTest`
