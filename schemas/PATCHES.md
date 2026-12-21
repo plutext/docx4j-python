@@ -407,3 +407,21 @@ Word accepts (CR-044 D5). lxml's report over `wml/wml.xsd` is the one it was (th
 `w:end` were there from `w:tblCellMar`). `generate.sh --check` is byte identical.
 
 **Retires** at the next refresh, if docx4j's copy then declares the same (it does at `5a2d20619`).
+
+## For the next refresh: keep `mc:AlternateContent` out of `EG_RPrBase` (CR-042 Q2)
+
+**Not a patch yet**: nothing in this copy changes. A note for whoever next refreshes `wml/wml.xsd` past docx4j's
+CR-091 (docx4j 17.3.7), which admits `mc:AlternateContent` in `EG_RPrBase`, so in every run-properties type
+(`CT_RPr`, `CT_ParaRPr`, `CT_RPrOriginal`, `CT_ParaRPrOriginal`).
+
+**What to do at the refresh.** Take that one change back out with a marked patch, `<!-- docx4j-python: CR-042 Q2 ... -->`
+on the line before the element's declaration in `EG_RPrBase`, and record it here as patch 9 with the lines it touches.
+The regeneration must then be byte identical to today's for the four types (`generate.sh --check`), and
+`tests/openpackaging/test_mc_run_properties.py::test_the_fork_still_skips_the_element_so_nothing_reaches_it_silently`
+must still pass.
+
+**Why** (CR-042 section 4.1, Q2 (a), decided 2026-12-22). This package resolves the element on a part's bytes before
+the parse (`openpackaging/mc_run_properties.py`), so the typed model never needs it. Admitted, it would be typed into
+a field that no reader here looks inside, and anything that reached the fork without the pass would be read as
+nothing. Kept out, the fork skips it and lists it in `part.skipped`, which is the backstop CR-042 section 8 relies on.
+The departure is docx4j's D4, building the element in code, which Word never needs: its own save resolves it.

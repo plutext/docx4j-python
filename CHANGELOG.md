@@ -419,6 +419,27 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **An `mc:AlternateContent` in run properties is read as Word reads it, so a document with an emoji loads and saves**
+  ([CR-042](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md), sections
+  [10](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md#10-phase-a-implementation-notes-2026-12-22)
+  and [11](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md#11-phase-b-implementation-notes-2026-12-22);
+  docx4j CR-091; WD REQ-302). Word writes one in the `w:rPr` of every run holding an emoji, and reads one in any run
+  properties, for any property. The model has no place for it there, so the load skipped it: its properties were
+  lost (a `w:vanish` in the branch Word reads, say, so hidden text was read), `strict=True` refused the document, and
+  an edited save raised `SaveLossError`.
+  - **What Word reads.** The branch it selects (the first `mc:Choice` it understands, else the `mc:Fallback`), in
+    place, in a run's, a paragraph mark's, a style's, the defaults', a numbering level's and a tracked change's
+    original's `w:rPr`. A branch nested in a branch is resolved level by level. A property given both plainly and in
+    the branch, or twice in it, is read as one: the later wins, and two `w:rFonts` merge. That holds in every part.
+  - **What a load says.** Nothing: each element resolved is on `part.resolved_alternate_content`, and `strict=True`
+    loads. A value the merge replaced is listed as a repeated child's is (CR-039).
+  - **What a save writes.** A part read is saved with the branch as plain properties, as Word's save writes it, and a
+    part never read byte for byte. `insert_ooxml` resolves the element in a fragment, and `wml(...)` refuses it.
+  - **A plain property given twice outside the main part** (a style, the defaults, a header, a note, a numbering
+    level) is now merged as in the main part. It was read from its first copy, where Word merges (`reparts-w1`).
+  - **The cost** is a byte test; a part with an element in run properties pays an lxml pass of about 6% of its
+    parse, and a part whose elements are all a drawing's under 0.5%.
+
 - **A cell margin given as `w:start` or `w:end` (`w:tcMar`) is kept on load**
   ([CR-044](docs/change-requests/CR-044-start-and-end-in-a-cells-margins.md); docx4j `5a2d20619`). The schema copy gave a
   cell's margins only `w:top`, `w:left`, `w:bottom` and `w:right`, so both were skipped: `strict=True` refused such a

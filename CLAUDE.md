@@ -158,6 +158,10 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   of setting an option recorded so that the preset fills the rest, its 24 values with `list_labels: true` after docx4j
   `87c421731`, `drop_caps` and `small_caps` being CR-029's; E, the records. `phase0/` 1,294 pass, 0 fail, 478 pending;
   `dpp/` 9, 0, 183, six of Word's own text saves checked. No Word check: extraction writes no file.
+- **CR-042** (an `mc:AlternateContent` in run properties resolved on load as Word reads it; docx4j CR-091, WD
+  REQ-302): decided 2026-12-22 (Q1 to Q7 as recommended); Phases A (the pass, Q7's merge outside the main part,
+  `canon`'s `mc-resolved`, the fixtures `tests/fixtures/mc-rpr/`) and B (`insert_ooxml`'s fragment route, the records)
+  done 2026-12-22; C, the Word check, waits on the user's word. The caps rows of `mcvanish1` wait on CR-029 Phase A.
 - **CR-044** (`w:start` and `w:end` in a cell's own margins, `w:tcMar`, kept on load; docx4j `5a2d20619`): complete
   2026-11-30. Schema patch 8 gives `CT_TcMar` the two sides; the property merge is docx4j's, each level's start taken over
   its left and its end over its right, held as `w:left` and `w:right`, in `w:tcMar` and `w:tblCellMar` alike. A save
@@ -382,7 +386,7 @@ Change the output by changing the inputs below, regenerate, and run `generate.sh
 `RelationshipsPart`, `PartRegistry` mapping content type to part class, the typed WML, DML and
 docProps parts --- `parts/wml/` is a package, whose `comments.py` is the part half of CR-003
 Phase G); `packages/` (`OpcPackage`, `WordprocessingMLPackage`, `create_package`);
-`load.py` (Load3) and `save.py` (Save); `mce.py`, the optional preprocessor; `repeated.py`, CR-039's reading of a main part's root and of a child given more than once (WD REQ-322, Word's merge rule: each copy applied in order to one object, `_read_as_one_in`), run from `XmlPart._read_root` on the main part alone (`reads_root`) and inside `repair_bytes`, and an `mc:AlternateContent` root in eight other parts (`reads_mc_root`, `read_part_root`, WD REQ-317), which a reader that parses a part's bytes itself reaches through `XmlPart.read_xml()`; `read_through.py`, CR-037's
+`load.py` (Load3) and `save.py` (Save); `mce.py`, the optional preprocessor; `repeated.py`, CR-039's reading of a main part's root and of a child given more than once (WD REQ-322, Word's merge rule: each copy applied in order to one object, `_read_as_one_in`), run from `XmlPart._read_root` on the main part alone (`reads_root`) and inside `repair_bytes` (in any other part on each `w:pPr` and `w:rPr` alone, CR-042 Q7), and an `mc:AlternateContent` root in eight other parts (`reads_mc_root`, `read_part_root`, WD REQ-317), which a reader that parses a part's bytes itself reaches through `XmlPart.read_xml()`; `read_through.py`, CR-037's
 reading of an unknown `w:` element, WD REQ-308 to REQ-316 (what it holds stays, in the twenty hosts core-ts's
 check 76 measures and the `mc:` branch Word takes; a direct run in a paragraph's `w:pPr`, the `w:pPr` under its
 `w:pPrChange` or its `w:sectPr` goes to the paragraph's head, and such a `w:sectPr` goes; a held `w:p` ends its host),
@@ -416,7 +420,7 @@ CR-002 section 12.3.
   source through the same pass first, counting it as `br-outside-run`, so every other category must
   still be zero (`scripts/roundtrip.py` does both). The third is a part whose parse read an unknown `w:`
   element through (CR-037 section 3.5; `part.skipped` lists it): it is saved in that shape, and the same
-  call counts it as `read-through`. CR-039's root and repeated children are the same again, `repaired=True, main_part=True` counting `read-as-word`. Since CR-018 Phase A
+  call counts it as `read-through`. CR-039's root and repeated children are the same again, `repaired=True, main_part=True` counting `read-as-word`, and so is CR-042's `mc:AlternateContent` in run properties, the selected branch saved as plain properties under `normalise=False` too and the same call counting `mc-resolved`. Since CR-018 Phase A
   a second category is tolerated, `word-normal-form`: the parse is exact (`runtime.parser_config()`
   sets the fork's `exact_types={bool, Enum}`, so a value not exactly a lexical form is kept as its
   text and listed in `part.kept`), and a save normalises by default (`package.save(normalise=True)`,
@@ -495,6 +499,17 @@ CR-002 section 12.3.
   "preserve")`, the default, keeps the element whole. The readers read Word's branch at block
   level, and an edit inside a kept branch is refused (`address.read_only`). `"word"` replaces it
   on load with Word's branch and keeps what it took out in `part.resolved_alternate_content`.
+- `mc:AlternateContent` in run properties (CR-042, WD REQ-302, docx4j CR-091): resolved on load in
+  either mode, in any `w:rPr` (a run's, a mark's, a style's, the defaults', a numbering level's, a
+  tracked original's), by an XML pass before the fork's parse behind a byte gate
+  (`openpackaging/mc_run_properties.py`; a part whose elements are all a drawing's passes it without a
+  parse): the branch Word reads, in place, innermost first, and the `w:rPr` that held one read as one
+  (the later wins, `w:rFonts`, `w:sz` and `w:u` merged; a tracked original's own items too, a
+  departure from docx4j). Silent: each element is a `ResolvedInRunProperties` (`level`
+  `"run-properties"`) on `part.resolved_alternate_content`, nothing goes on `part.skipped`, and a
+  value the merge replaced is CR-039's `TakenAsWord`. `read_xml()` and `insert_ooxml`'s fragment route
+  resolve it too; `wml(...)` refuses it, the model having no place for it; `mce_preprocess` resolves it
+  as before. One in `w:pPr`, `w:tblPr`, `w:trPr`, `w:tcPr` or `w:sectPr` is unmeasured and still skipped.
 - `tests/openpackaging/test_round_trip.py` and `tests/test_roundtrip.py` hold these over the
   16-document corpus in `samples/` (docx4j fixtures, Apache-2.0). The known chart and
   spreadsheet-drawing `mc:AlternateContent` gap (CR-002 section 12.5) is pinned so that closing it

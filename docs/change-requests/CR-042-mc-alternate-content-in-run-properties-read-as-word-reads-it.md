@@ -7,8 +7,10 @@ Amended 2026-12-21: the pass runs before the parse behind a byte gate, and a par
 recommended (section 4.1, Q1 (c)). **Decided 2026-12-22** (the user: "CR-042: Q1–Q7 as recommended"; section 7): the
 pass before the parse behind a byte gate (Q1 (a)), a marked patch at the next refresh (Q2 (a)), a silent load (Q3
 (a)), the merge in every part (Q4 (a)), `insert_ooxml` resolving and `wml(...)` refusing (Q5 (a)), Q6 as section 4.2
-builds it, and the pass taking a plain repeat outside the main part (Q7 (a)). Phase A is ¾ day. Nothing is built; the
-phases wait on the user's go.
+builds it, and the pass taking a plain repeat outside the main part (Q7 (a)). **Phases A and B done 2026-12-22**, on
+the user's "do CR-042" (sections 10 and 11; `6250084`, `70cf98d`): the pass, its narrowed gate, the merge in every
+part, Q7's, `canon`'s `mc-resolved`, the three rounds' fixtures, `insert_ooxml`'s fragment route and the records.
+Phase C, the Word check, waits on the user's word; the caps rows of `mcvanish1` wait on CR-029 Phase A.
 
 **Depends on:** nothing, to build. docx4j's CR-091 is the reference: accepted 2026-11-28, Phase 1 built and reviewed,
 uncommitted when this was written (`docx4j/CR-091`). Its two unmeasured choices, a branch nested in a branch and a
@@ -325,3 +327,198 @@ The user, 2026-12-22: "CR-042: Q1–Q7 as recommended". Each question below is d
 - docx4j CR-091 section 10.2 (phase 3, `8dc4f5b03` on `VERSION_17_3_10`, 20 December 2026), with core-ts's check 86
   (core-ts CR-034 section 2.2) and docx4j's round `reparts-w1` (Word 16.0.20326.20440, bridge `958f35f`), handed off by
   docx4j-76 on 2026-12-20.
+
+## 10. Phase A: implementation notes (2026-12-22)
+
+Built on the user's "do CR-042" (2026-12-22), to section 7's decisions: `6250084`.
+
+### 10.1 What was built
+
+- **`openpackaging/mc_run_properties.py`** (new; `openpackaging/` is in `codegen/clean.py`'s `KEEP` whole):
+  - `gate(data)`, section 4.1's byte gate, narrowed (section 10.3);
+  - `resolve(root, dropped)`: each `mc:AlternateContent` whose nearest ancestor outside the `mc` elements is a `w:rPr`,
+    replaced in place by the children of the branch `mce.choose_branch` selects over the understood set, **innermost
+    first**, then each `w:rPr` that held one read as one (section 4.2);
+  - `resolve_bytes(data, dropped)`: the gate, an lxml parse, `resolve`, a serialisation, or `data` itself where nothing
+    was found;
+  - `ResolvedInRunProperties`, the record (section 10.2).
+- **`XmlPart._parse`:** the pass runs on the bytes after `mc_load_mode="word"`'s splice, where `mce_preprocess` is off
+  (it already resolves every element). Its records follow the splice's on `part.resolved_alternate_content`; its merge's
+  count joins CR-039's in the part's one `ReadAsWord`; the values the merge replaced go on the report, after the
+  report-keyed repair's. `read_unchanged()` and `source_tree()` parse through `_parse`, so the save's gate and check
+  read the source as the load did.
+- **`XmlPart.read_xml()`** resolves the element too, so that a reader of the bytes (the numbering emulator, the
+  describers) reads a numbering level's or a style's run properties as Word does; section 4.1 names it.
+- **`repeated.py`:** `read_as_one_in_all(parent, dropped)`, section 4.2's merge; and `repair(root)` on a root that isn't
+  `w:document` now reads each `w:pPr` and `w:rPr` by `_read_as_one_in` (Q7 (a)), inside the existing report-keyed repair
+  and reparse. A paragraph's own `w:pPr` given twice outside the main part is left, CR-039 section 10's (unbuilt).
+- **The text model:** `extractor._resolved_lists` passes by a record whose `level` isn't `block`, `row` or `cell`.
+- **`scripts/canon.py`:** `mc-resolved` in `DiffReport.BENIGN`; `compare(..., repaired=True)` resolves the source first
+  (`resolve_bytes`), each element counted `mc-resolved` and the merge `read-as-word`, and puts the children of every
+  `w:rPr`, `w:pPr`, `w:sectPr` and `w:tblPr` in one order on both sides, since a branch's children stand where the
+  element stood and a save writes the schema's order.
+- **`scripts/roundtrip.py`:** the pass before the parse, as `XmlPart` runs it; `mc_resolved` per part, in `diff.txt`,
+  each part's line and the verdict; `compare(..., repaired=True)` where it resolved anything.
+- **Tests:** `tests/openpackaging/test_mc_run_properties.py`, 81 cases (85 with Phase B's; section 10.4). In
+  `test_repeated.py`, the one test that pinned the old reading outside the main part
+  (`test_a_property_in_a_part_not_the_main_one_is_left_as_it_is`) now holds Q7's.
+- **Fixtures:** `tests/fixtures/mc-rpr/` with the three rounds, each with a `README.md` and a `SHA1SUMS` (section
+  10.5).
+
+### 10.2 What the build settled beyond the design
+
+- **The merge reads every child of the `w:rPr` given twice, not only REQ-322's table.** Section 3 states symex4's rule
+  for any property ("the later in document order wins"), and docx4j's listener sets every property the branch gives. So
+  in a `w:rPr` that held an element, each repeated child is the later copy, whole, but `w:rFonts`, `w:sz` and `w:u`,
+  which are merged attribute by attribute as CR-039 merges them (`repeated._state`). check 86's R6 needs it:
+  `w:szCs` given twice, which REQ-322's table doesn't name. Q7's merge of a plain repeat with no element keeps CR-039's
+  table.
+- **A value the merge replaces is reported as CR-039 reports one**, as section 4.3 says: a `TakenAsWord` in
+  `part.skipped` and the part's `ReadAsWord`. So `strict=True` refuses `mv01-runs` (V5 and V6 give `w:vanish` both
+  ways), as it refuses any value CR-039 replaces, while Word's emoji documents and `mv02-marks-styles` load. An edited save
+  writes the part without the value replaced, on `last_save.dropped`.
+- **The record is a class of its own.** `ResolvedInRunProperties` stands beside CR-012's `ResolvedAlternateContent` on
+  the same list with the same attributes (`element`, `branch`, `container_name` `"w:rPr"`, `level` `"run-properties"`,
+  `address`, `index`, `promoted`), so a reader of the list reads both. Its typed `element` is parsed from the kept
+  bytes on first use: a typed parse costs 0.08 ms a record, 8 ms for the emoji part's 100 (section 10.3), which every
+  load would pay and none reads. Its `address` names the `w:rPr`: each content element by its index among its parent's
+  content, as CR-012's, and each property element (`w:rPr`, `w:pPr`, `w:rPrChange`, `w:rPrDefault`, `w:docDefaults`)
+  by its name alone, for example `w:document/w:body[0]/w:p[0]/w:r[1]/w:rPr` and `w:styles/w:docDefaults/w:rPrDefault/w:rPr`.
+  A parent's content indexes are counted once a pass: counting them once a record cost 75 ms on the emoji part.
+- **A nested element is its outer one's record,** and one in a branch not taken is resolved and goes with it.
+- **The element is resolved wherever its `w:rPr` stands,** in a run inside a kept content-level branch too, which
+  CR-012's rules otherwise keep whole.
+- **A nested element's `Requires` is read where it was written.** Innermost first, each is decided before the outer one
+  moves it, so a prefix declared on the outer element alone (check 86's probes write them so) stays in scope. core-ts
+  found that defect in its own pass (its CR-034 section 2.2); a test holds it here.
+- **XML not well formed under the gate** is refused by the pass's parse, as by any `mc` pass (CR-031 D2). In
+  `read_xml()` the pass gives way and the reader's own parse refuses it, as before.
+
+### 10.3 The numbers
+
+Measured on this machine, best of five, the fork's typed parse of a `w:document` against `resolve_bytes` (the gate, an
+lxml parse, the pass, a serialisation), on parts built from Word's own markup (the probe script was the session's
+scratch, not committed):
+
+| Part | Size | Typed parse | The pass | Share |
+|---|---:|---:|---:|---:|
+| 5,000 paragraphs, one in 50 Word's emoji run (its `w:rPr` pair and its `w16se:symEx` content), 100 elements | 1,490 KB | 398 ms | 22 ms | 5.6% |
+| 5,000 paragraphs, one in 50 a `wps` shape run (`samples/DrawingML_GraphicData_wps.docx`'s), no element in run properties | 2,570 KB | 547 ms | 0.9 ms (gate: no) | 0.2% |
+| 500 paragraphs, each a `wps` shape run | 5,711 KB | 773 ms | 2.8 ms (gate: no) | 0.4% |
+
+- **The emoji part:** the pass and the parse of its result take 409 ms against 398 ms for the parse of the source, which
+  skipped the 100 elements: 2.7% more. The first build, which counted a parent's content for each record's address,
+  took 75 ms (18.7%).
+- **The drawing parts, and the narrowed gate.** Behind section 4.1's plain substring test the pass took 18.6 ms (3.4%)
+  and 34.6 ms (4.4%) on the two drawing parts, finding nothing. That is the case section 4.1 asked Phase A to measure,
+  so the gate is narrowed: from each `mc:AlternateContent` start tag it reads back over whitespace, empty elements,
+  comments and processing instructions to the tag before. It answers no only where that is plainly not a `w:rPr`: the
+  start tag of another parent (a drawing's `w:r`) or the end of a sibling `w:rPr` (the drawing run's own properties).
+  Anything else, text, an end tag of another name, a `>` in a value, answers yes and costs a pass that finds nothing,
+  since a no where the parent is a `w:rPr` would leave the element to the fork. `samples/`' three drawing parts pass it
+  with no parse.
+- **Section 2's table again**, through `XmlPart` (the main part's `contents`, best of three), on section 2's document
+  (5,000 short paragraphs, one in fifty Word's emoji run, 476 KB), before the pass (`b341602`, in a scratch worktree)
+  and with it:
+
+  | Load | Main part parse | `part.skipped` | Records | `strict=True` | Edit and save |
+  |---|---|---|---|---|---|
+  | Default, before | 115 ms | 100 | 0 | refused | `SaveLossError` |
+  | Default, with the pass | 115 ms | 0 | 100 | loads | saves |
+  | `mce_preprocess=True` | 106 to 108 ms | 0 | 0 | loads | saves |
+
+  The pass costs what the parse no longer spends skipping 100 elements. `mce_preprocess` is still faster since it
+  also takes the 100 content-level elements out, which the default keeps whole (CR-012).
+
+### 10.4 Verified
+
+- **The rounds, held to Word's saves:** every story's text and run properties through `PropertyResolver`, each relative
+  to the document's defaults since Word's save of a file with no styles part writes its own, every tracked original,
+  the styles', the defaults' and the numbering levels' properties, read back from a save of every part: `mcvanish1`'s
+  two files, check 86's six and `reparts-w1`'s seven all as Word's. That includes every caps row's property; only the
+  text model's capitals wait (CR-029).
+- **`mcvanish1`'s hidden-text rows** by `extract` and `Body.text`, all as section 2's Word column: hidden V0, V1, V4,
+  V6, S1; shown V2, V3, V5, S2; no line for M0, M1, S3 and an empty line for M2, M3 (`Body.text` keeps a line for a
+  hidden paragraph, as for one hidden plainly). C0, C1, C4 and S4's capitals, and K0 and K1 under `small_caps: upper`,
+  are `xfail(strict=True)` by name, pending CR-029 Phase A.
+- **The positions of section 3**, `w14` and `zz`, built, with an empty `part.skipped` and a record each; symex4's ten
+  rows in a run and in a style; docx4j `McRunPropertiesTest`'s cases, `branchRepeatsInEveryPart` and
+  `branchRepeatsInTrackedOriginals` by name.
+- **Word's emoji run:** `strict=True` loads, the record says where, an edited save writes the plain `w:rFonts` and keeps
+  the content-level `w16se:symEx` element, and a part never read, or read only by the text model, is saved byte for
+  byte.
+- **`canon.compare(..., repaired=True)`** on `mv02-marks-styles` saved: identical, normalising and not, with 2 and 4
+  `mc-resolved`; not identical without `repaired`.
+- **The backstop pinned:** a parse without the pass still skips the element in a `w:rPr` (Q2, section 8), and one in a
+  `w:pPr`, `w:tblPr` or `w:sectPr` is skipped and reported as before.
+- **Five mutants**, each caught by `test_mc_run_properties.py`: the merge off; the elements resolved outermost first
+  (a nested `Requires` then read out of scope); the gate always no; Q7's merge off (`rp6-numbering`); the merge held to
+  REQ-322's table (`rp7-tracked`, and check 86's R6 `w:szCs`).
+- **The gates:** section 11.3, run once over both phases.
+
+### 10.5 The fixtures
+
+Copied unedited on 2026-12-22 under the owners' leave, relayed by the coordinating session, each file checked against
+its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core-ts and on the bridge share):
+- **`mcvanish1/`:** the inputs from docx4j `350e25971`; Word's saves and texts and core-ts's trimmed `result.json` from
+  docx4j-core-ts `dfce2cb`. The builder, the portfolio's `scripts/probes/mcvanish_build.py`, is uncommitted there.
+- **`check86/`:** Word's saves, texts, results and the manifest from docx4j-core-ts `dfce2cb`; the six inputs, which
+  core-ts doesn't keep, built for this copy by its `test/mc-rpr/build.mjs`, each matching the manifest's `inputFiles`.
+- **`reparts-w1/`:** the inputs, Word's saves, texts, results and the manifest from docx4j-core-ts `dfce2cb`.
+- symex1 to symex4's files are covered by no leave, so their cases are built in the tests.
+
+### 10.6 Departures and open points
+
+- **From docx4j, recorded in CR-002 section 12.3 item 13:** a tracked original that held an element has its own items
+  merged too (section 4.7, `reparts-w1` T1 and T3); a plain repeat outside the main part is merged (Q7), where docx4j's
+  CR-079 keeps the later copy; and the element is resolved on the bytes, never typed (Q1, Q2). docx4j records nothing on
+  `getResolvedAlternateContent()` for run properties; this package records each element (Q3).
+- **Open: the text model reads no `w16se:symEx`.** Word's emoji run is `w:rPr`'s pair and, in content, an
+  `mc:AlternateContent` whose Choice (`w16se`, understood) holds `w16se:symEx` and whose Fallback holds the emoji's
+  `w:t`. The text model takes the Choice, as REQ-302 says, and reads no character from `w16se:symEx`, so the emoji isn't
+  in `extract`'s text; docx4j reads its `w16se:char`. That predates this CR and isn't in its scope; the tests note it.
+- **Open: `strict=True` refuses `mv01-runs`** (section 10.2), by section 4.3's reading of a value the merge replaces.
+  If the user would rather a repeat made by resolving an element be silent too, it is one argument to
+  `read_as_one_in_all`.
+
+## 11. Phase B: implementation notes (2026-12-22)
+
+The fragment route, `70cf98d`; the records, the commit after it.
+
+### 11.1 What was built
+
+- **`insert_ooxml`'s fragment route** (Q5 (a)): `fragments._repair_breaks` runs `mc_run_properties.resolve` over the
+  wrapped fragment first, then CR-037's and CR-030's passes, on one tree before the parse. So a fragment copied from a
+  Word document, Word's emoji pair in it, is inserted with the branch Word reads as plain properties (docx4j's review
+  item 1, `XmlUtils.unmarshal`). A flat OPC package goes through `load()`, so through `XmlPart._parse`.
+- **`wml(...)` refuses the element**, as it refuses any skipped content: the model has no place for it, and code's own
+  fragments are strict. `lenient=True` takes the loss, the element skipped. That is docx4j's D4 not followed: docx4j
+  builds the element in code, which Word never needs, since its own save resolves it.
+- **The records:** `schemas/PATCHES.md`'s note for the next refresh (Q2); `CHANGELOG.md` (Fixed); `tests/README.md`'s
+  map of the test file and the three fixture folders; `CLAUDE.md`'s status list, engine, MCE and round-trip paragraphs;
+  CR-002 section 12.3 item 13; this CR's status and the index's row.
+
+### 11.2 What the build settled beyond the design
+
+- **A value the merge replaces in a fragment is refused unless `lenient`.** The fragment route refuses what its passes
+  take out (CR-030 Q4, CR-037 Q2), and a strict load refuses the same value (section 10.2), so `insert_ooxml` of a
+  fragment giving `w:vanish` both plainly and in the branch is refused, the `FragmentError` naming the `w:vanish`
+  replaced, as CR-030's and CR-037's refusals do. Word's pair, which the merge doesn't touch, is inserted.
+
+### 11.3 Gates
+
+Run once over both phases, each on its own, at `70cf98d`:
+- **The fast suite** (`-m "not slow"`): 11,127 passed, 8 skipped, 6 xfailed (the caps rows), 1 failed.
+- **The whole suite:** 13,247 passed, 8 skipped, 6 xfailed, 1 failed. `tests/test_performance.py` on its own: 7
+  passed.
+- **The one failure in both** is `test_office_js_subset.py::test_the_script_would_write_what_is_committed`, which
+  predates this CR: core-ts's `HEAD` now lists `shadingColor` (its CR-002 section 67) three times, and the committed
+  `tests/office_js_subset.json` doesn't. Updating it is the user's call.
+- **`scripts/roundtrip.py`** over `samples/`: clean, 50 of 50 parts canonically identical, 0 differences, 0 skipped
+  (34 boolean respellings), no part resolved, since no sample holds the element. Over the three fixture folders
+  (`--samples tests/fixtures/mc-rpr/<round>`): every part canonically identical with 0 differences, `mc-resolved`
+  23, 32 and 7 and `read-as-word` 2, 19 and 38 (`mcvanish1`, `check86`, `reparts-w1`). The script then reports "not
+  clean" on 2, 17 and 14 skipped nodes: each is a value a merge replaced (`w:color`, `w:b`, `w:sz`, `w:szCs`, `w:u`,
+  `w:vanish`), CR-039's `TakenAsWord`, which its skipped gate counts as it counts CR-039's own.
+- **Phase C**, the Word check of python's edited saves of the `mcvanish1` files and an emoji document, waits on the
+  user's word. No round has been staged.

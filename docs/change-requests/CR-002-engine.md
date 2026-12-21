@@ -598,6 +598,16 @@ includes `settings.xml` and `webSettings.xml` (which the `CT_StylePaneFilter` pa
 12. **No `ImageBrokenPart`.** docx4j creates one when a content type is missing for an image;
     here the registry falls back to the extension's content type and keeps the bytes, and `Save`
     therefore has no part to skip.
+13. **An `mc:AlternateContent` in run properties is resolved on the bytes, and a tracked original
+    that held one is merged whole** (CR-042 sections 4.1 and 4.7, 2026-12-22). docx4j CR-091 admits
+    the element in `EG_RPrBase` and resolves it in an unmarshal listener; here the schema copy keeps
+    it out and `openpackaging/mc_run_properties.py` resolves it before the parse (CR-042 Q1 (a),
+    Q2 (a)). The results are docx4j's at `8dc4f5b03` but one: in a tracked change's original
+    (`w:rPrChange/w:rPr`, a mark's `CT_ParaRPrOriginal`) that held the element, the original's own
+    items outside it are merged too, the later of each kept and two `w:rFonts` merged, as Word reads
+    a plain repeat there (`reparts-w1` T1 and T3). docx4j leaves those items as they were (its
+    CR-079's case). And outside the main part a plain property given twice in a `w:pPr` or `w:rPr` is
+    merged by REQ-322 (CR-042 Q7 (a)), where docx4j's CR-079 keeps the later copy whole.
 
 Two behaviours that *look* like departures and are not: `AddPartBehaviour.RENAME_IF_NAME_EXISTS`
 turns `image1.png` into `image12.png` rather than `image2.png` (docx4j's own arithmetic, pinned by
