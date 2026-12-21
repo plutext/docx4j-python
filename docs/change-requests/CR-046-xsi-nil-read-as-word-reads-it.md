@@ -235,3 +235,9 @@ is why `"1"` and `"false"` write no `xsi:nil` on save.
   `bind_attrs`, the fast path, `build_element_node`), `bases.py` (the root), `handlers/lxml.py` (`process_context`).
 - This package: `docx4j_py/runtime.py` (`UncheckedXmlParser`), `openpackaging/parts/xml_part.py` (`_parse`),
   `openpackaging/save_gate.py`, `scripts/canon.py`.
+- Apache POI still writes the attribute: <https://github.com/apache/poi/issues/1711> (posted 2026-12-21).
+  - In 6.0.1 (the latest release, 13 December 2026) and 5.5.1, `XWPFRun.setText(null)`, `setText(null, pos)` and
+    `XWPFTableCell.setText(null)` each write `<w:t xsi:nil="true"/>`; `setText("")` writes `<w:t/>`.
+  - The cause is that `XWPFRun.setText(String, int)` passes the value to XMLBeans' `setStringValue`, which marks the
+    element nil for `null`.
+  - Files already written keep it whatever POI does next, so this CR doesn't wait on a fix.
