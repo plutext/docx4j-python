@@ -183,8 +183,12 @@ class XmlPart(Part, Generic[T]):
         #: Each ``mc:AlternateContent`` the last parse took out in ``"word"`` mode
         #: (CR-012 Phase A), outermost first: a
         #: :class:`~docx4j_py.openpackaging.mc_load_mode.ResolvedAlternateContent`,
-        #: the element whole and where it stood. Empty in ``"preserve"`` mode.
-        #: docx4j ``JaxbXmlPart.getResolvedAlternateContent()``.
+        #: the element whole and where it stood. Then, in either mode, each one in
+        #: run properties the parse resolved (CR-042), in document order: a
+        #: :class:`~docx4j_py.openpackaging.mc_run_properties.ResolvedInRunProperties`,
+        #: ``level`` ``"run-properties"``. Empty for a part with neither.
+        #: docx4j ``JaxbXmlPart.getResolvedAlternateContent()``, which records no
+        #: element in run properties.
         self.resolved_alternate_content: list[Any] = []
         #: What the last parse read otherwise than as written, one record a kind, at most one a part (CR-030 Q2):
         #: a :class:`~docx4j_py.openpackaging.breaks.BrOutsideRun` where it found a ``w:br`` outside a ``w:r``,
@@ -525,14 +529,21 @@ class XmlPart(Part, Generic[T]):
     def _parse(self, data: bytes, settings: _ParseSettings) -> tuple[Any, Any, list[Any], list[Any]]:
         """Parse `data` under `settings`: the tree, the parser (its skipped report), the ``mc`` content resolved, and the warnings.
 
-        After the ``mc`` passes and the fork's parse, a part whose skipped
-        report names a ``w:br`` outside a ``w:r``, an element in a text element
-        or a ``w:`` element the model has no name for is read as Word reads it
-        (CR-030 section 4.1, CR-037): its bytes go through
+        The ``mc`` passes come first, on the bytes: ``mc_load_mode="word"``'s
+        splice, then either ``mce_preprocess`` or, without it, CR-042's
+        resolution of an ``mc:AlternateContent`` in run properties
+        (:func:`~docx4j_py.openpackaging.mc_run_properties.resolve_bytes`),
+        behind its byte gate, its records added to the resolved list, what its
+        merge read as one to the part's ``ReadAsWord`` and the values that
+        replaced to the report. After the fork's parse, a part whose skipped
+        report names a ``w:br`` outside a ``w:r``, an element in a text element,
+        a ``w:`` element the model has no name for or a child given twice is
+        read as Word reads it (CR-030 section 4.1, CR-037, CR-039, and in any
+        part a ``w:pPr``'s or ``w:rPr``'s child, CR-042 Q7): its bytes go through
         :func:`~docx4j_py.openpackaging.read_through.repair_bytes`, and the fork
         parses the result, whose tree and report are the part's, with what the
         passes took out added to that report. A clean part pays the test of an
-        empty report and a substring test.
+        empty report and two substring tests.
 
         XML that is not well formed is refused by whichever parser meets it
         first, the ``mc`` passes' or the fork's, which never recovers (CR-031
@@ -543,6 +554,9 @@ class XmlPart(Part, Generic[T]):
 
         clazz = self.model_class
         resolved: list[Any] = []
+        # what CR-042's merge read as one, and the values it replaced
+        merged = 0
+        replaced: list[Any] = []
         try:
             if settings.mc_load_mode == "word":
                 # CR-012 Phase A: block-, row- and cell-level mc:AlternateContent
@@ -555,6 +569,14 @@ class XmlPart(Part, Generic[T]):
                 from docx4j_py.openpackaging.mce import mce_preprocess_bytes
 
                 data = mce_preprocess_bytes(data)
+            elif b"AlternateContent" in data:
+                # CR-042: an mc:AlternateContent in run properties replaced by the branch Word reads, and the
+                # w:rPr that held one read as one, before the parse; behind the byte gate, which a part whose
+                # elements are all a drawing's passes without a parse
+                from docx4j_py.openpackaging.mc_run_properties import resolve_bytes
+
+                data, in_run_properties, merged = resolve_bytes(data, replaced)
+                resolved.extend(in_run_properties)
 
             xml_parser = parser(lenient=True, skipped_report=True)
             obj = xml_parser.from_bytes(data, clazz)
@@ -577,8 +599,10 @@ class XmlPart(Part, Generic[T]):
                 repaired, _elements, found, texts, joined = read_through.repair_bytes(data, dropped)
                 if found or texts:
                     warnings.append(breaks.BrOutsideRun(str(self.part_name), found, texts))
-                if joined:
-                    warnings.append(repeated.ReadAsWord(str(self.part_name), None, joined))
+                if joined or merged:
+                    # one record a part, CR-042's merge counted with CR-039's (CR-042 section 4.3)
+                    warnings.append(repeated.ReadAsWord(str(self.part_name), None, joined + merged))
+                    merged = 0
                 if repaired is not data:
                     if settings.mc_load_mode == "word" and b"AlternateContent" in repaired:
                         # one an unknown element held reaches block level only now (rq-10)
@@ -592,6 +616,12 @@ class XmlPart(Part, Generic[T]):
                     except Exception as exc:
                         raise Docx4JException(f"Problem with part {self.part_name}: {_reason(exc)}") from exc
                     xml_parser.skipped.items.extend(dropped)
+        if merged:
+            from docx4j_py.openpackaging import repeated
+
+            warnings.append(repeated.ReadAsWord(str(self.part_name), None, merged))
+        if replaced:
+            xml_parser.skipped.items.extend(replaced)
         if xml_parser.config.on_bind is None:
             # No post-bind hook on this config, so the parse left the parent
             # pointers unwired and the second walk is still needed. With the
@@ -709,7 +739,10 @@ class XmlPart(Part, Generic[T]):
         """:attr:`xml` with its root as Word reads it, for a reader that parses the bytes itself.
 
         What a save writes stays :attr:`xml`. Such a reader, the numbering emulator's say, leaves the part unmarshalled,
-        and would otherwise see an ``mc:AlternateContent`` root and neither branch's content (WD REQ-317).
+        and would otherwise see an ``mc:AlternateContent`` root and neither branch's content (WD REQ-317). An
+        ``mc:AlternateContent`` in run properties is resolved too, as the typed parse resolves it (CR-042,
+        :mod:`~docx4j_py.openpackaging.mc_run_properties`), so that such a reader reads a numbering level's or a
+        style's run properties as Word does; a part without one pays a substring test.
 
         Raises:
             Docx4JException: a root Word refuses, or a document type
@@ -717,7 +750,15 @@ class XmlPart(Part, Generic[T]):
                 would read, entities and all.
         """
         # a tree's marshal holds no DOCTYPE, so only bytes are sniffed
-        return self._read_bytes(self.xml, None if self._contents is not None else _UNSNIFFED)[0]
+        data = self._read_bytes(self.xml, None if self._contents is not None else _UNSNIFFED)[0]
+        if self._contents is None and b"AlternateContent" in data:
+            from docx4j_py.openpackaging.mc_run_properties import resolve_bytes
+
+            try:
+                data = resolve_bytes(data)[0]
+            except etree.XMLSyntaxError:
+                pass  # not well formed: the reader's own parse refuses it, as before
+        return data
 
     @property
     def undeclared_ignorable(self) -> tuple[str, ...]:

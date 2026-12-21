@@ -1,0 +1,60 @@
+{
+ "job": "86a-nested-select",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "86a-nested-select.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "86a-nested-select.word.docx",
+   "format": "docx",
+   "bytes": 12559,
+   "sha256": "bcf86e02b920b39f706d338220c5effeedacd48e2231486fb19edcf941d418eb"
+  },
+  {
+   "name": "86a-nested-select.pdf",
+   "format": "pdf",
+   "bytes": 55647,
+   "sha256": "3dab37db3198eb7c5769ea64ac51cb47cb40cec9366bca88c7c1522a3d70fa46"
+  },
+  {
+   "name": "86a-nested-select.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 700,
+   "sha256": "f3141727b237a5d7c3a36a2dbf4ecd7370d82e93aa8db1d9150fa754edb742a5"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

@@ -1,0 +1,5 @@
+﻿docx4j round reparts-w1, rp1-styles
+S1 character style CharPlain, plainly: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green [Sample text S1]
+S2 character style CharBranch, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; Fallback blue [Sample text S2]
+S3 paragraph style ParaPlain, plainly: spacing before 480, then after 480; ind left 1440, then right 1440; rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green: Sample text S3
+S4 paragraph style ParaBranch, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; Fallback blue: Sample text S4

@@ -1,0 +1,60 @@
+{
+ "job": "86b-nested-combine",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "86b-nested-combine.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "86b-nested-combine.word.docx",
+   "format": "docx",
+   "bytes": 12564,
+   "sha256": "35b30350d93db3a5e2f7507061fbe915c0dcd3f8cf827c19d57253fec45422fc"
+  },
+  {
+   "name": "86b-nested-combine.pdf",
+   "format": "pdf",
+   "bytes": 80181,
+   "sha256": "eb86652f9f4fca260081f94bef1c06ecf565d9b28a6444b3c25c139a45353435"
+  },
+  {
+   "name": "86b-nested-combine.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 665,
+   "sha256": "38279f6b4dbadfac114be577cd96ff2ce9e591155d8c6255ab984f2d0b3d7361"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

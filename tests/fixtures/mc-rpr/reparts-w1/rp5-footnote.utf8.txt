@@ -1,0 +1,14 @@
+﻿docx4j round reparts-w1, rp5-footnote
+The cases F1 to F3 are in footnote 1.1
+1 The cases F1 to F3 follow.
+F1 footnote run, plainly: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green [Sample text F1]
+F2 footnote run, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; Fallback blue [Sample text F2]
+F3 footnote paragraph, plainly: spacing before 480, then after 480; ind left 1440, then right 1440: Sample text F3
+---------------
+
+------------------------------------------------------------
+
+---------------
+
+------------------------------------------------------------
+

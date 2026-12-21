@@ -1,0 +1,18 @@
+﻿mcvanish1 mv01-runs
+V0[vzeroplainhidden]
+V1[vonechoicehides]
+V2[vtwofallbackhides]
+V3[vthreezzchoicehides]
+V4[vfourzzfallbackhides]
+V5[vfiveplainthenunhide]
+V6[vsixunhidethenplain]
+C0[CZEROPLAINCAPS]
+C1[CONECHOICECAPS]
+C2[ctwofallbackcaps]
+C3[cthreezzchoicecaps]
+C4[CFOURZZFALLBACKCAPS]
+K0[KZEROPLAINSMALLCAPS]
+K1[KONECHOICESMALLCAPS]
+K2[ktwofallbacksmallcaps]
+N1[nonechoicewhitetiny]
+END

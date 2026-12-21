@@ -1,0 +1,6 @@
+﻿check 86 86c nested, in styles, a mark and a tracked original
+P1 paragraph style, outer Choice w14 holds an element: Choice w14 green, Fallback blue; outer Fallback purple: Sample text
+P2 character style, outer Choice w14 holds an element: Choice zz green, Fallback blue; outer Fallback purple [Sample text P2]
+M1 a mark: outer Choice w14 holds an element (Choice w14 size 48, Fallback size 16); outer Fallback size 32; the empty paragraph after this one has it
+
+P3 outer Choice w14 holds an element: Choice w14 green, Fallback blue; outer Fallback purple, as a tracked change's original; the run is plainly red [Sample text P3]

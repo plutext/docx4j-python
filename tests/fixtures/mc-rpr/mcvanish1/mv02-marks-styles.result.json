@@ -1,0 +1,60 @@
+{
+ "job": "mv02-marks-styles",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "mv02-marks-styles.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mv02-marks-styles.word.docx",
+   "format": "docx",
+   "bytes": 12806,
+   "sha256": "294fe1e2c38988ea4a93dcda8f710bb081b5fa975fe0f7794b826ae7f3df867c"
+  },
+  {
+   "name": "mv02-marks-styles.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 302,
+   "sha256": "79f4ff5b3843232b51910aa803ec3c1062ec816a8f4da4325c4f317387380126"
+  },
+  {
+   "name": "mv02-marks-styles.pdf",
+   "format": "pdf",
+   "bytes": 26534,
+   "sha256": "ba0c982fe134d466e6d2ad2874d8412ae41253e0fdf505726c7ce87765278093"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

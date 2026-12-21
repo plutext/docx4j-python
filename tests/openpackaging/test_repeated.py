@@ -500,11 +500,15 @@ def test_three_copies_read_as_two_do() -> None:
     assert [jc.get(f"{W}val") for jc in root.iter(f"{W}jc")] == ["right"]
 
 
-def test_a_property_in_a_part_not_the_main_one_is_left_as_it_is() -> None:
-    """Every measurement is the main part."""
-    root = etree.fromstring(f'<w:hdr xmlns:w="{W_NS}"><w:p><w:pPr><w:jc/><w:jc/></w:pPr></w:p></w:hdr>')
-    assert repeated.repair(root) == 0
-    assert len(list(root.iter(f"{W}jc"))) == 2
+def test_a_property_in_a_part_not_the_main_one_is_read_as_one_in_its_properties_alone() -> None:
+    """CR-042 Q7 (a): in any part, a ``w:pPr``'s or ``w:rPr``'s child given twice is read as one (``reparts-w1``); a
+    paragraph's own ``w:pPr`` given twice is not, which Word reads otherwise in a header (CR-039 section 10)."""
+    root = etree.fromstring(
+        f'<w:hdr xmlns:w="{W_NS}"><w:p><w:pPr><w:jc w:val="left"/><w:jc w:val="right"/></w:pPr><w:pPr/></w:p></w:hdr>'
+    )
+    assert repeated.repair(root) == 1
+    assert [jc.get(f"{W}val") for jc in root.iter(f"{W}jc")] == ["right"]
+    assert len(list(root.iter(f"{W}pPr"))) == 2, "the paragraph's two w:pPr are CR-039 section 10's, unbuilt"
 
 
 def test_a_part_that_holds_each_child_once_changes_nothing() -> None:

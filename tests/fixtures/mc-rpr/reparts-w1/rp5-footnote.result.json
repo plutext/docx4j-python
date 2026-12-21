@@ -1,0 +1,60 @@
+{
+ "job": "rp5-footnote",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "rp5-footnote.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "rp5-footnote.word.docx",
+   "format": "docx",
+   "bytes": 14623,
+   "sha256": "176745b566ce7f8f1c850c2709ffb9483f8a2ea09bfcffa7d92892b8971674a5"
+  },
+  {
+   "name": "rp5-footnote.pdf",
+   "format": "pdf",
+   "bytes": 83430,
+   "sha256": "a7917c0d9d876dd5db2d40399de09ec552be70791f53339cf9cfda0c2e5dde79"
+  },
+  {
+   "name": "rp5-footnote.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 680,
+   "sha256": "4940fe99b4c396248000c5f5c6de93503a3cf1266d4f974e869a7eb2ef108bd7"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

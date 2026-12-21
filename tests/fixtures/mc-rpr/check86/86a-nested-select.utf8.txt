@@ -1,0 +1,7 @@
+﻿check 86 86a nested, which branch
+N1 outer Choice w14 holds an element: Choice w14 green, Fallback blue; outer Fallback purple [Sample text N1]
+N2 outer Choice w14 holds an element: Choice zz green, Fallback blue; outer Fallback purple [Sample text N2]
+N3 outer Choice zz red; outer Fallback holds an element: Choice w14 green, Fallback blue [Sample text N3]
+N4 outer Choice zz red; outer Fallback holds an element: Choice zz green, Fallback blue [Sample text N4]
+N5 outer Choice w14 holds an element with only a Choice zz green; outer Fallback purple [Sample text N5]
+N6 three levels: Choice w14 > Choice w14 > Choice w14 green, Fallback blue; Fallbacks purple and orange [Sample text N6]

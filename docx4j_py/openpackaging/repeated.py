@@ -49,7 +49,10 @@ stops are joined, a later one at a position an earlier states taking its place, 
 one parent, ``w:tcW``, ``w:shd``, ``w:color``, ``w:pStyle`` and ``w:rStyle`` are the later copy, whole, and
 ``w:shd`` and ``w:color`` are across two copies too (``ur-*``, CR-039 section 9.13). Nothing else is measured, so a
 second ``w:txbxContent`` or ``w:tblGrid``, which Word's save builds again from the content, stays as it was, the
-first kept and the rest listed.
+first kept and the rest listed. In any other part (a style, the defaults, a header, a note, a numbering level), the
+children of each ``w:pPr`` and ``w:rPr`` are read the same way, and nothing else (CR-042 Q7, docx4j's round
+``reparts-w1``); a ``w:rPr`` that held an ``mc:AlternateContent`` in run properties is read as one whatever its children
+are (:func:`read_as_one_in_all`, CR-042 section 4.2).
 
 **The report** is core-ts CR-028 section 3.3's. A part read as Word reads it has lost
 nothing, so it gets one :class:`ReadAsWord` with a count. What goes goes in
@@ -310,6 +313,26 @@ def _read_as_one_in(parent: etree._Element, dropped: list[SkippedNode] | None) -
     return read_as_one
 
 
+def read_as_one_in_all(parent: etree._Element, dropped: list[SkippedNode] | None) -> int:
+    """Each child of `parent` given more than once read as one, whatever its name: how many (CR-042 section 4.2).
+
+    For a ``w:rPr`` that held an ``mc:AlternateContent``: a property given both plainly and in the branch Word reads,
+    or twice in the branch, is applied in order to one object, as REQ-322 reads a measured child: the later wins, and
+    a ``w:rFonts``, ``w:sz`` or ``w:u`` is merged attribute by attribute (symex4, check 86, ``reparts-w1``). Not only
+    the children of REQ-322's table: symex4's rule is the later in document order, for any property (CR-042 section 3),
+    which is docx4j's too. A value replaced is listed as :func:`_state` lists one.
+    """
+    seen: set[str] = set()
+    read_as_one = 0
+    for child in _elements(parent):
+        if child.tag in seen:
+            parent.remove(child)
+            _state(parent, child, dropped)
+            read_as_one += 1
+        seen.add(child.tag)
+    return read_as_one
+
+
 def _flatten(body: etree._Element) -> int:
     """Each ``w:body`` in `body`, at any depth, given way to what it holds, in place: how many (``nd-20`` to ``nd-24``)."""
     flattened = 0
@@ -538,9 +561,15 @@ def triggers(skipped: Iterable[Any]) -> bool:
 
 
 def repair(root: etree._Element, dropped: list[SkippedNode] | None = None) -> int:
-    """Each child of a main part's `root` given more than once read as one, in place (REQ-322): how many read as one."""
+    """Each child of a main part's `root` given more than once read as one, in place (REQ-322): how many read as one.
+
+    In any other part, the children of each ``w:pPr`` and ``w:rPr`` alone (CR-042 Q7 (a), ``reparts-w1``'s plain
+    cases: a style, the defaults, a header, a footnote, a numbering level): what CR-039 reads in the main part, but
+    none of its joins, nor a ``w:p``'s or ``w:r``'s own properties given twice, which Word reads otherwise in a header
+    (CR-039 section 10).
+    """
     if root.tag != _DOCUMENT:
-        return 0
+        return sum(_read_as_one_in(parent, dropped) for parent in list(root.iter(_PPR, _RPR)))
     read_as_one = _join_bodies(root, dropped)
     for sdt in list(root.iter(_SDT)):
         read_as_one += _join_contents(sdt)

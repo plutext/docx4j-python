@@ -1,0 +1,60 @@
+{
+ "job": "rp4-header",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "rp4-header.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "rp4-header.word.docx",
+   "format": "docx",
+   "bytes": 15287,
+   "sha256": "176b73768af0fc81fc35053d509641fded540c150a54cadc54944b6d3def1deb"
+  },
+  {
+   "name": "rp4-header.pdf",
+   "format": "pdf",
+   "bytes": 81642,
+   "sha256": "9acd2f9e267364eeafccc6965e64862f05b462f14fe45a21301bb565602bce4f"
+  },
+  {
+   "name": "rp4-header.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 485,
+   "sha256": "c65cb9a8fb3117554ef11c090dfd9da28ab95311bd5274ebe924e1921dab16bf"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

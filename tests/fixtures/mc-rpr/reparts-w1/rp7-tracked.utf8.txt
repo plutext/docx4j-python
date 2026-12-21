@@ -1,0 +1,7 @@
+﻿docx4j round reparts-w1, rp7-tracked
+T1 italic now; a tracked original, plainly: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green [Sample text T1]
+T2 italic now; a tracked original, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; Fallback none [Sample text T2]
+T3 the mark is italic now; its tracked original, plainly: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green
+T4 the mark is italic now; its tracked original, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; Fallback blue
+T5 centred now; the tracked original paragraph properties, plainly: spacing before 480, then after 480; ind left 1440, then right 1440
+T6 the mark, plainly: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green

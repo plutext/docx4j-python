@@ -1,0 +1,60 @@
+{
+ "job": "86f-repeated-positions",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "86f-repeated-positions.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "86f-repeated-positions.word.docx",
+   "format": "docx",
+   "bytes": 12908,
+   "sha256": "344aa0da3d876b9d06876c0b87a7d9b7158b87029bbfe4f224d0eecd136c878e"
+  },
+  {
+   "name": "86f-repeated-positions.pdf",
+   "format": "pdf",
+   "bytes": 82232,
+   "sha256": "6a4d142de68e5fb581821a04475271420b44c7ff308e9090f41bfd44c0a7bc08"
+  },
+  {
+   "name": "86f-repeated-positions.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 505,
+   "sha256": "9af3827f8e40bcc9464173e0b6b35be83ebd88da297fc727ab27a28607119c2f"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

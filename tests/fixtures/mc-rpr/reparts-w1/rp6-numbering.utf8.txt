@@ -1,0 +1,3 @@
+﻿docx4j round reparts-w1, rp6-numbering
+1. L1 the number is the level's, plainly: ind left 720, then hanging 360; rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green: Sample text L1
+1. L2 the number is the level's, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; Fallback blue: Sample text L2

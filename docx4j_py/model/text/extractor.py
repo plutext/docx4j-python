@@ -3145,6 +3145,8 @@ def _resolved_lists(part: Any, records: list) -> dict[int, dict[int, list]]:
     if root is None:
         return out
     for record in records:
+        if record.level not in ("block", "row", "cell"):
+            continue  # an element in run properties (CR-042): resolved where it stood, no content list
         node = _at_address(root, record.address, NAMESPACE_TO_PREFIX)
         items = getattr(node, "content", None) if node is not None else None
         if isinstance(items, list):

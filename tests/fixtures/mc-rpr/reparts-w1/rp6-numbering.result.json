@@ -1,0 +1,60 @@
+{
+ "job": "rp6-numbering",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "rp6-numbering.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "rp6-numbering.word.docx",
+   "format": "docx",
+   "bytes": 13638,
+   "sha256": "2a8ce71ffc8a9c662f82ee4290168b0fb611af5293363573425479fd6f0e78e0"
+  },
+  {
+   "name": "rp6-numbering.pdf",
+   "format": "pdf",
+   "bytes": 96965,
+   "sha256": "88a4ed84afbc1bfb45605630490e5fcae9e2e17bff4ea2a63d4d0c2552185d60"
+  },
+  {
+   "name": "rp6-numbering.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 391,
+   "sha256": "936e519160d098684e530a3b2bcc4b403dbddc7a3d2911fec6a521419f254401"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

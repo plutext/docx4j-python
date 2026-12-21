@@ -1,0 +1,2 @@
+﻿docx4j round reparts-w1, rp3-defaults-branch
+D2 document defaults, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; Fallback blue; no other rFonts or color: Sample text D2

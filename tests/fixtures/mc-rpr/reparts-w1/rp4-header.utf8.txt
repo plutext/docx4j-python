@@ -1,0 +1,6 @@
+﻿docx4j round reparts-w1, rp4-header
+The cases H1 to H3 are in the default header.
+H1 header run, plainly: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green [Sample text H1]
+H2 header run, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; Fallback blue [Sample text H2]
+H3 header paragraph, plainly: spacing before 480, then after 480; ind left 1440, then right 1440: Sample text H3
+

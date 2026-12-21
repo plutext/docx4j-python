@@ -1,0 +1,20 @@
+﻿mcvanish1 mv02-marks-styles
+M0-before
+mzeroplainmark
+M0-after
+M1-before
+monechoicemark
+M1-after
+M2-before
+mtwozzchoicemark
+M2-after
+M3-before
+mthreeshownmark
+M3-after
+S1[sonecharstylechoice]
+S2[stwocharstylezz]
+S3-before
+sthreeparastylechoice
+S3-after
+S4[SFOURCHARSTYLECAPS]
+END

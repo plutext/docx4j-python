@@ -1,0 +1,60 @@
+{
+ "job": "rp2-defaults-plain",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "rp2-defaults-plain.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "rp2-defaults-plain.word.docx",
+   "format": "docx",
+   "bytes": 12557,
+   "sha256": "75767ee67303cc64baf09f0a7d46825052a34d8b7a7f271dc220eea9b95d8c53"
+  },
+  {
+   "name": "rp2-defaults-plain.pdf",
+   "format": "pdf",
+   "bytes": 36194,
+   "sha256": "a049b689f46f28e802c4fe0fe67db4ddfcc301ad137d4174f8b3ab7903c07b47"
+  },
+  {
+   "name": "rp2-defaults-plain.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 254,
+   "sha256": "b7c0ceecde2591188e0b99ea5c95c47b8a2dda2824056a39c99a9dd4a2859171"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

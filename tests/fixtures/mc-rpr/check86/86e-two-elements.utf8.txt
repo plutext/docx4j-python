@@ -1,0 +1,4 @@
+﻿check 86 86e two elements in one w:rPr
+T1 two elements: Choice w14 red; then Choice w14 green [Sample text T1]
+T2 two elements: Choice w14 green; then Choice zz red, Fallback blue [Sample text T2]
+T3 two elements: Choice w14 bold; then Choice w14 italic [Sample text T3]

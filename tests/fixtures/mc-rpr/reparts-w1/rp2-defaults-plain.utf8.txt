@@ -1,0 +1,2 @@
+﻿docx4j round reparts-w1, rp2-defaults-plain
+D1 document defaults, plainly: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; color red, then green; spacing before 480, then after 480; ind left 1440, then right 1440: Sample text D1

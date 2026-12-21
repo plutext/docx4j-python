@@ -1,0 +1,60 @@
+{
+ "job": "rp3-defaults-branch",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "rp3-defaults-branch.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "rp3-defaults-branch.word.docx",
+   "format": "docx",
+   "bytes": 12531,
+   "sha256": "aee1927d97ecb390be3d414ad7234e5d34478dad83cce11fd96dfa6cf5ac89da"
+  },
+  {
+   "name": "rp3-defaults-branch.pdf",
+   "format": "pdf",
+   "bytes": 35748,
+   "sha256": "21a7544a7ca12d2089f41e9619fdd12584d8f10c748f222975cb6da0eead1130"
+  },
+  {
+   "name": "rp3-defaults-branch.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 231,
+   "sha256": "bff2c309943fe43a7c7812aa6ed396000bf4f916b04624a76a43a20dc3780e22"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

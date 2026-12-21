@@ -134,8 +134,10 @@ class DiffReport:
     #: :func:`compare` with ``repaired=True`` runs the source through the same
     #: pass first, counting the warning's two counts. ``read-through`` (CR-037
     #: section 3.5) is an unknown ``w:`` element whose tags the same call takes
-    #: away, what it held standing in its place
-    BENIGN = ("boolean-spelling", "word-normal-form", "br-outside-run", "read-through", "read-as-word")
+    #: away, what it held standing in its place. ``mc-resolved`` (CR-042 section
+    #: 4.4) is an ``mc:AlternateContent`` in run properties that the parse
+    #: replaced by the branch Word reads: the same call resolves it in the source
+    BENIGN = ("boolean-spelling", "word-normal-form", "br-outside-run", "read-through", "read-as-word", "mc-resolved")
 
     def add(self, category: str, path: str, detail: str, limit: int = 400) -> None:
         self.counts[category] = self.counts.get(category, 0) + 1
@@ -296,13 +298,20 @@ def compare(
             break and each text element they count counted as ``br-outside-run``
             and each element read through as ``read-through``, so that any other
             difference is still one. It comes before ``normalise``, as the parse
-            comes before the save. A join (CR-039) counts as ``read-as-word``.
+            comes before the save. A join (CR-039) counts as ``read-as-word``. First
+            each ``mc:AlternateContent`` in run properties is resolved as the parse
+            resolves it (CR-042 section 4.4,
+            :func:`docx4j_py.openpackaging.mc_run_properties.resolve_bytes`), each
+            counted as ``mc-resolved``, the merge of the ``w:rPr`` that held one as
+            ``read-as-word``.
         main_part: `orig` is a main part, so under `repaired` its root is read as
             the parse reads it first (:func:`docx4j_py.openpackaging.repeated.read_root`).
     """
     rep = DiffReport()
-    joined_at_root = joined = 0
+    joined_at_root = joined = merged = 0
+    resolved: list = []
     if repaired:
+        from docx4j_py.openpackaging.mc_run_properties import resolve_bytes
         from docx4j_py.openpackaging.read_through import repair_bytes
         from docx4j_py.openpackaging.repeated import read_root
 
@@ -311,6 +320,11 @@ def compare(
             joined_at_root = getattr(warning, "children", 0)
             if warning is not None:
                 rep.add("read-as-word", "/", f"{warning.message}")
+        orig, resolved, merged = resolve_bytes(orig)
+        for record in resolved:
+            rep.add("mc-resolved", record.address, "an mc:AlternateContent in run properties, resolved as Word reads it")
+        for _ in range(merged):
+            rep.add("read-as-word", "/", "a run property given twice once resolved, read as Word reads it")
         orig, elements, breaks, texts, joined = repair_bytes(orig)
         for _ in range(joined):
             rep.add("read-as-word", "/", "a child given more than once, read as Word reads it")
@@ -321,8 +335,9 @@ def compare(
         for _ in range(texts):
             rep.add("br-outside-run", "/", "a text element holding elements, split as Word reads it")
     a, b = normalize_tree(orig), normalize_tree(new)
-    if joined or joined_at_root:
-        # a merge appends a later copy's children and a save writes the schema's order: no difference of content
+    if joined or joined_at_root or merged or resolved:
+        # a merge appends a later copy's children, a branch's stand where the element stood, and a save writes the
+        # schema's order: no difference of content
         for tree in (a, b):
             for holder in tree.iter(*(f"{{{WML}}}{name}" for name in ("pPr", "rPr", "sectPr", "tblPr"))):
                 holder[:] = sorted(holder, key=lambda child: str(child.tag))

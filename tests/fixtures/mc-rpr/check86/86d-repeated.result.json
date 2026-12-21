@@ -1,0 +1,60 @@
+{
+ "job": "86d-repeated",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "86d-repeated.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "86d-repeated.word.docx",
+   "format": "docx",
+   "bytes": 12748,
+   "sha256": "f8645f9f73a2a92192aaa46ece360a5f2c01f064dd38493f56435ed39e4dc674"
+  },
+  {
+   "name": "86d-repeated.pdf",
+   "format": "pdf",
+   "bytes": 107358,
+   "sha256": "79fb50baa67f1be1f28f0b61c5a6560fc35b7717d4d405990db0f047fc07395d"
+  },
+  {
+   "name": "86d-repeated.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 510,
+   "sha256": "33d2d4820afeb31a2a2c8bc26971020728c75a0f0ece758f7639f4f085759c2e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

@@ -20,7 +20,10 @@ With the fork runtime a part whose skipped report names a ``w:br`` outside a ``w
 element in a text element or an unknown ``w:`` element is read as Word reads it, as ``XmlPart``
 reads it (CR-030 Q5, CR-037, :mod:`docx4j_py.openpackaging.read_through`): repaired and parsed
 again, its counts printed, and compared with ``canon.compare(..., repaired=True)``, which counts
-the repair as ``br-outside-run`` and ``read-through``. No sample has either shape.
+the repair as ``br-outside-run`` and ``read-through``. No sample has either shape. Before the parse, an
+``mc:AlternateContent`` in run properties is resolved as ``XmlPart`` resolves it (CR-042,
+:mod:`docx4j_py.openpackaging.mc_run_properties`), and the comparison counts it as ``mc-resolved``. No sample
+holds one either.
 
 Writes per-part artefacts to out/<docx>/<part>/{orig.xml,rt.xml,diff.txt}
 and prints a markdown results table.
@@ -252,6 +255,8 @@ class PartResult:
     br_outside_run: tuple = ()
     read_through: int = 0
     read_as_word: int = 0
+    #: CR-042: the mc:AlternateContent elements resolved in run properties before the parse
+    mc_resolved: int = 0
 
 
 def run_part(docx: str, part: str, data: bytes, klass, out_dir: Path,
@@ -265,6 +270,16 @@ def run_part(docx: str, part: str, data: bytes, klass, out_dir: Path,
             strict_parser.from_bytes(data, klass)
         except Exception as exc:  # noqa: BLE001
             res.strict_error = f"{type(exc).__name__}: {exc}"[:400]
+
+    # --- CR-042: an mc:AlternateContent in run properties resolved before the parse, as XmlPart._parse does ---
+    source = data
+    replaced: list = []
+    if repair:
+        from docx4j_py.openpackaging.mc_run_properties import resolve_bytes
+
+        data, in_run_properties, merged = resolve_bytes(data, replaced)
+        res.mc_resolved = len(in_run_properties)
+        res.read_as_word += merged
 
     # --- lenient parse ---
     try:
@@ -295,7 +310,8 @@ def run_part(docx: str, part: str, data: bytes, klass, out_dir: Path,
         ):
             try:
                 dropped: list = []
-                fixed, res.read_through, found, texts, res.read_as_word = read_through.repair_bytes(data, dropped)
+                fixed, res.read_through, found, texts, joined = read_through.repair_bytes(data, dropped)
+                res.read_as_word += joined
                 if found or texts:
                     res.br_outside_run = (found, texts)
                 if fixed is not data:
@@ -310,6 +326,9 @@ def run_part(docx: str, part: str, data: bytes, klass, out_dir: Path,
     # --- skipped content (fork ParserConfig(skipped_report=True)) ---
     # parser.skipped is cleared at the start of every parse, so this is
     # the report of the last of the timed passes, one part's worth.
+    if report is not None and replaced:
+        report.items.extend(replaced)  # a value CR-042's merge replaced, as XmlPart lists it
+    data = source
     if report is not None:
         res.skipped = [(n.kind, n.path, n.parent_class or "") for n in report]
     kept = list(getattr(report, "kept", None) or ())  # the fork's stage 13 (CR-018 Q16)
@@ -369,7 +388,12 @@ def run_part(docx: str, part: str, data: bytes, klass, out_dir: Path,
     except Exception:  # noqa: BLE001
         pass
 
-    rep = canon.compare(data, new, normalise=normalise, repaired=bool(res.br_outside_run or res.read_through or res.read_as_word))
+    rep = canon.compare(
+        data,
+        new,
+        normalise=normalise,
+        repaired=bool(res.br_outside_run or res.read_through or res.read_as_word or res.mc_resolved),
+    )
     res.identical = rep.identical
     res.counts = dict(rep.counts)
     res.samples = [(d.category, d.path[-110:], d.detail[:160]) for d in rep.diffs[:60]]
@@ -389,6 +413,8 @@ def run_part(docx: str, part: str, data: bytes, klass, out_dir: Path,
             )
         if res.read_through:
             fh.write(f"read through  = {res.read_through} unknown w: elements (repaired)\n")
+        if res.mc_resolved:
+            fh.write(f"mc resolved   = {res.mc_resolved} mc:AlternateContent in run properties (CR-042)\n")
         fh.write(f"skipped       = {len(res.skipped)}\n")
         for kind, path, owner in res.skipped:
             fh.write(f"    SKIPPED {kind} {path} (in {owner})\n")
@@ -524,6 +550,7 @@ def main() -> int:
                 same = "SAME" if r.identical else "diff"
                 br = f" br.outside_run={r.br_outside_run[0]}/{r.br_outside_run[1]}" if r.br_outside_run else ""
                 br += f" read_through={r.read_through}" if r.read_through else ""
+                br += f" mc_resolved={r.mc_resolved}" if r.mc_resolved else ""
                 print(f"{flag} {same} {docx.name:38s} {name:26s} "
                       f"{r.bytes_in/1024:7.1f}K parse={r.parse_ms:7.1f}ms "
                       f"ser={r.ser_ms:7.1f}ms{br} {r.error}")
@@ -594,6 +621,7 @@ def main() -> int:
           f"\n  skipped content          {total_skipped}"
           f"\n  br outside a run         {sum(1 for r in results if r.br_outside_run)} part(s) repaired"
           f"\n  read through             {sum(1 for r in results if r.read_through)} part(s) repaired"
+          f"\n  mc in run properties     {sum(1 for r in results if r.mc_resolved)} part(s) resolved"
           f"\n  kept values              {sum(len(r.kept) for r in results)}"
           f"\n  normalised               {sum(len(r.normalised) for r in results)}"
           f" ({'on' if args.normalise else 'off'})")

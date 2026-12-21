@@ -1,0 +1,60 @@
+{
+ "job": "mv01-runs",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "mv01-runs.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mv01-runs.word.docx",
+   "format": "docx",
+   "bytes": 12828,
+   "sha256": "7ea53854611886a7ae20a397f8b8cb79840fc754b2e832fe70a9b5ff7fed72f3"
+  },
+  {
+   "name": "mv01-runs.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 410,
+   "sha256": "085335b9c47e93c46deb937f40c88fb79aae7e8dfe05caa982f24ed48a9c83d6"
+  },
+  {
+   "name": "mv01-runs.pdf",
+   "format": "pdf",
+   "bytes": 27983,
+   "sha256": "e9418546be1f568410033913598784550e1362ed9fa046857de55b4fcdd3ae6d"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

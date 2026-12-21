@@ -1,0 +1,60 @@
+{
+ "job": "86e-two-elements",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "86e-two-elements.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "86e-two-elements.word.docx",
+   "format": "docx",
+   "bytes": 12457,
+   "sha256": "cc231a28d216b40e4d44be33b9d55540d45c45ab9e7c5be76a09187c0f9b09df"
+  },
+  {
+   "name": "86e-two-elements.pdf",
+   "format": "pdf",
+   "bytes": 78132,
+   "sha256": "277c31d911baf96e127fb22792bbac7e8cc16ebbe448ea619fc59cfdedfacf21"
+  },
+  {
+   "name": "86e-two-elements.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 278,
+   "sha256": "77b118299a488f102fe2eb48327e5085890429665c111907892949dd60449631"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

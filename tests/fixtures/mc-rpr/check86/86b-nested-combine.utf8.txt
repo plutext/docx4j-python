@@ -1,0 +1,6 @@
+﻿check 86 86b nested, with other properties
+N7 outer Choice w14: red, then an element (Choice w14 green, Fallback blue); outer Fallback purple [Sample text N7]
+N8 outer Choice w14: an element (Choice w14 green, Fallback blue), then red; outer Fallback purple [Sample text N8]
+N9 outer Choice w14: bold, then an element (Choice w14 italic, Fallback underline); outer Fallback strike [Sample text N9]
+N10 red plainly, then an element whose Choice w14 nests Choice w14 green, Fallback blue; outer Fallback purple [Sample text N10]
+N11 an element whose Choice w14 nests Choice w14 green, Fallback blue; outer Fallback purple; then red plainly [Sample text N11]

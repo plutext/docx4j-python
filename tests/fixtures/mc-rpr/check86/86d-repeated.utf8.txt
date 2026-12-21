@@ -1,0 +1,8 @@
+﻿check 86 86d a property a branch gives twice
+R1 Choice w14: red, then green; Fallback blue [Sample text R1]
+R2 Choice zz red; Fallback: red, then green [Sample text R2]
+R3 Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; Fallback none [Sample text R3]
+R4 Choice w14: bold, then bold 0 [Sample text R4]
+R5 Choice w14: bold 0, then bold [Sample text R5]
+R6 Choice w14: size 40, then size 16 [Sample text R6]
+R7 Choice w14: underline single, then double [Sample text R7]

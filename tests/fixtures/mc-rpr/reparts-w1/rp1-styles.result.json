@@ -1,0 +1,60 @@
+{
+ "job": "rp1-styles",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "rp1-styles.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "rp1-styles.word.docx",
+   "format": "docx",
+   "bytes": 12844,
+   "sha256": "bf34542b2c8f35b4d31273f16c3acd41beaac4ac40704a3ebb879d2f23c711f4"
+  },
+  {
+   "name": "rp1-styles.pdf",
+   "format": "pdf",
+   "bytes": 80411,
+   "sha256": "e032eb21e27e8013be27184af2d7bbda139ed3fc43ddad4a8425062a589884f8"
+  },
+  {
+   "name": "rp1-styles.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 732,
+   "sha256": "04728cd389e96c9e03ff74e3da13aabd68e6d67a72c20e8175e7977ac29f52ba"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

@@ -1,0 +1,60 @@
+{
+ "job": "86c-nested-positions",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "86c-nested-positions.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "86c-nested-positions.word.docx",
+   "format": "docx",
+   "bytes": 12768,
+   "sha256": "b49cd650c0e39eace2673323cc53b2e17e0609d603cbfcb7da0f7e8ce170b22b"
+  },
+  {
+   "name": "86c-nested-positions.pdf",
+   "format": "pdf",
+   "bytes": 57598,
+   "sha256": "f4b58b8cd9bbeb1b35a86a445d3af7756ce2c63d599d6c0b547bacbb7700fc39"
+  },
+  {
+   "name": "86c-nested-positions.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 638,
+   "sha256": "c381881dbaae1b64e265ab87e9e576e5cae3b4bc206bbf6e5ad76009677c2b66"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

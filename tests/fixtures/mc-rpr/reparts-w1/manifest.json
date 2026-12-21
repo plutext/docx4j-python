@@ -1,0 +1,148 @@
+{
+ "check": "docx4j's Word round reparts-w1 (docx4j CR-091 section 10.2, phase 3, docx4j-76's own probes): a property given twice, plainly (S1, S3, D1, H1, H3, F1, F3, L1, T1, T3, T5, T6) and in an mc:AlternateContent's branch (S2, S4, D2, H2, F2, L2, T2, T4), in a character and a paragraph style, the defaults, a header, a footnote, a numbering level, a run's and a mark's tracked original, a tracked original's paragraph properties and a mark's own w:rPr",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 20 December 2026, between the control set rp-mu-control a (07:16:59 AEDT) and b (07:20:27), all silent; every job opened silently with no dialog",
+ "source": "~/claude-scratch-archive/docx4j/reparts-w1-results/<job>/ (docx4j-76's; copied under its leave of 20 December 2026, for CR-034 phase 1 under Jason's word), unedited: the input, Word's save (.word.docx), PDF and UTF-8 text, and each result.json cut to the fields CR-034 reads, each output checked against its sha256 there; the inputs' sha256 are reparts-w1.sha256's",
+ "pdfs": "Every PDF is kept: the faces drawn confirm the w:rFonts merges (Courier New with MS Mincho) and the colours the later copy (docx4j CR-091 section 10.2)",
+ "files": [
+  {
+   "name": "rp1-styles.docx",
+   "sha1": "70a9f85a84a72b267bcf9d2dc08a59dc91a81c25"
+  },
+  {
+   "name": "rp1-styles.word.docx",
+   "sha1": "9cf088da54656ca095395c5199d0b72edb8b0723"
+  },
+  {
+   "name": "rp1-styles.pdf",
+   "sha1": "cf08d2c63da3ed7626a0b84400299236e10178b5"
+  },
+  {
+   "name": "rp1-styles.utf8.txt",
+   "sha1": "6eae38e955d48f9743b307ba3830009ac52cffae"
+  },
+  {
+   "name": "rp1-styles.result.json",
+   "sha1": "0357beb9bd60d55b92d0d3e3e3ef25163b28e007"
+  },
+  {
+   "name": "rp2-defaults-plain.docx",
+   "sha1": "9c7fd3ea63fa9dad48e76f5a4df2be25e65d5bf9"
+  },
+  {
+   "name": "rp2-defaults-plain.word.docx",
+   "sha1": "5b5acbcf520e2059775c11fb3451a4e5916c2afb"
+  },
+  {
+   "name": "rp2-defaults-plain.pdf",
+   "sha1": "3952fb4fc014534ea5208b8481bea6ef516a0c0a"
+  },
+  {
+   "name": "rp2-defaults-plain.utf8.txt",
+   "sha1": "7d22f82f9d0fe4c39143369db2e6a4d2aa1bdd5c"
+  },
+  {
+   "name": "rp2-defaults-plain.result.json",
+   "sha1": "2d09e4f1404922efee8ac56ab20fe9281d085f98"
+  },
+  {
+   "name": "rp3-defaults-branch.docx",
+   "sha1": "02d438289586cdd05bd947346e40303ec0c6dfe6"
+  },
+  {
+   "name": "rp3-defaults-branch.word.docx",
+   "sha1": "e390fef2fca0f8b51ca6e319f927f64e3eadc840"
+  },
+  {
+   "name": "rp3-defaults-branch.pdf",
+   "sha1": "cd1cc61aa6296893d98c64e5e8892ae27d35628a"
+  },
+  {
+   "name": "rp3-defaults-branch.utf8.txt",
+   "sha1": "81ffed490058020236b09bd5da6c143e70f9928d"
+  },
+  {
+   "name": "rp3-defaults-branch.result.json",
+   "sha1": "4024c2b0288a390c4ed6c54407fe8a4925328e7c"
+  },
+  {
+   "name": "rp4-header.docx",
+   "sha1": "8145b3a449907b1fd3e1fb9b1b10eccfb45ecdb1"
+  },
+  {
+   "name": "rp4-header.word.docx",
+   "sha1": "67d9c407af5315ebc89a9053683151bf74879254"
+  },
+  {
+   "name": "rp4-header.pdf",
+   "sha1": "d14ec7867b53a3b2ddf8f155f39ba83c80922aef"
+  },
+  {
+   "name": "rp4-header.utf8.txt",
+   "sha1": "fda0ca2472b0b2a8ad962442473e839688046ea0"
+  },
+  {
+   "name": "rp4-header.result.json",
+   "sha1": "712666c09b77e59fbcc66281eda3931ea41ff4f2"
+  },
+  {
+   "name": "rp5-footnote.docx",
+   "sha1": "b2652665a3cf8a9681068579bcce206ad9b860e3"
+  },
+  {
+   "name": "rp5-footnote.word.docx",
+   "sha1": "6d167b8f91f1e0ab406c85eeed2ca3244c7d4442"
+  },
+  {
+   "name": "rp5-footnote.pdf",
+   "sha1": "9d09cf9c80d9d5b88b9b3888637b928729f589ff"
+  },
+  {
+   "name": "rp5-footnote.utf8.txt",
+   "sha1": "10d8fa623a79b3609e5b9a97c217d6c6283232e7"
+  },
+  {
+   "name": "rp5-footnote.result.json",
+   "sha1": "04363378c4cfba7786bd0b55fe3a305bd0a205ee"
+  },
+  {
+   "name": "rp6-numbering.docx",
+   "sha1": "1aea5ba42daf8e02c6fa31c3d450f5e4b6504883"
+  },
+  {
+   "name": "rp6-numbering.word.docx",
+   "sha1": "98631e334f06569fd7878bb9e3cb4373c91c9471"
+  },
+  {
+   "name": "rp6-numbering.pdf",
+   "sha1": "542d72fcc5a42d513f38bd80173404d4a7a8d3ab"
+  },
+  {
+   "name": "rp6-numbering.utf8.txt",
+   "sha1": "a3313c9529d8b92a99ca2bcd68ecce782baa984d"
+  },
+  {
+   "name": "rp6-numbering.result.json",
+   "sha1": "1ad765f9d1a4f5744d4e70cbd05c990c5e086817"
+  },
+  {
+   "name": "rp7-tracked.docx",
+   "sha1": "fbf958e5bc20499bd2a6a307ce82e7801c1a4ec7"
+  },
+  {
+   "name": "rp7-tracked.word.docx",
+   "sha1": "d00500b9db1840224a141925e6d4ef582c335825"
+  },
+  {
+   "name": "rp7-tracked.pdf",
+   "sha1": "5e70db758a0c8bd2c54392bcfdc08e58e2f41a40"
+  },
+  {
+   "name": "rp7-tracked.utf8.txt",
+   "sha1": "00e351f9431079f6debb677e34f68abb7c4ba9f5"
+  },
+  {
+   "name": "rp7-tracked.result.json",
+   "sha1": "bb0c771f496c0d0117e1e5080a90048ee04d88c7"
+  }
+ ]
+}

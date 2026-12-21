@@ -1,0 +1,6 @@
+﻿check 86 86f repeated, in styles, a mark and a tracked original
+P4 paragraph style, Choice w14: red, then green; Fallback blue: Sample text
+P5 character style, Choice w14: rFonts ascii and hAnsi Courier New, then rFonts eastAsia MS Mincho; Fallback none [Sample text P5]
+M2 a mark: Choice w14 size 48, then size 16; Fallback size 32; the empty paragraph after this one has it
+
+P6 Choice w14: red, then green; Fallback blue, as a tracked change's original; the run is plainly red [Sample text P6]

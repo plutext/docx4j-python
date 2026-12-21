@@ -1,0 +1,60 @@
+{
+ "job": "rp7-tracked",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "rp7-tracked.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "rp7-tracked.word.docx",
+   "format": "docx",
+   "bytes": 12906,
+   "sha256": "d8f606fbc24d3b569c00a63de11d97c100f56ba072ae52192121663af07e27ad"
+  },
+  {
+   "name": "rp7-tracked.pdf",
+   "format": "pdf",
+   "bytes": 108846,
+   "sha256": "573c6a6a264598849e46f4d5ff74c9c7991bf22ee45007ed902c6975932f9d2a"
+  },
+  {
+   "name": "rp7-tracked.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 905,
+   "sha256": "92461770f99daa178d1d17729571f7bad51fdfdba252d406b7ffd80399e5801f"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

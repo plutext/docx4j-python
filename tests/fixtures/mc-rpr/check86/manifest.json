@@ -1,0 +1,136 @@
+{
+ "check": "core-ts check 86 (CR-034 D6): the portfolio's Word bridge round core-ts-mc-rpr-nested-repeated, how Word 365 reads an mc:AlternateContent in run properties nested in a branch, a property a branch gives twice, and two such elements in one w:rPr, in a run, a mark, both style kinds and a tracked original",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 2026-12-20 06:42:17 to 06:45:35 AEDT (to-vm 1034, the VM's go 917; Jason: \"CR-034: D6. CR-091.2's two unmeasured choices: measure them\", 2026-12-20), 6 save jobs between the control set c86-mu-control a and b, both silent; each file opened once per format",
+ "source": "~/claude-scratch-archive/core-ts/check86-results/<job>/, the portfolio's copy of bridge/portfolio/<job>/, copied unedited and renamed <job>.<file>: Word's save (.word.docx), PDF and UTF-8 text; each result.json cut to the fields CR-034 reads (the VM's work paths left out), each output checked against its sha256 there",
+ "inputs": "not copied: test/mc-rpr/build.mjs writes 86a to 86f byte for byte; their SHA-1s below",
+ "inputFiles": [
+  {
+   "job": "86a-nested-select",
+   "input": "86a-nested-select.docx",
+   "sha1": "c3db53a26eab216a6353fdd42c1f66513eb4935a"
+  },
+  {
+   "job": "86b-nested-combine",
+   "input": "86b-nested-combine.docx",
+   "sha1": "7a3daf5309273fd5aec7ac3df48ab79370f0a5a0"
+  },
+  {
+   "job": "86c-nested-positions",
+   "input": "86c-nested-positions.docx",
+   "sha1": "f9e31107de18966cc532efca0e75214f2b1edc57"
+  },
+  {
+   "job": "86d-repeated",
+   "input": "86d-repeated.docx",
+   "sha1": "1bea087410439163e4424171b3747e87b0c02a72"
+  },
+  {
+   "job": "86e-two-elements",
+   "input": "86e-two-elements.docx",
+   "sha1": "b99dda3b98c01321d3f506fa6653461571852a9f"
+  },
+  {
+   "job": "86f-repeated-positions",
+   "input": "86f-repeated-positions.docx",
+   "sha1": "3d235bbd5001194dd07d2d7c6d2adce7f63cd2aa"
+  }
+ ],
+ "files": [
+  {
+   "name": "86a-nested-select.pdf",
+   "sha1": "d4ec4c5eb060cf2859ff50b226295327ff9e432f"
+  },
+  {
+   "name": "86a-nested-select.result.json",
+   "sha1": "efe53de0799c9c423977dc8ecf5a0dc8d123d982"
+  },
+  {
+   "name": "86a-nested-select.utf8.txt",
+   "sha1": "d4890d689166cf1335acfe935943aa4c676f2874"
+  },
+  {
+   "name": "86a-nested-select.word.docx",
+   "sha1": "d9d669394692aca0af39cdbee470d809c8db4eed"
+  },
+  {
+   "name": "86b-nested-combine.pdf",
+   "sha1": "09b393bf5a826954e3491c0d424e1f3a3617a87c"
+  },
+  {
+   "name": "86b-nested-combine.result.json",
+   "sha1": "4146a95a50d4bc02537dba85abbff3ac159e7dcc"
+  },
+  {
+   "name": "86b-nested-combine.utf8.txt",
+   "sha1": "2732e5a1004c70e7f1266155095f83fdb53a7b46"
+  },
+  {
+   "name": "86b-nested-combine.word.docx",
+   "sha1": "2d2d1378ab42f2da0a9fad51f44be938f6928c53"
+  },
+  {
+   "name": "86c-nested-positions.pdf",
+   "sha1": "48bc3e45c34d87fce6a888e41e4bde32ca17f74b"
+  },
+  {
+   "name": "86c-nested-positions.result.json",
+   "sha1": "d4597945a32d32568e87ad1092ead35d6ae0bc3f"
+  },
+  {
+   "name": "86c-nested-positions.utf8.txt",
+   "sha1": "c83f57ea6ee0febba1ef66302558479123657172"
+  },
+  {
+   "name": "86c-nested-positions.word.docx",
+   "sha1": "d562c1f1aa40005acd5a4d9d5abb9a3b2f6387cd"
+  },
+  {
+   "name": "86d-repeated.pdf",
+   "sha1": "b3d429409870a1e02fbe2d9ef3e16243aa30aa5f"
+  },
+  {
+   "name": "86d-repeated.result.json",
+   "sha1": "fffb1baa845258c450cf21258d13a523ab90a803"
+  },
+  {
+   "name": "86d-repeated.utf8.txt",
+   "sha1": "c113e73a8bed9c58f6997726a528cd3776b5e466"
+  },
+  {
+   "name": "86d-repeated.word.docx",
+   "sha1": "aed2a3237527808a0c8f1954a738d25db96e3ccf"
+  },
+  {
+   "name": "86e-two-elements.pdf",
+   "sha1": "e9416b09b8e7fd38c61319f5efe1bded59f58179"
+  },
+  {
+   "name": "86e-two-elements.result.json",
+   "sha1": "90f9a6380e090a61784f0ad6a1fd9a07c6740efe"
+  },
+  {
+   "name": "86e-two-elements.utf8.txt",
+   "sha1": "0c1eda96744baadeeaf5a71ae27d535264ae1b8b"
+  },
+  {
+   "name": "86e-two-elements.word.docx",
+   "sha1": "97112c5a8fa35fa29d51f7af03e212744e5554e6"
+  },
+  {
+   "name": "86f-repeated-positions.pdf",
+   "sha1": "55bba4eb199a061ccfc7d78315067d0e598d5780"
+  },
+  {
+   "name": "86f-repeated-positions.result.json",
+   "sha1": "74ba1b2780a1cbf8c279e4400bf7632ee5ddb1cd"
+  },
+  {
+   "name": "86f-repeated-positions.utf8.txt",
+   "sha1": "3ebf5d7e7c4c14fa851a6f0ed3003c138621432d"
+  },
+  {
+   "name": "86f-repeated-positions.word.docx",
+   "sha1": "dd5e8932a548def9bf3a39afc4b1dee1985e5e39"
+  }
+ ]
+}
