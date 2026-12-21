@@ -1,7 +1,9 @@
 # CR-046: `xsi:nil` read as Word reads it, ignored on every element (WD REQ-324; docx4j CR-089 phase 9, `5636c75d7`)
 
 **Status:** Proposed 2026-12-13, on the user's "yes" to writing it, after docx4j CR-089 phase 9's hand-off (relayed by
-the portfolio, 2026-11-30). Q1 to Q4 (section 7) are the user's.
+the portfolio, 2026-11-30). Q1 to Q4 (section 7) were the user's. **Decided 2026-12-22** (the user: "CR-046, CR-047: as
+recommended"; section 7): the fix in this package's parser, gated per parse (Q1 (a)); every parse, a fragment's too
+(Q2 (a)); no warning (Q3 (a)); Phase B's Word check (Q4 (a)). Nothing is built; the phases wait on the user's go.
 
 **Depends on:** nothing to build. docx4j `5636c75d7` (17.3.8, CR-089 phase 9) is the reference: `org.docx4j.jaxb.XsiNil`
 hides every `xsi:nil` attribute as a part is read. The oracle is Word, in three rounds: `cr089-p9`, `xsinil-w1` and
@@ -196,7 +198,9 @@ is why `"1"` and `"false"` write no `xsi:nil` on save.
   Each should open silently. Its PDF's text should be Word's own round's, marker for marker, and its save Word's, with no
   `xsi:nil`.
 
-## 7. Questions for the user
+## 7. Questions (decided 2026-12-22, as recommended)
+
+The user, 2026-12-22: "CR-046, CR-047: as recommended". Each question below is decided as its recommendation.
 
 - **Q1. Where the fix goes.** (a) This package's parser (`UncheckedXmlParser.start`, gated per parse, D1); (b) a fork
   `ParserConfig` option (stage 17, a docx4j-xsdata release and a pin bump). **Recommended: (a).** It's Word's reading,

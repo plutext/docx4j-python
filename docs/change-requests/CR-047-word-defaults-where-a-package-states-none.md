@@ -2,7 +2,12 @@
 
 **Status:** Proposed 2026-12-13, on the user's "yes" to writing it, after docx4j CR-085's phase 2 hand-off (relayed by
 the portfolio). Nothing is built. Section 9 holds the user's questions, each with a recommendation. Amended the same
-day for docx4j CR-085's phase 1b, three style rules (section 5.5, Q2 and Q7).
+day for docx4j CR-085's phase 1b, three style rules (section 5.5, Q2 and Q7). **Decided 2026-12-22** (the user:
+"CR-046, CR-047: as recommended"; section 9): the rule as docx4j built it (Q1); the 10 twips and the built-in Normal
+Table as phase 1b has them (Q2); the python-docx facade as python-docx reads (Q3); `ensure_style` adding no styles
+part, a departure recorded in CR-002 section 12.3 (Q4); Word's 12 pt a stated size for CR-008 (Q5); Phase B's Word
+check (Q6); phase 1b's default paragraph style and `w:pStyle` rule, the save keeping the `w:pStyle` (Q7). Nothing is
+built; the phases wait on the user's go.
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
@@ -376,7 +381,9 @@ API's `Font.name` and `Font.size` of the body's second paragraph, and `get_effec
 - **`ensure_style` and docx4j diverge** (Q4). docx4j's edit adds Word 2010's defaults; this package's keeps Word's look.
   A docx4j parity test of "a style activated in a package with no styles part" would differ.
 
-## 9. Questions for the user
+## 9. Questions (decided 2026-12-22, as recommended)
+
+The user, 2026-12-22: "CR-046, CR-047: as recommended". Each question below is decided as its recommendation.
 
 - **Q1. The rule as docx4j built it:** per element, Word 365's values, present-even-childless keeping the standard's,
   no language, Aptos with no theme. **Recommended: yes.** It's docx4j's D1 (a), D2, D4 (a) and D5 (a), as Jason
