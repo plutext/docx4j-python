@@ -1,0 +1,273 @@
+# CR-049: Every bound content control bound: in a row or a cell, in each `mc:` branch, and in a text box (docx4j's `bind.xslt`)
+
+**Status:** Proposed 2026-12-22, on the user's "write CR-049 for the binder bugs". The bugs were found on 2026-12-18
+while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) against this package, and the third
+(section 3.3) on 2026-12-22 while writing this. Q1 to Q4 (section 7) are the user's.
+
+**Depends on:**
+- **Building:** nothing. docx4j's `bind.xslt` (`docx4j-core/src/main/resources/org/docx4j/model/datastorage/`, at
+  `origin/VERSION_17_3_10`) is the reference for where a control is bound.
+- **Phase 0:** a Word round through the bridge, which needs the user's go.
+- **Phase A's shape for a row and a cell (Q2):** what Phase 0 finds.
+
+## 0. Summary
+
+`apply_bindings` has three gaps.
+- **A bound row- or cell-level control raises.** Wrapping a `w:tr` or a `w:tc`, with or without an
+  `mc:AlternateContent` around it, it raises `MisplacedContentError` and stops the pass. The binder looks for the
+  control's first paragraph among its own items, where a row or a cell has none, and appends a `w:p` to the
+  `w:sdtContent`, which CR-020's check refuses. CR-003 section 4 and CR-014 section 3.4 say the value goes into the
+  first paragraph inside. Released in 0.1.0 and 0.2.0.
+- **In a kept `mc:AlternateContent`, only Word's branch is bound.** The binder writes the `mc:Choice`'s control and
+  leaves the `mc:Fallback`'s showing the old value.
+- **A bound control in a text box isn't bound at all.** This holds in a VML text box, in a DrawingML one, and in Word's
+  pair of the two. No entry or warning says so.
+
+docx4j's `bind.xslt` binds every bound control wherever it stands: in a row or a cell (as one cell), in either branch,
+and in a text box.
+
+The change:
+- the value goes into the first paragraph inside a row or cell control, in the shape Phase 0 finds Word opens (Q2);
+- every bound control in every kept branch is bound, as docx4j binds them (Q3);
+- the binder's walk takes in text boxes (Q4).
+
+Phase 0 is a Word round that measures what nothing here has: Word's reading of each of these shapes. Phase B checks
+this package's saves in Word.
+
+## 1. What Word does
+
+**Measured:**
+- **A bound block control holding a second block** (core-ts check 56; CR-014 section 2.7). Word can't open one,
+  whether the second block is a paragraph or a table. It reads each bound block control as plain text.
+- **On open, Word refreshes a bound control from its node** (CR-003 section 4's reason for writing through; CR-013
+  section 11.2 measured a `w:richText` one shown as its node's text).
+- **Word's save of a block-, row- or cell-level `mc:AlternateContent`** writes Word's branch alone (CR-012 section 4.1
+  item 3). So a stale `mc:Fallback` doesn't survive a Word save. It is seen by any reader that takes the Fallback.
+
+**Not measured** (CR-014 section 2.8 named the first two):
+- a bound row- or cell-level control: whether Word opens it, refreshes it, and what its save writes;
+- such a control holding more than one paragraph;
+- a bound control in a text box: whether Word refreshes it on open, in a VML text box, a DrawingML one and Word's pair.
+
+## 2. What docx4j does (`bind.xslt`, `origin/VERSION_17_3_10`)
+
+- **Where it binds.** The identity template (line 34) copies every node, and the `w:sdt` template (line 96) matches a
+  control wherever it stands:
+  - in either branch of an `mc:AlternateContent`;
+  - in a text box's `w:txbxContent` (VML `v:textbox` or DrawingML `wps:txbx`).
+
+  So docx4j binds every bound control, each branch's alike, from its own `w:dataBinding`.
+  - `66c815478` (17.3.10, CR-051 section 13) made a control directly in a branch bind on the XSLT path when the load
+    keeps `mc:AlternateContent` (`McBranchControlBindTest`, 8).
+  - `bff2315ea` (17.3.8) made its integrity stylesheet treat a text box's content as it treats the body's: VML or
+    wps, in a branch or not (`OpenDoPETablesInTextBoxesTest`, 10).
+- **What it writes** (the `xsl:when` at line 944: `w:dataBinding and not(w:richText) and not(w:docPartGallery)`). It
+  replaces the `w:sdtContent` with one structure holding one `w:p` of the value's runs:
+  - **a table:** one `w:tbl` (its `w:tblPr` and `w:tblGrid` kept) of one row of one cell;
+  - **a row:** one `w:tr` (its `w:trPr` kept) of one cell;
+  - **a cell:** one `w:tc` keeping its `w:tcPr`;
+  - **the paragraph:** the source paragraph's `w:pPr` is copied into it.
+- **Two quirks, not followed here:**
+  - The table and row forms select the cell's properties as `w:tr/w:trPr/w:tc/w:tcPr`, which matches nothing, so their
+    one cell loses its `w:tcPr`.
+  - The `w:pPr` copy selects every paragraph's `w:pPr` (`w:tc/w:p/w:pPr`). So a cell of two paragraphs gives one `w:p`
+    holding two `w:pPr`, and a row more.
+
+  Both are reported to docx4j-76 with this CR.
+
+## 3. What this package does today (measured 2026-12-22, main `ad59fe2`)
+
+Each probe is a package with one custom XML part, `<data xmlns="urn:d"><v>NEW</v></data>`, and plain-text controls
+(`w:text`) bound to `/ns0:data[1]/ns0:v[1]`, each holding `old-…`. The probes are the scratchpad's `mc_bind.py`,
+`cell_bind.py`, `forms_bind.py`, `txbx_bind.py` and `txbx_bind_plain.py`, to be turned into Phase A's tests.
+
+### 3.1 Row and cell
+
+| Control | `apply_bindings` |
+|---|---|
+| around a `w:tc`, one paragraph | `MisplacedContentError`: `` `CTSdtContentCell.content` can't hold a `P` `` |
+| around a `w:tc`, two paragraphs | the same |
+| around a `w:tr` of two cells | `MisplacedContentError`: `` `CTSdtContentRow.content` can't hold a `P` `` |
+| around a `w:tc` in an `mc:Choice`, another in the `mc:Fallback` | the first error |
+| a block control holding a `w:tbl` | skipped, `container` ("a container is never bound; its items are"), as CR-003 section 4 decided; not changed here |
+
+- **The cause.** `ContentControl.set_bound_content` (`model/content/controls.py:1755`) looks for the first `w:p`
+  among the control's own items, which for a row or cell control are a `w:tr` or a `w:tc`. It finds none, and
+  appends a new one to the `w:sdtContent` (line 1781).
+- **The effect on the pass.** The exception ends it: controls after the failing one aren't bound, and those before it
+  stay written in memory.
+- **Why no test caught it.** Neither release's tests bind such a control. `test_value_controls.py`'s
+  `test_a_row_or_cell_control_keeps_the_first_paragraph_rule` builds a bound cell control and reads it, but never
+  calls `apply_bindings`. The code is the same in `v0.1.0` and `v0.2.0`.
+
+### 3.2 A kept `mc:AlternateContent`
+
+A block-level element, the control in each branch, the default load (`mc_load_mode="preserve"`):
+- **The binder sees one control.** It lists the controls the content API lists (`body.content_controls`), which reads
+  Word's branch, so it sees one control, `choice`.
+- **The result.** It writes `NEW` there and leaves the `mc:Fallback`'s control showing `old-fallback`. The result has
+  one entry, and no note.
+- **Not a problem for Word.** Word reads the `mc:Choice`, and its save drops the `mc:Fallback`.
+- **A problem for any other reader.** A Word without `w14`, or another consumer that takes the `mc:Fallback`, shows
+  the stale value.
+- **Under `mc_load_mode="word"`** there is one control, bound correctly.
+- **The content API refuses this edit.** Its own write into a kept branch is refused (`address.read_only`, CR-012
+  Phase A). The binder's isn't, because it writes through `set_bound_content` directly.
+
+### 3.3 Text boxes
+
+| Where the control is | Seen by `apply_bindings` | After the pass |
+|---|---|---|
+| a VML text box (`w:pict/v:rect/v:textbox/w:txbxContent`) | no | `old-fallback`, no entry |
+| Word's pair: a `wps:txbx` in the `mc:Choice` and the VML text box in the `mc:Fallback`, a control in each | no | both old, no entry |
+
+`bound_bodies` gives the main part, the headers and the footers as docx4j's `BindingHandler` does. But each body's
+`content_controls` doesn't enter a text box, so a header's text box is missed too. The text model reads text boxes;
+the content API doesn't.
+
+## 4. Design
+
+### 4.1 One walk over every bound control
+
+The binder walks each bound part's tree itself, as docx4j's template does. Every `w:sdt` with a mapping is bound, in
+document order:
+- at every level (block, row, cell, run);
+- in every branch of a kept `mc:AlternateContent` (`mce="all"`), the `mc:Choice` before the `mc:Fallback`;
+- in every text box's `w:txbxContent`, VML or DrawingML.
+
+**Building each view.** A control the content API lists is its own view, with its address. For any other, the binder
+builds a view as `value_control_of` does (`ContentControl(sdt, [sdt], body)`) over the body that holds it, so that a
+trial's parts stay the trial's (`body_of(part)`, CR-003 section 17).
+
+**The result's entries.** An entry the content API gives no address to carries `address=None` and a note saying where
+it stood:
+- `binding.other_branch`: in a branch Word doesn't read;
+- `binding.in_text_box`: in a text box.
+
+The `ChangeReport` names the part.
+
+**What doesn't change:**
+- **The reverse,** `update_from_content_controls`, still reads the controls Word reads in the body: one value per
+  node, taken from Word's branch.
+- **The content API's refusal** of its own edits in a kept branch (`address.read_only`) stays. The binder is a pass
+  over the data, as docx4j's is.
+
+### 4.2 Row and cell
+
+The value goes into the first paragraph inside the control: a cell control's first `w:tc`'s first `w:p`, or a row
+control's first cell's. Its `w:pPr`, its cell's `w:tcPr` and the row's `w:trPr` stay. That is CR-003 section 4's
+departure from docx4j's one cell, as CR-014 section 3.4 kept it.
+
+**What else the control holds** depends on Q2:
+- **(a):** where Phase 0 finds that Word opens a bound cell control holding more than one paragraph, the rest stays.
+  Where Word refuses it, as it refuses a block control (check 56), the cell keeps the one paragraph, by CR-014
+  section 3.4's rule and note (`binding.blocks_removed`).
+- **The other cells of a row control** stay either way. docx4j's single cell would leave the row shorter than the grid.
+
+**A cell with no paragraph,** which Word doesn't write, is given one inside the `w:tc`, never in the `w:sdtContent`. So
+the cell ends with a paragraph (CR-016 Phase A), and `save(check=True)` passes.
+
+### 4.3 Branches and text boxes
+
+Under 4.1:
+- **Branches:** each branch's control is bound from its own `w:dataBinding`. In a file from Word both name the same
+  node, so both show the same value. At cell level the shape is 4.2's.
+- **Text boxes:** a text box's control is bound like a body's. Its form is block or run, as it stands in the
+  `w:txbxContent`, and CR-014's one-paragraph rule applies to a block one.
+
+## 5. Tests
+
+- **The probes of section 3 as tests:**
+  - a cell control with one and two paragraphs, a row control of two cells, each with and without an
+    `mc:AlternateContent` around it;
+  - a block control in both branches;
+  - a VML text box, a DrawingML one, Word's pair and a text box in a header.
+- **What each test checks:**
+  - every control shows `NEW`;
+  - the `w:tcPr`, `w:trPr` and `w:pPr` are kept;
+  - each cell ends with a paragraph;
+  - `save(check=True)` passes;
+  - the result's entries, addresses and notes;
+  - the untouched controls and parts are unchanged.
+- **`test_a_row_or_cell_control_keeps_the_first_paragraph_rule`** gains the `apply_bindings` call it lacked.
+- **A dry run's `apply_bindings`** over a text box edits only the trial.
+- **The gates:**
+  - the fast and slow suites, one at a time;
+  - `scripts/roundtrip.py`, unchanged;
+  - `tests/README.md`'s map;
+  - CHANGELOG ("a bound row or cell control no longer stops `apply_bindings`; every branch and text box is bound").
+
+## 6. Phases
+
+- **0, the Word round** (½ day; the user's go). Round `cr049-w0`, with the control set. The inputs are built byte for
+  byte by a script under `tests/fixtures/binding-cr049/`, each a bound plain-text control whose node says `NEW` and
+  whose content says `old`:
+  - a cell control, one paragraph and two;
+  - a row control of two cells;
+  - a block control in both branches of a block-level element;
+  - a VML text box;
+  - Word's pair.
+
+  Word opens each, saves it and writes its PDF. The record says:
+  - whether the file opens silently;
+  - whether Word shows `NEW`, in which branch;
+  - what its save writes.
+
+  Section 1's open points are then measured, and Q2 is decided on them.
+- **A, the binder** (1½ days): section 4 and the tests.
+- **B, the Word check** (½ day; the user's go). Round `cr049-b`: this package's `apply_bindings` output on Phase 0's
+  inputs. Each should open silently and show what Word's own refresh showed in Phase 0.
+
+## 7. Questions for the user
+
+- **Q1. Measure first?**
+  - (a) Phase 0 before Phase A.
+  - (b) No Phase 0: build 4.2's first-paragraph form as CR-003 recorded it, and check only the output in Phase B.
+
+  **Recommended: (a).** A bound block control with a second paragraph is a file Word can't open (check 56), and
+  nothing has measured a cell. Building first could make the binder write such files on purpose.
+- **Q2. A row or cell control's shape.**
+  - (a) CR-003's first paragraph, the rest kept, except where Phase 0 finds Word refuses more than one paragraph in a
+    bound cell, then one paragraph (4.2).
+  - (b) docx4j's: one cell of one paragraph, a row cut to that cell.
+  - (c) CR-003's in every case.
+
+  **Recommended: (a).** It keeps the grid and what the template author put around the value, and it holds to Word
+  where Word draws a line. (b) would also need its two quirks (section 2) left out.
+- **Q3. A bound control in a kept branch.**
+  - (a) Every branch bound, as docx4j.
+  - (b) Word's branch only, with an entry for each control in the others, skipped with a reason (`other_branch`).
+  - (c) As today.
+
+  **Recommended: (a).** Every reader then shows the data. (b) at least says what wasn't written.
+- **Q4. Text boxes** (found 2026-12-22, not one of the two bugs first reported).
+  - (a) Bound, under 4.1, in this CR.
+  - (b) Reported as skipped (`in_text_box`) and not bound.
+  - (c) Left for a CR of their own.
+
+  **Recommended: (a).** A form's fields in a text box are common in templates, docx4j binds them, and the walk is the
+  one Q3 needs. Phase 0 checks that Word refreshes them.
+
+## 8. Risks
+
+- **Phase 0 finds Word refuses a shape the binder writes today.** For a cell holding two paragraphs, the binder never
+  wrote anything (section 3.1), so no released output is affected.
+- **A trial's isolation.** The walk must reach a part through `body_of`, as `bound_bodies` does. Section 5's dry-run
+  test holds it.
+- **Two controls bound to one node.** Each branch, and a body control and a text box's control, get the same value;
+  the reverse is unchanged (4.1).
+
+## 9. Sources
+
+- docx4j:
+  - `docx4j-core/src/main/resources/org/docx4j/model/datastorage/bind.xslt`: lines 34, 96 and 944 to 1030;
+  - `66c815478` and `McBranchControlBindTest`;
+  - `bff2315ea` and `OpenDoPETablesInTextBoxesTest`;
+  - `docs/developer/change-requests/CR-051-mc-alternate-content-block-level.md` section 13.
+- This package:
+  - CR-003 section 4 (bindings, the first-paragraph departure) and section 17;
+  - CR-012 Phase A (kept branches, `address.read_only`);
+  - CR-014 sections 2.6 to 2.8 and 3.4;
+  - CR-016 Phase A;
+  - `model/content/controls.py` (`set_bound_content`, `other_blocks_of`, `value_control_of`);
+  - `model/customxml/bindings.py` (`apply_bindings`, `apply_binding_to`, `bound_bodies`, `is_container`).
