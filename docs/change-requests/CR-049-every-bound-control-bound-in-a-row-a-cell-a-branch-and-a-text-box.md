@@ -5,8 +5,8 @@ while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) agains
 (section 3.3) on 2026-12-22 while writing this. Q1 to Q4 (section 7) are the user's.
 
 **Depends on:**
-- **Building:** nothing. docx4j's `bind.xslt` (`docx4j-core/src/main/resources/org/docx4j/model/datastorage/`, at
-  `origin/VERSION_17_3_10`) is the reference for where a control is bound.
+- **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
+  `origin/VERSION_17_3_10`) are the reference for where a control is bound.
 - **Phase 0:** a Word round through the bridge, which needs the user's go.
 - **Phase A's shape for a row and a cell (Q2):** what Phase 0 finds.
 
@@ -23,8 +23,8 @@ while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) agains
 - **A bound control in a text box isn't bound at all.** This holds in a VML text box, in a DrawingML one, and in Word's
   pair of the two. No entry or warning says so.
 
-docx4j's `bind.xslt` binds every bound control wherever it stands: in a row or a cell (as one cell), in either branch,
-and in a text box.
+docx4j's binders, the default and `bind.xslt`, bind every bound control wherever it stands: in a row or a cell, in
+either branch, and in a text box.
 
 The change:
 - the value goes into the first paragraph inside a row or cell control, in the shape Phase 0 finds Word opens (Q2);
@@ -49,38 +49,49 @@ this package's saves in Word.
 - such a control holding more than one paragraph;
 - a bound control in a text box: whether Word refreshes it on open, in a VML text box, a DrawingML one and Word's pair.
 
-## 2. What docx4j does (`bind.xslt`, `origin/VERSION_17_3_10`)
+## 2. What docx4j does (`origin/VERSION_17_3_10`)
 
-- **Where it binds.** The identity template (line 34) copies every node, and the `w:sdt` template (line 96) matches a
-  control wherever it stands:
+docx4j has two binders. `BindingTraverserNonXSLT` has been the default since 17.0.4, and `BindingTraverserXSLT`
+(`bind.xslt`) was the default before (`BindingHandler`, lines 62 to 66 and 363).
+
+- **Where they bind.** Both bind every bound control, each from its own `w:dataBinding`, wherever it stands:
   - in either branch of an `mc:AlternateContent`;
   - in a text box's `w:txbxContent` (VML `v:textbox` or DrawingML `wps:txbx`).
 
-  So docx4j binds every bound control, each branch's alike, from its own `w:dataBinding`.
+  How each gets there:
+  - **The default** walks with `TraversalUtil` in `McMode.ALL`, every branch, and `TraversalUtil` enters a `w:pict`
+    and a `wps:wsp`'s text box (`TraversalUtil.java`, line 365).
+  - **`bind.xslt`'s** identity template (line 34) copies every node, and its `w:sdt` template (line 96) matches a
+    control wherever it stands.
+
+  Two commits bear on this:
   - `66c815478` (17.3.10, CR-051 section 13) made a control directly in a branch bind on the XSLT path when the load
     keeps `mc:AlternateContent` (`McBranchControlBindTest`, 8).
-  - `bff2315ea` (17.3.8) made its integrity stylesheet treat a text box's content as it treats the body's: VML or
+  - `bff2315ea` (17.3.8) made the integrity stylesheet treat a text box's content as it treats the body's: VML or
     wps, in a branch or not (`OpenDoPETablesInTextBoxesTest`, 10).
-- **What it writes** (the `xsl:when` at line 944: `w:dataBinding and not(w:richText) and not(w:docPartGallery)`). It
-  replaces the `w:sdtContent` with one structure holding one `w:p` of the value's runs:
-  - **a table:** one `w:tbl` (its `w:tblPr` and `w:tblGrid` kept) of one row of one cell;
-  - **a row:** one `w:tr` (its `w:trPr` kept) of one cell;
-  - **a cell:** one `w:tc` keeping its `w:tcPr`;
-  - **the paragraph:** the source paragraph's `w:pPr` is copied into it.
-- **Two quirks, not followed here:**
-  - The table and row forms select the cell's properties as `w:tr/w:trPr/w:tc/w:tcPr`, which matches nothing, so their
-    one cell loses its `w:tcPr`.
-  - The `w:pPr` copy selects every paragraph's `w:pPr` (`w:tc/w:p/w:pPr`). So a cell of two paragraphs gives one `w:p`
-    holding two `w:pPr`, and a row more.
+- **What `bind.xslt` writes** (the `xsl:when` at line 944: `w:dataBinding and not(w:richText) and
+  not(w:docPartGallery)`). It replaces the `w:sdtContent` with one structure holding one `w:p` of the value's runs:
+  - **a table:** one `w:tbl` of one row of one cell;
+  - **a row:** one `w:tr` of one cell;
+  - **a cell:** one `w:tc`;
+  - **a block:** one `w:p`.
 
-  docx4j-76 confirmed both on 2026-12-22, and found them wider:
-  - Both are in all three bound-value templates: `od:xpath` (lines 664 and 688), `w15:dataBinding` (805, 831) and
-    `w:dataBinding` (959, 985).
-  - The table and row forms likewise copy every row's `w:trPr`, and the table form every table's `w:tblPr`.
+  Since `5ea8dc826` (2026-12-22, docx4j-76; `BoundControlShapesTest`), each structure keeps the first source's
+  properties: `w:tbl[1]`'s `w:tblPr` and `w:tblGrid`, `w:tr[1]`'s `w:trPr`, `w:tc[1]`'s `w:tcPr` and `w:p[1]`'s
+  `w:pPr`. The fix is in all three bound-value templates (`od:xpath`, `w15:dataBinding`, `w:dataBinding`) and in the
+  rich-text, date and flat OPC templates' cell forms.
+- **What it did before, found while writing this CR.**
+  - The table and row forms selected the cell's `w:tcPr` by a path that matches nothing (`w:tr/w:trPr/w:tc/w:tcPr`).
+  - Every copy took every source's properties, so a cell of two paragraphs gave one `w:p` holding two `w:pPr`. docx4j's
+    load then kept the last, and the value took the last paragraph's properties.
 
-  Its likely fix takes the first of each (`w:tr[1]/w:tc[1]/w:tcPr`, `w:p[1]/w:pPr`), which it has put to the user.
-  Which cell's and paragraph's properties Word keeps when it binds such a control is unmeasured. Phase 0 can measure it
-  for a cell of two paragraphs.
+  Which cell's and paragraph's properties Word keeps is unmeasured. docx4j takes the first, the one the value replaces.
+  Phase 0 can measure it for a cell of two paragraphs.
+- **The default binder's block form differs.** Over a bound block text control of several paragraphs, it writes the
+  value into the first paragraph and keeps the rest, where `bind.xslt` writes one paragraph (docx4j-76, 2026-12-22).
+  Word can't open a file holding such a control (check 56; CR-013 section 10.10; CR-014 section 2.2). This package
+  writes one paragraph there, by CR-014 Q5, which follows Word, as `bind.xslt` does. What the default binder writes for
+  a row or a cell isn't read here.
 
 ## 3. What this package does today (measured 2026-12-22, main `ad59fe2`)
 
@@ -136,7 +147,7 @@ the content API doesn't.
 
 ### 4.1 One walk over every bound control
 
-The binder walks each bound part's tree itself, as docx4j's template does. Every `w:sdt` with a mapping is bound, in
+The binder walks each bound part's tree itself, as docx4j's binders do. Every `w:sdt` with a mapping is bound, in
 document order:
 - at every level (block, row, cell, run);
 - in every branch of a kept `mc:AlternateContent` (`mce="all"`), the `mc:Choice` before the `mc:Fallback`;
@@ -240,7 +251,7 @@ Under 4.1:
   - (c) CR-003's in every case.
 
   **Recommended: (a).** It keeps the grid and what the template author put around the value, and it holds to Word
-  where Word draws a line. (b) would also need its two quirks (section 2) left out.
+  where Word draws a line. docx4j's own two forms differ for a block of several paragraphs (section 2).
 - **Q3. A bound control in a kept branch.**
   - (a) Every branch bound, as docx4j.
   - (b) Word's branch only, with an entry for each control in the others, skipped with a reason (`other_branch`).
@@ -268,6 +279,8 @@ Under 4.1:
 
 - docx4j:
   - `docx4j-core/src/main/resources/org/docx4j/model/datastorage/bind.xslt`: lines 34, 96 and 944 to 1030;
+  - `BindingHandler` (lines 62 to 66, 363), `BindingTraverserNonXSLT`, `TraversalUtil` (`McMode.ALL`, line 365);
+  - `5ea8dc826` and `BoundControlShapesTest`;
   - `66c815478` and `McBranchControlBindTest`;
   - `bff2315ea` and `OpenDoPETablesInTextBoxesTest`;
   - `docs/developer/change-requests/CR-051-mc-alternate-content-block-level.md` section 13.
