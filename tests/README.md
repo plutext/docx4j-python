@@ -843,6 +843,13 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > **2026-11-08, WD 0.103's new saves: passed** (CR-039 section 9.10, CR-040 section 9; Word 16.0.20326.20232, through the bridge, bridge `4dcb436`, 12 saves run twice, 24 jobs and the
 > control, built over `5ca5371`; the user: "stage the Word round"). All 26 runs silent. `rq-10`'s default and word-mode saves read `CHOICE WORDS`, `rq-30`'s `BRANCH CONTROL WORDS`, and the
 > nine `ui-*` saves with the undeclared prefix dropped read as the control, header, footnote and styles included; no save, python's or Word's, lists an undeclared prefix.
+>
+> **2026-12-22, CR-042 Phase C (17 inputs in `out/cr042-c/`, built over `ed2f4e6`, staged as `bridge/staging/cr042-c/`):
+> passed** (CR-042 section 12; Word 16.0.20326.20440, through the bridge, bridge `958f35f`, run twice, 34 jobs and the
+> control; the user: "CR-042 Phase C: run the Word check"). All 36 runs silent. Word reads each of this package's edited
+> saves of `mcvanish1`'s, check 86's and `reparts-w1`'s inputs as it read the input (every character with its run's
+> properties, each style, numbering level and the defaults, and the text: `out/cr042-c/read_results.py`), and the
+> emoji package's save as its source.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

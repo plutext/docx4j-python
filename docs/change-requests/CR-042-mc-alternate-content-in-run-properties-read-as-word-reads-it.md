@@ -10,7 +10,9 @@ pass before the parse behind a byte gate (Q1 (a)), a marked patch at the next re
 builds it, and the pass taking a plain repeat outside the main part (Q7 (a)). **Phases A and B done 2026-12-22**, on
 the user's "do CR-042" (sections 10 and 11; `6250084`, `70cf98d`): the pass, its narrowed gate, the merge in every
 part, Q7's, `canon`'s `mc-resolved`, the three rounds' fixtures, `insert_ooxml`'s fragment route and the records.
-Phase C, the Word check, waits on the user's word; the caps rows of `mcvanish1` wait on CR-029 Phase A.
+**Phase C done 2026-12-22** (section 12; the user: "CR-042 Phase C: run the Word check"): round `cr042-c`, 34
+jobs and the control, all silent, Word reading each of this package's saves as it reads the original input. **Complete.**
+The caps rows of `mcvanish1` wait on CR-029 Phase A.
 
 **Depends on:** nothing, to build. docx4j's CR-091 is the reference: accepted 2026-11-28, Phase 1 built and reviewed,
 uncommitted when this was written (`docx4j/CR-091`). Its two unmeasured choices, a branch nested in a branch and a
@@ -520,5 +522,55 @@ Run once over both phases, each on its own, at `70cf98d`:
   23, 32 and 7 and `read-as-word` 2, 19 and 38 (`mcvanish1`, `check86`, `reparts-w1`). The script then reports "not
   clean" on 2, 17 and 14 skipped nodes: each is a value a merge replaced (`w:color`, `w:b`, `w:sz`, `w:szCs`, `w:u`,
   `w:vanish`), CR-039's `TakenAsWord`, which its skipped gate counts as it counts CR-039's own.
-- **Phase C**, the Word check of python's edited saves of the `mcvanish1` files and an emoji document, waits on the
-  user's word. No round has been staged.
+- **Phase C**, the Word check: section 12.
+
+## 12. Phase C: the Word check (2026-12-22)
+
+On the user's "CR-042 Phase C: run the Word check".
+
+### 12.1 The round
+
+- **Built** by `out/cr042-c/build.py` over `ed2f4e6`, and staged as `bridge/staging/cr042-c` with `cr042-c-control`
+  (`cr044-b-control`'s two `mu-00-control` jobs, renamed).
+- **Verified** by the portfolio session: pins `5ffacb3a126eab46` and `2ff26676c74c9e33`, and none of the inputs
+  flagged.
+- **Run** on the VM's go 941, 2026-12-22, 10:35:58 to 10:50:49: Word 16.0.20326.20440, bridge `958f35f`.
+- **Results** are in `~/claude-scratch-archive/python/cr042-c-results/` and the share's `portfolio/<job>/`.
+- **Each job** asked Word for its save, a PDF and UTF-8 text, and ran twice.
+
+The 17 inputs:
+- **this package's edited saves of the 15 inputs of the three rounds** (`mcvanish1` ×2, check 86 ×6, `reparts-w1` ×7).
+  Each was loaded by default, every XML part was read, a paragraph `cr042-c` was appended, and it was saved by default.
+  None lost or introduced anything. No save holds an `mc:AlternateContent` in a `w:rPr`, and each reloads with nothing
+  skipped;
+- **a purpose-built emoji package**, three paragraphs holding five of Word's emoji runs (the `w:rFonts` pair in
+  `w:rPr`, `w16se:symEx` in content):
+  - as built (`e00-emoji-source`);
+  - as this package saves it (`e01-emoji-saved`: the pairs written as plain `w:rFonts`, the `w16se:symEx` elements
+    kept).
+
+### 12.2 The results: passed
+
+- **All 36 runs were silent**, with no dialog. Both controls gave `30b6a7d21bea9de7`, and each a/b pair agreed.
+- **Word reads every one of this package's saves as it read the original input.** `out/cr042-c/read_results.py`
+  compares Word's save and text of each `s-` job with Word's save and text of that round's input (the `.word.docx`
+  and `.utf8.txt` in `tests/fixtures/mc-rpr/`). The appended line is set aside, and rsids are ignored. It compares:
+  - every character of every story part, with its run's `w:rPr`, canonical;
+  - each style's and each numbering level's `w:rPr` and `w:pPr`, and the document defaults;
+  - the text, line for line.
+
+  All 15 are the same.
+- **What that covers.** The properties this package resolves and merges are read by Word exactly as Word read the
+  branches and repeats in the source, in every position the three rounds hold:
+  - runs and marks;
+  - both style kinds and the defaults;
+  - a header, a footnote and a numbering level;
+  - the tracked originals;
+  - the nested elements of check 86.
+- **`e01` reads as `e00`.**
+- **The comparison catches a difference.** Run against a wrong reference (`86d` against `86f`'s save), it finds three.
+- **Word puts the emoji pair back.** Word's save of `e01` writes each emoji run's `w:rFonts` pair back inside an
+  `mc:AlternateContent` in its `w:rPr`, as its save of `e00` does. Both saves hold 5 `w16se:symEx` and 10
+  `mc:AlternateContent` (the portfolio's count). Word rebuilds its own emoji form from the `w16se:symEx`, so the plain
+  `w:rFonts` this package writes loses nothing (section 4.4).
+- **Not compared:** the PDFs. They're with the results.
