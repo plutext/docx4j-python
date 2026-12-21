@@ -3,6 +3,8 @@
 **Status:** Proposed 2026-11-28, on the user's ruling for the text-extraction paper's §7.18, relayed by the portfolio:
 "§7.18 option (a), like docx4j". The element is resolved at the default load by REQ-302, as docx4j's CR-091 does. Q1 to
 Q7 (section 7) are the user's. Amended 2026-12-20 for docx4j CR-091 phase 3 (section 4.7, Q6 settled, Q7 added).
+Amended 2026-12-21: the pass runs before the parse behind a byte gate, and a parse listener is considered and not
+recommended (section 4.1, Q1 (c)).
 
 **Depends on:** nothing, to build. docx4j's CR-091 is the reference: accepted 2026-11-28, Phase 1 built and reviewed,
 uncommitted when this was written (`docx4j/CR-091`). Its two unmeasured choices, a branch nested in a branch and a
@@ -100,21 +102,56 @@ selected branch's children:
 
 ### 4.1 Where (Q1, Q2)
 
-The element is resolved in the part's existing repair pass, where CR-030, CR-037 and CR-039 already read a part as Word
-does. A part pays for it only where the fork's skipped report names an `mc:AlternateContent` whose parent is one of the
-run-properties types:
+The element is resolved on the part's bytes, **before** the fork's parse (amended 2026-12-21; the first draft repaired
+after the parse and parsed again). It's an XML-to-XML pass, like those of CR-030, CR-037 and CR-039, so one
+implementation serves the load, `insert_ooxml`'s fragment route and `canon.compare(..., repaired=True)`.
 
-- **The trigger:** `CT_RPr` and `CT_ParaRPr` (seen); the two tracked-original types, `CT_RPrChange`'s inner `w:rPr` and
-  `CT_ParaRPrOriginal`, listed in Phase A from a probe.
-- **The pass:** each such element, all four have the tag `w:rPr`, is replaced in place by the children of the branch
-  `mce.choose_branch` selects over the understood set. That is the selection `mce_preprocess` already makes, so REQ-302
-  has one implementation here.
-- **The fork** parses the result, as it does after the other passes. One repair and one reparse serve every pass.
+- **The gate:** the part's bytes contain `AlternateContent`. It's one substring test, as `mc_load_mode="word"`'s
+  `splice_word` already makes in `XmlPart._parse`, and CR-046 makes for the XML Schema instance namespace.
+- **The pass:** lxml parses the bytes and finds each `mc:AlternateContent` whose parent is a `w:rPr`: a run's, a
+  mark's, a style's, the defaults', or a tracked original's (`CT_RPrChange`'s inner `w:rPr`, `CT_ParaRPrOriginal`).
+  Each is replaced in place by the children of the branch `mce.choose_branch` selects over the understood set. That's
+  the selection `mce_preprocess` already makes, so REQ-302 has one implementation here. Section 4.2's merge runs on
+  each `w:rPr` that held one.
+- **The parse:** the fork parses once. It gets the result where the pass resolved something, and the source bytes
+  where it found none (the lxml tree is then discarded).
+- **The backstop:** the fork still skips and reports any such element the pass didn't take, so nothing is lost
+  silently (section 8). A property given twice outside any element (Q7) has no byte signal. It keeps the report-keyed
+  repair and reparse that CR-030 to CR-039 use.
 
-docx4j instead admits the element in its schema (`EG_RPrBase`) and resolves it in its unmarshal listener. The typed
-model here keeps fields, not document order, and symex4 needs the order. So the schema copy here stays as it is. When
-the copy is refreshed past docx4j's change, a marked patch takes the element back out of `EG_RPrBase`
-(`schemas/PATCHES.md`, Q2), or the trigger would stop firing.
+**The cost**, measured 2026-12-21 over the main parts of `samples/`: an lxml parse, a walk of every `w:rPr` and a
+serialisation take 8.8% of the fork's typed parse (`Symbols.docx`: 19 ms against 203 ms). So a gated part pays under a
+tenth of a parse. The first draft paid a whole second parse for every part holding the element: on Word's output, every
+part with an emoji. A part whose `mc:AlternateContent` is only content-level (a drawing's) pays the tenth for nothing.
+Phase A measures that on a drawing-heavy part, and narrows the gate (a `w:rPr` holding the element, by a regular
+expression over the bytes) if it matters.
+
+**Why not a parse listener, as docx4j has (Q1 (c)).** docx4j's typed run properties keep fields, as these do; only its
+two tracked-original types are lists in document order. It gets symex4's order from the parse's timing:
+- JAXB sets a `w:rPr`'s fields as each child arrives;
+- so when the element's own unmarshal ends, the listener's `afterUnmarshal` sees exactly the properties read before it,
+  applies the branch over them, and JAXB then sets the later ones over the branch's (`McRunProperties`, CR-091).
+
+None of that carries over to the fork:
+- **The fork binds bottom up.** Its per-object hook, `on_bind` (fork stage 16, which wires the parent pointers here
+  since CR-002 section 12.14), sees the element before the `w:rPr` exists, and the finished `w:rPr` after the order is
+  gone.
+- **The fork never builds what this needs.** An element with no slot, and a property's second copy, are skipped in
+  `ElementNode.child`, so no hook sees an object. Two new fork hooks and a docx4j-xsdata release would be needed: one to
+  build a skipped child after all, one to see a node's children in order before the bind.
+- **The rule would then live twice.** `canon.compare(..., repaired=True)` needs Word's reading of the source as XML,
+  not as this package's own parse, which would compare a save against itself. A reader that parses a part's bytes
+  itself (`XmlPart.read_xml()`) and a part kept as an lxml tree have no typed parse either. docx4j shows the cost of
+  that: it has a listener and an XSLT preprocessor path, and its CR-091 phase 3 had to check that both give the same
+  answers.
+- **core-ts resolves it in a DOM pass** before its objects are made (core-ts CR-034). This pass is the same design.
+
+A listener would save only the tenth of a parse the gate costs. That's worth revisiting only if a profile of real
+documents shows these passes dominating a load, or a Word rule appears that needs the typed objects during the parse.
+
+**The schema copy** stays as it is. When it's refreshed past docx4j's change, a marked patch takes the element back out
+of `EG_RPrBase` (`schemas/PATCHES.md`, Q2). Admitted, the element would be typed into a field that no reader here looks
+inside. Kept out, anything that reaches the fork without the pass is skipped and reported.
 
 ### 4.2 A property given twice (Q4)
 
@@ -241,8 +278,9 @@ This is worse than docx4j, which keeps the later copy. Q7 asks whether CR-042's 
 
 ## 6. Phases
 
-- **Phase A, the pass** (½ day, ¾ with Q7 (a)): the trigger, the replacement and merge, the record, `canon`'s
-  category, the tests of section 5 but the fragment route's, the fixtures.
+- **Phase A, the pass** (½ day, ¾ with Q7 (a)): the gate, the replacement and merge before the parse, the cost on an
+  emoji and a drawing-heavy part, the record, `canon`'s category, the tests of section 5 but the fragment route's, the
+  fixtures.
 - **Phase B, the fragment route and the records** (¼ day): `insert_ooxml`; `schemas/PATCHES.md`'s note for the next
   refresh; CHANGELOG, CLAUDE.md, `tests/README.md`, the index.
 - **Phase C, the Word check** (¼ day, on the user's word): python's edited saves of the `mcvanish1` files and of an
@@ -252,8 +290,8 @@ This is worse than docx4j, which keeps the later copy. Q7 asks whether CR-042's 
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | Where is the element resolved? (a) In the part's repair pass, keyed on the fork's skipped report, as CR-030, CR-037 and CR-039 are. (b) Admitted in the schema, as docx4j does, and resolved over the typed tree. | **(a).** Document order, which symex4 needs, survives only in the XML. A part pays a second parse only where it holds the element: measured in Phase A on the emoji document of section 2. |
-| Q2 | When the schema copy is refreshed past docx4j's `EG_RPrBase` change? (a) A marked patch keeps the element out. (b) Admit it. | **(a)**, with Q1 (a): admitted, the fork would type it into a field and the trigger would never fire. The departure is docx4j's D4 (building the element in code), which nothing here needs. |
+| Q1 | Where is the element resolved? (a) An XML pass on the part's bytes before the fork's parse, behind a byte gate (section 4.1, amended 2026-12-21). (b) Admitted in the schema, as docx4j does, and resolved over the typed tree. (c) In the parse, through new fork hooks standing in for docx4j's unmarshal listener. | **(a).** Document order, which symex4 needs, survives only in the XML, and the same XML pass serves the load, the fragment route and `canon`. It costs under a tenth of a parse on a gated part (8.8% measured), against a whole second parse for the first draft's repair after the parse. (b) loses the order. (c) needs two fork hooks and a release, keeps the XML pass anyway for `canon` and the byte readers, and saves only that tenth (section 4.1). |
+| Q2 | When the schema copy is refreshed past docx4j's `EG_RPrBase` change? (a) A marked patch keeps the element out. (b) Admit it. | **(a)**, with Q1 (a). Admitted, the element would be typed into a field no reader here looks inside. Kept out, anything that reaches the fork without the pass is skipped and reported. The departure is docx4j's D4 (building the element in code), which nothing here needs. |
 | Q3 | What does a load say? (a) Nothing: the elements on `part.resolved_alternate_content`, `strict=True` loads, as docx4j and Word. (b) CR-039's form: a warning a part with a count, and a branch not selected that differs listed as `TakenAsWord` (strict then refuses that file). | **(a).** Word's own output carries the element on every emoji run, so (b) would warn on most documents with an emoji. The branch not taken is formatting for another consumer, not the document's content. |
 | Q4 | A property given both ways outside the main part? (a) Merged in every part by REQ-322's rule, on the run properties that held an element. (b) As CR-039 today, main part only. | **(a).** symex4 measured the later winning; outside the main part the fork keeps the first copy. |
 | Q5 | The fragment routes? (a) `insert_ooxml` resolves as a load does; `wml(...)` refuses. (b) Both refuse. | **(a)**, as docx4j's review found for `XmlUtils.unmarshal`. A fragment copied from a Word document will hold Word's emoji pair. |
@@ -262,10 +300,11 @@ This is worse than docx4j, which keeps the later copy. Q7 asks whether CR-042's 
 
 ## 8. Risks
 
-- **The cost:** a second parse of each part holding the element. On Word's output that is every part with an emoji;
-  Phase A measures it. If it matters, a byte test before the first parse could send such a part straight to the pass.
-- **The trigger depends on the fork skipping the element.** A fork or schema change that admits it would turn the
-  resolution off silently. A test pins the skipped report's names (Q2).
+- **The cost:** an lxml pass on each part whose bytes hold `AlternateContent`, under a tenth of the fork's parse
+  (section 4.1). That includes parts whose only element is a drawing's, unless Phase A narrows the gate.
+- **The backstop depends on the fork skipping the element.** The gate is a byte test and doesn't depend on the fork.
+  But a fork or schema change that admitted the element would type anything the pass missed into a field, where today
+  it's reported. A test pins the skipped report's names (Q2).
 - **The save writes Word's form, not the source's.** A tool round-tripping another producer's element loses the branch
   not taken, as Word's save does.
 
