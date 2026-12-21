@@ -891,3 +891,70 @@ def test_xml_not_well_formed_under_the_gate_is_refused_as_ever() -> None:
     part.set_bytes(f"<w:document {NS}><w:body><w:p><w:r><w:rPr><mc:AlternateContent></w:rPr></w:r></w:p>".encode())
     with pytest.raises(Docx4JException, match="Problem with part /word/document.xml"):
         part.contents
+
+
+# ---------------------------------------------------------------------------
+# Phase B: the fragment routes (Q5 (a))
+# ---------------------------------------------------------------------------
+
+
+def fragment_of_words_emoji_run() -> str:
+    emoji = fonts("Segoe UI Emoji")
+    return (
+        f'<w:p xmlns:w="{W_URI}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        f'xmlns:w16se="{W16SE}"><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires="w16se">{emoji}</mc:Choice>'
+        f"<mc:Fallback>{emoji}</mc:Fallback></mc:AlternateContent><w:b/></w:rPr><w:t>pasted</w:t></w:r></w:p>"
+    )
+
+
+def test_insert_ooxml_resolves_the_element_as_a_load_does() -> None:
+    """docx4j's review item 1 (``XmlUtils.unmarshal``): a fragment copied from a Word document holds Word's pair."""
+    pkg = MiniDocx.body("<w:p><w:r><w:t>first</w:t></w:r></w:p>").load()
+    body_of(pkg).insert_ooxml(fragment_of_words_emoji_run())
+    pasted = paragraphs(pkg)[-1]
+    r_pr = first_run(pasted).r_pr
+    assert (r_pr.r_fonts.ascii, r_pr.b is not None) == ("Segoe UI Emoji", True)
+    assert text_of(pasted) == "pasted"
+    written = entry(saved(pkg), "word/document.xml")
+    assert b"AlternateContent" not in written and b'w:ascii="Segoe UI Emoji"' in written
+
+
+def test_insert_ooxml_reads_a_branch_and_a_repeat_in_a_fragment_as_word_does() -> None:
+    """symex4 in a fragment: the later wins, a branch's ``w:rFonts`` merged over the plain one before it."""
+    fragment = (
+        f'<w:p xmlns:w="{W_URI}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:r><w:rPr>'
+        f'<w:rFonts w:ascii="Courier New"/>{ac("w14", "<w:rFonts w:eastAsia=\"MS Mincho\"/>", "")}</w:rPr>'
+        "<w:t>x</w:t></w:r></w:p>"
+    )
+    pkg = MiniDocx.body("<w:p/>").load()
+    body_of(pkg).insert_ooxml(fragment)
+    r_fonts = first_run(paragraphs(pkg)[-1]).r_pr.r_fonts
+    assert (r_fonts.ascii, r_fonts.east_asia) == ("Courier New", "MS Mincho")
+
+
+def test_insert_ooxml_refuses_a_value_the_merge_replaced_as_a_strict_load_does() -> None:
+    """The fragment route refuses what its passes take out unless lenient (CR-030 Q4, CR-037 Q2): a plain ``w:vanish``
+    replaced by the branch's, V5's shape, is listed by a load and refused by a strict one, and so here."""
+    from docx4j_py.fragments import FragmentError
+
+    fragment = (
+        f'<w:p xmlns:w="{W_URI}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:r><w:rPr><w:vanish/>'
+        f'{ac("w14", "<w:vanish w:val=\"0\"/>", "")}</w:rPr><w:t>x</w:t></w:r></w:p>'
+    )
+    pkg = MiniDocx.body("<w:p/>").load()
+    with pytest.raises(FragmentError, match="skipped: TakenAsWord.*vanish"):
+        body_of(pkg).insert_ooxml(fragment)
+
+
+def test_wml_refuses_the_element() -> None:
+    """Q5 (a): code's own fragment is strict, and the model has no place for the element (a departure from docx4j's
+    D4, building it in code, which Word never needs)."""
+    from docx4j_py.fragments import FragmentError
+    from docx4j_py.fragments import wml as fragment
+
+    with pytest.raises(FragmentError, match="AlternateContent"):
+        fragment(fragment_of_words_emoji_run())
+    lenient = fragment(fragment_of_words_emoji_run(), lenient=True)
+    assert first_run(lenient).r_pr.r_fonts is None, "lenient: the element skipped, as any skipped content"

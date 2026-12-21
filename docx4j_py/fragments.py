@@ -165,17 +165,23 @@ def _all(
 ) -> list[Any]:
     """:func:`wml`'s siblings. `_breaks` is ``insert_ooxml``'s (CR-030 Q4), and private.
 
-    Given a list, the fragment is read as Word reads a file: an unknown ``w:``
+    Given a list, the fragment is read as Word reads a file: an
+    ``mc:AlternateContent`` in run properties is replaced by the branch Word
+    reads, and the ``w:rPr`` that held one read as one, as a load does
+    (CR-042 Q5 (a), :func:`docx4j_py.openpackaging.mc_run_properties.resolve`),
+    then an unknown ``w:``
     element goes through :func:`docx4j_py.openpackaging.read_through.repair`, then
     a ``w:br`` outside a ``w:r`` and a text element holding elements through
     :func:`docx4j_py.openpackaging.breaks.repair`, before the parse, and the
     list receives the latter's :class:`~docx4j_py.openpackaging.breaks.BrOutsideRun`,
     named ``"the fragment"``. What the passes take out is a loss, refused unless
     `lenient`, as what the parse skips is, though read through it keeps what it
-    held (CR-037 Q2). In a
+    held (CR-037 Q2), and a value CR-042's merge replaced is one too, as a strict
+    load refuses it. In a
     ``w:body``'s scope the synthetic root stands for the body during the pass,
     so that a ``w:br`` directly in it is rule 3's. :func:`wml` itself never
-    passes it: code's own fragments are refused.
+    passes it: code's own fragments are refused, an ``mc:AlternateContent`` in
+    run properties among them, since the model has no place for one there.
     """
     root = _wrap(xml)
     if _breaks is not None:
@@ -187,8 +193,8 @@ def _all(
 
 
 def _repair_breaks(root: etree._Element, wrapper: type | str | None, out: list[Any], lenient: bool) -> None:
-    """CR-037's pass and CR-030's over a wrapped fragment, the latter's record appended to `out` where it found anything."""
-    from docx4j_py.openpackaging import read_through
+    """CR-042's, CR-037's and CR-030's passes over a wrapped fragment, the last's record appended to `out` where it found anything."""
+    from docx4j_py.openpackaging import mc_run_properties, read_through
     from docx4j_py.openpackaging.breaks import BrOutsideRun, repair
 
     in_body = wrapper is not None and _scope_class(wrapper) is class_for(f"{{{WML_NS}}}body")
@@ -196,6 +202,7 @@ def _repair_breaks(root: etree._Element, wrapper: type | str | None, out: list[A
         root.tag = f"{{{WML_NS}}}body"
     dropped: list[Any] = []
     try:
+        mc_run_properties.resolve(root, dropped)
         read_through.repair(root, dropped)
         breaks, texts, _changed = repair(root, dropped)
     finally:
