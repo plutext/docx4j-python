@@ -2,9 +2,13 @@
 
 **Status:** Proposed 2026-11-28, on the user's ruling for the text-extraction paper's §7.18, relayed by the portfolio:
 "§7.18 option (a), like docx4j". The element is resolved at the default load by REQ-302, as docx4j's CR-091 does. Q1 to
-Q7 (section 7) are the user's. Amended 2026-12-20 for docx4j CR-091 phase 3 (section 4.7, Q6 settled, Q7 added).
+Q7 (section 7) were the user's. Amended 2026-12-20 for docx4j CR-091 phase 3 (section 4.7, Q6 settled, Q7 added).
 Amended 2026-12-21: the pass runs before the parse behind a byte gate, and a parse listener is considered and not
-recommended (section 4.1, Q1 (c)).
+recommended (section 4.1, Q1 (c)). **Decided 2026-12-22** (the user: "CR-042: Q1–Q7 as recommended"; section 7): the
+pass before the parse behind a byte gate (Q1 (a)), a marked patch at the next refresh (Q2 (a)), a silent load (Q3
+(a)), the merge in every part (Q4 (a)), `insert_ooxml` resolving and `wml(...)` refusing (Q5 (a)), Q6 as section 4.2
+builds it, and the pass taking a plain repeat outside the main part (Q7 (a)). Phase A is ¾ day. Nothing is built; the
+phases wait on the user's go.
 
 **Depends on:** nothing, to build. docx4j's CR-091 is the reference: accepted 2026-11-28, Phase 1 built and reviewed,
 uncommitted when this was written (`docx4j/CR-091`). Its two unmeasured choices, a branch nested in a branch and a
@@ -286,7 +290,9 @@ This is worse than docx4j, which keeps the later copy. Q7 asks whether CR-042's 
 - **Phase C, the Word check** (¼ day, on the user's word): python's edited saves of the `mcvanish1` files and of an
   emoji document, through the bridge. Each opens silently and shows what Word's own showed.
 
-## 7. Questions (for the user)
+## 7. Questions (decided 2026-12-22, as recommended)
+
+The user, 2026-12-22: "CR-042: Q1–Q7 as recommended". Each question below is decided as its recommendation.
 
 | # | Question | Recommendation |
 |---|---|---|
