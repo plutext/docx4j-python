@@ -73,7 +73,14 @@ this package's saves in Word.
   - The `w:pPr` copy selects every paragraph's `w:pPr` (`w:tc/w:p/w:pPr`). So a cell of two paragraphs gives one `w:p`
     holding two `w:pPr`, and a row more.
 
-  Both are reported to docx4j-76 with this CR.
+  docx4j-76 confirmed both on 2026-12-22, and found them wider:
+  - Both are in all three bound-value templates: `od:xpath` (lines 664 and 688), `w15:dataBinding` (805, 831) and
+    `w:dataBinding` (959, 985).
+  - The table and row forms likewise copy every row's `w:trPr`, and the table form every table's `w:tblPr`.
+
+  Its likely fix takes the first of each (`w:tr[1]/w:tc[1]/w:tcPr`, `w:p[1]/w:pPr`), which it has put to the user.
+  Which cell's and paragraph's properties Word keeps when it binds such a control is unmeasured. Phase 0 can measure it
+  for a cell of two paragraphs.
 
 ## 3. What this package does today (measured 2026-12-22, main `ad59fe2`)
 

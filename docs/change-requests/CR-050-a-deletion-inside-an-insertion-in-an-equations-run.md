@@ -8,7 +8,10 @@ docx4j `28b5a4e91` (2026-12-20). Q1 to Q3 (section 7) are the user's.
   revisions engine and `MathNestedRevisionTest`.
 - **The fork:** docx4j-xsdata-e5 confirmed on 2026-12-20 that the fork's generator copes with the recursive shape
   (section 4.1). Tell it if the regeneration finds otherwise.
-- **The fixture:** copying Word's save from docx4j-76's round needs docx4j-76's leave, asked when Phase A starts.
+- **The fixture:** docx4j-76 gave its leave on 2026-12-22 to copy Word's save from round `mathrev-w1`, unedited, citing
+  the round. The file is `mathrev-w1-2-wrappers/golden/resaved__mathrev-wrappers.docx`, SHA-256 `de3e2260c317…`. It is
+  a purpose-built probe (authors "Probe A/B/C", built by `mathrev-w1-src/build.py`), not a corpus document. core-ts was
+  given the same file.
 - **The Word check (Phase B):** the user's go.
 
 ## 0. Summary
@@ -145,8 +148,9 @@ The content API's `TrackedChange` views come from the lister and resolve through
   - the deletion is listed apart, with author and text;
   - each change resolved alone, the four sequences of section 2;
   - no view, nor the LaTeX, has `y`.
-- **Word's save as a fixture** (`tests/fixtures/math-nested/`, unedited, `SHA1SUMS`, a `README.md` naming the round),
-  with docx4j-76's leave: `resaved__mathrev-wrappers.docx`. The tests:
+- **Word's save as a fixture** (`tests/fixtures/math-nested/`, unedited, `SHA1SUMS`, a `README.md` citing round
+  `mathrev-w1`, 20 December 2026, Word 16.0.20326.20440), with docx4j-76's leave: `resaved__mathrev-wrappers.docx`.
+  The tests:
   - `part.skipped` is empty, and `strict=True` reads the part;
   - `tracked_changes` lists the nested deletion;
   - an edited save keeps it;
