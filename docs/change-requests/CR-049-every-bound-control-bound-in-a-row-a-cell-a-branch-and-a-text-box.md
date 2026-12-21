@@ -87,11 +87,16 @@ docx4j has two binders. `BindingTraverserNonXSLT` has been the default since 17.
 
   Which cell's and paragraph's properties Word keeps is unmeasured. docx4j takes the first, the one the value replaces.
   Phase 0 can measure it for a cell of two paragraphs.
-- **The default binder's block form differs.** Over a bound block text control of several paragraphs, it writes the
-  value into the first paragraph and keeps the rest, where `bind.xslt` writes one paragraph (docx4j-76, 2026-12-22).
-  Word can't open a file holding such a control (check 56; CR-013 section 10.10; CR-014 section 2.2). This package
-  writes one paragraph there, by CR-014 Q5, which follows Word, as `bind.xslt` does. What the default binder writes for
-  a row or a cell isn't read here.
+- **The default binder now writes as `bind.xslt` does** (`6a52e7820`, 2026-12-22, docx4j-76).
+  `BindingTraverserCommonImpl.applyBoundContent`, shared by the default binder and the StAX one, cuts a bound
+  control's content to its first block: one paragraph, cell, row or table. Only a placeholder entry's further
+  paragraphs still follow, as docx4j CR-063 has them.
+  - **Before,** over a bound block text control of several paragraphs, it wrote the value into the first paragraph and
+    kept the rest.
+  - **Why it changed:** Word can't open a file holding such a control (check 56; CR-013 section 10.10; CR-014
+    section 2.2). This package already writes one paragraph there, by CR-014 Q5.
+  - **Row and cell levels** follow `bind.xslt` in both binders. Word is unmeasured there, so Phase 0 is news to docx4j
+    too.
 
 ## 3. What this package does today (measured 2026-12-22, main `ad59fe2`)
 
@@ -280,7 +285,7 @@ Under 4.1:
 - docx4j:
   - `docx4j-core/src/main/resources/org/docx4j/model/datastorage/bind.xslt`: lines 34, 96 and 944 to 1030;
   - `BindingHandler` (lines 62 to 66, 363), `BindingTraverserNonXSLT`, `TraversalUtil` (`McMode.ALL`, line 365);
-  - `5ea8dc826` and `BoundControlShapesTest`;
+  - `5ea8dc826` and `6a52e7820`, with `BoundControlShapesTest`;
   - `66c815478` and `McBranchControlBindTest`;
   - `bff2315ea` and `OpenDoPETablesInTextBoxesTest`;
   - `docs/developer/change-requests/CR-051-mc-alternate-content-block-level.md` section 13.

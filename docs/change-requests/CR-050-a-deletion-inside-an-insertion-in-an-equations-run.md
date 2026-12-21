@@ -1,17 +1,24 @@
-# CR-050: A deletion inside an insertion in an equation's run, kept and resolved (docx4j `28b5a4e91`, round `mathrev-w1`)
+# CR-050: A deletion inside an insertion in an equation, kept and resolved: in a run and in a structure (docx4j `28b5a4e91` and `c8c09a13d`, rounds `mathrev-w1` and `mathrev-w2`)
 
 **Status:** Proposed 2026-12-22, on the user's "write CR-050 for the math deletion". It follows docx4j-76's hand-off of
-docx4j `28b5a4e91` (2026-12-20). Q1 to Q3 (section 7) are the user's.
+docx4j `28b5a4e91` (2026-12-20). Q1 to Q3 (section 7) are the user's. Amended the same day for docx4j `c8c09a13d`
+(round `mathrev-w2`): a structure one author inserted and another deleted, the same gap in an equation structure's
+`m:ctrlPr` (section 4.5; Q1 and Q2 restated).
 
 **Depends on:**
 - **Building:** nothing. docx4j `28b5a4e91` (`origin/VERSION_17_3_10`) is the reference: its schema change, its
   revisions engine and `MathNestedRevisionTest`.
-- **The fork:** docx4j-xsdata-e5 confirmed on 2026-12-20 that the fork's generator copes with the recursive shape
-  (section 4.1). Tell it if the regeneration finds otherwise.
+- **The fork:** docx4j-xsdata-e5 confirmed that the fork's generator copes with both shapes. It confirmed the math
+  run's recursive shape on 2026-12-20 (section 4.1), and `CT_RPrChange`'s optional `w:del` on 2026-12-22 (section 4.5),
+  on a minimal schema with this repository's output options. Tell it if the regeneration finds otherwise.
 - **The fixture:** docx4j-76 gave its leave on 2026-12-22 to copy Word's save from round `mathrev-w1`, unedited, citing
   the round. The file is `mathrev-w1-2-wrappers/golden/resaved__mathrev-wrappers.docx`, SHA-256 `de3e2260c317…`. It is
   a purpose-built probe (authors "Probe A/B/C", built by `mathrev-w1-src/build.py`), not a corpus document. core-ts was
   given the same file.
+- **The structure's form:** docx4j `c8c09a13d` (`origin/VERSION_17_3_10`), its `wml.xsd` change, its revisions engine
+  and `MathStructureNestedRevisionTest`. docx4j-76 gave its leave on 2026-12-22 to copy Word's two re-saves from round
+  `mathrev-w2`, unedited: `mathrev-w2-1-nested/golden/resaved__mathrev2-nested.docx` and
+  `mathrev-w2-2-outer/golden/resaved__mathrev2-outer.docx`. They are purpose-built (`mathrev-w2-src/build.py`).
 - **The Word check (Phase B):** the user's go.
 
 ## 0. Summary
@@ -32,7 +39,10 @@ The change:
 - re-copy `shared/shared-math-2ed.xsd` from docx4j `28b5a4e91` and regenerate;
 - list the nested deletion as its own change, and resolve each change by its own kind, as docx4j's revisions engine
   does;
-- make the text model's fallback for equations read a nested wrapper by its own kind.
+- make the text model's fallback for equations read a nested wrapper by its own kind;
+- do the same for an equation structure: a `w:del` inside its `m:ctrlPr`'s `w:ins`, Word's form for a structure one
+  author inserted and another deleted (round `mathrev-w2`). That takes a marked patch of `wml.xsd`'s `CT_RPrChange`,
+  as docx4j's `c8c09a13d` changed it (section 4.5).
 
 Phase B checks this package's saves in Word.
 
@@ -71,9 +81,10 @@ files are in `~/claude-scratch-archive/docx4j/mathrev-w1-results/`.
     | the deletion | rejected | is back as B's insertion |
     | the insertion | accepted | stays, with the deletion left in the run |
     | the insertion | rejected | goes with its run |
-- **Not changed.** A structure's `m:ctrlPr` types its `w:ins` and `w:del` as `CT_RPrChange`, where ECMA-376's
-  `CT_MathCtrlIns` takes a `w:del` inside a `w:ins`. So a structure inserted and then deleted by another author would
-  lose the deletion the same way. It is unmeasured whether Word writes that.
+- **Not changed by `28b5a4e91`.** A structure's `m:ctrlPr` typed its `w:ins` and `w:del` as `CT_RPrChange`, where
+  ECMA-376's `CT_MathCtrlIns` takes a `w:del` inside a `w:ins`, so a structure inserted and then deleted by another
+  author lost the deletion the same way. docx4j measured Word and changed that two days later, in `c8c09a13d`
+  (section 4.5).
 
 ## 3. What this package does today (measured 2026-12-22, main `ad59fe2`)
 
@@ -102,6 +113,11 @@ here logs the same skip, so `tracked_changes` can't list that deletion.
 - **The copy.** `shared/shared-math-2ed.xsd` is copied from docx4j `28b5a4e91` verbatim, with docx4j's comment. That's
   the precedent of CR-001 section 14.11, where this file was copied on top of a refresh. `schemas/PATCHES.md`'s opening
   paragraph names the file's commit, as it names chartex's. It carries no patch of this repository's (Q1).
+- **The patch.** `wml/wml.xsd`'s `CT_RPrChange` gains an optional `w:del` of its own type after its `w:rPr`, as
+  docx4j's `c8c09a13d` has it, with docx4j's comment and a `docx4j-python` marker: patch 9 in `schemas/PATCHES.md`,
+  retired at the next refresh of `wml.xsd`, as patch 8 is (section 4.5, Q1). A copy of `wml.xsd` would bring docx4j's
+  other changes since `46c727bf8` with it, among them CR-091's admission of `mc:AlternateContent` into `EG_RPrBase`,
+  which CR-042 Q2 keeps out.
 - **The regeneration.** `codegen/generate.sh`, then `--check`.
 - **The expected diff.** The math run's change wrappers (`Ins1` and `Del1`, both `CTMathRunTrackChange`) gain `w:ins`
   and `w:del` in their content. docx4j-xsdata-e5 has said:
@@ -134,10 +150,67 @@ The content API's `TrackedChange` views come from the lister and resolve through
 
 ### 4.4 Not in this CR
 
-- **A structure's `m:ctrlPr`,** as docx4j leaves it (section 2; Q2).
 - **docx4j `5f1bf4945`** (2026-12-22): a bookmark, range, permission or proofing mark in an equation makes this
   package's LaTeX converter fail too. It was offered to the user separately on 2026-12-22, as a plain fix with no
   schema change.
+
+### 4.5 A structure inserted and then deleted (amended 2026-12-22; docx4j `c8c09a13d`, round `mathrev-w2`)
+
+**What Word does.** Round `mathrev-w2` was docx4j-76's: 22 December 2026, Word 16.0.20326.20440, golden, markup
+inline, controls matched, purpose-built probes. Its files are in `~/claude-scratch-archive/docx4j/mathrev-w2-results/`.
+- **Word reads ECMA-376's form silently,** and its save keeps it. In that form the structure's `m:ctrlPr` holds a
+  `w:ins` with a `w:del` inside, in place of the `w:ins`'s `w:rPr` (`CT_MathCtrlIns`).
+- **Word writes the form itself** for an outer `w:ins` around an equation whose structure is deleted, and for a `w:del`
+  around the structure.
+- **Word draws such a structure as deleted,** in the deleter's colour. A fraction whose runs are plain shows only its
+  bar so.
+
+**What docx4j does (`c8c09a13d`).**
+- **The schema:** `wml.xsd`'s `CT_RPrChange` takes an optional `w:del` after its `w:rPr`. The change is additive, so
+  `CTCtrlPr`'s accessors keep their types. A `w:rPrChange` never holds one.
+- **Listing:** the nested `w:del` is listed as its own structure change, kept apart from the insertion
+  (`MathStructT.nestedIn`).
+- **Resolving,** each change on its own:
+
+  | Change | Resolved | The structure |
+  |---|---|---|
+  | the deletion | accepted | goes |
+  | the deletion | rejected | the insertion stays, its run properties the deletion's |
+  | the insertion | accepted | the deletion stays as the structure's own |
+  | the insertion | rejected | goes |
+
+  Accept All and Reject All both remove the structure.
+- **The text model's markup** finds a structure's own `w:ins` or `w:del` among an equation's revisions, nested ones
+  included. It writes the Reject All form deleted and the Accept All form inserted, as for revisions in runs. Before,
+  a structure's own change went unmarked in markup.
+- **The views:** the structure is in neither view.
+- **The tests:** `MathStructureNestedRevisionTest` (5), on Word's re-saved forms (S1, the fraction and its runs; S2,
+  the fraction alone).
+
+**What this package does today** (measured 2026-12-22 at `07db4e7`; the scratchpad's `mathrev2_load.py` and
+`math_struct_markup.py`):
+
+| File | Nested forms | The load |
+|---|---|---|
+| `mathrev2-nested.docx` (the input) | 3 in an `m:ctrlPr` | 6 `w:del` skipped, 3 in `Ins2` (an `m:ctrlPr`'s `w:ins`) and 3 in `Ins1` (a run's) |
+| `resaved__mathrev2-nested.docx` (Word's) | 3 | the same 6 skipped |
+| `resaved__mathrev2-outer.docx` (Word's) | 3 | 8 skipped, 3 in `Ins2` and 5 in `Ins1`; `tracked_changes` lists 4 insertions and no deletion |
+
+The consequences are section 3's: `strict=True` refuses, and an edited save raises `SaveLossError`.
+
+There's a second gap, outside the nesting. A fraction whose `m:ctrlPr` alone holds a plain `w:del` or `w:ins`, with
+plain runs, reads `$x=\frac{a}{b}$` in the markup view, unmarked. The accepted and original views are right: `$x=$`
+and `$x=\frac{a}{b}$` for a deletion. This is the markup gap docx4j's commit closed.
+
+**The design:**
+- **The schema:** the patch of section 4.1.
+- **The engine:** `lister._math`'s `m:ctrlPr` branch lists a nested `w:del` as its own `MathStructT`, recording the
+  insertion it is nested in, and `resolver.math_structure` resolves each by the table above.
+- **The text model:** the markup view writes a structure's own change, nested or not, as it writes a run's: the two
+  forms, `{--…--}{++…++}`.
+- **The checks after regenerating:** `Ins2` and `Del2` (an `m:ctrlPr`'s) keep their names. Every `CT_RPrChange` gains
+  the field `del_value`, since `del` is a Python keyword (docx4j-xsdata-e5, 2026-12-22). It is always `None` on a
+  `w:rPrChange`, which no Word file fills. `codegen/names/` and the hand-written code must expect that name.
 
 ## 5. Tests
 
@@ -148,6 +221,10 @@ The content API's `TrackedChange` views come from the lister and resolve through
   - the deletion is listed apart, with author and text;
   - each change resolved alone, the four sequences of section 2;
   - no view, nor the LaTeX, has `y`.
+- **`MathStructureNestedRevisionTest`'s five, ported** (`tests/revisions/test_math_structure_nested.py`), on Word's
+  S1 and S2: load and save keep it; Accept All and Reject All remove it; the two changes listed apart; each resolved
+  alone (section 4.5's table); in neither view, and marked in markup.
+- **The markup of a structure's own plain change**, a `w:del` and a `w:ins`, each with plain runs.
 - **Word's save as a fixture** (`tests/fixtures/math-nested/`, unedited, `SHA1SUMS`, a `README.md` citing round
   `mathrev-w1`, 20 December 2026, Word 16.0.20326.20440), with docx4j-76's leave: `resaved__mathrev-wrappers.docx`.
   The tests:
@@ -155,6 +232,8 @@ The content API's `TrackedChange` views come from the lister and resolve through
   - `tracked_changes` lists the nested deletion;
   - an edited save keeps it;
   - `canon.compare` of the source and an untouched save is identical.
+- **Word's two `mathrev-w2` re-saves** as fixtures beside it (`resaved__mathrev2-nested.docx`,
+  `resaved__mathrev2-outer.docx`; the README citing round `mathrev-w2`, 22 December 2026), with the same four tests.
 - **The gates:**
   - `codegen/generate.sh --check`;
   - the fast and slow suites, one at a time;
@@ -164,30 +243,34 @@ The content API's `TrackedChange` views come from the lister and resolve through
 
 ## 6. Phases
 
-- **A** (1 day): section 4.1 to 4.3 and section 5.
+- **A** (1½ days): sections 4.1 to 4.3, 4.5 and section 5.
 - **B, the Word check** (¼ day; the user's go). Round `cr050-b`, with the control set: this package's saves of
   `resaved__mathrev-wrappers.docx`:
   - an edited save, with the nested form kept;
   - `accept_all`;
   - `reject_all`;
-  - each of section 2's four single resolutions.
+  - each of section 2's four single resolutions;
+  - and the same for `resaved__mathrev2-nested.docx`, with section 4.5's four.
 
   Each should open silently, and its PDF should draw the run as Word's own save draws it, or without it once resolved.
 
 ## 7. Questions for the user
 
-- **Q1. The schema.**
-  - (a) Re-copy docx4j's file verbatim.
-  - (b) Our own marked patch (`docx4j-python`, patch 9), retired at the next refresh, as CR-044's patch 8 is.
+- **Q1. The schema** (restated 2026-12-22).
+  - (a) Re-copy `shared-math-2ed.xsd` verbatim, and patch `wml.xsd`'s `CT_RPrChange` (patch 9, section 4.1).
+  - (b) Patch both files.
 
-  **Recommended: (a).** The file differs from docx4j's by that change alone, so a copy brings nothing else and leaves
-  nothing to retire. CR-044 patched `wml.xsd` because a copy of that file would have brought other changes with it.
-- **Q2. A structure's `m:ctrlPr`.**
-  - (a) Leave it, as docx4j does.
-  - (b) Measure whether Word writes a `w:del` inside an `m:ctrlPr`'s `w:ins`, and follow it here.
+  **Recommended: (a).** The math file differs from docx4j's by that change alone, so a copy brings nothing else and
+  leaves nothing to retire. `wml.xsd` has to be patched, as CR-044's patch 8 was, because a copy of it would bring
+  docx4j's other changes, CR-091's among them.
+- **Q2. A structure inserted and then deleted** (restated 2026-12-22, after round `mathrev-w2`).
+  - (a) Port `c8c09a13d` in this CR (section 4.5).
+  - (b) A CR of its own, later.
+  - (c) Leave it.
 
-  **Recommended: (a).** It's unmeasured, docx4j leaves it, and changing it changes `CTCtrlPr`'s generated types. A
-  round that finds Word writing it would be docx4j's first.
+  **Recommended: (a).** Word reads and writes the form, measured, and today's load skips it in Word's own save. It's
+  the same gap one level up, the same engine, and one regeneration and one Word check serve both. Phase A grows by
+  half a day. The markup fix (section 4.5) comes with it.
 - **Q3. The Word check.**
   - (a) Phase B.
   - (b) None, the saves writing Word's own form.
@@ -213,6 +296,10 @@ The content API's `TrackedChange` views come from the lister and resolve through
     `TrackedChange`, `DocumentDescription`);
   - `model/text/Extractor.java`;
   - `docx4j-core-tests` `MathNestedRevisionTest`.
+- **docx4j `c8c09a13d`:** `xsd/wml/wml.xsd` (`CT_RPrChange`); the revisions engine (`Lister`, `Resolver`,
+  `TrackedChange`); `OmmlToMathML`; `model/text/Extractor.java`; `MathStructureNestedRevisionTest`.
+- **Round `mathrev-w2`:** `~/claude-scratch-archive/docx4j/mathrev-w2-results/` (`run.log`), its builder
+  `mathrev-w2-src/build.py`.
 - **Round `mathrev-w1`:** `~/claude-scratch-archive/docx4j/mathrev-w1-results/`, with `run.log`, and its sources and
   docx4j's review of PR #713 in `mathrev-w1-src/`.
 - **docx4j-xsdata-e5's note on the generator** (2026-12-20).
