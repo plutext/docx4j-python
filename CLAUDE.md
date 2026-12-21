@@ -161,7 +161,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
 - **CR-042** (an `mc:AlternateContent` in run properties resolved on load as Word reads it; docx4j CR-091, WD
   REQ-302): decided 2026-12-22 (Q1 to Q7 as recommended); Phases A (the pass, Q7's merge outside the main part,
   `canon`'s `mc-resolved`, the fixtures `tests/fixtures/mc-rpr/`) and B (`insert_ooxml`'s fragment route, the records)
-  done 2026-12-22; C, the Word check, waits on the user's word. The caps rows of `mcvanish1` wait on CR-029 Phase A.
+  done 2026-12-22; C, the Word check, passed 2026-12-22 (round `cr042-c`, all silent, Word reading each save as it
+  read the original input): complete. The caps rows of `mcvanish1` wait on CR-029 Phase A.
 - **CR-044** (`w:start` and `w:end` in a cell's own margins, `w:tcMar`, kept on load; docx4j `5a2d20619`): complete
   2026-11-30. Schema patch 8 gives `CT_TcMar` the two sides; the property merge is docx4j's, each level's start taken over
   its left and its end over its right, held as `w:left` and `w:right`, in `w:tcMar` and `w:tblCellMar` alike. A save
