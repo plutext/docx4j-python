@@ -196,6 +196,8 @@ __all__ = [
     "refuse_wildcard_mark_replacement",
     "require_view",
     "rows_of",
+    "run_cut",
+    "run_item_index",
     "runs_of",
     "search_pattern",
     "segments_of",
@@ -1919,8 +1921,11 @@ def split_at(
     The offset is snapped to a grapheme boundary first (CR-003 section 3.12):
     ``prefer="back"`` to the start of the cluster it falls in, ``"forward"`` to
     the end of it; one inside Word's emoji (:attr:`Segment.emoji`) the same way,
-    to the emoji's start or end (core-ts CR-040 D2). An offset that is already a
-    run boundary splits nothing.
+    to the emoji's start or end (core-ts CR-040 D2). An offset inside a ``w:t``
+    splits it; one between two items of one run --- a tab, a symbol, a break,
+    an emoji, a ``w:t`` --- cuts the run there (:func:`run_cut`), so that what
+    goes at the offset stands there and not beside the whole run. An offset
+    that is already a run boundary splits nothing.
 
     Args:
         paragraph_element: the ``w:p``.
@@ -1940,8 +1945,7 @@ def split_at(
         SpanError: ``range.cuts_equation``, the offset is inside an equation's
             text (:func:`refuse_equation`).
     """
-    from docx4j_py.child import ChildList, deep_copy, link_parents
-    from docx4j_py.wml import R, el
+    from docx4j_py.wml import el
 
     segments = segments_of(paragraph_element, hidden=hidden)
     text = "".join(segment.text for segment in segments)
@@ -1958,6 +1962,17 @@ def split_at(
         None,
     )
     if segment is None:
+        cut = run_cut(segments, offset)
+        if cut is not None:
+            # between two items of one run: the run cut there, as a w:t is split. Until 2026-12-22 nothing was cut,
+            # and an untracked text, a fragment's runs, a control or a comment's reference written there went
+            # beside the whole run, at its end or its start (CR-013 section 14.14)
+            before, at = cut
+            rest = list(before.run.content[at:])
+            del before.run.content[at:]
+            second = _second_half(paragraph_element, before.run, before.run_owner, before.run_index, rest)
+            if made is not None:
+                made.append((before.run, second, None))
         return offset
 
     at = offset - segment.start
@@ -1967,22 +1982,73 @@ def split_at(
     tail = segment.text[at:]
     rest = list(segment.owner[segment.index + 1 :])
     del segment.owner[segment.index + 1 :]
-    r_pr = getattr(segment.run, "r_pr", None)
-    second = R(content=ChildList([el.t(tail), *rest]))
+    second = _second_half(paragraph_element, segment.run, segment.run_owner, segment.run_index, [el.t(tail), *rest])
+    if made is not None:
+        made.append((segment.run, second, segment.item if added_space else None))
+    return offset
+
+
+def _second_half(paragraph_element: Any, run: Any, owner: list, index: int, items: list) -> Any:
+    """A run of `items` put after `run`, at ``owner[index]``: the tail of a split, in the run's look and attributes."""
+    from docx4j_py.child import ChildList, deep_copy, link_parents
+    from docx4j_py.wml import R
+
+    r_pr = getattr(run, "r_pr", None)
+    second = R(content=ChildList(items))
     if r_pr is not None:
         second.r_pr = deep_copy(r_pr, second)
     # the halves of a split run keep the original's own attributes, so that they
     # are identical but for their text (CR-003 section 16.12)
     for name in ("rsid_rpr", "rsid_del", "rsid_r"):
-        value = getattr(segment.run, name, None)
+        value = getattr(run, name, None)
         if value is not None:
             setattr(second, name, value)
-    segment.run_owner.insert(segment.run_index + 1, second)
+    owner.insert(index + 1, second)
     link_parents(second)
-    second.parent = getattr(segment.run, "parent", None) or paragraph_element
-    if made is not None:
-        made.append((segment.run, second, segment.item if added_space else None))
-    return offset
+    second.parent = getattr(run, "parent", None) or paragraph_element
+    return second
+
+
+def run_cut(segments: list[Segment], offset: int) -> tuple[Segment, int] | None:
+    """Where :func:`split_at` cuts a run at `offset`, a boundary between two items of it: ``(before, index)``.
+
+    `before` is the segment ending at `offset` and `index` the place in its
+    run's ``content`` the tail begins at: the item the segment starting there is
+    read from (:func:`run_item_index`). None where the segments either side are
+    in different runs, where either is an equation, or where the run is inside
+    a kept branch, which is never cut (CR-011 Phase F). What a tracked
+    insertion already did there since CR-013 Phase C (section 14.5 item 4),
+    now every writer's (section 14.14). core-ts's ``splitAt`` and
+    ``splitRunAtItem`` (its proposal of 2026-12-22, for the same finding).
+    """
+    before = next((s for s in reversed(segments) if s.end <= offset), None)
+    after = next((s for s in segments if s.start >= offset), None)
+    if before is None or after is None or before is after or before.run is not after.run:
+        return None
+    first, second = run_item_index(before), run_item_index(after)
+    if first is None or second is None or second <= first:
+        return None
+    return before, second
+
+
+def run_item_index(segment: Segment) -> int | None:
+    """The index in its run's own ``content`` of the item `segment` is read from, or None where it has none.
+
+    A run's own item, Word's emoji among them: :attr:`Segment.index`. Text read
+    from a run-level ``mc:AlternateContent`` in the run: that element's index,
+    the element going whole. None for an equation (in no run), and for a run
+    inside a kept paragraph-level branch.
+    """
+    if segment.math:
+        return None
+    content = getattr(segment.run, "content", None)
+    if not isinstance(content, list):
+        return None
+    if segment.branch is None:
+        return segment.index if segment.owner is content else None
+    if segment.outer is not segment.run:
+        return None
+    return next((index for index, item in enumerate(content) if item is segment.branch), None)
 
 
 def set_text(item: Any, value: str) -> None:

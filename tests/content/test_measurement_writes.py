@@ -131,7 +131,7 @@ LISTED: dict[str, str] = {
     "model/content/span_edits.py::look_of::setattr(out, name, ...)": COPY,
     "model/content/split.py::_holder_like::clone.id =": NOT_A_MEASUREMENT,
     "model/content/styles.py::_reconcile_style_numbering::num_pr.num_id.val =": NOT_A_MEASUREMENT,
-    "model/content/text_model.py::split_at::setattr(second, name, ...)": COPY,
+    "model/content/text_model.py::_second_half::setattr(second, name, ...)": COPY,
     "model/content/tracking.py::_delete_math_structure::setattr(structure, key, ...)": NAME_ONLY,
     "model/content/tracking.py::_rename::made.space =": NAME_ONLY,
     "model/content/tracking.py::restore_p_pr::setattr(fresh, field.name, ...)": COPY,

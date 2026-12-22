@@ -71,6 +71,7 @@ from docx4j_py.model.content.text_model import (
     refuse_mark_replacement,
     refuse_wildcard_mark_replacement,
     require_view,
+    run_cut,
     runs_of,
     segments_of,
     set_text,
@@ -2501,6 +2502,12 @@ class Paragraph:
                 at = start - target.start
                 set_text(target.item, target.text[:at] + text + target.text[at:])
             else:
+                if run_cut(segments, start) is not None:
+                    # no w:t to extend, between two items of one run (two tabs, a symbol and a break): the run cut
+                    # there first, as a tracked insertion's is, so that the new run stands at `start`. Until
+                    # 2026-12-22 it went after the whole run (CR-013 section 14.14)
+                    start = self.split_at(start)
+                    segments = self.segments()
                 before = next((s for s in reversed(segments) if s.end <= start), None)
                 after = next((s for s in segments if s.start >= start), None)
                 neighbour = before or after
@@ -2819,25 +2826,13 @@ class Paragraph:
         refuse_equation(self.segments(), at, at)
         if self._place_at_hidden_edge(at, at, text, edge, tracker=tracker):
             return
+        # a tab, a break or a symbol sharing the run with what follows: split_at cuts the run between them, so
+        # that the insertion stands at `at` and not beside the whole run (found by the landing audit's probe
+        # between a tab and its run's text, CR-013 section 14.9; split_at's own since section 14.14)
         at = self.split_at(at)
         segments = self.segments()
         before = next((s for s in reversed(segments) if s.end <= at), None)
         after = next((s for s in segments if s.start >= at), None)
-        if (
-            before is not None
-            and after is not None
-            and before.run is after.run
-            and before.branch is None
-            and not after.math
-            and after.index > 0
-        ):
-            # a tab, a break or a symbol sharing the run with the text after it: the run cut between them, so
-            # that the insertion stands at `at` and not beside the whole run (found by the landing audit's
-            # probe between a tab and its run's text; CR-013 section 14.9)
-            self._split_run_before(after)
-            segments = self.segments()
-            before = next((s for s in reversed(segments) if s.end <= at), None)
-            after = next((s for s in segments if s.start >= at), None)
         sides = ((before, "after"), (after, "before"))
         for segment, side in sides if prefer != "after" else tuple(reversed(sides)):
             if segment is None or segment.branch is not None:
@@ -3146,6 +3141,10 @@ def _untracked_landing(segments: list[Any], start: int) -> tuple[Any, str]:
         return target.item, "into"
     before = next((s for s in reversed(segments) if s.end <= start), None)
     after = next((s for s in segments if s.start >= start), None)
+    cut = run_cut(segments, start)
+    if cut is not None:
+        # the run cut between two of its items, the text between the halves: before the item that begins the tail
+        return cut[0].run.content[cut[1]], "before"
     if before is not None:
         return before.site()[0], "after"
     if after is not None:
@@ -3177,6 +3176,10 @@ def _tracked_landing(tracker: Any, segments: list[Any], at: int, prefer: str = "
     if inside is not None:
         # split there first: the w:ins goes between the halves, where the w:t was
         return inside.item, "into"
+    cut = run_cut(segments, at)
+    if cut is not None:
+        # the run cut between two of its items first (split_at): the w:ins before the item that begins the tail
+        return cut[0].run.content[cut[1]], "before"
     return site, "after" if neighbour is before else "before"
 
 

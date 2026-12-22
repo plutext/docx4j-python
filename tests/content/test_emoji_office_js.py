@@ -663,13 +663,13 @@ def test_a_font_write_on_a_collapsed_range_inside_an_emoji_changes_nothing(prop:
 
 def test_the_mce_preprocess_route_has_a_place_between_two_codes() -> None:
     """Resolved, a two-code Choice is two bare ``w16se:symEx``, two items: offset 3 of ``[1212]`` is between them, a
-    place an insertion is taken at, where kept whole it is inside the one item and refused. (Untracked, the text goes
-    after the run holding both, as it goes after any run of items with no ``w:t`` to extend, two ``w:sym`` too: that
-    landing is older than this rule, and not pinned here.)"""
+    place an insertion is taken at, where kept whole it is inside the one item and refused. The text stands there, the
+    run cut between the two, untracked too: until 2026-12-22 an untracked one went after the run holding both, as it
+    went after any run of items with no ``w:t`` to extend (CR-013 section 14.14)."""
     pkg = em_read("mce_preprocess")
     two = pkg.body.paragraphs[2]
-    Range(two, 3, 3).insert_text("x")
-    assert sorted(two.text) == sorted("[1212x]") and to_xml(two.element).count("<w16se:symEx ") == 2
+    out = Range(two, 3, 3).insert_text("x")
+    assert (two.text, out.text) == ("[12x12]", "x") and to_xml(two.element).count("<w16se:symEx ") == 2
     two = em_read("mce_preprocess").body.paragraphs[2]
     for at in (2, 4):
         with pytest.raises(SpanError) as raised:

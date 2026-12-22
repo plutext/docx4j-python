@@ -1067,3 +1067,281 @@ def test_a_ranges_xml_trims_the_pictures_outside_it():
     assert "drawing" in p.search("b")[0].get_xml(), "at b's start edge: kept"
     assert "drawing" in p.get_range().get_xml()
     assert len(p.inline_pictures) == 1, "the document is not touched"
+
+
+# ---------------------------------------------------------------------------
+# a point between two items of one run (CR-013 section 14.14, 2026-12-22)
+# ---------------------------------------------------------------------------
+
+#: A run's items that are no ``w:t``, each with the character Office JS reads it as (CR-013 Q2).
+NON_TEXT = {
+    "tab": ("<w:tab/>", "\t"),
+    "sym": ('<w:sym w:font="Symbol" w:char="0028"/>', "("),
+    "br": ("<w:br/>", "\x0b"),
+    "cr": ("<w:cr/>", "\r"),
+    "noBreakHyphen": ("<w:noBreakHyphen/>", "\x1e"),
+    "softHyphen": ("<w:softHyphen/>", "\x1f"),
+    "ptab": ('<w:ptab w:relativeTo="margin" w:alignment="left" w:leader="none"/>', "0"),
+}
+#: Two of them in one run: each beside itself, and mixed.
+PAIRS = [(name, name) for name in NON_TEXT] + [
+    ("sym", "tab"),
+    ("tab", "sym"),
+    ("br", "noBreakHyphen"),
+    ("softHyphen", "cr"),
+    ("ptab", "sym"),
+]
+FRAGMENT = f'<w:p xmlns:w="{W}"><w:r><w:t>x</w:t></w:r></w:p>'
+
+
+def in_one_run(*items: str, tracked: bool = False):
+    """``[``, one bold run holding `items` (XML), ``]``."""
+    return one(text_run_xml("[") + "<w:r><w:rPr><w:b/></w:rPr>" + "".join(items) + "</w:r>" + text_run_xml("]"), tracked=tracked)
+
+
+def text_run_xml(text: str) -> str:
+    return f'<w:r><w:t xml:space="preserve">{text}</w:t></w:r>'
+
+
+def tokens(p) -> list[str]:
+    """The paragraph as tokens: each run its look (``b`` for bold) and its items (a ``w:t`` as its text), each holder
+    as its name and what it holds (``ins[b x]``), a comment's markers by name."""
+    root = etree.fromstring(to_xml(p.element).encode())
+
+    def walk(node) -> list[str]:
+        out: list[str] = []
+        for child in node:
+            name = etree.QName(child).localname
+            if name in ("pPr", "sdtPr", "rPr"):
+                continue
+            if name == "r":
+                look = "b " if child.find(f"{{{W}}}rPr/{{{W}}}b") is not None else ""
+                items = [
+                    (item.text or "") if etree.QName(item).localname in ("t", "delText") else etree.QName(item).localname
+                    for item in child
+                    if etree.QName(item).localname != "rPr"
+                ]
+                out.append(look + " ".join(items))
+            elif name == "sdtContent":
+                out.extend(walk(child))
+            else:
+                inner = walk(child)
+                out.append(f"{name}[{' | '.join(inner)}]" if inner else name)
+        return out
+
+    return walk(root)
+
+
+def written(tracked: bool, look: str = "b x") -> str:
+    """The token of the text written: in a ``w:ins`` when tracked."""
+    return f"ins[{look}]" if tracked else look
+
+
+#: Three tabs in one run, ``[\t\t\t]``: every location of ``Range.insert_text`` at offset 2, between the first and
+#: the second. Until 2026-12-22 the untracked write went after the run, ``[\t\t\tx]``, its range reading a tab.
+THREE_TABS = [
+    (2, 2, "Before", "[\tx\t\t]"),
+    (2, 2, "Start", "[\tx\t\t]"),
+    (2, 2, "After", "[\tx\t\t]"),
+    (2, 2, "End", "[\tx\t\t]"),
+    (2, 2, "Replace", "[\tx\t\t]"),
+    (1, 2, "After", "[\tx\t\t]"),
+    (1, 2, "End", "[\tx\t\t]"),
+    (2, 3, "Before", "[\tx\t\t]"),
+    (2, 3, "Start", "[\tx\t\t]"),
+    (2, 3, "Replace", "[\tx\t]"),
+]
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+@pytest.mark.parametrize(("start", "end", "location", "text"), THREE_TABS, ids=[f"{c[0]}-{c[1]}-{c[2]}" for c in THREE_TABS])
+def test_text_written_between_two_tabs_of_one_run_stands_there(start, end, location, text, tracked):
+    from docx4j_py.model.content import Range
+
+    package, p = in_one_run("<w:tab/>" * 3, tracked=tracked)
+    assert p.text == "[\t\t\t]"
+    out = Range(p, start, end).insert_text("x", location=location)
+    assert p.text == text
+    assert (out.start, out.end, out.text) == (2, 3, "x"), "the returned range reads the text written"
+    # the run cut between the tabs, the text between the halves in the run's look, as a tracked insertion's is
+    if end > start and location == "Replace":
+        middle = ["ins[b x]", "del[b tab]"] if tracked else ["b x"]
+        assert tokens(p) == ["[", "b tab", *middle, "b tab", "]"]
+    else:
+        assert tokens(p) == ["[", "b tab", written(tracked), "b tab tab", "]"]
+    strict_reload(package)
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+@pytest.mark.parametrize(("first", "second"), PAIRS, ids=[f"{a}-{b}" for a, b in PAIRS])
+def test_text_written_between_any_two_items_of_one_run_stands_there(first, second, tracked):
+    from docx4j_py.model.content import Range
+
+    (a, ca), (b, cb) = NON_TEXT[first], NON_TEXT[second]
+    package, p = in_one_run(a, b, tracked=tracked)
+    assert p.text == f"[{ca}{cb}]"
+    anchor, how = p._landing(2, 2)
+    assert (anchor, how) == (p.element.content[1].content[1], "before"), "the landing names the item the tail begins with"
+    out = Range(p, 2, 2).insert_text("x")
+    assert p.text == f"[{ca}x{cb}]"
+    assert (out.start, out.end, out.text) == (2, 3, "x")
+    assert tokens(p) == ["[", f"b {first}", written(tracked), f"b {second}", "]"]
+    assert anchor is p.element.content[3].content[0], "where the landing said: before that item"
+    strict_reload(package)
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+def test_every_point_writer_writes_between_two_items_of_one_run(tracked):
+    """Each writer that puts something at a point, or wraps a span, between two tabs of one run.
+
+    Until 2026-12-22 the untracked text writers wrote after the run; ``insert_ooxml``'s runs, a comment's reference
+    and a control at a point went before it, untracked and tracked; a control and a link over one tab held all three.
+    """
+    from docx4j_py.model.content import Range
+
+    def fresh():
+        return in_one_run("<w:tab/>" * 3, tracked=tracked)
+
+    # a Replace through the paragraph's own text writer, a search hit, and replace_text
+    _package, p = fresh()
+    Range(p, 2, 3).text = "x"
+    assert p.text == "[\tx\t]"
+    _package, p = fresh()
+    hit = next(r for r in p.search("^t") if r.start == 2)
+    assert hit.insert_text("x", location="Replace").text == "x" and p.text == "[\tx\t]"
+    _package, p = in_one_run(NON_TEXT["tab"][0], NON_TEXT["sym"][0], NON_TEXT["tab"][0], tracked=tracked)
+    assert p.replace_text("(", "x") == 1 and p.text == "[\tx\t]"
+
+    # a paragraph break in the text: the split at the point
+    package, p = fresh()
+    out = Range(p, 2, 2).insert_text("x\ny")
+    assert [q.text for q in package.body.paragraphs] == ["[\tx", "y\t\t]"] and out.text == "x\ry"
+
+    # a fragment's runs, at the point and in place of the middle tab
+    package, p = fresh()
+    Range(p, 2, 2).insert_ooxml(FRAGMENT, location="Before")
+    assert p.text == "[\tx\t\t]" and tokens(p) == ["[", "b tab", "x", "b tab tab", "]"]
+    package, p = fresh()
+    Range(p, 2, 3).insert_ooxml(FRAGMENT, location="Replace")
+    assert p.text == "[\tx\t]"
+    strict_reload(package)
+
+    # a comment at the point: its reference between the halves; one over the middle tab
+    package, p = fresh()
+    comment = Range(p, 2, 2).insert_comment("c")
+    assert tokens(p) == ["[", "b tab", "commentReference", "b tab tab", "]"]
+    assert comment.get_range().start == 2
+    package, p = fresh()
+    assert Range(p, 2, 3).insert_comment("c").get_range().text == "\t"
+    assert tokens(p) == ["[", "b tab", "commentRangeStart", "b tab", "commentRangeEnd", "commentReference", "b tab", "]"]
+    strict_reload(package)
+
+    # a control at the point, and one over the middle tab
+    package, p = fresh()
+    Range(p, 2, 2).insert_content_control()
+    assert tokens(p) == ["[", "b tab", "sdt[Click or tap here to enter text.]", "b tab tab", "]"]
+    package, p = fresh()
+    assert Range(p, 2, 3).insert_content_control().text == "\t"
+    assert tokens(p) == ["[", "b tab", "sdt[b tab]", "b tab", "]"]
+    strict_reload(package)
+
+    # a link over the middle tab
+    package, p = fresh()
+    Range(p, 2, 3).hyperlink = "https://example.com/"
+    assert tokens(p) == ["[", "b tab", "hyperlink[b tab]", "b tab", "]"]
+    strict_reload(package)
+
+    # what was already right: a split at the point, and a font write over the middle tab
+    package, p = fresh()
+    Range(p, 2, 2).insert_paragraph("x", location="Before")
+    assert [q.text for q in package.body.paragraphs] == ["[\t", "x", "\t\t]"]
+    package, p = fresh()
+    Range(p, 2, 3).font.italic = True
+    assert len(tokens(p)) == 5 and tokens(p)[1] == "b tab" and tokens(p)[3] == "b tab"
+
+
+#: A ``w:t`` on one side of the point, or on both, in one run: ``insert_text`` extends the ``w:t``, as it always did;
+#: the writers that place runs or elements went beside the whole run until 2026-12-22.
+WITH_TEXT = [
+    ("a then tab", ("<w:t>a</w:t>", "<w:tab/>"), "a", "tab"),
+    ("tab then a", ("<w:tab/>", "<w:t>a</w:t>"), "tab", "a"),
+    ("a then b", ("<w:t>a</w:t>", "<w:t>b</w:t>"), "a", "b"),
+]
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+@pytest.mark.parametrize(("label", "items", "head", "tail"), WITH_TEXT, ids=[c[0] for c in WITH_TEXT])
+def test_with_a_w_t_beside_the_point_the_writers_that_place_runs_cut_the_run_there(label, items, head, tail, tracked):
+    from docx4j_py.model.content import Range
+
+    package, p = in_one_run(*items, tracked=tracked)
+    original = p.text
+    expected = original[:2] + "x" + original[2:]
+    out = Range(p, 2, 2).insert_text("x")
+    assert (p.text, out.text) == (expected, "x")
+
+    package, p = in_one_run(*items, tracked=tracked)
+    Range(p, 2, 2).insert_ooxml(FRAGMENT, location="Before")
+    assert p.text == expected and tokens(p) == ["[", f"b {head}", "x", f"b {tail}", "]"]
+
+    package, p = in_one_run(*items, tracked=tracked)
+    Range(p, 2, 2).insert_comment("c")
+    assert tokens(p) == ["[", f"b {head}", "commentReference", f"b {tail}", "]"]
+
+    package, p = in_one_run(*items, tracked=tracked)
+    Range(p, 2, 2).insert_content_control()
+    assert tokens(p) == ["[", f"b {head}", "sdt[Click or tap here to enter text.]", f"b {tail}", "]"]
+    strict_reload(package)
+
+
+#: A run-level ``mc:AlternateContent`` between two tabs of one run (CR-011 Phase F): text written beside it goes
+#: beside it, the element going whole into the run's second half. Tracked, the insertion went before the run.
+KEPT_BETWEEN_TABS = (
+    '<w:p><w:r><w:t>[</w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:tab/><mc:AlternateContent><mc:Choice Requires="w14">'
+    "<w:t>ab</w:t></mc:Choice><mc:Fallback><w:t>ab</w:t></mc:Fallback></mc:AlternateContent><w:tab/></w:r>"
+    "<w:r><w:t>]</w:t></w:r></w:p><w:sectPr/>"
+)
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+@pytest.mark.parametrize(("at", "text"), [(2, "[\txab\t]"), (4, "[\tabx\t]")], ids=["before-it", "after-it"])
+def test_text_written_beside_a_kept_run_level_branch_in_the_same_run_stands_there(at, text, tracked):
+    from docx4j_py.model.content import Range
+    from tests.text.mini_docx import MiniDocx
+
+    package = MiniDocx.body(KEPT_BETWEEN_TABS).load()
+    if tracked:
+        package.change_tracking_mode = "TrackAll"
+    p = package.body.paragraphs[0]
+    assert p.text == "[\tab\t]"
+    out = Range(p, at, at).insert_text("x")
+    assert (p.text, out.start, out.text) == (text, at, "x")
+    xml = to_xml(p.element)
+    assert xml.count("<mc:AlternateContent>") == 1 and xml.count("<w:t>ab</w:t>") == 2, "the element whole, in one run"
+    strict_reload(package)
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+def test_text_written_between_the_two_codes_of_an_emoji_read_through_mce_preprocess_stands_there(tracked):
+    """``mce_preprocess`` makes Word's two-code emoji two bare ``w16se:symEx`` in one run, ``[1212]``: offset 3 is a
+    place between two items (CR-042 section 10.6's "Found and left", fixed by section 14.14 here)."""
+    from docx4j_py import load
+    from docx4j_py.model.content import Range
+    from docx4j_py.openpackaging.load import LoadOptions
+    from tests.text.mini_docx import MiniDocx
+
+    symex = "http://schemas.microsoft.com/office/word/2015/wordml/symex"
+    codes = "".join(f'<w16se:symEx w16se:font="Segoe UI Emoji" w16se:char="{code}"/>' for code in ("1F44D", "1F3FD"))
+    body = (
+        f'<w:p xmlns:w16se="{symex}"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><w:b/></w:rPr><mc:AlternateContent>'
+        f'<mc:Choice Requires="w16se">{codes}</mc:Choice><mc:Fallback><w:t>\U0001f44d\U0001f3fd</w:t></mc:Fallback>'
+        "</mc:AlternateContent></w:r><w:r><w:t>]</w:t></w:r></w:p><w:sectPr/>"
+    )
+    package = load(MiniDocx.body(body).save(), options=LoadOptions(mce_preprocess=True))
+    if tracked:
+        package.change_tracking_mode = "TrackAll"
+    p = package.body.paragraphs[0]
+    assert p.text == "[1212]"
+    out = Range(p, 3, 3).insert_text("x")
+    assert (p.text, out.start, out.text) == ("[12x12]", 3, "x")
+    assert tokens(p) == ["[", "b symEx", written(tracked), "b symEx", "]"]
