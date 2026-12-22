@@ -169,6 +169,14 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   its left and its end over its right, held as `w:left` and `w:right`, in `w:tcMar` and `w:tblCellMar` alike. A save
   writes `w:start` after `w:left` (docx4j's order, not ECMA-376's), which Word reads, saves and draws as the input (round
   `cr044-b`, Word-checked).
+- **CR-046** (`xsi:nil` read as Word reads it, ignored on every element whatever its value; WD REQ-324, docx4j CR-089
+  phase 9, `5636c75d7`): decided 2026-12-22 (Q1 to Q4 as recommended); Phase A done 2026-12-23. Where
+  `runtime.may_hold_xsi_nil` says a source may hold one (the XML Schema instance URI or `&#` in a `BytesIO`'s bytes, or a
+  source it can't read: not a `BytesIO`, UTF-16), `UncheckedXmlParser.parse` makes `_start_hiding_xsi_nil` the parser's
+  `start` for that parse alone, so every typed parse, a fragment's too, reads the element whole; a part written anew
+  writes none, an untouched one byte for byte; an lxml-held part keeps it; `canon.compare` counts each as `read-as-word`.
+  Fixtures `tests/fixtures/xsi-nil/` (rounds `cr089-nil1`, `xsinil-w1`, `cr089-p9`). B, the Word check (round
+  `cr046-b`), waits on the user's go.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.

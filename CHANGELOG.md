@@ -419,6 +419,24 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **`xsi:nil` is ignored as Word ignores it: a nil element was skipped**
+  ([CR-046](docs/change-requests/CR-046-xsi-nil-read-as-word-reads-it.md), section
+  [10](docs/change-requests/CR-046-xsi-nil-read-as-word-reads-it.md#10-phase-a-implementation-notes-2026-12-23);
+  docx4j CR-089 phase 9, `5636c75d7`; WD REQ-324). Apache POI writes `<w:t xsi:nil="true"/>` for a text set to null,
+  and Word ignores `xsi:nil`, whatever its value, on every element tried: the element and all it holds are read, drawn
+  and saved as though the attribute weren't there. This package followed XML Schema, and since nothing in its model is
+  nillable, an element carrying `xsi:nil="true"` was skipped whole. A paragraph, run, content control, table, row,
+  cell, style, comment or text was missing from the content API and the text with no warning, `strict=True` refused
+  the part, an edited save raised `SaveLossError`, and a nil root (a header's `w:hdr`) made the part unreadable.
+  - **What a load reads.** Every typed parse hides the attribute, whatever its value or prefix: each part's, the repair
+    passes' reparses, an `mc:AlternateContent` branch's children, the document properties, and a fragment's
+    (`wml(...)`, `insert_ooxml`), which is a departure from docx4j, whose fragment reader doesn't. Nothing is reported.
+    A part held as an lxml tree (custom XML data, a part of a type this package doesn't model) keeps its `xsi:nil`.
+  - **What a save writes.** A part written anew writes no `xsi:nil`, as Word's save doesn't. A part never read is
+    still written byte for byte.
+  - **The cost.** A part whose bytes hold neither the XML Schema instance namespace nor a character reference pays two
+    substring tests, 0.26 ms on `Symbols.docx`'s 772 KB main part. One that does pays 5 to 7% of its parse.
+
 - **An equation holding a bookmark, a range mark, a permission mark or a proofing mark is LaTeX, not its runs' text**
   (docx4j `5f1bf4945`; no CR, on the user's word, recorded in
   [CR-011](docs/change-requests/CR-011-one-text-model.md#132-the-content-as-built) section 13.2). An equation may hold,

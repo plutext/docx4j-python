@@ -3,7 +3,12 @@
 **Status:** Proposed 2026-12-13, on the user's "yes" to writing it, after docx4j CR-089 phase 9's hand-off (relayed by
 the portfolio, 2026-11-30). Q1 to Q4 (section 7) were the user's. **Decided 2026-12-22** (the user: "CR-046, CR-047: as
 recommended"; section 7): the fix in this package's parser, gated per parse (Q1 (a)); every parse, a fragment's too
-(Q2 (a)); no warning (Q3 (a)); Phase B's Word check (Q4 (a)). Nothing is built; the phases wait on the user's go.
+(Q2 (a)); no warning (Q3 (a)); Phase B's Word check (Q4 (a)).
+**Phase A done 2026-12-23** (`9d35ba8`, `784cc1b` and the records' commit; section 10), on the user's "build: - CR-046,
+xsi:nil read as Word reads it": the hiding `start` in `runtime.UncheckedXmlParser`, behind the byte gate; `canon`;
+the three rounds' 15 inputs and Word's saves as fixtures. Each input now reads as Word's save does, with nothing
+skipped, under `strict=True` too, and an edited save writes no `xsi:nil`. **Phase B** (the Word check, round `cr046-b`)
+waits on the user's go.
 
 **Depends on:** nothing to build. docx4j `5636c75d7` (17.3.8, CR-089 phase 9) is the reference: `org.docx4j.jaxb.XsiNil`
 hides every `xsi:nil` attribute as a part is read. The oracle is Word, in three rounds: `cr089-p9`, `xsinil-w1` and
@@ -245,3 +250,175 @@ The user, 2026-12-22: "CR-046, CR-047: as recommended". Each question below is d
   - The cause is that `XWPFRun.setText(String, int)` passes the value to XMLBeans' `setStringValue`, which marks the
     element nil for `null`.
   - Files already written keep it whatever POI does next, so this CR doesn't wait on a fix.
+
+## 10. Phase A implementation notes (2026-12-23)
+
+Phase A as built, D1 to D9 and section 5, every question decided as recommended (section 7), on the user's "build: -
+CR-046, xsi:nil read as Word reads it; - CR-047, Word's defaults where a package states none; - the equation fix docx4j
+already made (5f1bf4945)". Phase B (the Word check) is not started: no round is staged and nothing is on the bridge
+share. docx4j `5636c75d7` (`XsiNil`, `XsiNilTest`, `PdfNotLostTest.arXsiNilAsWordReadsIt`) was read for its behaviour;
+the fork (`parsers/utils.py`'s `xsi_nil`, `nodes/element.py`, `bases.py`, `handlers/lxml.py`) for why the element was
+skipped, and is unchanged.
+
+**Commits.**
+- `9d35ba8`: the fixtures, `tests/fixtures/xsi-nil/` (10.3).
+- `784cc1b`: the parser, `canon`, and `tests/openpackaging/test_xsi_nil.py`.
+- the commit after `784cc1b`: one more test (the mc routes) and the records: this section, the Status line, the index
+  row, CLAUDE.md, the CHANGELOG and `tests/README.md`.
+
+### 10.1 What landed
+
+| piece | where | what |
+|---|---|---|
+| the gate (D1) | `docx4j_py/runtime.py`, `may_hold_xsi_nil(source)` | True where a `BytesIO`'s bytes hold `http://www.w3.org/2001/XMLSchema-instance` or `&#`; True for a source that isn't a `BytesIO`, and for bytes that start with a UTF-16 byte order mark or hold a NUL in the first four (UTF-16 without one, UTF-32). `getvalue()` hands back the `BytesIO`'s own bytes, not a copy (22 ns) |
+| the hook (D1, D2) | `runtime.UncheckedXmlParser.parse`, `_start_hiding_xsi_nil` | where the gate opens, `parse` sets `self.start = self._start_hiding_xsi_nil`, an instance attribute the fork's handler takes once a parse (`process_context`'s `start = parser.start`), and deletes it in a `finally`; the hiding `start` passes the fork a dict of the element's attributes without `XSI_NIL` (`{http://www.w3.org/2001/XMLSchema-instance}nil`) where it has one, the lxml attribute map as it is where it hasn't |
+| the names | `runtime.XSI_URI`, `XSI_NIL`, `may_hold_xsi_nil` | in `__all__` |
+| the canon (D7) | `scripts/canon.py`, `compare` | every `xsi:nil` taken out of the source's normal form first, whatever the flags, each counted `read-as-word` ("an xsi:nil, ignored as Word reads it"); a save that kept one is still `attribute-added` |
+| the tests | `tests/openpackaging/test_xsi_nil.py` | 10.4 |
+
+Nothing else changed: no fork stage, no pin, no generated file, no `KEEP` entry (no new file under `docx4j_py/`).
+`scripts/roundtrip.py` is unchanged (D7: `samples/` holds no `xsi:nil`).
+
+**Every typed parse is covered (D3)**, because `runtime.parser()` is the one parser factory and `from_bytes` and
+`from_string` reach `parse` with a `BytesIO`: a part's parse and the repair passes' reparse of it (`XmlPart._parse`),
+`mce_preprocess` and `mc_load_mode="word"` (each rewrites the bytes, then the parse hides), `wml(...)` (which parses
+with lxml and hands the fork `etree.tostring(node)`, so the URI is literal in the bytes the gate reads), `insert_ooxml`,
+a Reject's recorded properties (`revisions/props.py`), a text box island (`revisions/islands.py`), the extractor's
+private parses and `warm_up`. An lxml-held part (`DefaultXmlPart`, `VMLPart`, custom XML data and properties) is no
+typed parse, and keeps its `xsi:nil` (D4).
+
+### 10.2 The numbers
+
+**Before and after, the 15 inputs** (a scratch script outside the fixtures, `-I`; "before" is `05b9ff6`): every part
+read, the text under `comments=True` with headers and footers, `strict=True` with every part read, and an edited save (a
+paragraph appended to the body, every part read).
+
+| Input | Before: `part.skipped` / unreadable / `strict=True` / edited save | After |
+|---|---|---|
+| n00, xn0 (controls) | none / none / loads / writes | the same |
+| n01 to n06 | 1 in `/word/document.xml` / none / refused / `SaveLossError` | none / none / loads / writes, no `xsi:nil` |
+| n07 | 1 in `/word/styles.xml` / none / refused / writes (the styles part copied) | the same as n01 |
+| n08 | 1 in `/word/comments.xml` / none / refused / writes (the comments part copied) | the same |
+| n09 | none / `/word/header1.xml`, "Failed to create target class `Hdr`" / refused / writes | the same |
+| xn2, r01 (`"true"`) | 2 `w:t` in `/word/document.xml` / none / refused / `SaveLossError` | the same |
+| xn3, xn4 (`"1"`, `"false"`) | none / none / loads / writes | the same |
+
+That is section 3's table, measured again. Each input's text (`extract`, `comments=True`, headers and footers) is now
+Word's save's exactly, all 15. Before, 9 differed: n01 to n06, n08 and n09 lacked the nil element's markers (n04 and n05
+two each, the rest one) and xn2 its two `w:t`s' text. n07's text was whole but read without its style (bold, red,
+20 pt), and r01's empty texts had nothing to lose.
+
+**The cost (D1).** `scripts/bench_marshal.py --runs 7`, three runs each, `Symbols.docx`'s main part (790,857 bytes;
+neither the URI nor `&#` is in it):
+
+| | parse, `Symbols.docx` | parse, the 14 main parts | marshal, `Symbols.docx` |
+|---|---|---|---|
+| before (`05b9ff6`'s `runtime.py`) | 204, 203, 199 ms | 250, 249, 246 ms | 250, 247, 252 ms |
+| after | 203, 201, 202 ms | 249, 247, 247 ms | 250, 246, 248 ms |
+
+Within noise. The gate's two tests on that part: 0.09 ms (the URI) and 0.17 ms (`&#`). With the gate forced open on
+the same part (the hiding `start` on all 24,758 elements), the parse is 4.8% and 6.8% dearer on two runs (199.7 against
+209.3 ms, 199.8 against 213.3 ms): what a part that declares the namespace pays, such as `docProps/core.xml` (12 of the
+13 documents in `samples/` declare it there, for `xsi:type`) or a part from Apache POI. The CR's prototype measured 3 to
+5%.
+
+### 10.3 The fixtures
+
+`tests/fixtures/xsi-nil/`: 15 inputs and Word's 15 saves, from the a runs, in three folders, one per round
+(`cr089-nil1/`, `xsinil-w1/`, `cr089-p9/`), copied unedited on 2026-12-23 from the bridge share's
+`portfolio/<round>-<case>-a/`, with docx4j-76's leave for docx4j's rounds and docx4j-portfolio-9e's for the portfolio's.
+
+- Every Word save is the bytes its job's `result.json` names: its SHA-256 and size, checked before the copy and again
+  after; the test holds the 15 SHA-256 values too.
+- Every a input is the same bytes as its b run's.
+- Every job's `result.json` gives Word 16.0.20326.20318, `"opened": "silent"`, no dialog, no problem, `"complete": true`,
+  and both opens `"silent"`.
+- **The document properties.** The 15 inputs have no `docProps` part. Each of Word's 15 saves has `docProps/core.xml`
+  with `cp:lastModifiedBy` "Author A" (the bridge's neutral name) and no `dc:creator`, and `docProps/app.xml` with
+  `Template` "Normal.dotm" and an empty `Company`: no person's name, no path. A search of every part of the 30 files
+  for authors, people and paths found only the probe's own comment author, "Probe" (initials "P"), in `cr089-nil1`'s
+  comments part.
+- Not copied: the PDFs (they embed subsets of Word's fonts), the b runs, the `mu-control` jobs, `result.json`,
+  `job.json`, `taken.json` and `bridge.log`. Nothing was read from any `__tmp` folder.
+
+`README.md` names the rounds, each job's Word version from its own `result.json`, docx4j CR-089 section 8 (U19, U20),
+the cases with what Word's save did, each save's SHA-256, and what is unmeasured. `SHA1SUMS` lists the 30 files.
+
+### 10.4 The tests
+
+`tests/openpackaging/test_xsi_nil.py`, 177 tests, section 5 bullet by bullet:
+
+- **The fixtures**: `SHA1SUMS`, Word's saves' SHA-256, and each input's `xsi:nil` count by part, parsed (Word's saves
+  hold none).
+- **Each input** (15 each): every part read with `part.skipped` empty and none unreadable, and under `strict=True`;
+  the text Word's save's, and every marker in it, by name; every paragraph's text in document order, tables and
+  controls descended into, and each comment's and the header's, Word's save's; the same by `mce_preprocess` and by
+  `mc_load_mode="word"` (docx4j's `theMcPreprocessorRoute`); an edited save, the default (its check on, as the suite
+  has it) and `normalise=False`, raising nothing, with nothing on `last_save.lost` or `dropped`, and no `xsi:nil` in any
+  part; an untouched save, and one after the text model's private read, byte for byte; `canon.compare` of every
+  `word/` part against both saves, `repaired` or not, identical, each `xsi:nil` counted `read-as-word`.
+- **D9**: n07's paragraph in `NilStyle` (bold, 20 pt, `#FF0000`), n08's comment, n09's header through the facade,
+  n04's three tables in the `Outline`; POI's empty nil `w:t` (r01) an `RT` whose value is the control's `<w:t/>`'s,
+  written `<w:t/>` with no attribute.
+- **D8**: nothing on `pkg.warnings`, nothing about the attribute in the text's warnings or the log.
+- **D2**: `"true"`, `"1"`, `"false"`, and, marked unmeasured, `"0"`, `" true "` and `"maybe"`, each on a `w:t` holding
+  text, read whole and saved without; a prefix other than `xsi`.
+- **D3**: `wml(...)`, strict, reading a nil `w:p`, `w:r` and `w:t` (Q2 (a)); `insert_ooxml` inserting a nil `w:tbl`;
+  a nil `w:r` in an `mc:Choice` bound as `R` and read as Word's branch; CR-030's reparse (a nil `w:p` holding a `w:br`
+  outside a run); and, unmeasured, the main part's `w:document` root (which was unreadable) and a `dc:title` in
+  `docProps/core.xml`.
+- **D4**: a `DefaultXmlPart` and a custom XML data part keep the attribute, in the tree and the save.
+- **D1**: the gate's answers (`Symbols.docx`'s main part and a part with no namespace False; the URI, `&#`, UTF-16 with
+  and without a byte order mark, a path True); a part with no namespace never reaching the hiding `start`; one with it
+  reaching it once an element, for that parse alone, the parser's `start` its class's again after a parse that returns
+  and one that raises; a UTF-16 part through the parser and through a load; a URI spelled with `&#45;`.
+- **D5**: no `nillable = True` or `"nillable": True` in `docx4j_py/`, no `nillable="true"` in `schemas/`, and `RT`'s
+  metadata nillable nowhere.
+- **D7**: also, `compare` of a source holding one against a save that kept it is `attribute-added`, under every flag.
+
+With `05b9ff6`'s `runtime.py` (the names the test imports stubbed in, the gate always shut), 101 of the 177 fail: every
+test of a nil element, and the gate's. The rest are the controls, the values the fork already read (`"1"`, `"false"`,
+and the unmeasured three), the byte-for-byte saves and the lxml-held parts.
+
+### 10.5 Departures
+
+1. **The canon counts `word-normal-form` beside `read-as-word`.** Section 5 says `canon.compare` is "identical with only
+   `read-as-word` counted". The `xsinil-w1` probes and r01 spell their run's bold `w:b w:val="on"`, which a normalising
+   save writes in Word's form (CR-018), so under `normalise=True` those two are counted `word-normal-form` too, as any
+   such value is. The test allows that category under `normalise=True` alone.
+2. **The PDF half of "every marker Word's PDF and save hold"** is held through Word's save: the PDFs aren't copied, and
+   docx4j CR-089 section 8 (U20) records that every case's PDF text is the control's, word for word. The test holds
+   each input's text to Word's save's, all of it, and names every marker.
+3. **The gate opens on a NUL in the first four bytes** as well as on a UTF-16 byte order mark (D1 names the mark): a
+   UTF-16 part without one, or a UTF-32 part, is no more readable by the substring tests than one with it.
+
+Nothing else departs from D1 to D9. The fragments' reading is a departure from docx4j, as Q2 (a) recorded: docx4j's
+`XmlUtils.unmarshalString` doesn't filter.
+
+### 10.6 Found, and not done
+
+1. **A one-test gate.** An attribute's name can't be written with a character reference or an entity, so every
+   `xsi:nil` in an ASCII-compatible encoding has `:nil` literally in its part's bytes, whatever its prefix and however its
+   namespace is declared. `b":nil" in data` (0.19 ms on `Symbols.docx`) would be one test where D1 has two, would never
+   miss one, and wouldn't open on a part that declares the namespace for `xsi:type` alone (`docProps/core.xml`) or holds
+   a character reference. Phase A built D1's gate as written; the swap is a line, if wanted.
+2. **REQ-324's open point**, a warning, stays the WD's (D8, Q3): if it's ruled for one, it goes where the hiding `start`
+   finds the attribute.
+3. **Phase B**, the Word check (round `cr046-b`), waits for the user's go. Nothing is staged.
+4. **The portfolio's registry.** Phase A's status change belongs in `../docx4j-portfolio/tasks.yaml`, through the
+   docx4j-portfolio session; it isn't edited here.
+
+### 10.7 The gates
+
+Run one at a time.
+
+- The fast suite (`-m "not slow"`), at `784cc1b`: 11,674 passed, 8 skipped, 6 xfailed, 1 failed: the known
+  `test_office_js_subset.py::test_the_script_would_write_what_is_committed` (core-ts section 67's `shadingColor`). The
+  baseline was 11,527 passed with the same failure; the 147 more are this file's tests at that commit. With the mc routes'
+  30 added, the file is 177 passed, and the suite, run again with the records in place: 11,704 passed, 8 skipped,
+  6 xfailed, the same 1 failed (11,527 and the file's 177).
+- The slow suite (`-m slow`): 2,120 passed, 1 skipped, 0 failed. `tests/test_performance.py` alone: 7 passed,
+  `Symbols.docx`'s parse 202.0 ms against its 211.2 ms limit.
+- `scripts/roundtrip.py --models-module docx4j_py.wml --runtime docx4j_xsdata`: "ROUND TRIP CLEAN: 50/50 parts
+  canonically identical, 0 differences, 0 skipped (34 benign respellings)", unchanged.
+- `scripts/bench_marshal.py`: 10.2, the parse within noise.

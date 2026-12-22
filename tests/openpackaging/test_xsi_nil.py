@@ -199,6 +199,19 @@ def test_the_text_is_words_save_marker_for_marker(case: str) -> None:
     assert not missing, (missing, text)
 
 
+@pytest.mark.parametrize(
+    "options", [LoadOptions(mce_preprocess=True), LoadOptions(mc_load_mode="word")], ids=["mce_preprocess", "word"]
+)
+@pytest.mark.parametrize("case", CASES)
+def test_the_mc_routes_read_it_whole_too(case: str, options: LoadOptions) -> None:
+    """docx4j's ``theMcPreprocessorRoute``: the passes that rewrite a part's bytes before the parse leave the attribute
+    to it, so the part reads as by the default route."""
+    pkg = load(source(case), options=options)
+    read_every_part(pkg)
+    assert pkg.skipped == []
+    assert words_text(pkg) == words_text(load(word_save(case)))
+
+
 @pytest.mark.parametrize("case", CASES)
 def test_each_paragraphs_text_in_document_order_is_words_save(case: str) -> None:
     """The content API reads each element as Word's save holds it: every paragraph's text in document order, tables
