@@ -471,6 +471,17 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `reject()`) left its `w:delText`. Each now renames in every branch of the element. A move's halves are still not
   renamed, as Word renames neither.
 
+- **What is written at a point between two items of one run stands there** (no CR, on the user's word, recorded in
+  [CR-013](docs/change-requests/CR-013-ranges-across-paragraphs.md) section 14.14; a defect 0.1.0 and 0.2.0 shared).
+  A run was split only inside a `w:t`, so at a point between two of a run's other items (two tabs, two symbols, a
+  `w:br`, `w:cr`, `w:noBreakHyphen`, `w:softHyphen` or `w:ptab`, or the two `w16se:symEx` that `mce_preprocess` makes
+  of a two-code emoji) each writer wrote beside the whole run. Untracked, `Range.insert_text` at any location,
+  `Range.text = ...`, a search hit's `Replace` and `replace_text` put the text at the run's end, and the range returned
+  read the wrong character: `x` at 2 in `[\t\t\t]` gave `[\t\t\tx]`, the range reading `\t`. Tracked or not,
+  `insert_ooxml`'s runs, a comment's reference and a content control at such a point went before the run, with a
+  `w:t` on one side too, and a content control or a link over one of its items took the whole run. The run is now cut
+  at the point for every writer, as a tracked insertion's already was, and the text takes the look it took before.
+
 - **A cell margin given as `w:start` or `w:end` (`w:tcMar`) is kept on load**
   ([CR-044](docs/change-requests/CR-044-start-and-end-in-a-cells-margins.md); docx4j `5a2d20619`). The schema copy gave a
   cell's margins only `w:top`, `w:left`, `w:bottom` and `w:right`, so both were skipped: `strict=True` refused such a

@@ -611,9 +611,9 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
     (`test_the_run_is_the_committed_report`) passes unchanged. No Word round.
 - **Decided 2026-12-22: aligned with core-ts's CR-040 §6.2** (the user: "align all three with core-ts"; `9fcf61e`).
   core-ts adopted this package's two rules for a range made from offsets (an edge inside an emoji widens, an insertion
-  point inside one is refused) in its CR-040 section 6.2, on the user's yes there, as core-ts-2f reported it. That section is built in core-ts's
-  working tree and uncommitted there; its hash is to follow. It listed three differences left, from this package's
-  probe of `c30d1d6` on em-read's paragraph 1, `[😀]`, which reads `[12]`. Each is now core-ts's:
+  point inside one is refused) in its CR-040 section 6.2, on the user's yes there, as core-ts-2f reported it. That
+  section is committed there as `1c298b4`. It listed three differences left, from this package's probe of `c30d1d6` on
+  em-read's paragraph 1, `[😀]`, which reads `[12]`. Each is now core-ts's:
   - **When a range widens.** `Range`'s constructor widens a range with width, or one across paragraphs. A start
     strictly inside an emoji's `12` (`1212` for two codes in one Choice kept whole) moves to the emoji's start, and an
     end strictly inside one to its end, each in its own paragraph, as core-ts's constructor does (`Paragraph.emoji_at`
@@ -673,13 +673,18 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
     search hit never cuts one. An equation keeps its own rule: an edge cutting one is refused (`range.cuts_equation`),
     never widened. `Paragraph.split_at`, a primitive taking an offset, still snaps an offset inside an emoji to its
     start or its end, as it snaps a grapheme cluster. core-ts's `splitAt` refuses one, the one difference left between
-    the two, and not one of the three.
+    the two, and not one of the three. Since this package's probe of `c30d1d6`, core-ts's `Paragraph.splice` and
+    `splitRunsAround` widen a span that cuts an emoji, as `_splice_text`'s `take_emoji_whole` does here:
+    `splice(2, 3, 'X')` on `[12]` now gives `[X]`, and `splice(2, 4, 'X')` gives `[X`, each returning `[1, 2)`, which
+    reads `X`.
   - **Word settles none of it.** Office JS can make no such range: its search is atomic (D7), and it makes no range from
     offsets. No Word round.
-  - Found and left: untracked, text put at a point between two items of one run that hold no `w:t` goes after the
-    run. That covers two bare `w16se:symEx` under `mce_preprocess`, and two `w:sym` with a tab between them alike. The
-    range returned names the point asked for, not where the text went. This is older than the emoji (HEAD's
-    `[(\t(]` at 2 gives `[(\t(x]`, the range reading `\t`). The tracked route cuts the run there instead.
+  - Found and left, and fixed since in `a684100` (CR-013 section 14.14, the user: "yes, fix it"): untracked, text put
+    at a point between two items of one run that hold no `w:t` went after the run. That covered two bare
+    `w16se:symEx` under `mce_preprocess`, and two `w:sym` with a tab between them alike. The range returned named the
+    point asked for, not where the text went. This was older than the emoji (`cb559d8`'s `[(\t(]` at 2 gave
+    `[(\t(x]`, the range reading `\t`), and the tracked route cut the run there instead. Every writer now cuts the run
+    there, so `[1212]` under `mce_preprocess` at 3 gives `[12x12]`, its range reading `x`, tracked or not.
   - Held by `tests/content/test_emoji_office_js.py` (section 6.2's cases), with `test_measurement_writes.py` listing
     `_uncut`'s `out.end`. The emoji files pass, 191 tests in `tests/content` and 17 in `tests/revisions`, and so does
     `tests/content` (5,203 passed, 2 skipped). The fast suite has 11,387 passed, 8 skipped and 6 xfailed. Its one

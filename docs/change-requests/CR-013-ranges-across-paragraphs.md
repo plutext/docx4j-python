@@ -1522,6 +1522,66 @@ CR-010 sections 13 and 13.3a ported docx4j CR-043 section 17 (`29dbf5964`, revis
 
 14.12's "Not done" items on Word's three rules and on docx4j's `0ef214e1e` are done by this.
 
+### 14.14 Found after the CR, and fixed: a point between two items of one run (2026-12-22)
+
+- **What was wrong.** Untracked, text written at a point between two items of one run with no `w:t` beside the point to
+  extend went after the whole run, and the range returned named the offsets asked for, so it read the wrong character:
+  on `[\t\t\t]`, its three tabs in one run, `Range(p, 2, 2).insert_text("x", location="Before")` gave `[\t\t\tx]` and a
+  range reading `\t`, and a `Replace` of the middle tab `[\t\tx]`. Every item that is no `w:t` did it: `w:tab`, `w:sym`,
+  `w:br`, `w:cr`, `w:noBreakHyphen`, `w:softHyphen`, `w:ptab`, and the two bare `w16se:symEx` that `mce_preprocess`
+  makes of a two-code emoji (`[1212]` at 3; CR-042 section 10.6's "Found and left"). The cause was `split_at`, which
+  split only inside a `w:t`: a point between two items of one run is a boundary between segments, so nothing was cut,
+  and each writer put what it wrote beside the whole run of the segment before the point or after it. So it reached
+  beyond the text writers: `insert_ooxml`'s runs, a comment's reference and a content control at such a point went
+  before the run, tracked or not, and with a `w:t` on one side too (`a` and a tab in one run, a fragment's `x` at 2 gave
+  `[xa\t]`); a content control or a link over one item of such a run held the whole run; and a tracked insertion beside
+  a run-level kept `mc:AlternateContent` sharing its run with a tab went before the run. Elsewhere the tracked text
+  writers were right: item 4 of section 14.5 cut the run before a tracked insertion. The rule has stood since CR-003
+  Phase B (`02396cd`): 0.1.0 had it by its code, and 0.2.0 by a probe of a `git archive v0.2.0` copy.
+- **The fix** (`a684100`; the user: "yes, fix it"; a bug fix, no CR). `text_model.split_at` cuts a run between two of
+  its items where the segments either side of the offset are in it (`run_cut`, over `run_item_index`): the items from
+  the second on go into a run after it, in its look and attributes, as the tail of a `w:t`'s split does (`_second_half`,
+  which both now use). Text read from a run-level kept `mc:AlternateContent` stands for the element, which goes whole;
+  an equation, and a run inside a paragraph-level branch, are never cut. `_splice_text`'s untracked branch cuts there
+  before placing its run when no `w:t` is beside the point, and every other writer reaches the cut through `split_at` as
+  it stands: `insert_items_at` (`insert_ooxml`, a span's untracked `Replace`), `_insert_at_point` (a control at a
+  point), `_place_around` (a comment at a point), and a link's and a control's span. `_insert_tracked`'s own cut, item 4
+  of section 14.5, is `split_at`'s now, and was removed. `_landing`'s two reads name, at such a point, the item the tail
+  begins with and `"before"`, as the writes now put it. This is the shape docx4j-core-ts proposes for the same finding,
+  not yet built there as core-ts reported it (its `splitAt` cutting at an item boundary with `splitRunAtItem`, and
+  `spliceText` calling it), so that the two engines keep one design. core-ts reports its `insertOoxml` and
+  `insertContentControl` landing wrongly there too, and its tracked route.
+- **What the text looks like.** The rule for the new run's look is the one it was: the look of the run before the point.
+  The run cut in two keeps its `w:rPr` in both halves, a `w:rPrChange` too, as `split_at`'s cut of a `w:t` always kept
+  it; `_split_run_before`, which item 4's cut used, dropped a `w:rPrChange` from the half it made. On `[\t\t\t]`, its
+  tabs in a bold run, the runs are now `[`, a bold tab, a bold `x`, two bold tabs and `]`: a tracked insertion's runs,
+  less the `w:ins`.
+- **Unchanged.** A `w:t` beside the point is extended, as it was; `insert_paragraph` cut the run at the point already
+  (`split._place`), and a font write and a comment over a span already isolated their runs (section 14.6).
+- **The landing audit** (section 14.9's script, re-run with `FieldDepths`' flags as they stand, over `samples/`,
+  `tests/office_js/` and its synthetic paragraphs, with eight more of this shape): 174,388 probes, 0 disagreements
+  before and after; 20 probes skipped before (the text not at the returned offset) and not after, every one of them a
+  synthetic paragraph of this shape, and none new. The 119 skipped both before and after are other shapes: a write at
+  the end of a paragraph ending with a control showing its placeholder (checks 69 and 70's files, which `_write_at_end`
+  serves and the audit's direct `_splice_text` call doesn't) and an offset inside a grapheme cluster (check 58's
+  Arabic).
+- **Held by** `tests/content/test_word_writers.py`'s section "a point between two items of one run" (58 tests; 47 fail
+  at the commit before, the tracked pairs' 12 on `_landing`'s read alone): every location of `Range.insert_text` on
+  three tabs, untracked and tracked, with the returned range and the runs; each of seven items beside itself and five
+  mixed pairs, both ways, with `_landing`'s read; `text =`, a search hit's `Replace`, `replace_text`, a text holding
+  `\n`, `insert_ooxml` at a point and in place of a tab, a comment and a control at a point and over one tab, a link
+  over one tab, and `insert_paragraph` and a font write as they were; a `w:t` on either side of the point and on both,
+  for `insert_text`, `insert_ooxml`, a comment and a control; text beside a run-level kept `mc:AlternateContent` between
+  two tabs; and the emoji under `mce_preprocess`, as is `test_emoji_office_js.py`'s test of it, which now pins the
+  landing. `test_measurement_writes.py`'s census names `_second_half` where it named `split_at`.
+- **Acceptance and the gates.** `scripts/acceptance.py`, run into a scratch directory from `a684100` and from `cb559d8`,
+  the commit before: 17 artefacts and 246 entries, canonically identical beyond the wall-clock dates, to each other and
+  to `out/acceptance/` (2026-11-03), which was not rewritten. No artefact holds a point between two items of one run, so
+  the set doesn't exercise the change, and a Word check of the cut run would need a case of its own; whether to run one
+  is the user's call. The fast suite: 11,445 passed, 8 skipped, 6 xfailed, and the one failure known before,
+  `test_office_js_subset.py::test_the_script_would_write_what_is_committed`; `tests/content` 5,203 passed before the new
+  tests; `test_word_writers.py` 384.
+
 ## 15. Phase D: the records (2026-10-23)
 
 Phase D started and was done on 2026-10-23, at the user's go ("start phase D"). Its Word check (section 6.4, widened by sections 13.5 and 13.7) is Phase C's, which passed the same day (section 14.11), so Phase D is the records:
