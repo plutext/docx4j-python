@@ -152,7 +152,8 @@ The content API's `TrackedChange` views come from the lister and resolve through
 
 - **docx4j `5f1bf4945`** (2026-12-22): a bookmark, range, permission or proofing mark in an equation makes this
   package's LaTeX converter fail too. It was offered to the user separately on 2026-12-22, as a plain fix with no
-  schema change.
+  schema change. **Amended 2026-12-23:** fixed, with no CR (CR-011 section 13.2's amendment of that date); the
+  revision wrappers around math are still refused, as at docx4j's `5f1bf4945`, and nothing in this CR changes.
 
 ### 4.5 A structure inserted and then deleted (amended 2026-12-22; docx4j `c8c09a13d`, round `mathrev-w2`)
 

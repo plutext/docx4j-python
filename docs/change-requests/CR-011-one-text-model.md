@@ -1100,6 +1100,25 @@ docx4j's rules, unchanged, each with its statement:
 - **Equations** (REQ-604): LaTeX by `OmmlToLatex` in the view, `$...$`, `$$...$$` for an
   `m:oMathPara`; in `markup` an equation with tracked changes its Reject All form deleted and its
   Accept All form inserted; one outside the subset its runs' text, as before.
+
+  **Amended 2026-12-23** (docx4j `5f1bf4945`; no CR, on the user's word: "the equation fix docx4j
+  already made (5f1bf4945)"). `OmmlToLatex` raised `unsupported OMML element` for a mark among an
+  equation's elements, at its top level or in an argument, so the equation was its runs' text:
+  `$x=p+q2$` for `$x=p+\frac{q}{2}$`. It now skips one (`omml_to_latex._is_mark`, docx4j's
+  `isMarker`). The marks are the 19 elements of `w:EG_RunLevelElts` other than the revisions and
+  nested math: a bookmark's, a comment's, a move's and the four custom XML ranges' start and end,
+  `w:permStart`, `w:permEnd` and `w:proofErr`. The generated classes keep the schema's
+  inheritance, so they are matched by class, as docx4j matches them: `CTMarkup`, `CTPerm`,
+  `CommentRangeStart`, `CommentRangeEnd` and `ProofErr`, less `RunIns`, `RunDel` and
+  `RunTrackChange` (docx4j's three) and `CTMathRunTrackChange` (a run's own `w:ins` or `w:del`,
+  which the schema keeps in the run; content, so never a mark). A `w:ins`, `w:del`, `w:moveFrom`
+  or `w:moveTo` around math elements holds content, so it is still refused and the equation falls
+  back in a view that keeps it, as at docx4j's `5f1bf4945`. A move comes with its range marks, so
+  the view that drops the move's source is now LaTeX. docx4j's `5762e6b30`, which reads such a
+  wrapper through the view's rule, is not ported. A mark in a script's base braces it
+  (`{y}^{2}`), since docx4j's `base` counts it. None of the 37 equations in `tests/fixtures/`
+  holds a mark (2 of them in the text-extraction suites), so `phase0/` (1,294 pass, 0 fail, 478
+  pending) and `dpp/` (9, 0, 183) are unchanged. Tests: `tests/text/test_math_marks.py`.
 - **Tables** (REQ-605): the simple form where the table is simple (no merge or split, no nested
   table, one non-empty paragraph a cell, every row's cell edges alike); else the listed format, by
   the rules Jason ruled on 18 October 2026; `tables: tsv`; `tables: grid` as pandoc's grid table.

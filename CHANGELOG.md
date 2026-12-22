@@ -419,6 +419,18 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **An equation holding a bookmark, a range mark, a permission mark or a proofing mark is LaTeX, not its runs' text**
+  (docx4j `5f1bf4945`; no CR, on the user's word, recorded in
+  [CR-011](docs/change-requests/CR-011-one-text-model.md#132-the-content-as-built) section 13.2). An equation may hold,
+  among its elements and in any argument, a bookmark's, a comment's, a move's or a custom XML range's start or end, a
+  `w:permStart`, a `w:permEnd` or a `w:proofErr`. Word draws nothing for them. The LaTeX converter
+  (`docx4j_py.model.math.OmmlToLatex`) refused each as an unsupported element, so `extract`, `plain_text` and
+  `markdown` wrote the equation as its runs' text: `$x=p+q2$` where it is `$x=p+\frac{q}{2}$`. It now skips them, as
+  docx4j's does. A `w:ins`, `w:del`, `w:moveFrom` or `w:moveTo` around math elements holds content, so it is not a
+  mark: the converter still refuses one, and an equation holding one is still its runs' text in a view that keeps it,
+  as docx4j's was at that commit. A move comes with its range marks, so in a view that drops the move's source the
+  equation is now LaTeX.
+
 - **Under lxml 6.2 a part not well formed is read as far as it was under lxml 6.1** (no CR, on the user's word,
   recorded in [CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#143-where-it-runs-and-the-cost)
   section 14.3 and [CR-033](docs/change-requests/CR-033-what-a-save-writes.md#13-phase-d-implementation-notes-2026-11-10)
