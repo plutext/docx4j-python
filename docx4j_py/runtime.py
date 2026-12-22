@@ -4,7 +4,8 @@ CR-001 section 8. Four things live here:
 
 * the **shared ``XmlContext``** and the factories that make a parser and a
   serialiser configured the way this project needs them (lenient but never
-  silent, numeric booleans, docx4j's prefixes);
+  silent, ``xsi:nil`` ignored as Word ignores it, numeric booleans, docx4j's
+  prefixes);
 * :func:`warm_up`, which parses an embedded representative part so that the
   lazily built class metadata exists before the first real document arrives;
 * :func:`text_element` and :func:`needs_preserve`, the two helpers the
@@ -25,6 +26,7 @@ nothing.
 
 from __future__ import annotations
 
+import io
 import threading
 import time
 from collections.abc import Iterable, Iterator
@@ -45,10 +47,13 @@ __all__ = [
     "EXACT_TYPES",
     "LEXICAL_TYPES",
     "RECOVER",
+    "XSI_NIL",
+    "XSI_URI",
     "UncheckedXmlParser",
     "branch_child_class",
     "container_binding",
     "context",
+    "may_hold_xsi_nil",
     "needs_preserve",
     "parse_events",
     "parser",
@@ -112,6 +117,36 @@ EXACT_TYPES: frozenset[type] = frozenset({bool, Enum, int})
 #: refuses the part (its CR-065 D1). No parser in this package recovers
 #: (``tests/openpackaging/test_not_well_formed.py``'s census).
 RECOVER: bool = False
+
+#: The XML Schema instance namespace, as a part's bytes declare it (CR-046 D1's gate).
+XSI_URI = "http://www.w3.org/2001/XMLSchema-instance"
+
+#: ``xsi:nil`` by expanded name, whatever its prefix (CR-046 D2): the attribute every
+#: parse hides, as Word ignores it on every element (WD REQ-324; docx4j ``XsiNil``).
+XSI_NIL = f"{{{XSI_URI}}}nil"
+
+_XSI_URI_BYTES = XSI_URI.encode("ascii")
+_UTF16_BOMS = (b"\xff\xfe", b"\xfe\xff")
+
+
+def may_hold_xsi_nil(source: Any) -> bool:
+    """Whether a parse of `source` may meet an ``xsi:nil``, so that it hides the attribute (CR-046 D1's gate).
+
+    An ``xsi:nil`` needs the XML Schema instance namespace declared in its part, so a part whose bytes hold
+    neither the namespace's URI nor a character reference (``&#``, which could spell the URI) holds none; a
+    DOCTYPE, whose entities could too, is refused before the parse (CR-031 section 14). Two substring tests:
+    about 0.26 ms on ``Symbols.docx``'s 790,857-byte main part, which holds neither, so a part from Word pays
+    nothing more. A source that isn't a ``BytesIO`` (a path, a file, a tree) and a part not in an encoding
+    the test can read (a UTF-16 or UTF-32 byte order mark, or a NUL in the first four bytes) may hold one.
+    A part that slipped past the test would be read as before CR-046: the element skipped and listed in
+    ``part.skipped``, never silently.
+    """
+    if not isinstance(source, io.BytesIO):
+        return True
+    data = source.getvalue()  # the BytesIO's own bytes, not a copy, where it was made from bytes
+    if data[:2] in _UTF16_BOMS or b"\x00" in data[:4]:
+        return True
+    return _XSI_URI_BYTES in data or b"&#" in data
 
 
 def parser_config(
@@ -229,20 +264,50 @@ class UncheckedXmlParser(XmlParser):
     nothing pays the test of an empty list. Every parse of the package's comes
     through here: a part's and the repair pass's reparse of it, a fragment's,
     a Reject's recorded properties read back.
+
+    And it is where ``xsi:nil`` is read as Word reads it (CR-046, WD REQ-324,
+    docx4j ``XsiNil``): ignored, whatever its value and prefix, on every
+    element, root included, the element and all it holds read as though the
+    attribute weren't there. The fork follows XML Schema, and nothing in this
+    model is nillable, so it skipped a ``"true"`` element whole (a root made
+    the part unreadable). The fork's lxml handler takes ``parser.start`` once a
+    parse, so where :func:`may_hold_xsi_nil` says the source may hold one,
+    :meth:`parse` makes :meth:`_start_hiding_xsi_nil` this parser's ``start``
+    for that parse alone (an instance attribute, gone when the parse returns or
+    raises; a parser is never shared). A part with no XML Schema instance
+    namespace, as every part Word writes but the core properties, pays the
+    gate's two substring tests and nothing per element. Nothing is reported or
+    logged (CR-046 D8), and since the model never holds the attribute, a part
+    written anew writes none, as Word's save doesn't.
     """
 
     def parse(self, source: Any, clazz: Any = None, ns_map: dict[str | None, str] | None = None) -> Any:
-        """Parse as the fork does, with the list check off for the parse's duration, then read its universal measures."""
+        """Parse as the fork does, ``xsi:nil`` hidden and the list check off for the parse's duration, then read its universal measures."""
         from docx4j_py.child import unchecked
 
-        with unchecked():
-            obj = super().parse(source, clazz, ns_map)
+        hides = may_hold_xsi_nil(source)
+        if hides:
+            self.start = self._start_hiding_xsi_nil
+        try:
+            with unchecked():
+                obj = super().parse(source, clazz, ns_map)
+        finally:
+            if hides:
+                del self.start
         kept = getattr(self.skipped, "kept", None)
         if kept:
             from docx4j_py.openpackaging.universal_measures import read
 
             read(obj, kept)
         return obj
+
+    def _start_hiding_xsi_nil(
+        self, clazz: Any, queue: list[Any], objects: list[Any], qname: str, attrs: Any, ns_map: dict[Any, str]
+    ) -> None:
+        """The fork's ``start``, given the element's attributes without ``xsi:nil`` (CR-046 D1)."""
+        if XSI_NIL in attrs:
+            attrs = {name: value for name, value in attrs.items() if name != XSI_NIL}
+        super().start(clazz, queue, objects, qname, attrs, ns_map)
 
 
 def parser(*, lenient: bool = True, skipped_report: bool = True, **kwargs: Any) -> XmlParser:

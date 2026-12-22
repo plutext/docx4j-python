@@ -27,6 +27,7 @@ from typing import Any
 from lxml import etree
 
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
+XSI_NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"
 
 
 def parse(xml_bytes: bytes) -> etree._ElementTree:
@@ -137,7 +138,9 @@ class DiffReport:
     #: away, what it held standing in its place. ``mc-resolved`` (CR-042 section
     #: 4.4) is an ``mc:AlternateContent`` in run properties that the parse
     #: replaced by the branch Word reads: the same call resolves it in the source
-    BENIGN = ("boolean-spelling", "word-normal-form", "br-outside-run", "read-through", "read-as-word", "mc-resolved")
+    #: ``read-as-word`` is CR-039's join, CR-042's merge, and an ``xsi:nil``
+    #: (CR-046 D7), which every call takes out of the source.
+    BENIGN =("boolean-spelling", "word-normal-form", "br-outside-run", "read-through", "read-as-word", "mc-resolved")
 
     def add(self, category: str, path: str, detail: str, limit: int = 400) -> None:
         self.counts[category] = self.counts.get(category, 0) + 1
@@ -306,6 +309,11 @@ def compare(
             ``read-as-word``.
         main_part: `orig` is a main part, so under `repaired` its root is read as
             the parse reads it first (:func:`docx4j_py.openpackaging.repeated.read_root`).
+
+    Whatever the flags, every ``xsi:nil`` is taken out of the source first, each
+    counted as ``read-as-word`` (CR-046 D7): every parse ignores the attribute, as
+    Word does, so a part written anew writes none, and a save that kept one is
+    still an ``attribute-added`` difference.
     """
     rep = DiffReport()
     joined_at_root = joined = merged = 0
@@ -335,6 +343,11 @@ def compare(
         for _ in range(texts):
             rep.add("br-outside-run", "/", "a text element holding elements, split as Word reads it")
     a, b = normalize_tree(orig), normalize_tree(new)
+    # CR-046 D7: every parse ignores xsi:nil, as Word does, so a part written anew writes none; whatever the flags
+    for element in a.iter():
+        if XSI_NIL in element.attrib:
+            del element.attrib[XSI_NIL]
+            rep.add("read-as-word", _q(element.tag), "an xsi:nil, ignored as Word reads it")
     if joined or joined_at_root or merged or resolved:
         # a merge appends a later copy's children, a branch's stand where the element stood, and a save writes the
         # schema's order: no difference of content
