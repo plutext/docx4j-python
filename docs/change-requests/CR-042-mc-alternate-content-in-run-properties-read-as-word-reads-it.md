@@ -611,7 +611,7 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
     (`test_the_run_is_the_committed_report`) passes unchanged. No Word round.
 - **Decided 2026-12-22: aligned with core-ts's CR-040 §6.2** (the user: "align all three with core-ts"; `9fcf61e`).
   core-ts adopted this package's two rules for a range made from offsets (an edge inside an emoji widens, an insertion
-  point inside one is refused) in its CR-040 section 6.2 (Jason: "yes to both"). That section is built in core-ts's
+  point inside one is refused) in its CR-040 section 6.2, on the user's yes there, as core-ts-2f reported it. That section is built in core-ts's
   working tree and uncommitted there; its hash is to follow. It listed three differences left, from this package's
   probe of `c30d1d6` on em-read's paragraph 1, `[😀]`, which reads `[12]`. Each is now core-ts's:
   - **When a range widens.** `Range`'s constructor widens a range with width, or one across paragraphs. A start
