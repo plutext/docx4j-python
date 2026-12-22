@@ -224,6 +224,7 @@ LISTED: dict[str, str] = {
     "model/values.py::_load_limits::int(raw['min'])": TABLE,
     # the hand-written modules beside the model
     "traversal.py::_sym_text::int(value, 16)": HEX,
+    "traversal.py::symex_character::int(code, 16)": HEX,  # w16se:char, Word's emoji (WD REQ-601)
     "wml/pictures.py::_jpeg_size::float(x_density)": NUMBER,
     "wml/pictures.py::_jpeg_size::float(y_density)": NUMBER,
     "wml/pictures.py::emu_for::int(max_width_emu)": ARGUMENT,

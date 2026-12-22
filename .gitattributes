@@ -10,3 +10,7 @@ tests/fixtures/revisions/cr068/** -text
 # (Windows-1252, CR LF), Word's text saves as Word wrote them: never converted.
 tests/fixtures/absent-properties-cr067/** -text
 tests/fixtures/core-dates/** -text
+
+# Word's emoji round symex1 (the emoji fix, CR-042 section 10.6), held to SHA1SUMS: Word's UTF-8 text saves with a byte
+# order mark and CR LF lines, as Word wrote them: never converted.
+tests/fixtures/symex1/** -text

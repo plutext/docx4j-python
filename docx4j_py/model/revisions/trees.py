@@ -31,7 +31,7 @@ from docx4j_py.child import (
 )
 from docx4j_py.model.values import integer
 from docx4j_py.namespaces import WML_NS
-from docx4j_py.traversal import element_name
+from docx4j_py.traversal import element_name, emoji_text, symex_text
 
 __all__ = [
     "MATH_NS",
@@ -461,7 +461,11 @@ def item_text(item: Any) -> str | None:
 
     ``w:t`` and ``w:delText`` (and an equation's ``m:t``) give their value, a
     tab ``\\t``, a break and a carriage return ``\\n``, the two hyphens their
-    characters and ``w:sym`` the character its ``w:char`` names.
+    characters and ``w:sym`` the character its ``w:char`` names. Word's emoji
+    gives its character (WD REQ-601), as a ``w16se:symEx`` (the item of a run
+    ``mce_preprocess=True`` resolved) or as the ``mc:AlternateContent`` Word
+    writes it in, read as one item (:func:`~docx4j_py.traversal.emoji_text`);
+    docx4j's ``Trees.itemText`` reads neither.
     """
     local = name(item)
     if local in ("t", "delText"):
@@ -478,6 +482,10 @@ def item_text(item: Any) -> str | None:
             except ValueError:
                 return ""
         return ""
+    if local == "symEx":
+        return symex_text(item)
+    if local == "AlternateContent":
+        return emoji_text(item)
     return None
 
 

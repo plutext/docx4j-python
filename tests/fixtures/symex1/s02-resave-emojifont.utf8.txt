@@ -1,0 +1,9 @@
+﻿symex1 s02-resave-emojifont.docx
+A[😀]
+B[☺]
+C[❤️]
+D[👍🏽]
+E[👨‍👩‍👧]
+F[🇦🇺]
+G[1️⃣]
+H[😀😀]

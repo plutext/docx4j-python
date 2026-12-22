@@ -440,6 +440,16 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - **The cost** is a byte test; a part with an element in run properties pays an lxml pass of about 6% of its
     parse, and a part whose elements are all a drawing's under 0.5%.
 
+- **Word's emoji, `w16se:symEx`, is now in the text** (WD REQ-601 since 0.104; docx4j `e84af0b92`; no CR, on the
+  user's word, recorded in [CR-042](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md)
+  section 10.6). Word writes an emoji as an `mc:AlternateContent` whose `Choice` holds a `w16se:symEx` and whose
+  `Fallback` the character. Readers took the `Choice` and read nothing from it, so every emoji Word wrote was missing
+  from `extract`, `plain_text`, `markdown`, `text_of`, `Paragraph.text`, `Body.text`, search and a tracked change's text.
+  Each now gives the character its `w16se:char` names, as Word's own text save does (the bridge's `symex1` round,
+  `tests/fixtures/symex1/`). In the content API the element is one item of its run, as a `w:sym` is: an edit over it
+  deletes or replaces the whole element. A `Fallback` holding other text now raises `mce.branches_differ` (REQ-307),
+  as docx4j's does.
+
 - **A cell margin given as `w:start` or `w:end` (`w:tcMar`) is kept on load**
   ([CR-044](docs/change-requests/CR-044-start-and-end-in-a-cells-margins.md); docx4j `5a2d20619`). The schema copy gave a
   cell's margins only `w:top`, `w:left`, `w:bottom` and `w:right`, so both were skipped: `strict=True` refused such a

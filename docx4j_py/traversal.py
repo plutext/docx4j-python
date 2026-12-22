@@ -37,20 +37,33 @@ module's ``CLASS_TO_QNAME`` answers instead.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterator
 from importlib import import_module
 from typing import Any
 
-from docx4j_py.child import MCE_NS, is_any_element, iter_children
+from docx4j_py.child import (
+    MCE_NS,
+    is_alternate_content,
+    is_any_element,
+    iter_children,
+    mce_branch,
+    mce_branch_content,
+)
 from docx4j_py.namespaces import WML_NS
 
 __all__ = [
     "RUN_HOLDERS",
+    "SYMEX",
+    "W16SE_NS",
     "element_name",
+    "emoji_text",
     "find",
     "iter_nodes",
     "misplaced",
     "run_items_of",
+    "symex_character",
+    "symex_text",
     "text_of",
     "walk",
     "walk_all",
@@ -400,6 +413,69 @@ def _sym_text(node: Any) -> str:
     return ""
 
 
+#: Word's emoji element, ``w16se:symEx`` (WD REQ-601 since 0.104).
+W16SE_NS = "http://schemas.microsoft.com/office/word/2015/wordml/symex"
+SYMEX = f"{{{W16SE_NS}}}symEx"
+_SYMEX_CHAR = f"{{{W16SE_NS}}}char"
+_HEX = re.compile(r"[0-9A-Fa-f]+")
+
+
+def symex_character(code: Any) -> str:
+    """The character a ``w16se:symEx``'s ``w16se:char`` names; ``""`` where it names none.
+
+    WD REQ-601 (since 0.104), docx4j ``Extractor.symExText`` (``e84af0b92``):
+    the code point in hex, in either case and with leading zeros (``1f600``
+    and ``0001F600`` are U+1F600, measured: the bridge's ``symex1`` round); a
+    symbol font's private-use code point as it is, the font not consulted.
+    Nothing where the value is missing, empty, not hex, a surrogate (D800 to
+    DFFF) or past 10FFFF.
+    """
+    if not isinstance(code, str) or not _HEX.fullmatch(code):
+        return ""
+    code = code.lstrip("0") or "0"
+    if len(code) > 6:
+        return ""
+    point = int(code, 16)
+    if point > 0x10FFFF or 0xD800 <= point <= 0xDFFF:
+        return ""
+    return chr(point)
+
+
+def symex_text(node: Any) -> str | None:
+    """A ``w16se:symEx``'s character (:func:`symex_character`), typed or wildcard; None for a node that is none."""
+    if is_any_element(node):
+        if node.qname != SYMEX:
+            return None
+        return symex_character((node.attributes or {}).get(_SYMEX_CHAR))
+    if element_name(node) != SYMEX:
+        return None
+    return symex_character(getattr(node, "char", None))
+
+
+def emoji_text(node: Any) -> str | None:
+    """The text of a run-level ``mc:AlternateContent`` in Word's form for an emoji; None for any other node.
+
+    Word writes an emoji as an element whose ``Choice Requires="w16se"`` holds
+    a ``w16se:symEx`` (two where docx4j wrote them) and whose ``Fallback`` holds
+    the character as text (WD REQ-601). Where the branch a reader of text takes
+    (:func:`~docx4j_py.child.mce_branch`, REQ-302) holds one or more
+    ``w16se:symEx`` and nothing else, this is their characters, in order, ``""``
+    where none names one; the element is then one item of its run, as a
+    ``w:sym`` is.
+    """
+    if not is_alternate_content(node):
+        return None
+    found: list[str] = []
+    for child in mce_branch_content(mce_branch(node)):
+        if isinstance(child, str):
+            continue
+        character = symex_text(child)
+        if character is None:
+            return None
+        found.append(character)
+    return "".join(found) if found else None
+
+
 def _text_value(node: Any) -> str:
     """The characters of a ``w:t``, typed (``value``) or wildcard (``text``)."""
     value = getattr(node, "value", None)
@@ -414,6 +490,8 @@ def _item_text(qname: str | None, node: Any) -> str:
         return _text_value(node)
     if qname == _SYM:
         return _sym_text(node)
+    if qname == SYMEX:
+        return symex_text(node) or ""
     if qname is None:
         return ""
     return _RUN_TEXT.get(qname, "")
@@ -484,8 +562,9 @@ def text_of(obj: Any, *, context: Any = None, mce: str = "resolve") -> str:
     The rules:
 
     * ``w:t`` contributes its value, ``w:tab`` a tab, ``w:br`` and ``w:cr`` a
-      newline, ``w:noBreakHyphen`` U+2011, ``w:softHyphen`` U+00AD and ``w:sym``
-      the character its ``w:char`` names;
+      newline, ``w:noBreakHyphen`` U+2011, ``w:softHyphen`` U+00AD, ``w:sym``
+      the character its ``w:char`` names and ``w16se:symEx``, Word's emoji, the
+      one its ``w16se:char`` names (:func:`symex_character`, WD REQ-601);
     * runs inside hyperlinks, content controls, smart tags, custom XML, simple
       fields and *insertions* are read;
     * ``w:del`` (a tracked deletion) and its ``w:delText`` are skipped, and so

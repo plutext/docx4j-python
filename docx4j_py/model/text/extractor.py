@@ -116,6 +116,7 @@ from docx4j_py.model.text.result import (
 from docx4j_py.model.text.trees import Context, PackageTrees, not_readable, resolve_paragraph
 from docx4j_py.model.values import effective, integer, is_on, on_off, xsd_boolean
 from docx4j_py.openpackaging.content_types import ContentTypes
+from docx4j_py.traversal import emoji_text, symex_text
 
 __all__ = ["Extractor", "normalize"]
 
@@ -1622,6 +1623,13 @@ class Extractor:
                 if point <= 0x10FFFF and not 0xD800 <= point <= 0xDFFF:
                     self._text(para, chr(point), hidden, state, (r, item))
             return
+        if name == "symEx" or (not name and is_any_element(item)):
+            # Word's emoji (REQ-601 since WD 0.104): the character its w16se:char names, the font not
+            # consulted (symbols: asis; symbols: unicode is refused, as docx4j refuses it). docx4j symExText
+            character = symex_text(item)
+            if character is not None:
+                self._text(para, character, hidden, state, (r, item))
+                return
         if name in ("footnoteReference", "endnoteReference"):
             # in a field's code: neither written nor numbered
             if _in_code(story) or _suppressed(story):
@@ -1675,6 +1683,12 @@ class Extractor:
             return
         if name == "AlternateContent":
             self._compare_branches(item, para.block.address, para.story)
+            emoji = emoji_text(item)
+            if emoji is not None:
+                # Word's form for an emoji, the Choice's w16se:symEx (REQ-601): one item of its run, as the
+                # content API reads it, so that the run's office_offset is the element's
+                self._text(para, emoji, hidden, state, (r, item))
+                return
             for entry in mce_branch_content(mce_branch(item)):
                 if not isinstance(entry, str):
                     self._run_item(entry, r, hidden, para, state)
@@ -2972,11 +2986,16 @@ def field_hyperlink_target(instr: str) -> str | None:
 
 
 def _branch_text(branch: list) -> str:
-    """A branch's text (``w:t``, ``m:t``, ``a:t``), normalised as REQ-1201 normalises. docx4j ``normalized``."""
+    """A branch's text (``w:t``, ``m:t``, ``a:t``, and a ``w16se:symEx``'s character since WD 0.104), normalised as
+    REQ-1201 normalises. docx4j ``normalized``."""
     out: list[str] = []
     wanted = {f"{_W}t", f"{{{_MATH_NS}}}t", f"{{{_A_NS}}}t"}
 
     def enter(node: Any) -> bool:
+        character = symex_text(node)
+        if character is not None:
+            out.append(character)
+            return True
         if is_any_element(node):
             if node.qname in wanted and node.text:
                 out.append(node.text)

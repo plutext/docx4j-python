@@ -738,8 +738,8 @@ def test_words_emoji_run() -> None:
     r = find(paragraphs(pkg)[0], wml.R)[1]
     assert r.r_pr.r_fonts.ascii == "Segoe UI Emoji"
     assert any(type(item).__name__ == "AlternateContent" for item in r.content), "the run's own element is kept whole"
-    # the text model reads no w16se:symEx (the Choice Word takes), so the emoji itself isn't in the text: not this CR's
-    assert plain_text(extract(pkg)).startswith("Smile")
+    # the Choice Word takes holds the w16se:symEx, which the text model reads since section 10.6's fix (REQ-601)
+    assert plain_text(extract(pkg)) == "Smile \U0001f600\n"
 
 
 def test_an_emoji_document_loads_under_strict_and_an_edited_save_writes_the_plain_fonts() -> None:

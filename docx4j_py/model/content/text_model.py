@@ -75,7 +75,13 @@ check 49). Such a segment carries the element as :attr:`Segment.branch` and is
 **not editable**: an edit whose span holds its text, or an insertion strictly
 inside its text, is refused (``address.read_only``, :func:`refuse_branch_text`),
 since it would change one branch alone. An insertion at either end of the
-element's text goes beside the element (:meth:`Segment.site`).
+element's text goes beside the element (:meth:`Segment.site`). The exception
+is Word's form for an emoji (WD REQ-601), a run-level element whose branch Word
+reads holds ``w16se:symEx`` and nothing else
+(:func:`~docx4j_py.traversal.emoji_text`): it is one item of its run, as a
+``w:sym`` is, its text the characters each ``w16se:char`` names, so an edit
+over it deletes or replaces the whole element and never one branch alone. No
+Office JS check has measured its character; Word's text save gives the emoji.
 
 Offsets are **code points** (CR-003 decided question 3), and a split never falls
 inside a grapheme cluster (section 3.12): :func:`is_grapheme_boundary` is
@@ -103,7 +109,13 @@ from docx4j_py.child import (
 from docx4j_py.model.content.errors import ContentError
 from docx4j_py.model.values import is_on
 from docx4j_py.namespaces import WML_NS
-from docx4j_py.traversal import element_name, run_items_of
+from docx4j_py.traversal import (
+    SYMEX,
+    element_name,
+    emoji_text,
+    run_items_of,
+    symex_text,
+)
 from docx4j_py.wml.sdt import sdt_property
 
 __all__ = [
@@ -211,8 +223,10 @@ _CONSTANT_TEXT: dict[str, str] = {
 
 #: Every run child that carries text. ``w:delText``, ``w:instrText`` and
 #: ``w:delInstrText`` are deliberately absent: deleted text and field
-#: instructions are not document text.
-TEXT_ITEM_NAMES: frozenset[str] = frozenset({W_T, W_SYM, *_CONSTANT_TEXT})
+#: instructions are not document text. A ``w16se:symEx`` is a run child where
+#: ``mce_preprocess=True`` took Word's branch; kept whole, Word's element for an
+#: emoji is one item of its run (:func:`~docx4j_py.traversal.emoji_text`).
+TEXT_ITEM_NAMES: frozenset[str] = frozenset({W_T, W_SYM, SYMEX, *_CONSTANT_TEXT})
 
 #: Office JS's character for each run child that adds one (CR-013 Phase A, Q1;
 #: core-ts ``officeItemText`` at ``9307bdb``, Word 365 check 48): the run child's
@@ -312,6 +326,8 @@ def _wildcard_text(qname: str | None, node: Any, office: bool = True) -> str | N
         return value if isinstance(value, str) else ""
     if office:
         return office_item_text(qname, node)
+    if qname == SYMEX:
+        return symex_text(node)
     if qname == W_SYM:
         attributes = getattr(node, "attributes", None) or {}
         value = attributes.get(_w("char")) or attributes.get("char")
@@ -350,7 +366,8 @@ def item_text(qname: str | None, item: Any) -> str | None:
 
     docx4j's ``TextUtils``, :func:`docx4j_py.traversal.text_of`'s: a ``w:br``
     and a ``w:cr`` ``\\n``, the hyphens U+2011 and U+00AD, a ``w:sym`` the
-    character its ``w:char`` names. Not Office JS's (:func:`office_item_text`):
+    character its ``w:char`` names, a ``w16se:symEx`` (Word's emoji) the one
+    its ``w16se:char`` names. Not Office JS's (:func:`office_item_text`):
     the python-docx facade's ``run_text`` reads these (CR-011 Q5, CR-013 section
     2.5 item 4).
     """
@@ -359,6 +376,8 @@ def item_text(qname: str | None, item: Any) -> str | None:
         return value if isinstance(value, str) else ""
     if qname == W_SYM:
         return _sym_text(item)
+    if qname == SYMEX:
+        return symex_text(item)
     if qname is None:
         return None
     return _CONSTANT_TEXT.get(qname)
@@ -380,7 +399,9 @@ def office_item_text(qname: str | None, item: Any) -> str | None:
     :data:`OFFICE_CHARACTERS` (CR-013 Phase A): a ``w:t`` its value, a
     ``w:br`` U+000B (U+000C a page break, U+000E a column break), a ``w:cr``
     U+000D, a ``w:ptab`` ``0``, the hyphens U+001E and U+001F, any ``w:sym``
-    ``(``, a note reference and a note's own mark U+0002.
+    ``(``, a note reference and a note's own mark U+0002. A ``w16se:symEx``,
+    Word's emoji, gives the character its ``w16se:char`` names (WD REQ-601), as
+    the text model reads it; no Office JS check has measured it.
     """
     if qname == W_T:
         value = getattr(item, "value", None)
@@ -392,6 +413,8 @@ def office_item_text(qname: str | None, item: Any) -> str | None:
         if kind in ("page", "column"):
             return OFFICE_CHARACTERS[f"{W_BR}@{kind}"]
         return OFFICE_CHARACTERS[W_BR]
+    if qname == SYMEX:
+        return symex_text(item)
     if qname is None:
         return None
     return OFFICE_CHARACTERS.get(qname)
@@ -647,7 +670,13 @@ class _Walker:
         for index, item in enumerate(content):
             if isinstance(item, str):
                 continue
-            if is_alternate_content(item):
+            emoji = emoji_text(item) if is_alternate_content(item) else None
+            if emoji is not None:
+                # Word's form for an emoji (WD REQ-601): one item of its run, as a w:sym is, read,
+                # deleted and moved whole; "" where its w16se:char names no character
+                qname: str | None = None
+                text: str | None = emoji
+            elif is_alternate_content(item):
                 # a run-level element kept whole: the branch Word shows, as the run's own items
                 inner = _branch_items(mce_branch(item))
                 if inner:
@@ -662,11 +691,11 @@ class _Walker:
                         hidden,
                     )
                 continue
-            if kept is None:
+            elif kept is None:
                 qname = element_name(item)
                 if qname == W_DEL_TEXT:
                     value = getattr(item, "value", None)
-                    text: str | None = value if isinstance(value, str) else ""
+                    text = value if isinstance(value, str) else ""
                 else:
                     text = office_item_text(qname, item) if office else item_text(qname, item)
             else:
