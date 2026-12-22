@@ -862,6 +862,12 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > saves of `mcvanish1`'s, check 86's and `reparts-w1`'s inputs as it read the input (every character with its run's
 > properties, each style, numbering level and the defaults, and the text: `out/cr042-c/read_results.py`), and the
 > emoji package's save as its source.
+>
+> **2026-12-23, CR-046 Phase B (15 inputs in `out/cr046-b/`, built over `5a80c21`, staged as `bridge/staging/cr046-b/`):
+> passed** (CR-046 section 11; Word 16.0.20326.20440, through the bridge, bridge `958f35f`, run twice, 30 jobs and the
+> control; the user: "push and do the Word checks"). All 32 runs silent. Word's save of each of this package's edited
+> saves of the `xsi:nil` inputs holds no `xsi:nil`, and each PDF's text is that of Word's own round of the input, marker
+> for marker (`out/cr046-b/read_results.py`).
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

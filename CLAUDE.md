@@ -176,7 +176,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `start` for that parse alone, so every typed parse, a fragment's too, reads the element whole; a part written anew
   writes none, an untouched one byte for byte; an lxml-held part keeps it; `canon.compare` counts each as `read-as-word`.
   Fixtures `tests/fixtures/xsi-nil/` (rounds `cr089-nil1`, `xsinil-w1`, `cr089-p9`). B, the Word check (round
-  `cr046-b`), waits on the user's go.
+  `cr046-b`), passed 2026-12-23: complete.
 - **CR-047** (Word's defaults where a package states none, and three style rules; docx4j CR-085 phases 1 and 1b,
   `605cf60dd` and `34b1c918b`): decided 2026-12-22 (Q1 to Q7 as recommended); Phase A done 2026-12-23.
   `model/document_defaults.py`'s `DocumentDefaults` is the rule, per element: an absent `w:rPrDefault` takes Word's run

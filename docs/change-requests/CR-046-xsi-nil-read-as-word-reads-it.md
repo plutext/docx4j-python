@@ -7,8 +7,9 @@ recommended"; section 7): the fix in this package's parser, gated per parse (Q1 
 **Phase A done 2026-12-23** (`9d35ba8`, `784cc1b` and the records' commit; section 10), on the user's "build: - CR-046,
 xsi:nil read as Word reads it": the hiding `start` in `runtime.UncheckedXmlParser`, behind the byte gate; `canon`;
 the three rounds' 15 inputs and Word's saves as fixtures. Each input now reads as Word's save does, with nothing
-skipped, under `strict=True` too, and an edited save writes no `xsi:nil`. **Phase B** (the Word check, round `cr046-b`)
-waits on the user's go.
+skipped, under `strict=True` too, and an edited save writes no `xsi:nil`. **Phase B done 2026-12-23, Word-checked**
+(round `cr046-b`, section 11), on the user's "push and do the Word checks": all 32 jobs silent, Word's saves holding no
+`xsi:nil`, and each PDF's text Word's own round's, marker for marker. **Complete.**
 
 **Depends on:** nothing to build. docx4j `5636c75d7` (17.3.8, CR-089 phase 9) is the reference: `org.docx4j.jaxb.XsiNil`
 hides every `xsi:nil` attribute as a part is read. The oracle is Word, in three rounds: `cr089-p9`, `xsinil-w1` and
@@ -422,3 +423,26 @@ Run one at a time.
 - `scripts/roundtrip.py --models-module docx4j_py.wml --runtime docx4j_xsdata`: "ROUND TRIP CLEAN: 50/50 parts
   canonically identical, 0 differences, 0 skipped (34 benign respellings)", unchanged.
 - `scripts/bench_marshal.py`: 10.2, the parse within noise.
+
+## 11. Phase B, the Word check: round `cr046-b` (2026-12-23): passed
+
+The user: "push and do the Word checks". The round was to-vm 1081, staged with its controls (`cr046-b-control`,
+`cr043-c-control`'s two jobs renamed, as `cr044-b` did) and handed to the VM by the portfolio. It ran on bridge
+`958f35f`, Word 16.0.20326.20440, from 09:09:37 to 09:22:44 AEDT.
+- **The inputs:** this package's edited saves of the 15 inputs in `tests/fixtures/xsi-nil/`. Each was loaded, given a
+  paragraph `CR046B` at the end of the body (so the main part is read and written anew), and saved by default. For n07,
+  n08 and n09, the styles, comments or header part's contents were read too, so the part holding the nil element is
+  written anew. Each was run a and b, with docx and PDF: 30 jobs and the two controls. Built by
+  `out/cr046-b/build.py`, read by `out/cr046-b/read_results.py`.
+- **Before staging, each save** read as Word's own round's save does (the text model with comments and headers), held
+  no `xsi:nil`, kept every part of its input, and dropped, lost and introduced nothing. n07's save keeps `NilStyle`,
+  and its paragraph still names it.
+- **All 32 jobs opened silently,** with no dialog, `complete` true, and the inputs the bytes built here.
+- **Word's save of each holds no `xsi:nil`.**
+- **Each PDF's text equals the PDF of Word's own round of the original input,** line for line and marker for marker
+  (`pdftotext -layout`, the `CR046B` line taken out), in both runs. For example, n04's 21 markers (`N04_CELL1` to
+  `N04_CELL12` and the rest) are all there. Those rounds ran on Word 16.0.20326.20318, so the text is the same across
+  the two builds. A mismatched pair (n01's save against n00's round) compares unequal, so the check isn't vacuous.
+
+So Word reads, saves and draws each of this package's saves as it read the input: the element that held `xsi:nil`, and
+everything in it, kept, and the attribute gone. **CR-046 is complete.**
