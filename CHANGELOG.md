@@ -737,6 +737,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   parser with `resolve_entities=False`, which every reader of `runtime.parse_events` is. The fork's `lxml` extra allows
   `>=5.0.0`. Under 6.2 this package reads a part not well formed as it did under 6.1 (Fixed, above;
   [CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#143-where-it-runs-and-the-cost) section 14.3).
+- `ruff ==0.16.7` in the `dev` extra only: the generator formats its output with ruff, and the committed bindings
+  are 0.16.7's; 0.17 formats an aliased import differently ([CR-007](docs/change-requests/CR-007-pypi-release.md)
+  section 10.5, amended 2026-12-23). An installed package doesn't use ruff.
 - `docx4j-xsdata[lxml] >=26.2.5,<26.3`: the fork's
   [docx4j-xsdata 26.2.5](https://pypi.org/project/docx4j-xsdata/26.2.5/), published 2026-11-03 (its
   `docs/fork/CHANGES.md` stage 15, item 33: `ParserConfig(recover=)`, which the engine sets False,

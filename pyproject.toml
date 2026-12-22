@@ -62,6 +62,11 @@ docx4j = "https://www.docx4java.org"
 [project.optional-dependencies]
 dev = [
     "docx4j-xsdata[cli,lxml]>=26.2.5,<26.3",
+    # the generator formats its output with ruff, which the fork's `cli` extra
+    # does not pin (`ruff>=0.9.8`), and CI holds a regeneration to the committed
+    # tree, which is 0.16.7's output: 0.17 wraps an aliased import differently
+    # (CR-007 section 10.5, amended 2026-12-23). A new ruff is a regeneration.
+    "ruff==0.16.7",
     "pytest",
 ]
 # baseline/docx4j_py/generated is the pre-Phase-B baseline: the output of

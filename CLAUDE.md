@@ -222,7 +222,9 @@ interpreter's prefix. `derive_names.py` reads
 (`codegen/names/README.md`).
 
 CI (`.github/workflows/`, CR-007 section 4.4): `test.yml` runs the fast suite on 3.12, 3.13 and
-3.14 with the fork **from PyPI** and the full suite plus `generate.sh --check` on 3.14;
+3.14 with the fork **from PyPI** and the full suite plus `generate.sh --check` on 3.14, the
+regeneration held to the committed tree (the `dev` extra pins `ruff==0.16.7`, whose output the
+bindings are; a new ruff is a regeneration, CR-007 section 10.5);
 `publish.yml` publishes to PyPI from a GitHub release of tag `v<version>` by trusted publishing
 (TestPyPI on `workflow_dispatch`). `RELEASING.md` is the procedure; never tag, push or publish
 from a session --- those are the user's.

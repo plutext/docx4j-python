@@ -540,6 +540,19 @@ checkout is what is tested either way. The goldens skip because `tests/content/g
 for `../docx4j-core-ts/test/golden/`, which a runner does not have; the fast run against the
 wheel in 10.4 is the same shape and shows exactly that.
 
+**Amended 2026-12-23: ruff pinned.** The `git status` above has been a gate since `d81d70a`
+(2026-09-20): `test -z` over `docx4j_py` and `codegen/el_tables`, so a regeneration must match the
+committed tree, not only itself. The risk this section named then came true. Run 51134403036 (on
+`a5c79ad`) installed ruff 0.17.8 through the fork's `cli` extra, which asks only `ruff>=0.9.8`,
+and 14 generated `__init__.py` files came out different. ruff 0.17 writes a lone aliased import
+(`from m import A as B`) on one line where 0.16 wrapped it in parentheses. Each of the 14 parses to
+the same AST as the committed file. The step had last run on 2026-11-07. In the two runs since, an
+earlier step failed first. Reproduced in a scratch copy of `HEAD` with CI's versions (docx4j-xsdata
+26.2.5 from PyPI, lxml 6.2.1, Python 3.14): ruff 0.17.8 gives those 14 files, and ruff 0.16.7, which
+`.venv-fork` has, gives the committed tree byte for byte. The user: "pin 0.16.7 and push". The `dev`
+extra pins `ruff==0.16.7`. Moving to a newer ruff means a regeneration committed with it and the pin
+moved in the same commit.
+
 `.github/workflows/publish.yml` is the fork's `publish.yml` with the tag scheme changed: on
 `release: [published]` and `workflow_dispatch`, `permissions: id-token: write`, one job on 3.12
 that installs `build` and `twine`, on `release` reads the version with `python -c "import tomllib;
