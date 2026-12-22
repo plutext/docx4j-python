@@ -490,12 +490,54 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
   `w16se:symEx` and nothing else, the element is one item of its run, as a `w:sym` is. So `Paragraph.text`, `Body.text`
   and search hold the emoji, and an insertion beside it, a deletion or replacement over it and a font write take a
   `w:sym`'s paths, a deletion removing the whole element. Any other kept element keeps CR-011 Phase F's read-only rule.
-  Tracked, a deletion takes the run into the `w:del` whole, the element as it stands with its Fallback's `w:t`. Neither
-  `w:t` renamer reads into a run-level branch, and Word's own form of a deleted emoji is unmeasured. Under
+  Tracked, a deletion took the run into the `w:del` whole, the element as it stood with its Fallback's `w:t`. Neither
+  `w:t` renamer read into a run-level branch, and Word's own form of a deleted emoji was unmeasured (resolved since,
+  in the next bullet). Under
   `mce_preprocess=True` the bare `w16se:symEx` is the item. symex1's three inputs and Word's saves of them are in
   `tests/fixtures/symex1/`, and every reading of each gives Word's own text save of it. No conformance row moved. Held by
   `tests/text/test_symex.py` (docx4j's `MarkupCompatibilityTest.symExGivesItsCharacter` by name) and
   `tests/content/test_emoji_items.py`; `test_words_emoji_run` now reads the emoji.
+- **Resolved 2026-12-22, outside a CR: a deleted emoji's Fallback is `w:delText`, as Word writes it** (the user: "do
+  it"; `fa9f805`). The portfolio's round `symex5`, run for docx4j-76 on 2026-12-22 (13:48:38 to 13:51:47 AEDT, Word
+  16.0.20326.20440, bridge `958f35f`), measured it. It ran the golden script with `ShowMarkup` inline and `UpdateFields`
+  false, between the controls `symex5-control-a` and `-b`, with no dialogs, problems or repairs. Word's save of an
+  emoji in a `w:del` has its Fallback as `w:delText` (E2, and E7, a `w:del` in a `w:ins`). One whose Fallback held `#`
+  came back as `w:delText` of the emoji, rewritten from the Choice (E4). An untracked or inserted emoji keeps `w:t` (E0,
+  E1), and so do both halves of a move (E5). A Fallback already `w:delText` (E3) and an emoji as plain text in
+  `w:delText` (E6, no `w16se:symEx` added) are unchanged. In every case Word kept the Choice and the `w:rPr`'s element
+  as they were. docx4j made the fix from the same round in `d9ed3e000`: `Resolver.deleteText` and `restoreText`, and
+  docx4j-diffx's `Differencer.markRuns`, rename in each branch of a run's `mc:AlternateContent`, and leave a move's
+  halves alone. Its `2238db2f2` (`Trees.itemText` reads a run-level element's branch and a `w16se:symEx`, so two
+  insertions either side of an untracked emoji are listed apart) was behaviour this package already had since
+  `af97529`, through `rtrees.item_text`; its case is ported by name.
+  - **Built.** `rtrees.rename_text_in_branches` renames by `DELETED_TEXT_NAMES` or `RESTORED_TEXT_NAMES` in every
+    `mc:Choice` and the `mc:Fallback` of an element in a run, and in an element nested in a branch. The content API's
+    `tracking.to_deleted_text` and `to_restored_text` call it for each such element among a run's items, and so do
+    the revisions engine's `resolver.delete_text` and `restore_text`. So it covers a tracked deletion, a rejected
+    deletion and a broken move's `w:moveFrom` made a plain `w:del` (check 20's rule). A move resolved keeps `w:t`
+    (`restore_deleted` restores nothing in a `w:moveFrom` that holds no `w:delText`). It matches by qualified name, so
+    an `m:t`, which a branch keeps as a wildcard, is never renamed. That keeps the math exclusion of
+    `resolver._deleted_text`, which still applies to a run's own items. A renamed item is what the parser makes of
+    its new name in a run's branch. A typed `w:t` or `w:delText` becomes `RT` or `DelText` (CR-012 Phase B), with
+    `xml:space` kept and its parent the branch. A wildcard keeps its form under the new name, its text, attributes and
+    children kept: docx4j's first renamer missed a branch's `w:t`, which docx4j holds another way there. A
+    `w:instrText` or `w:delInstrText` is a wildcard in a branch (`runtime.wildcard_names`), so a typed one, which only
+    code puts there, becomes a wildcard too. The `el` classes for those two names have no element name outside a
+    run's `content`, so a typed one would be written `mc:RDelInstrText`.
+  - **Fixtures.** The round's input and Word's save of it are in `tests/fixtures/symex5/`, copied unedited under
+    docx4j-76's leave ("These are purpose-built inputs, so the files can be fixtures on the same terms as symex1's"),
+    with a `README.md` and `SHA1SUMS`. The `result.json` and the PDF stay in the scratch archive. Held by
+    `tests/content/test_emoji_deletion.py` and `tests/revisions/test_emoji_resolution.py`, 18 of whose 33 tests fail
+    without the fix. A tracked deletion of the emoji, of a span across three runs or of the paragraph gives Word's E2
+    run, canonically (ids, dates, authors and rsids aside), and its rejection gives back Word's E0 run. Reject All of
+    Word's save brings E2 to E4 back as E0's run, and Accept All is as before. `test_emoji_items.py`'s tracked-deletion
+    test now expects `w:delText`.
+  - **Not ours: core-ts's span-writer gap.** Our span writers see the emoji (the bullet above). An untracked deletion
+    removes the element, and a tracked one puts its run in a `w:del`, now in Word's form.
+  - **Kept: the content API's refusal for any other kept element** (`address.read_only`, CR-011 Phase F). The
+    renamers, as docx4j's, rename in any run-level element, so the revisions engine renames both branches of one
+    holding no emoji (a Choice `w14` and a Fallback, each `w:delText`, rejected). But the content API still refuses a
+    tracked edit through one, since Word's tracked form of such an element is unmeasured.
 - **Decided 2026-12-22: `strict=True` keeps refusing `mv01-runs`** (section 10.2; the user: "(a) for the first"). A
   value the merge replaces is reported as CR-039 reports one, in every part, so `strict=True` still means that nothing
   the source said was set aside. Word never writes the shape: its emoji pair gives the same `w:rFonts` in both branches

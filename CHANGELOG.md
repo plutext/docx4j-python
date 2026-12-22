@@ -450,6 +450,16 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   deletes or replaces the whole element. A `Fallback` holding other text now raises `mce.branches_differ` (REQ-307),
   as docx4j's does.
 
+- **A deleted emoji's text is `w:delText`, as Word writes it** (docx4j `d9ed3e000`; no CR, on the user's word,
+  recorded in [CR-042](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md)
+  section 10.6). Word's save of a deleted emoji has its `Fallback`'s text as `w:delText`, and of a live one, moved
+  ones included, as `w:t` (the bridge's `symex5` round, `tests/fixtures/symex5/`). Only a run's own `w:t` and
+  `w:delText` were renamed, never those in its `mc:AlternateContent`. So a tracked deletion through the content API
+  (`Range.delete`, `Paragraph.delete` and the rest) left the emoji's `Fallback` as `w:t`, and so did a broken move's
+  `w:moveFrom` made a plain `w:del`. Rejecting a deletion of one (`revisions.reject_all`, a tracked change's
+  `reject()`) left its `w:delText`. Each now renames in every branch of the element. A move's halves are still not
+  renamed, as Word renames neither.
+
 - **A cell margin given as `w:start` or `w:end` (`w:tcMar`) is kept on load**
   ([CR-044](docs/change-requests/CR-044-start-and-end-in-a-cells-margins.md); docx4j `5a2d20619`). The schema copy gave a
   cell's margins only `w:top`, `w:left`, `w:bottom` and `w:right`, so both were skipped: `strict=True` refused such a
