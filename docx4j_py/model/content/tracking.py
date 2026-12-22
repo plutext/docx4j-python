@@ -57,7 +57,13 @@ import dataclasses
 import datetime
 from typing import Any
 
-from docx4j_py.child import ChildList, deep_copy, deep_copy_as, link_parents
+from docx4j_py.child import (
+    ChildList,
+    deep_copy,
+    deep_copy_as,
+    is_alternate_content,
+    link_parents,
+)
 from docx4j_py.model.content.enums import (
     CHANGE_TRACKING_MODES,
     ChangeTracking,
@@ -1482,7 +1488,12 @@ def mark_inserted(paragraph: P) -> bool:
 
 
 def to_deleted_text(run: R) -> None:
-    """Turn a run's ``w:t`` into ``w:delText`` and ``w:instrText`` into ``w:delInstrText``."""
+    """Turn a run's ``w:t`` into ``w:delText`` and ``w:instrText`` into ``w:delInstrText``.
+
+    In each branch of an ``mc:AlternateContent`` in the run too: Word's save of
+    a deleted emoji has its Fallback as ``w:delText`` (round symex5,
+    2026-12-22; docx4j ``d9ed3e000``).
+    """
     _rename(run, _DELETED_NAMES)
 
 
@@ -1496,6 +1507,11 @@ def _rename(run: R, table: dict[str, str]) -> None:
     if not content:
         return
     for index, item in enumerate(list(content)):
+        if is_alternate_content(item):
+            from docx4j_py.model.revisions.trees import rename_text_in_branches
+
+            rename_text_in_branches(item, table)
+            continue
         local = (element_name(item) or "").rpartition("}")[2]
         to = table.get(local)
         if to is None:

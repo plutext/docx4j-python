@@ -28,13 +28,17 @@ from docx4j_py.child import (
     is_any_element,
     iter_children,
     mce_branch,
+    mce_choices,
+    mce_fallback,
 )
 from docx4j_py.model.values import integer
 from docx4j_py.namespaces import WML_NS
 from docx4j_py.traversal import element_name, emoji_text, symex_text
 
 __all__ = [
+    "DELETED_TEXT_NAMES",
     "MATH_NS",
+    "RESTORED_TEXT_NAMES",
     "R_NS",
     "W_NS",
     "Revision",
@@ -53,6 +57,7 @@ __all__ = [
     "marker_id",
     "name",
     "paragraph_text",
+    "rename_text_in_branches",
     "revision_of",
     "run_items",
     "text",
@@ -441,6 +446,91 @@ def splice(items: list, index: int, count: int, moved: Iterable[Any]) -> list:
     fitted = [fit(item, items) for item in moved]
     items[index : index + count] = fitted
     return fitted
+
+
+# ---------------------------------------------------------------------------
+# a run's text renamed in the branches of an mc:AlternateContent in it
+# ---------------------------------------------------------------------------
+
+#: A run's text renamed for a deletion, local names in ``w:``.
+DELETED_TEXT_NAMES: dict[str, str] = {"t": "delText", "instrText": "delInstrText"}
+#: And back, for a deletion rejected.
+RESTORED_TEXT_NAMES: dict[str, str] = {"delText": "t", "delInstrText": "instrText"}
+
+_W_PREFIX = f"{{{W_NS}}}"
+
+
+def rename_text_in_branches(ac: Any, names: dict[str, str]) -> None:
+    """A run's text renamed by `names` in each branch of an ``mc:AlternateContent`` in the run.
+
+    Every ``mc:Choice`` and the ``mc:Fallback``, not only the branch Word reads,
+    so that the element stays one; an ``mc:AlternateContent`` in a branch the
+    same way. Word writes an emoji as such an element, a ``w16se:symEx`` in the
+    Choice and the character as text in the Fallback, and its save of a
+    deleted one has the Fallback as ``w:delText``, of a live one ``w:t``
+    (round symex5, 2026-12-22: a ``w:del``'s Fallback ``w:t`` came back
+    ``w:delText``, a ``w:moveFrom``'s stayed ``w:t``). docx4j
+    ``Resolver.deleteRunText`` and ``restoreRunText`` (``d9ed3e000``).
+
+    Matched by qualified name, so an ``m:t``, which a branch keeps as a
+    wildcard, is never renamed. What takes an item's place is what a branch
+    holds under the new name (:func:`_branch_renamed`).
+    """
+    for branch in (*mce_choices(ac), mce_fallback(ac)):
+        if branch is None:
+            continue
+        wildcard = is_any_element(branch)
+        items = branch.children if wildcard else branch.any_element
+        if not items:
+            continue
+        for index, item in enumerate(list(items)):
+            if isinstance(item, str):
+                continue
+            if is_alternate_content(item):
+                rename_text_in_branches(item, names)
+                continue
+            made = _branch_renamed(item, names)
+            if made is item:
+                continue
+            items[index] = made
+            if not wildcard and not is_any_element(made):
+                made.parent = branch
+
+
+def _branch_renamed(item: Any, names: dict[str, str]) -> Any:
+    """`item` renamed by `names` as a run's branch holds it, or `item` itself where `names` has no ``w:`` name of it.
+
+    A wildcard stays one under the new name, its text, attributes
+    (``xml:space`` among them) and children kept. A typed ``w:t`` or
+    ``w:delText`` becomes the class the parser binds the new name to in a run's
+    branch, ``RT`` or ``DelText`` (CR-012 Phase B). A ``w:instrText`` or
+    ``w:delInstrText`` the parser keeps a wildcard there
+    (:func:`docx4j_py.runtime.wildcard_names`), so a typed one, which only code
+    can put in a branch, becomes a wildcard too: the classes ``el`` gives for
+    those names have no element name of their own outside a run's ``content``.
+    """
+    if is_any_element(item):
+        qname = item.qname
+        local = qname[len(_W_PREFIX) :] if isinstance(qname, str) and qname.startswith(_W_PREFIX) else None
+        to = names.get(local) if local is not None else None
+        return item if to is None else dataclasses.replace(item, qname=_W_PREFIX + to)
+    qname = element_name(item) or ""
+    to = names.get(qname[len(_W_PREFIX) :]) if qname.startswith(_W_PREFIX) else None
+    if to is None:
+        return item
+    value = getattr(item, "value", "") or ""
+    space = getattr(item, "space", None)
+    if to in ("t", "delText"):
+        from docx4j_py.wml import el
+
+        made = getattr(el, to)(value)
+        if space is not None:
+            made.space = space
+        return made
+    from docx4j_xsdata.formats.dataclass.models.generics import AnyElement
+
+    attributes = {} if space is None else {f"{{{_XML_NS}}}space": getattr(space, "value", space)}
+    return AnyElement(qname=_W_PREFIX + to, text=value, attributes=attributes)
 
 
 # ---------------------------------------------------------------------------

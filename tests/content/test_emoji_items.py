@@ -19,8 +19,9 @@ What is held, the element kept whole (the default load) and, where it says, ``mc
 * a search hit that holds it;
 * a deletion over it, which takes the whole ``mc:AlternateContent``, and a replacement over it;
 * a font write over it, its run's properties written, the element kept;
-* tracked: a deletion takes its run into the ``w:del`` whole, as a ``w:sym``'s, the element as it stands; the change
-  lists the emoji; reject restores the run and accept removes it;
+* tracked: a deletion takes its run into the ``w:del`` whole, as a ``w:sym``'s, the Choice as it stands and the
+  Fallback's text ``w:delText``, as Word writes a deleted emoji (round symex5, ``tests/content/test_emoji_deletion.py``);
+  the change lists the emoji; reject restores the run, its Fallback ``w:t``, and accept removes it;
 * Word's own save of the round's s03, read and edited.
 """
 
@@ -213,10 +214,9 @@ def test_a_font_write_over_it_writes_its_run_and_keeps_the_element() -> None:
 
 @pytest.mark.parametrize("verb", ["reject", "accept"])
 def test_a_tracked_deletion_takes_its_run_into_the_del_whole(verb: str) -> None:
-    """As a ``w:sym``'s run goes: the element as it stands, its Fallback's ``w:t`` with it. Word's own form of a
-    deleted emoji is not measured (no Word file in the corpus or the bridge's rounds holds one); Word reads the
-    Choice, so it never reads that ``w:t``. Neither the content API's nor the revisions engine's renaming of ``w:t``
-    reads into a run-level branch, so reject restores the run as it was."""
+    """As a ``w:sym``'s run goes: the element whole, its Choice as it stands and its Fallback's text ``w:delText``,
+    as Word's save of a deleted emoji has it (round symex5, 2026-12-22; until then the Fallback kept its ``w:t``,
+    Word's form unmeasured). Reject restores the run with its Fallback ``w:t``."""
     pkg = built()
     pkg.change_tracking_mode = "TrackAll"
     first = pkg.body.paragraphs[0]
@@ -224,13 +224,16 @@ def test_a_tracked_deletion_takes_its_run_into_the_del_whole(verb: str) -> None:
     assert first.text == "AB"
     xml = xml_of(first)
     deleted = xml[xml.index("<w:del ") : xml.index("</w:del>")]
-    assert "<w16se:symEx " in deleted and f"<mc:Fallback><w:t>{SMILE}</w:t></mc:Fallback>" in deleted
+    assert "<w16se:symEx " in deleted and f"<mc:Fallback><w:delText>{SMILE}</w:delText></mc:Fallback>" in deleted
     again = load(saved(pkg))
     (change,) = again.body.get_tracked_changes()
     assert (change.type, change.text) == ("Deleted", f"[{SMILE}]")
     getattr(change, verb)()
     assert again.body.paragraphs[0].text == (f"A[{SMILE}]B" if verb == "reject" else "AB")
     assert symexes(again.body.paragraphs[0]) == (1 if verb == "reject" else 0)
+    if verb == "reject":
+        assert f"<mc:Fallback><w:t>{SMILE}</w:t></mc:Fallback>" in xml_of(again.body.paragraphs[0])
+        assert "delText" not in xml_of(again.body.paragraphs[0])
 
 
 def test_a_tracked_insertion_beside_it() -> None:

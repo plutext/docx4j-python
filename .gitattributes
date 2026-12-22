@@ -14,3 +14,6 @@ tests/fixtures/core-dates/** -text
 # Word's emoji round symex1 (the emoji fix, CR-042 section 10.6), held to SHA1SUMS: Word's UTF-8 text saves with a byte
 # order mark and CR LF lines, as Word wrote them: never converted.
 tests/fixtures/symex1/** -text
+
+# Word's round symex5, an emoji in a tracked change (CR-042 section 10.6), held to SHA1SUMS: never converted.
+tests/fixtures/symex5/** -text

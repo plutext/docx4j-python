@@ -795,16 +795,20 @@ def _deleted_text(item: Any) -> Any:
 
 
 def restore_text(items: list | None) -> None:
-    """Deleted text become text again in every run under `items`."""
-    _rename_text(items, _restored_text)
+    """Deleted text become text again in every run under `items`, in each branch of an ``mc:AlternateContent`` in a run too."""
+    _rename_text(items, _restored_text, trees.RESTORED_TEXT_NAMES)
 
 
 def delete_text(items: list | None) -> None:
-    """Text become deleted text in every run under `items`."""
-    _rename_text(items, _deleted_text)
+    """Text become deleted text in every run under `items`, in each branch of an ``mc:AlternateContent`` in a run too.
+
+    An emoji's Fallback in a deletion is ``w:delText`` in Word's save (round
+    symex5, 2026-12-22; docx4j ``d9ed3e000``).
+    """
+    _rename_text(items, _deleted_text, trees.DELETED_TEXT_NAMES)
 
 
-def _rename_text(items: list | None, rename: Any) -> None:
+def _rename_text(items: list | None, rename: Any, names: dict[str, str]) -> None:
     if not items:
         return
     r_class = trees.cls("R")
@@ -812,11 +816,14 @@ def _rename_text(items: list | None, rename: Any) -> None:
         if isinstance(item, r_class):
             content = item.content
             for index, entry in enumerate(list(content)):
+                if is_alternate_content(entry):
+                    trees.rename_text_in_branches(entry, names)
+                    continue
                 renamed = rename(entry)
                 if renamed is not entry:
                     content[index] = renamed
         elif trees.revision_of(item) is None:
-            _rename_text(trees.run_items(item), rename)
+            _rename_text(trees.run_items(item), rename, names)
 
 
 # ---------------------------------------------------------------------------
