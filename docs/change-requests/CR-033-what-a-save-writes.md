@@ -724,6 +724,14 @@ The user: "do CR-033 Phase D". Built as section 4.6 has it, with these points.
   expected the old refusal under `word`.
 - **Tests:** `tests/openpackaging/test_relationships_cut.py`, 41. The fast suite: 10,568 passed, 8 skipped (10,525 at
   Phase C). No Word round (Q7's is the user's to order).
+- **lxml 6.2 (2026-12-22, `d183798`): a silent regression, fixed.** `_before_the_break` read with `etree.iterparse`,
+  which since lxml 6.2.0 loses every event of the 32 KB it was reading when the parse fails in it (CR-031 section 14.3).
+  A part cut at its end read as before, its error coming at the end of the parse, but one with an error inside, a tag
+  mismatch after two whole relationships say, kept none of them, with a `RelationshipsCut` of 0, and no test saw it.
+  It now reads through `runtime.parse_events`, 32 KB at a time, which gives every event before the error under either
+  lxml and none of the `end` events lxml 6.2's `close()` makes for what a cut part leaves open; the `alone` test and
+  `ERR_GT_REQUIRED` read as before. `test_an_error_inside_the_part_keeps_each_whole_relationship_before_it_as_a_cut_does`
+  holds it: two kept and the cut recorded, as for a part cut there.
 
 ## 14. Q7: the Word check of Phases C's and D's saves (2026-11-10)
 

@@ -1431,6 +1431,46 @@ there (`dtd.entities_of`), before any use is expanded.
 - **The cost.** On `samples/Symbols.docx` (load, read the main part, save; best of nine, interleaved runs), before
   451.0, 454.1, 459.2 and 464.2 ms, after 451.3, 452.6, 456.6, 458.8 and 460.1 ms: within noise. The sniff of the
   main part is 808 µs before and 787 to 805 µs after. `tests/test_performance.py` passes.
+- **lxml 6.2 (2026-12-22, `d183798`).** The user: "look into red CI from lxml 6.2.1: diagnose and fix". CI run
+  51000418885, on `f3e948b`, installed lxml 6.2.1 and failed ten tests in every job: `test_dtd.py`'s billion laughs
+  and `test_not_well_formed.py`'s root sniff over cases 4, 5, 6 and 8 to 12 and its corpus sniff. libxml2 is 2.14.6
+  under both 6.1.3 and 6.2.1, so the change is lxml's own. Its 6.2.0 and 6.2.1 (security releases, 2026-11-27 and
+  2026-11-29, GHSA-59qx-3jjv-x996 and GHSA-27mw-m39x-fm32) changed two things:
+  - **`etree.iterparse` loses events at an error.** When the parse fails, every event of the 32 KB chunk it was
+    reading is lost; 6.1 gave them, then raised. So D4's premise, that the root's start event comes before an error
+    later in the bytes, no longer held of `iterparse`: `_root_sniff` and `_root_ns_map` read `{}` for a part with an
+    error in its first 32 KB, and the billion laughs, whose sniff then found no DOCTYPE, were refused by the fork's parse with
+    libxml2's amplification limit, not as a DOCTYPE. `item_id` gave None for such a properties part, so its store was
+    not registered by it. `model/chart/model.root_tag` read None, and `ChartModel.read` refused the part as not a chart
+    space. No test held either of those two, nor CR-033 section 13's reading of a relationships part, which kept none of
+    the relationships before an error inside it. `XMLPullParser.feed` is unchanged: after a feed raises, `read_events()`
+    gives the events reported before the error, under 6.1.3 and 6.2.1, for a bad element name, `&#0;`, an attribute
+    given twice, a tag mismatch, the amplification limit and an undefined entity.
+  - **`XMLPullParser.close()` ends what a cut document leaves open.** Over a document cut short, 6.2 queues an `end`
+    event for every element still open; 6.1 queues none (ten truncated shapes). Both may queue a `start` held back to
+    the end: `<a` gives `start a`.
+  - **The shared reader.** `runtime.parse_events(data, events=("start",), *, chunk=2048, **parser_options)` gives each
+    `(event, element)` as `iterparse` gave it before 6.2, under either lxml: a pull parser fed `chunk` bytes at a time,
+    its events read after each feed; at a feed error the events before it, then the error; at a `close()` error its
+    `start` events and none of its `end` events, since an `end` says an end tag was read. A reader that stops closes
+    the generator. `_root_sniff`, `_root_ns_map`, `_root_tag`, `dtd.sniff`, `item_id`, the chart's `root_tag` and
+    CR-033's `_before_the_break` read through it, each with the parser options it had; `_root_tag` and `dtd.sniff`
+    were pull parsers by hand already, and read as before. No `etree.iterparse` is left in `docx4j_py/`.
+  - **The cost.** The sniffs feed 2 KB at a time, as `_root_tag` and `dtd.sniff` did (45 µs above), so the
+    root sniff `_unmarshal` makes of every part reads its start tag where `iterparse` parsed its first 32 KB: on
+    `Symbols.docx`'s 790,857-byte main part, 36 µs against 680 µs (best of nine, lxml 6.1.3). `_before_the_break` reads
+    to the error and feeds 32 KB: over `samples/`'s 30 relationships parts, none over 2,123 bytes, 2 KB and 32 KB cost
+    the same, and over one of 1,000 relationships (184 KB) 32 KB was 4% faster under 6.2.1 and level under 6.1.3.
+  - **Tests.** `test_runtime.py`'s seven for the reader (a feed error at a chunk of 1, 7 and 2,048 bytes, a `close()`
+    error, a well-formed document as `iterparse` reads it, a reader stopping early, the options), and one for each
+    silent site: `test_not_well_formed.py`'s properties part with an error right after its root's start tag,
+    `test_charts.py`'s chart with one early in its body, and `test_relationships_cut.py`'s tag mismatch (CR-033 section
+    13). Each of the three fails at `918f4d5` under lxml 6.2.1 and passes under 6.1.3. The ten tests and these pass
+    under both. The fast suite under 6.1.3 (`.venv-fork`): 11,455 passed, 8 skipped, 6 xfailed, and
+    `test_office_js_subset.py`'s check of the committed list failing, as before this change. Under 6.2.1 (a scratch
+    venv with docx4j-xsdata 26.2.5 from PyPI): the same, but for 125 tests that use `insert_markdown`, which needs
+    markdown-it-py, absent from that venv; with it on the path they pass, file by file. The same 16 tests warn under both.
+    `tests/test_performance.py` and the import-cost test pass. No lxml floor is set: that is the user's call.
 
 ### 14.4 The engine's other parsers
 

@@ -419,6 +419,24 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **Under lxml 6.2 a part not well formed is read as far as it was under lxml 6.1** (no CR, on the user's word,
+  recorded in [CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#143-where-it-runs-and-the-cost)
+  section 14.3 and [CR-033](docs/change-requests/CR-033-what-a-save-writes.md#13-phase-d-implementation-notes-2026-11-10)
+  section 13). lxml 6.2.0 and 6.2.1 (security releases, 2026-11-27 and 2026-11-29) changed `iterparse`: when the parse
+  fails, every event of the 32 KB it was reading is lost, where 6.1 gave them first. The readers that stop at a part's
+  root, or read as far as its error, used it, so under lxml 6.2, with the error in a part's first 32 KB:
+  - a part with a document type declaration and an entity past libxml2's amplification limit (the billion laughs) was
+    refused with that limit's message, not as a DOCTYPE;
+  - a custom XML properties part gave no `ds:itemID`, so its store was not registered by it;
+  - a chart part was refused as not a chart space, not with its parse error;
+  - under `repair="word"`, a relationships part with an error inside it, not cut at its end, kept none of the
+    relationships before the error.
+
+  Each now reads through one reader, `runtime.parse_events`, which gives every event before an error under either
+  lxml, and none of the `end` events lxml 6.2's `XMLPullParser.close()` makes up for what a cut part leaves open. The
+  root sniff of every part read now parses its start tag rather than its first 32 KB: 36 µs on `Symbols.docx`'s main
+  part, where it was 680 µs.
+
 - **An `mc:AlternateContent` in run properties is read as Word reads it, so a document with an emoji loads and saves**
   ([CR-042](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md), sections
   [10](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md#10-phase-a-implementation-notes-2026-12-22)
