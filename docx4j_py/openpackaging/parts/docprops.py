@@ -109,24 +109,20 @@ class CustomXmlDataStoragePropertiesPart(DefaultXmlPart):
         Read off a *throwaway* parse of the root element, not off
         :attr:`tree`: the loader asks every custom XML part for this, and a part
         whose tree has been built is no longer written back byte for byte. The
-        parse never recovers (CR-031 D4): lxml yields the root's start event
-        before an error later in the bytes, so a part whose root start tag is
-        well formed gives its id, and one whose root start tag is broken None.
-        So does one with a document type declaration, which :attr:`tree`
-        refuses, as Word reads it (CR-031 section 14).
+        parse never recovers (CR-031 D4): the root's start event comes before an
+        error later in the bytes (:func:`~docx4j_py.runtime.parse_events`, which
+        gives it under lxml 6.2 too), so a part whose root start tag is well
+        formed gives its id, and one whose root start tag is broken None. So
+        does one with a document type declaration, which :attr:`tree` refuses,
+        as Word reads it (CR-031 section 14).
         """
-        import io
-
         from lxml import etree
 
         from docx4j_py.openpackaging.dtd import doctype_of
+        from docx4j_py.runtime import parse_events
 
         try:
-            for _event, element in etree.iterparse(
-                io.BytesIO(self.bytes_for_save),
-                events=("start",),
-                resolve_entities=False,
-            ):
+            for _event, element in parse_events(self.bytes_for_save, resolve_entities=False):
                 if doctype_of(element) is not None:
                     return None
                 return element.get(f"{{{DS_NS}}}itemID") or element.get("itemID")

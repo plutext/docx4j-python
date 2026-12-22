@@ -57,6 +57,7 @@ from docx4j_py.openpackaging.exceptions import Docx4JException
 from docx4j_py.openpackaging.mce import UndeclaredPrefix, undeclared_prefixes
 from docx4j_py.openpackaging.part_name import PartName
 from docx4j_py.openpackaging.parts.part import Part
+from docx4j_py.runtime import parse_events
 
 __all__ = ["XML_DECLARATION", "XmlPart", "syntax_error_of"]
 
@@ -905,21 +906,15 @@ def _reason(error: BaseException) -> str:
 
 
 def _root_tag(data: bytes) -> str | None:
-    """The name of a part's root, or None where its start tag can't be read: a pull parser stopped at the tag.
+    """The name of a part's root, or None where its start tag can't be read: a parse stopped at the tag.
 
-    Fed a little at a time, since ``iterparse`` reads 32 KB first and this runs on every main part (CR-039 section 5).
+    Read 2 KB at a time (:func:`~docx4j_py.runtime.parse_events`), since this runs on every main part (CR-039 section 5).
     """
-    parser = etree.XMLPullParser(events=("start",), resolve_entities=False, no_network=True, huge_tree=True)
     try:
-        for start in range(0, len(data), 2048):
-            parser.feed(data[start : start + 2048])
-            for _event, element in parser.read_events():
-                return element.tag
-        parser.close()  # a short part's start tag waits in the parser until it ends
+        for _event, element in parse_events(data, resolve_entities=False, no_network=True, huge_tree=True):
+            return element.tag
     except etree.XMLSyntaxError:
-        pass  # an error after the start tag leaves its event queued, and one before leaves none
-    for _event, element in parser.read_events():
-        return element.tag
+        pass  # an error after the start tag comes after its event, and one before leaves none
     return None
 
 
@@ -932,17 +927,11 @@ def _root_declarations(data: bytes) -> tuple[dict[str, str], str | None]:
 def _root_sniff(data: bytes) -> tuple[dict[str, str], str | None, tuple[str, ...] | None]:
     """:func:`_root_declarations`, and the part's DOCTYPE: :func:`~docx4j_py.openpackaging.dtd.doctype_of` its root.
 
-    One parse to the root's start tag, by which libxml2 has read any DOCTYPE (CR-031 section 14).
+    One parse to the root's start tag, by which libxml2 has read any DOCTYPE (CR-031 section 14), read as
+    :func:`_root_ns_map` reads it.
     """
-    import io
-
     try:
-        for _event, element in etree.iterparse(
-            io.BytesIO(data),
-            events=("start",),
-            resolve_entities=False,
-            huge_tree=True,
-        ):
+        for _event, element in parse_events(data, resolve_entities=False, huge_tree=True):
             ns_map = {p: u for p, u in element.nsmap.items() if p is not None}
             return ns_map, element.get(_MC_IGNORABLE), dtd.doctype_of(element)
     except etree.XMLSyntaxError:
@@ -953,21 +942,17 @@ def _root_sniff(data: bytes) -> tuple[dict[str, str], str | None, tuple[str, ...
 def _root_ns_map(data: bytes) -> dict[str, str]:
     """The namespace declarations on a part's root element.
 
-    Parsed with ``iterparse`` and abandoned at the root's start tag, so this
-    costs the root element and not the document. It never recovers (CR-031
-    D4): lxml yields the root's start event before an error later in the
-    bytes, so a part whose root start tag is well formed gives the same, and
-    one whose root start tag is broken gives ``{}``.
+    Parsed 2 KB at a time and abandoned at the root's start tag
+    (:func:`~docx4j_py.runtime.parse_events`), so this costs the root element
+    and not the document. It never recovers (CR-031 D4): the root's start
+    event comes before an error later in the bytes, so a part whose root start
+    tag is well formed gives the same, and one whose root start tag is broken
+    gives ``{}``. Until lxml 6.2 ``iterparse`` gave that event; since, it loses
+    every event of the 32 KB it was reading when it meets the error, and
+    ``parse_events`` gives them as it did.
     """
-    import io
-
     try:
-        for _event, element in etree.iterparse(
-            io.BytesIO(data),
-            events=("start",),
-            resolve_entities=False,
-            huge_tree=True,
-        ):
+        for _event, element in parse_events(data, resolve_entities=False, huge_tree=True):
             return {p: u for p, u in element.nsmap.items() if p is not None}
     except etree.XMLSyntaxError:
         return {}

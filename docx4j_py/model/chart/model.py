@@ -29,13 +29,15 @@ CHART_SPACE = "{http://schemas.openxmlformats.org/drawingml/2006/chart}chartSpac
 
 
 def root_tag(part: Any) -> str | None:
-    """The qualified name of an XML part's root, read from its bytes as they would be saved; None for none."""
-    import io
+    """The qualified name of an XML part's root, read from its bytes as they would be saved; None for none.
 
-    from lxml import etree
+    Read to the root's start tag (:func:`~docx4j_py.runtime.parse_events`), which gives it before an error later in
+    the bytes under lxml 6.2 too.
+    """
+    from docx4j_py.runtime import parse_events
 
     try:
-        for _event, element in etree.iterparse(io.BytesIO(part.xml), events=("start",), resolve_entities=False):
+        for _event, element in parse_events(part.xml, resolve_entities=False):
             return element.tag
     except Exception:  # noqa: BLE001 - bytes that will not parse have no root
         return None

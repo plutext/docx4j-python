@@ -388,6 +388,25 @@ def test_a_cut_keeps_each_whole_relationship_before_it(after: bytes, extra: int,
     assert "BP_BEGIN" in plain_text(extract(package))
 
 
+def test_an_error_inside_the_part_keeps_each_whole_relationship_before_it_as_a_cut_does() -> None:
+    """A tag mismatch after two whole relationships, the rest well formed: both kept, and one ``RelationshipsCut`` with
+    lxml's reason, as for a part cut there. lxml 6.2's ``iterparse`` lost every event of the 32 KB it was reading when
+    it met the error, so the part read as no root and no relationships, with nothing said (``runtime.parse_events``)."""
+
+    def change(data: bytes) -> bytes:
+        cut = data.index(b'<Relationship Id="rId7"')
+        return data[:cut] + b"<x></y>" + data[cut:]
+
+    package = load(_intact("word/_rels/document.xml.rels", change), options=WORD)
+    [cut] = package.warnings
+    assert isinstance(cut, RelationshipsCut) and (cut.part_name, cut.kept) == (DOCUMENT_RELS, 2)
+    assert cut.reason.startswith("Opening and ending tag mismatch: x line 2 and y")
+    assert [r.id for r in package.main_document_part.relationships_part.list] == ["rId5", "rId6"]
+    assert "BP_BEGIN" in plain_text(extract(package))
+    saved = _saved(package)
+    assert [i for i, _t, _target in _relationships(saved["word/_rels/document.xml.rels"])] == ["rId5", "rId6"]
+
+
 def test_a_cut_inside_an_open_relationship_keeps_none_of_it() -> None:
     """A ``Relationship`` with content, its end tag never reached: not kept."""
 

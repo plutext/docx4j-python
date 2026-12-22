@@ -20,6 +20,7 @@ from docx4j_py.runtime import (  # noqa: E402
     WARM_UP_PARTS,
     context,
     needs_preserve,
+    parse_events,
     parser,
     parser_config,
     serializer_config,
@@ -146,6 +147,80 @@ def test_booleans_are_numeric_as_word_writes_them():
     assert serializer_config().bool_format == "numeric"
     assert serializer_config().xml_declaration is False
     assert serializer_config(pretty=True).indent == "  "
+
+
+# ---------------------------------------------------------------------------
+# parse_events: every event before an error, whatever the lxml
+# ---------------------------------------------------------------------------
+
+
+def _events_then_error(data: bytes, events: tuple[str, ...] = ("start", "end"), **options) -> tuple[list, object]:
+    """What :func:`parse_events` gives, ``(event, tag)`` each, and the error it raises after them, or None."""
+    from lxml import etree
+
+    got = []
+    try:
+        for event, element in parse_events(data, events, **options):
+            got.append((event, element.tag))
+    except etree.XMLSyntaxError as error:
+        return got, error
+    return got, None
+
+
+@pytest.mark.parametrize("chunk", [1, 7, 2048])
+def test_parse_events_gives_every_event_before_a_feed_error_then_the_error(chunk):
+    """lxml 6.2's ``iterparse`` loses the events of the 32 KB it was reading when the parse fails in it; the pull
+    parser's are the same in 6.1 and 6.2, and none is lost, wherever the chunks fall."""
+    from lxml import etree
+
+    got, error = _events_then_error(b'<a><b x="1"/><c></q></a>', chunk=chunk)
+    assert got == [("start", "a"), ("start", "b"), ("end", "b"), ("start", "c")]
+    assert error is not None and error.code == etree.ErrorTypes.ERR_TAG_NAME_MISMATCH
+
+
+def test_parse_events_gives_a_close_error_s_start_events_and_none_of_its_end_events():
+    """lxml 6.2's ``close()`` over a document cut short ends every element still open, which 6.1 never did: an end
+    event means an end tag was read, so none from ``close()`` is given. A start held back to the end is."""
+    from lxml import etree
+
+    got, error = _events_then_error(b"<a><b></b>")
+    assert got == [("start", "a"), ("start", "b"), ("end", "b")]  # no ("end", "a")
+    assert error is not None and error.code == etree.ErrorTypes.ERR_TAG_NOT_FINISHED
+    got, error = _events_then_error(b"<a")  # the start tag never ended: its start comes at close
+    assert got == [("start", "a")]
+    assert error is not None and error.code == etree.ErrorTypes.ERR_GT_REQUIRED
+
+
+def test_parse_events_reads_a_well_formed_document_as_iterparse_does():
+    import io
+
+    from lxml import etree
+
+    data = b'<?xml version="1.0"?><a xmlns:p="urn:p"><p:b>t</p:b><c/>' + b"<d/>" * 2000 + b"</a>"
+    expected = [(e, el.tag) for e, el in etree.iterparse(io.BytesIO(data), events=("start", "end"))]
+    for chunk in (5, 2048, 65536):
+        assert _events_then_error(data, chunk=chunk) == (expected, None)
+    got, error = _events_then_error(b"")
+    assert got == [] and error is not None  # empty: no events, and lxml's "no element found"
+
+
+def test_parse_events_stops_where_its_reader_does():
+    """A sniff stops at the root's start tag: the generator is closed, and an error in the same chunk, or later in the
+    bytes, is never raised."""
+    for data in (b"<a><b></q></a>", b"<a>" + b"<b/>" * 5000 + b"</q>"):
+        events = parse_events(data)
+        event, element = next(events)
+        assert (event, element.tag) == ("start", "a")
+        events.close()
+
+
+def test_parse_events_passes_the_parser_options():
+    """Each site's own options: here ``resolve_entities=False`` keeps an entity's use unexpanded."""
+    data = b'<!DOCTYPE a [<!ENTITY x "EXPANDED">]><a>&x;</a>'
+    (_event, root), *_ = list(parse_events(data, ("end",)))
+    assert root.text == "EXPANDED"
+    (_event, root), *_ = list(parse_events(data, ("end",), resolve_entities=False))
+    assert root.text is None and len(root) == 1  # the entity's node
 
 
 # ---------------------------------------------------------------------------

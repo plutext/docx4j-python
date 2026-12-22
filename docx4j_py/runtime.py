@@ -1,6 +1,6 @@
 """The shared runtime: contexts, parsers, serialisers, ``warm_up``.
 
-CR-001 section 8. Three things live here:
+CR-001 section 8. Four things live here:
 
 * the **shared ``XmlContext``** and the factories that make a parser and a
   serialiser configured the way this project needs them (lenient but never
@@ -8,7 +8,9 @@ CR-001 section 8. Three things live here:
 * :func:`warm_up`, which parses an embedded representative part so that the
   lazily built class metadata exists before the first real document arrives;
 * :func:`text_element` and :func:`needs_preserve`, the two helpers the
-  generated ``el`` modules call for the text-carrying classes.
+  generated ``el`` modules call for the text-carrying classes;
+* :func:`parse_events`, the one reader of a part's events as far as it needs
+  them, every event before an error kept, whatever the lxml.
 
 **Thread safety.** :func:`context` is shared on purpose: ``XmlContext`` only
 ever *adds* to its caches, and the metadata it builds for a class is
@@ -25,7 +27,7 @@ from __future__ import annotations
 
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from enum import Enum
 from importlib import import_module, resources
 from typing import Any
@@ -36,6 +38,7 @@ from docx4j_xsdata.formats.dataclass.parsers.config import ParserConfig
 from docx4j_xsdata.formats.dataclass.serializers import XmlSerializer
 from docx4j_xsdata.formats.dataclass.serializers.config import SerializerConfig
 from docx4j_xsdata.formats.dataclass.serializers.tree import TreeSerializer
+from lxml import etree
 
 __all__ = [
     "BRANCH_CHILD_NAMES",
@@ -47,6 +50,7 @@ __all__ = [
     "container_binding",
     "context",
     "needs_preserve",
+    "parse_events",
     "parser",
     "parser_config",
     "root_element_class",
@@ -296,6 +300,59 @@ def tree_serializer(*, pretty: bool = False, **kwargs: Any) -> TreeSerializer:
     twice and parsing once (the fork's CR-001 Phase A).
     """
     return TreeSerializer(context=context(), config=serializer_config(pretty=pretty, **kwargs))
+
+
+# ---------------------------------------------------------------------------
+# a part's events, as far as a reader needs them
+# ---------------------------------------------------------------------------
+
+
+def parse_events(
+    data: bytes, events: tuple[str, ...] = ("start",), *, chunk: int = 2048, **parser_options: Any
+) -> Iterator[tuple[str, etree._Element]]:
+    """Each ``(event, element)`` lxml reports parsing `data`: every one reported before an error, then the error.
+
+    What ``etree.iterparse`` gave before lxml 6.2, whatever the lxml. The sniffs read a part to its root's start tag
+    and stop (``xml_part._root_sniff``, ``_root_ns_map`` and ``_root_tag``, :func:`~docx4j_py.openpackaging.dtd.sniff`,
+    a custom XML properties part's ``item_id``, a chart's ``root_tag``), a part whose error comes after that tag giving
+    its root (CR-031 D4); ``repair="word"`` reads a relationships part not well formed as far as its error (CR-033
+    Phase D). lxml 6.2.0 and 6.2.1 (2026-11-27 and 2026-11-29, security releases, GHSA-59qx-3jjv-x996 and
+    GHSA-27mw-m39x-fm32), over the same libxml2, changed two things those reads depend on:
+
+    * ``iterparse`` loses every event of the chunk it was reading (32 KB) when the parse fails in it, where 6.1 gave
+      them and then raised: a sniff of a part with an error in its first 32 KB read no root (CI run 51000418885), and
+      the relationships part's reading kept none of the relationships in the 32 KB before its error.
+      ``XMLPullParser.feed`` did not change: after a feed raises, ``read_events()`` gives what was reported before
+      the error, in 6.1 and 6.2.
+    * ``XMLPullParser.close()`` over a document cut short queues an ``end`` event for every element still open, which
+      6.1 never did. In both it may queue a ``start`` it held back to the end: ``b"<a"`` gives ``start a``.
+
+    So a pull parser, fed `chunk` bytes at a time, its events read after each feed. An error in a feed gives the
+    events before it, then the error; an error at ``close()`` its ``start`` events and none of its ``end`` events,
+    then the error, since an ``end`` says an end tag was read. A reader with what it needs stops, which closes the
+    generator and the rest is never parsed. 2 KB suits a sniff, which pays for what it feeds (CR-039 section 5).
+
+    `parser_options` are ``XMLPullParser``'s, each site's own (``resolve_entities``, ``huge_tree``, ``no_network``,
+    ``load_dtd``), lxml's defaults the rest; never ``recover`` (CR-031 D4).
+
+    Raises:
+        lxml.etree.XMLSyntaxError: `data` is not well formed, after the events reported before the error.
+    """
+    parser = etree.XMLPullParser(events=events, **parser_options)
+    for start in range(0, len(data), chunk):
+        try:
+            parser.feed(data[start : start + chunk])
+        except etree.XMLSyntaxError:
+            yield from parser.read_events()
+            raise
+        yield from parser.read_events()
+    try:
+        parser.close()  # a short part's first start tag can wait in the parser until here
+    except etree.XMLSyntaxError:
+        # lxml 6.2 ends here each element left open, which no end tag ended
+        yield from ((event, element) for event, element in parser.read_events() if event != "end")
+        raise
+    yield from parser.read_events()
 
 
 # ---------------------------------------------------------------------------

@@ -89,6 +89,30 @@ def test_the_description_is_docx4js(fixture, part, golden):
     assert describe(fixture, part).to_json() == golden.read_text(encoding="utf-8")
 
 
+def test_a_chart_part_with_an_error_early_in_its_body_is_read_to_its_root_and_refused_by_its_parse():
+    """``root_tag`` reads to the root's start tag, so an error after it leaves the root read, and ``ChartModel.read``
+    refuses the part with lxml's error, as a part not well formed is refused (CR-031), not as one that isn't a chart
+    space. lxml 6.2's ``iterparse`` lost the root's start event with every other of the 32 KB it was reading, and the
+    part read as no root (``runtime.parse_events``)."""
+    from docx4j_py import load
+    from docx4j_py.model.chart.model import CHART_SPACE, root_tag
+    from docx4j_py.openpackaging.exceptions import Docx4JException
+
+    with zipfile.ZipFile(CHARTS / "bar-chart.docx") as z:
+        entries = {name: z.read(name) for name in z.namelist()}
+    chart = entries["word/charts/chart1.xml"]
+    at = chart.index(b"<c:date1904")
+    entries["word/charts/chart1.xml"] = chart[:at] + b"<c:x></c:y>" + chart[at:]
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in entries.items():
+            z.writestr(name, data)
+    part = load(out.getvalue()).get_part("/word/charts/chart1.xml")
+    assert root_tag(part) == CHART_SPACE
+    with pytest.raises(Docx4JException, match="^Problem with part /word/charts/chart1.xml: Opening and ending tag mismatch: x"):
+        ChartModel.read(part)
+
+
 def test_bar_with_default_axis_titles():
     d = describe("bar-chart.xlsx")
     assert d.kind == "clustered bar"

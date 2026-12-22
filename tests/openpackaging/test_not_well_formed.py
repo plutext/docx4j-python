@@ -707,7 +707,8 @@ def test_the_sniffs_read_the_same_without_recovery_over_the_corpus():
 
 @pytest.mark.parametrize("number", sorted(CASES))
 def test_the_root_sniff_reads_a_broken_part_as_far_as_its_root(number: int):
-    """D4: lxml yields the root's start event before a later error, so only a broken root start tag gives ``{}``."""
+    """D4: the root's start event comes before a later error, so only a broken root start tag gives ``{}``. Under lxml
+    6.2 ``iterparse`` lost it with every other event of the 32 KB it was reading (``runtime.parse_events``)."""
     case = CASES[number]
     data = broken(number)[1][case.part]
     expected = {} if number == 13 else _root_ns_map(BASE[case.part])
@@ -727,6 +728,22 @@ def test_a_properties_part_cut_after_its_root_still_gives_its_id():
     pkg = load(_zip(entries))
     (props,) = [p for p in pkg.parts.parts() if isinstance(p, CustomXmlDataStoragePropertiesPart)]
     assert expected and props.item_id == expected
+
+
+def test_a_properties_part_with_an_error_right_after_its_root_still_gives_its_id():
+    """The error inside the part, not at its end: lxml 6.2's ``iterparse`` lost the root's start event with every other
+    of the 32 KB it was reading, and the id was None (``runtime.parse_events``). The store is still registered by it."""
+    entries = _unzip((SAMPLES / "invoice2013.docx").read_bytes())
+    xml = entries["customXml/itemProps1.xml"]
+    root_end = re.search(rb"<ds:datastoreItem[^>]*>", xml).end()
+    entries["customXml/itemProps1.xml"] = xml[:root_end] + b"<ds:schemaRefs></ds:wrong>" + xml[root_end:]
+    pkg = load(_zip(entries))
+    (props,) = [p for p in pkg.parts.parts() if isinstance(p, CustomXmlDataStoragePropertiesPart)]
+    assert props.item_id == "{5D7BA57F-1E52-4637-9F82-2D4025768D4F}"
+    (store,) = [p for p in pkg.parts.parts() if isinstance(p, CustomXmlDataStoragePart)]
+    assert store.item_id == props.item_id.lower() and pkg.custom_xml_data_storage_parts[store.item_id] is store
+    with pytest.raises(Docx4JException, match="Opening and ending tag mismatch: schemaRefs"):
+        _ = props.tree
 
 
 # ---------------------------------------------------------------------------

@@ -7,9 +7,10 @@ or the package relationships, and Word won't open the file. Styles, settings, th
 store with one, and Word repairs the file and reads the part as absent. A part's relationships with one, and Word's
 repair keeps none of them.
 
-libxml2 (2.14, under lxml 6.1) reads a DOCTYPE instead, and at lxml's default, which the fork's ``iterparse`` takes,
-it expands every use of an internal entity. With ``resolve_entities=False`` it keeps a use in content as an entity
-node, and still expands one in an attribute value. A save then wrote the expanded text without the DOCTYPE.
+libxml2 (2.14, under lxml 6.1 and 6.2) reads a DOCTYPE instead, and at lxml's default, which the fork's
+``iterparse`` takes, it expands every use of an internal entity. With ``resolve_entities=False`` it keeps a use in
+content as an entity node, and still expands one in an attribute value. A save then wrote the expanded text without
+the DOCTYPE.
 
 So the read that meets a DOCTYPE refuses the part: :class:`DoctypeDeclared`, an lxml ``XMLSyntaxError``. Every path
 that reads CR-031's refusal reads this one the same way: :func:`~docx4j_py.openpackaging.parts.xml_part.syntax_error_of`,
@@ -18,7 +19,9 @@ emulator's. The predefined entities and character references need no DOCTYPE, an
 
 The test is libxml2's own: the document has an internal subset node from its DOCTYPE on, read by the root's start
 tag (:func:`doctype_of`). So a sniff to that tag finds it before any entity is expanded (:func:`sniff`), and a parse
-that builds a whole tree is checked after it (:func:`refuse`).
+that builds a whole tree is checked after it (:func:`refuse`). The sniff takes the root's start event before an error
+later in the bytes, the billion laughs' amplification limit say, which since lxml 6.2 ``iterparse`` loses
+(:func:`~docx4j_py.runtime.parse_events`).
 """
 
 from __future__ import annotations
@@ -26,6 +29,8 @@ from __future__ import annotations
 from typing import Any
 
 from lxml import etree
+
+from docx4j_py.runtime import parse_events
 
 __all__ = ["DoctypeDeclared", "doctype_of", "refusal", "refuse", "sniff"]
 
@@ -82,23 +87,18 @@ def doctype_of(node: Any) -> tuple[str, ...] | None:
 def sniff(data: bytes) -> tuple[str, ...] | None:
     """:func:`doctype_of` the document `data` holds, read to its root's start tag and no further.
 
-    Fed 2 KB at a time, as :func:`~docx4j_py.openpackaging.parts.xml_part._root_tag` is, so that a part with no
-    DOCTYPE pays the parse of its first start tag. None where that tag can't be read: the parse that reads the part
-    then refuses it with lxml's reason.
+    Fed 2 KB at a time (:func:`~docx4j_py.runtime.parse_events`), as
+    :func:`~docx4j_py.openpackaging.parts.xml_part._root_tag` is, so that a part with no DOCTYPE pays the parse of its
+    first start tag. None where that tag can't be read: the parse that reads the part then refuses it with lxml's
+    reason.
     """
-    parser = etree.XMLPullParser(
-        events=("start",), resolve_entities=False, no_network=True, load_dtd=False, huge_tree=True
-    )
     try:
-        for start in range(0, len(data), 2048):
-            parser.feed(data[start : start + 2048])
-            for _event, element in parser.read_events():
-                return doctype_of(element)
-        parser.close()  # a short part's start tag waits in the parser until it ends
+        for _event, element in parse_events(
+            data, resolve_entities=False, no_network=True, load_dtd=False, huge_tree=True
+        ):
+            return doctype_of(element)
     except etree.XMLSyntaxError:
-        pass  # an error after the start tag leaves its event queued, and one before leaves none
-    for _event, element in parser.read_events():
-        return doctype_of(element)
+        pass  # an error after the start tag comes after its event, and one before leaves none
     return None
 
 

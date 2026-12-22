@@ -33,6 +33,7 @@ from docx4j_py.openpackaging.parts.xml_part import (
     _root_tag,
     syntax_error_of,
 )
+from docx4j_py.runtime import parse_events
 
 if TYPE_CHECKING:  # pragma: no cover
     from docx4j_py.relationships import Relationship, Relationships
@@ -139,6 +140,12 @@ class RelationshipsCut:
         return self.message
 
 
+#: How much of a relationships part not well formed :func:`_before_the_break` feeds at a time: ``iterparse``'s own read,
+#: since it reads to the error. Over ``samples/`` (30 parts, none over 2,123 bytes) 2 KB and 32 KB cost the same; over a
+#: part of 1,000 relationships, 184 KB, 32 KB was 4% faster under lxml 6.2.1 and level under 6.1.3.
+_BREAK_CHUNK = 32768
+
+
 def _before_the_break(data: bytes) -> tuple[str | None, list[dict[str, str]]]:
     """The root's name, and the attributes of each whole ``Relationship`` child of it before `data` stops being well formed.
 
@@ -150,14 +157,18 @@ def _before_the_break(data: bytes) -> tuple[str | None, list[dict[str, str]]]:
 
     The root is None where its start tag never ended: libxml2 reports such a tag at the end of the data as begun, under
     as much of its name as it holds, where docx4j's reader reports no element.
-    """
-    import io
 
+    Read :data:`_BREAK_CHUNK` bytes at a time by :func:`~docx4j_py.runtime.parse_events`, which gives every event before
+    the error under any lxml. Since lxml 6.2 ``iterparse`` loses the events of the 32 KB it was reading when it meets the
+    error, so a part with an error inside, a tag mismatch say, kept none of the relationships in those 32 KB; a part cut
+    at its end kept them, its error coming at the end of the parse.
+    """
     kept: list[dict[str, str]] = []
     root = None
-    events = etree.iterparse(
-        io.BytesIO(data),
-        events=("start", "end"),
+    events = parse_events(
+        data,
+        ("start", "end"),
+        chunk=_BREAK_CHUNK,
         resolve_entities=False,
         no_network=True,
         load_dtd=False,
