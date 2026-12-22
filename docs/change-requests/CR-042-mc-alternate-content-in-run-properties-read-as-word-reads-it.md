@@ -609,6 +609,82 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
     `tests/revisions/test_emoji_resolution.py` and `tests/text/test_symex.py` reading Office JS's `12` where they read
     `Paragraph.text`. No conformance row moved: `phase0/` and `dpp/` hold no `w16se:symEx`, and their ratchet
     (`test_the_run_is_the_committed_report`) passes unchanged. No Word round.
+- **Decided 2026-12-22: aligned with core-ts's CR-040 §6.2** (the user: "align all three with core-ts"; `9fcf61e`).
+  core-ts adopted this package's two rules for a range made from offsets (an edge inside an emoji widens, an insertion
+  point inside one is refused) in its CR-040 section 6.2 (Jason: "yes to both"). That section is built in core-ts's
+  working tree and uncommitted there; its hash is to follow. It listed three differences left, from this package's
+  probe of `c30d1d6` on em-read's paragraph 1, `[😀]`, which reads `[12]`. Each is now core-ts's:
+  - **When a range widens.** `Range`'s constructor widens a range with width, or one across paragraphs. A start
+    strictly inside an emoji's `12` (`1212` for two codes in one Choice kept whole) moves to the emoji's start, and an
+    end strictly inside one to its end, each in its own paragraph, as core-ts's constructor does (`Paragraph.emoji_at`
+    and `take_emoji_whole`, over `text_model.emoji_around`, core-ts's `emojiAround`). It used to widen only at a write,
+    so its reads cut. `Range(p, 2, 3)` was `[2, 3)` and read `2`, and is now `[1, 3)`, `12`. `Range(p, 1, 2)` was `1`
+    and is the same `[1, 3)`. `Range(p, 2, 4)` was `2]` and is `[1, 4)`, `12]`. On `[1212]`, `Range(p, 2, 3)` was `2`
+    and is `[1, 5)`, `1212`. Under `mce_preprocess=True` the two codes are two bare items, so the same range is
+    `[1, 3)`. A collapsed range inside one is left as it is, and offsets at an item's edge are untouched. The writes
+    are as they were: `Replace` with `X` gives `[X]`, a delete `[]`, and `Range(p, 2, 4).delete()` `[`. A range with
+    width never has an edge inside an emoji now, so `Range(p, 0, 2).insert_text("x", "After")` and
+    `Range(p, 2, 3).insert_text("x", "Before")` go beside the emoji (`[12x]`, `[x12]`), where their edge used to stay
+    inside and they were refused. A delete and a replacement still widen at the write (`Range._widen_over_emoji`, which
+    replaces `_take_emoji_whole`), for offsets set after the range is made. The paragraph primitives keep their
+    widening (`take_emoji_whole` in `_splice_text` and `_landing`, `split_at`'s snap).
+  - **The cost.** A paragraph holding no `w16se:symEx` is answered without its segments (`text_model.holds_emoji`,
+    core-ts's `holdsSymEx`). That is a walk of the run-level lists that reads no text and resolves no property, and it
+    errs only towards the segments (a paragraph-level `mc:AlternateContent` or a wildcard says yes). It costs 0.46 to
+    0.55 µs a paragraph over `tables.docx` and `sample-docx.docx`, and 5.2 µs over `Symbols.docx` (24 runs a
+    paragraph), a tenth to a seventeenth of `segments()`. Search hits are made without asking, since D7's filter keeps
+    every hit whole, and so are the pieces of a range across paragraphs, whose own edges were asked (`Range._uncut`).
+    `body.search` medians, before and after:
+    - `tables.docx` `"e"` (58 hits): 1.88 and 1.92 ms;
+    - `sample-docx.docx` `"e"` (130 hits): 0.88 and 0.91 ms;
+    - `Symbols.docx` `"e"` (23 hits): 15.06 and 15.03 ms;
+    - a 2,000-paragraph document of eight runs each, `"seven eager"` (365 hits): 82 and 82 to 86 ms;
+    - the same document, `"the"` (12,176 hits): 87 to 90 and 90 to 94 ms;
+    - the same document, `"e"` (95,740 hits): 133 and 154 ms. The last is the price of making each hit through one
+      more call, and it was 310 ms while the hits still asked.
+
+    A range made directly costs about 0.45 µs more for a paragraph of a few runs, and 5.4 µs for one of `Symbols.docx`'s.
+  - **An empty insertion at a point inside an emoji changes nothing**, and returns the collapsed range, `(2, 2, "")`, as
+    at any other point. It used to be refused (`range.cuts_emoji`). core-ts's code decides the other empty writes.
+    `insertText` asks `assertOutsideEmoji` only for a text with length, and `Paragraph.insertText` only at a collapsed
+    span with text, so `text = ""` (`insertText('', 'Replace')`), a delete of a collapsed range and
+    `splice(at, at, "")` reach the primitive with nothing to write and change nothing. Here each was refused and now
+    changes nothing, tracked or not. `insertParagraph`, `insertOoxml`, `insertComment` and `insertContentControl` ask
+    whatever they are given, so `insert_paragraph("")` stays refused. `insertItemsAt` returns before asking when given
+    no items, as `insert_items_at([])` always did here. A text of characters XML 1.0 excludes alone (`"\x02"`) is
+    refused at a range, as core-ts tests the length before dropping them.
+  - **A font write on a collapsed range inside an emoji changes nothing**, the paragraph byte for byte, as on any other
+    collapsed range, an emoji's edges included. It used to be refused. Bold, italic, the name, the colour, the size,
+    the underline, the highlight, both strikes, superscript and subscript are held, tracked and untracked.
+  - **Built.** `refuse_emoji_point` is no longer asked by `refuse_branch_text` and `refuse_equation`, the two guards
+    every route asked. Each insertion writer asks it, where core-ts asks `assertOutsideEmoji`, and before anything
+    changes:
+    - at a collapsed range, `Range.insert_text` with text, `insert_paragraph`, `insert_ooxml`, `insert_comment` and
+      `insert_content_control` (`Range._refuse_emoji_point`, `Paragraph.refuse_emoji_point`);
+    - `Paragraph._splice_text` with text, `refuse_paragraph_breaks` and `insert_items_at`;
+    - `split.refuse_split`, and the content control's point (`_insert_at_point`).
+
+    The message names the operation. `range.cuts_emoji` keeps no `word_error` and no Office JS error name: Word has no
+    answer here. It pairs with core-ts's `InvalidArgument` as `range.cuts_equation` pairs with `NotSupportedError`.
+  - **Beyond the three, from the same move, as core-ts's code does.** A style written through a collapsed range inside
+    an emoji (`style`, `style_id`, `style_built_in`) now sets the paragraph's style, where `refuse_branch_text` used to
+    refuse it. A `hyperlink` written there is refused as on any empty range (`range.empty`), as it was.
+  - **Unchanged.** Every non-empty insertion at a point inside an emoji is refused, by every route, tracked or not. A
+    search hit never cuts one. An equation keeps its own rule: an edge cutting one is refused (`range.cuts_equation`),
+    never widened. `Paragraph.split_at`, a primitive taking an offset, still snaps an offset inside an emoji to its
+    start or its end, as it snaps a grapheme cluster. core-ts's `splitAt` refuses one, the one difference left between
+    the two, and not one of the three.
+  - **Word settles none of it.** Office JS can make no such range: its search is atomic (D7), and it makes no range from
+    offsets. No Word round.
+  - Found and left: untracked, text put at a point between two items of one run that hold no `w:t` goes after the
+    run. That covers two bare `w16se:symEx` under `mce_preprocess`, and two `w:sym` with a tab between them alike. The
+    range returned names the point asked for, not where the text went. This is older than the emoji (HEAD's
+    `[(\t(]` at 2 gives `[(\t(x]`, the range reading `\t`). The tracked route cuts the run there instead.
+  - Held by `tests/content/test_emoji_office_js.py` (section 6.2's cases), with `test_measurement_writes.py` listing
+    `_uncut`'s `out.end`. The emoji files pass, 191 tests in `tests/content` and 17 in `tests/revisions`, and so does
+    `tests/content` (5,203 passed, 2 skipped). The fast suite has 11,387 passed, 8 skipped and 6 xfailed. Its one
+    failure is `test_office_js_subset.py::test_the_script_would_write_what_is_committed`, core-ts's section 67, which
+    is the user's call and not this change's.
 - **Decided 2026-12-22: `strict=True` keeps refusing `mv01-runs`** (section 10.2; the user: "(a) for the first"). A
   value the merge replaces is reported as CR-039 reports one, in every part, so `strict=True` still means that nothing
   the source said was set aside. Word never writes the shape: its emoji pair gives the same `w:rFonts` in both branches

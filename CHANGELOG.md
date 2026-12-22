@@ -452,8 +452,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   a range, a cell or a control, two codes in one `Choice` `1212`, and every offset counts two per code. An emoji
   written as plain text still reads as itself, and `search("😀")` finds only that one, as Office JS's does. In the
   content API the element is one item of its run, as a `w:sym` is: an edit over it deletes, replaces or formats the
-  whole element, a range ending between its `1` and its `2` included, and an insertion point inside one is refused
-  (`range.cuts_emoji`). To a search it is atomic (core-ts's round `core-ts-emoji-search`): `search("12")` finds an
+  whole element. A `Range` made with an edge between its `1` and its `2` is widened when it is made, its start to the
+  emoji's start and its end to its end, so `Range(p, 2, 3)` on `[12]` reads `12` (core-ts's CR-040 section 6.2, the
+  user: "align all three with core-ts"). A non-empty insertion at a point inside one is refused (`range.cuts_emoji`),
+  while an empty write or a font write on a collapsed range there changes nothing, as at any other point. To a search
+  it is atomic (core-ts's round `core-ts-emoji-search`): `search("12")` finds an
   emoji of one code, never part of one, so `"1"`, `"2"` and `"21"` find nothing and `replace_text("1", ...)` leaves
   every emoji alone. A tracked change's `text` keeps the character where Office JS's reads `12`, as core-ts's does.
   A `Fallback` holding other text now raises `mce.branches_differ` (REQ-307), as docx4j's does.
