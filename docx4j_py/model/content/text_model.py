@@ -24,6 +24,7 @@ item                                           Office JS's text
 ``w:ptab``                                     ``0``
 ``w:noBreakHyphen``, ``w:softHyphen``          U+001E, U+001F
 ``w:sym`` (any font, any code)                 ``(``
+``w16se:symEx`` (Word's emoji, any code)       ``12``
 a note reference, a note's own mark            U+0002
 an equation (``m:oMath``, ``m:oMathPara``)     Word's text of it, one segment
                                                (:mod:`.math_text`)
@@ -79,9 +80,25 @@ element's text goes beside the element (:meth:`Segment.site`). The exception
 is Word's form for an emoji (WD REQ-601), a run-level element whose branch Word
 reads holds ``w16se:symEx`` and nothing else
 (:func:`~docx4j_py.traversal.emoji_text`): it is one item of its run, as a
-``w:sym`` is, its text the characters each ``w16se:char`` names, so an edit
-over it deletes or replaces the whole element and never one branch alone. No
-Office JS check has measured its character; Word's text save gives the emoji.
+``w:sym`` is, so an edit over it deletes or replaces the whole element and
+never one branch alone.
+
+**Word's emoji** (core-ts CR-040, decided 2026-12-22; its round
+``core-ts-emoji``, Word 16.0.20326.20440). Office JS reads each
+``w16se:symEx`` as the two characters ``12`` (:data:`OFFICE_SYMEX`), whatever
+its ``w16se:char`` names and whatever the Fallback holds, as it reads any
+``w:sym`` as ``(``: ``[😀]`` in Word's form reads ``[12]``, two codes in one
+Choice ``1212``, a bare ``w16se:symEx`` in a run ``12`` (D1 (a); jobs ``e01``
+and ``e02``). An emoji as plain ``w:t`` reads as itself. The text model, the
+revisions engine (so :attr:`TrackedChange.text`) and :func:`item_text` keep
+the character. Such an item (:attr:`Segment.emoji`) is **one item to the
+writers** (D2 (a); ``e04``, ``e05``, ``e12``): a span holding either of its
+units takes it whole, a delete removing the element and a format formatting
+its run (:func:`take_emoji_whole`, and :func:`split_at` snapping outwards);
+an insertion point strictly inside it is refused (``range.cuts_emoji``,
+:func:`refuse_emoji_point`), Word's answer there unmeasured. To **search** it
+is atomic (D7, the round ``core-ts-emoji-search``): a hit may take its units
+whole, never start or end strictly inside them (:func:`cuts_emoji`).
 
 Offsets are **code points** (CR-003 decided question 3), and a split never falls
 inside a grapheme cluster (section 3.12): :func:`is_grapheme_boundary` is
@@ -105,6 +122,7 @@ from docx4j_py.child import (
     is_any_element,
     iter_children,
     mce_branch,
+    mce_branch_content,
 )
 from docx4j_py.model.content.errors import ContentError
 from docx4j_py.model.values import is_on
@@ -122,6 +140,7 @@ __all__ = [
     "FIND_CODES",
     "OBJECT_REPLACEMENT",
     "OFFICE_CHARACTERS",
+    "OFFICE_SYMEX",
     "PARAGRAPH_BREAKS",
     "RUN_HOLDER_NAMES",
     "TEXT_ITEM_NAMES",
@@ -138,6 +157,7 @@ __all__ = [
     "branch_text",
     "canonical_view",
     "cells_of",
+    "cuts_emoji",
     "drop_unwritable",
     "find_all",
     "for_writer",
@@ -157,6 +177,7 @@ __all__ = [
     "placeholder_control_of",
     "reading_of",
     "refuse_branch_text",
+    "refuse_emoji_point",
     "refuse_equation",
     "refuse_mark_replacement",
     "refuse_tracked_equation",
@@ -170,6 +191,7 @@ __all__ = [
     "snap_back",
     "snap_forward",
     "split_at",
+    "take_emoji_whole",
     "text_items",
     "text_of_view",
     "text_run",
@@ -228,10 +250,21 @@ _CONSTANT_TEXT: dict[str, str] = {
 #: emoji is one item of its run (:func:`~docx4j_py.traversal.emoji_text`).
 TEXT_ITEM_NAMES: frozenset[str] = frozenset({W_T, W_SYM, SYMEX, *_CONSTANT_TEXT})
 
+#: Office JS's text for a ``w16se:symEx``, Word's emoji: the two characters
+#: ``1`` and ``2`` (U+0031 U+0032) for each one, whatever its ``w16se:char``
+#: names, as it reads any ``w:sym`` as ``(`` (core-ts CR-040 D1 (a), decided
+#: 2026-12-22; its round ``core-ts-emoji``, Word 16.0.20326.20440: ``[😀]``
+#: reads ``[12]``, two codes in one Choice ``[1212]``, a Fallback holding ``#``
+#: ``[12]``, the bare element ``[12]``, jobs ``e01`` and ``e02``). Two
+#: characters, so an emoji is two offsets long in every Office JS reader. The
+#: text model and the tracked changes read the character instead.
+OFFICE_SYMEX = "12"
+
 #: Office JS's character for each run child that adds one (CR-013 Phase A, Q1;
 #: core-ts ``officeItemText`` at ``9307bdb``, Word 365 check 48): the run child's
 #: element name to its character, a ``w:br`` by its ``w:type``. ``w:t`` gives its
-#: value and an equation Word's text of it; everything else gives nothing.
+#: value and an equation Word's text of it; everything else gives nothing. A
+#: ``w16se:symEx`` gives two, :data:`OFFICE_SYMEX`.
 OFFICE_CHARACTERS: dict[str, str] = {
     _w("tab"): "\t",
     W_BR: "\x0b",
@@ -242,6 +275,7 @@ OFFICE_CHARACTERS: dict[str, str] = {
     _w("noBreakHyphen"): "\x1e",
     _w("softHyphen"): "\x1f",
     W_SYM: "(",
+    SYMEX: OFFICE_SYMEX,
     _w("footnoteReference"): "\x02",
     _w("endnoteReference"): "\x02",
     _w("footnoteRef"): "\x02",
@@ -400,8 +434,9 @@ def office_item_text(qname: str | None, item: Any) -> str | None:
     ``w:br`` U+000B (U+000C a page break, U+000E a column break), a ``w:cr``
     U+000D, a ``w:ptab`` ``0``, the hyphens U+001E and U+001F, any ``w:sym``
     ``(``, a note reference and a note's own mark U+0002. A ``w16se:symEx``,
-    Word's emoji, gives the character its ``w16se:char`` names (WD REQ-601), as
-    the text model reads it; no Office JS check has measured it.
+    Word's emoji, gives :data:`OFFICE_SYMEX`, ``12``, whatever it names (core-ts
+    CR-040 D1 (a), its round ``core-ts-emoji``); :func:`item_text` gives the
+    character.
     """
     if qname == W_T:
         value = getattr(item, "value", None)
@@ -413,8 +448,6 @@ def office_item_text(qname: str | None, item: Any) -> str | None:
         if kind in ("page", "column"):
             return OFFICE_CHARACTERS[f"{W_BR}@{kind}"]
         return OFFICE_CHARACTERS[W_BR]
-    if qname == SYMEX:
-        return symex_text(item)
     if qname is None:
         return None
     return OFFICE_CHARACTERS.get(qname)
@@ -475,6 +508,13 @@ class Segment:
     """A place of no text listed only by ``segments_of(objects=True)``: a drawn
     object (``w:drawing``, ``w:pict``, ``w:object``), which ``search`` reads as
     U+FFFC, or a hidden run's item (:attr:`hidden`)."""
+    emoji: bool = False
+    """Word's emoji (WD REQ-601): a run-level ``mc:AlternateContent`` whose branch
+    Word reads holds ``w16se:symEx`` and nothing else, or a ``w16se:symEx`` itself
+    (``mce_preprocess=True``'s run item). In Office JS's characters its text is
+    ``12`` for each code (:data:`OFFICE_SYMEX`), and the item is one to the
+    writers and to search: never cut (core-ts CR-040 D2 and D7;
+    :func:`take_emoji_whole`, :func:`refuse_emoji_point`, :func:`cuts_emoji`)."""
 
     def site(self) -> tuple[Any, list, int]:
         """``(item, list, index)``: what an insertion beside this segment goes next to.
@@ -673,9 +713,10 @@ class _Walker:
             emoji = emoji_text(item) if is_alternate_content(item) else None
             if emoji is not None:
                 # Word's form for an emoji (WD REQ-601): one item of its run, as a w:sym is, read,
-                # deleted and moved whole; "" where its w16se:char names no character
+                # deleted and moved whole; in Office JS's characters "12" for each w16se:symEx (core-ts
+                # CR-040 D1), in docx4j's the characters they name, "" where one names none
                 qname: str | None = None
-                text: str | None = emoji
+                text: str | None = _office_emoji_text(item) if office else emoji
             elif is_alternate_content(item):
                 # a run-level element kept whole: the branch Word shows, as the run's own items
                 inner = _branch_items(mce_branch(item))
@@ -757,9 +798,21 @@ class _Walker:
                     outer=None if outer is None else outer[0],
                     outer_owner=None if outer is None else outer[1],
                     outer_index=-1 if outer is None else outer[2],
+                    emoji=emoji is not None or qname == SYMEX,
                 )
             )
             self.position = position + len(text)
+
+
+def _office_emoji_text(element: Any) -> str:
+    """Office JS's text for Word's element for an emoji: :data:`OFFICE_SYMEX` for each ``w16se:symEx`` its branch holds.
+
+    The caller has asked :func:`~docx4j_py.traversal.emoji_text`, so every
+    element of the branch Word reads is a ``w16se:symEx``. Two codes in one
+    Choice read ``1212`` (core-ts CR-040, the round ``core-ts-emoji``'s ``e01``).
+    """
+    count = sum(1 for child in mce_branch_content(mce_branch(element)) if not isinstance(child, str))
+    return OFFICE_SYMEX * count
 
 
 def _typed_text(qname: str | None, item: Any, office: bool = True) -> str | None:
@@ -839,10 +892,15 @@ def refuse_branch_text(
     branch Word shows, and an edit there would change that branch alone. Called
     by every verb before it changes anything.
 
+    An insertion point strictly inside Word's emoji is refused here too, before
+    anything changes (:func:`refuse_emoji_point`, core-ts CR-040 D2).
+
     Raises:
         AddressError: ``address.read_only``.
+        SpanError: ``range.cuts_emoji``.
     """
     found = segments if segments is not None else segments_of(container, hidden=hidden)
+    refuse_emoji_point(found, start, end)
     if not touches_branch_text(found, start, end):
         return
     from docx4j_py.model.content.errors import AddressError
@@ -856,6 +914,89 @@ def refuse_branch_text(
         hint="edit beside the element (an insertion at either end of its text goes outside it), "
         "or load with LoadOptions(mce_preprocess=True), which replaces each element with the "
         "branch Word takes",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Word's emoji: one item to the writers and to search (core-ts CR-040 D2, D7)
+# ---------------------------------------------------------------------------
+
+
+def _emoji_around(segments: list[Segment], at: int) -> Segment | None:
+    """The emoji segment `at` falls strictly inside, or None: between its ``1`` and its ``2``, or between two codes."""
+    for segment in segments:
+        if segment.emoji and not segment.object and segment.start < at < segment.end:
+            return segment
+    return None
+
+
+def cuts_emoji(segments: list[Segment], at: int) -> bool:
+    """Whether offset `at` falls strictly inside Word's emoji, :attr:`Segment.emoji`'s ``12`` (core-ts CR-040 D7).
+
+    To search an emoji is atomic: a hit may take its units whole, and never
+    starts or ends strictly inside them. The round ``core-ts-emoji-search``
+    (2026-12-22, Word 16.0.20326.20440, five jobs, all silent) measured it on
+    phase 0's ``em-read.docx``: ``search("12")`` finds each single-code emoji,
+    ``[12]`` twice and ``a12b12c``'s two, each in Segoe UI Emoji, and nothing
+    in ``[1212]``, two codes in one Choice, where either hit would cut the
+    element; ``"1"``, ``"2"`` and ``"21"`` find nothing anywhere. core-ts's
+    ``cutsEmoji``.
+    """
+    return _emoji_around(segments, at) is not None
+
+
+def _whole_emoji(segments: list[Segment], hits: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """The hits that cut no emoji (:func:`cuts_emoji`); every hit where the paragraph holds none (core-ts's ``wholeEmoji``)."""
+    if not hits or not any(segment.emoji for segment in segments):
+        return hits
+    return [(a, b) for a, b in hits if not cuts_emoji(segments, a) and not cuts_emoji(segments, b)]
+
+
+def take_emoji_whole(segments: list[Segment], start: int, end: int) -> tuple[int, int]:
+    """``[start, end)`` widened over each emoji it cuts: an edge strictly inside one moved to its start or its end.
+
+    core-ts CR-040 D2 (a): Word's emoji is one item to the writers, so a span
+    holding either of its units takes it whole, a delete removing the element
+    and a format formatting its run, as Word deletes and formats the run whole
+    (the round ``core-ts-emoji``'s ``e04``, ``e05`` and ``e12``). Office JS makes
+    no range ending between the ``1`` and the ``2``; an address can, and
+    Word's answer there is unmeasured. A collapsed span is returned as it is:
+    an insertion point inside one is :func:`refuse_emoji_point`'s.
+    """
+    if end <= start:
+        return start, end
+    first = _emoji_around(segments, start)
+    if first is not None:
+        start = first.start
+    last = _emoji_around(segments, end)
+    if last is not None:
+        end = last.end
+    return start, end
+
+
+def refuse_emoji_point(segments: list[Segment], start: int, end: int) -> None:
+    """Refuse an insertion point strictly inside Word's emoji (core-ts CR-040 D2).
+
+    The emoji is one item to the writers (:func:`take_emoji_whole`), and a
+    point between its ``1`` and its ``2`` is inside no text a person can see.
+    Office JS can make no such point, and Word's answer there is unmeasured.
+    A span is never refused here: it is widened.
+
+    Raises:
+        SpanError: ``range.cuts_emoji``.
+    """
+    if end > start:
+        return
+    segment = _emoji_around(segments, start)
+    if segment is None:
+        return
+    from docx4j_py.model.content.errors import SpanError
+
+    raise SpanError(
+        f"offset {start} is inside Word's emoji at {segment.start}:{segment.end}, which Office JS reads as "
+        f"{segment.text!r}: an insertion there would cut one item in two (core-ts CR-040 D2)",
+        code="range.cuts_emoji",
+        hint=f"insert at {segment.start} or {segment.end}, either side of the emoji",
     )
 
 
@@ -1011,7 +1152,11 @@ def office_as_model(segments: list[Segment]) -> str:
     character, a break's U+000B read as the model's ``\\n``, a ``w:ptab``'s
     ``0`` as ``\\t``, the hyphens U+001E and U+001F as U+2011 and U+00AD and
     a ``w:sym``'s ``(`` as the character its ``w:char`` names. The same length
-    as the segments' text, offset for offset.
+    as the segments' text, offset for offset. Word's emoji is not mapped: its
+    ``12`` is two characters for each code point the text model writes, so the
+    model's run of it takes no ``office_offset`` and stands alone, the runs
+    either side keeping theirs (core-ts CR-040 section 3.4, where a BMP emoji,
+    one UTF-16 unit, does the same).
     """
     out: list[str] = []
     for segment in segments:
@@ -1035,11 +1180,17 @@ def refuse_equation(segments: list[Segment], start: int, end: int, *, tracked: b
     the new text beside a deleted equation isn't measured. docx4j-core-ts's
     ``assertPlaceable`` at ``906d5e3``.
 
+    Every writer's insertion asks here first, so an insertion point strictly
+    inside Word's emoji is refused here too (:func:`refuse_emoji_point`, core-ts
+    CR-040 D2); a span cutting one is widened by the writer, never refused.
+
     Raises:
         SpanError: ``range.cuts_equation``, an edit or an insertion strictly
-            inside the equation's text.
+            inside the equation's text; ``range.cuts_emoji``, an insertion
+            strictly inside an emoji.
         TrackedChangeError: ``tracking.equation``, a tracked edit taking one.
     """
+    refuse_emoji_point(segments, start, end)
     for segment in segments:
         if not segment.math:
             continue
@@ -1646,7 +1797,9 @@ def split_at(
 
     The offset is snapped to a grapheme boundary first (CR-003 section 3.12):
     ``prefer="back"`` to the start of the cluster it falls in, ``"forward"`` to
-    the end of it. An offset that is already a run boundary splits nothing.
+    the end of it; one inside Word's emoji (:attr:`Segment.emoji`) the same way,
+    to the emoji's start or end (core-ts CR-040 D2). An offset that is already a
+    run boundary splits nothing.
 
     Args:
         paragraph_element: the ``w:p``.
@@ -1672,6 +1825,11 @@ def split_at(
     segments = segments_of(paragraph_element, hidden=hidden)
     text = "".join(segment.text for segment in segments)
     offset = snap_back(text, offset) if prefer == "back" else snap_forward(text, offset)
+    emoji = _emoji_around(segments, offset)
+    if emoji is not None:
+        # Word's emoji is one item: an edge inside its "12" goes to its start or its end, as a
+        # grapheme cluster's does, so that a format or a marker takes it whole (core-ts CR-040 D2)
+        offset = emoji.start if prefer == "back" else emoji.end
     refuse_equation(segments, offset, offset)
 
     segment = next(
@@ -2213,6 +2371,10 @@ def office_matches(
     match only their own kind of reference), and its ``-`` matches a
     non-breaking hyphen too. Wildcards read the same text, the codes not
     translated. Only text in ``[start, end)`` is read: a range's search.
+    Word's emoji reads ``12`` there (:data:`OFFICE_SYMEX`) and is atomic: a
+    hit that starts or ends inside it is dropped, the hits found first and
+    filtered after, as the grapheme rule's are (:func:`cuts_emoji`; core-ts
+    CR-040 D7, the round ``core-ts-emoji-search``).
 
     Args:
         segments: the paragraph's, with its objects and hidden items
@@ -2246,7 +2408,7 @@ def office_matches(
         high = len(whole) if end is None else min(len(whole), end)
         span = whole[low:high]
         if keep_soft_hyphens or "\x1f" not in span:
-            return [(low + a, low + b) for a, b in find_all(span, pattern)]
+            return _whole_emoji(segments, [(low + a, low + b) for a, b in find_all(span, pattern)])
     text: list[str] = []
     starts: list[int] = []
     ends: list[int] = []
@@ -2282,7 +2444,7 @@ def office_matches(
         ):
             continue
         out.append((starts[a], ends[b - 1]))
-    return out
+    return _whole_emoji(segments, out)
 
 
 # ---------------------------------------------------------------------------
@@ -2350,7 +2512,9 @@ def wildcard_matches_across(
     and each mark that follows is ``\\r``. The caller gives only paragraphs a
     hit may span (one cell's, or none's) and only the marks it may hold (a
     paragraph's own, never a cell's or a row's end, never a deleted one).
-    Every hit is filtered by :func:`find_all`'s grapheme rule over that text.
+    Every hit is filtered by :func:`find_all`'s grapheme rule over that text,
+    and one that starts or ends inside Word's emoji is dropped
+    (:func:`cuts_emoji`, core-ts CR-040 D7).
 
     Returns:
         The hits, each from offset `start` in piece `first` to `end` in piece
@@ -2413,5 +2577,8 @@ def wildcard_matches_across(
     for a, b in find_all(text, pattern):
         first, start, _end, _mark = place(a)
         last, _start, end, mark = place(b - 1)
+        # Word's emoji is atomic to a search: no hit starts or ends inside its "12" (core-ts CR-040 D7)
+        if cuts_emoji(pieces[first].segments, start) or (not mark and cuts_emoji(pieces[last].segments, end)):
+            continue
         hits.append(MarkedMatch(first, start, last, end, mark))
     return hits

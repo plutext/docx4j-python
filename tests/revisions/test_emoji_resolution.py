@@ -122,7 +122,9 @@ def test_reject_all_of_words_save_brings_each_deleted_emoji_back_as_words_e0_run
     for case in (E0, E2, E3, E4, E5_FROM):
         (run,) = emoji_runs(paragraphs[case].element)
         assert canonical(run) == words["E0 run"], case
-        assert paragraphs[case].text.endswith(f"[{SMILE}]"), case
+        # Office JS's characters, 12 for Word's emoji (core-ts CR-040 D1); the text model keeps the character
+        assert paragraphs[case].text.endswith("[12]"), case
+        assert plain_text(extract(paragraphs[case])).rstrip("\n").endswith(f"[{SMILE}]"), case
     for case in (E1, E5_TO, E7):
         assert not emoji_runs(paragraphs[case].element), case
         assert paragraphs[case].text.endswith("[]"), case

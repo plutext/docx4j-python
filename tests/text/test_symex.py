@@ -96,6 +96,19 @@ def words_text(name: str) -> str:
     return data[1:].replace("\r\n", "\n")
 
 
+def office_lines(name: str) -> list[str]:
+    """Each paragraph's ``Paragraph.text``: Word's text save's line, each ``w16se:symEx`` Office JS's ``12``.
+
+    core-ts CR-040 D1 (a), its round ``core-ts-emoji``. Only s03 writes the emoji in Word's form (s01 and s02 hold it
+    as plain text, which Word's resave keeps, REQ-601's NOTE): each case's brackets hold one code, ``12``, but E's two,
+    ``1212``, one element in the input and two in Word's save.
+    """
+    lines = words_text(name).splitlines()
+    if name != "s03-read-choice":
+        return lines
+    return [lines[0], *(f"{line[:2]}{'12' * len(line[2:-1])}]" for line in lines[1:])]
+
+
 # ---------------------------------------------------------------------------
 # the character a w16se:char names
 # ---------------------------------------------------------------------------
@@ -236,7 +249,8 @@ def test_each_round_file_reads_as_words_own_text_save(name: str, saved_by: str, 
         assert plain_text(extract(pkg, view=view)) == expected, view
     body = pkg.main_document_part.contents.body
     assert text_of(body) + "\n" == expected
-    assert [paragraph.text for paragraph in pkg.body.paragraphs] == expected.splitlines()
+    # the content API's Office JS readers give 12 for each w16se:symEx, the text model the character (CR-040 D1)
+    assert [paragraph.text for paragraph in pkg.body.paragraphs] == office_lines(name)
     assert pkg.main_document_part.skipped == []
 
 
@@ -338,16 +352,23 @@ def test_a_tracked_insertion_of_an_emoji_lists_it_as_its_text(preprocess: bool) 
 
 
 def test_each_runs_office_offset_agrees_with_paragraph_text() -> None:
-    """The element is one item of its run to the text model as to the content API, so each run keeps its offset."""
+    """The element is one item of its run to the text model as to the content API. Its character is shorter than
+    Office JS's ``12`` (one code point, or two against ``1212``), so its run takes no ``office_offset`` and stands
+    alone (core-ts CR-040 section 3.4, where a BMP emoji does the same); every other run keeps its offset."""
     for file in ("s03-read-choice.docx", "s03-read-choice.word.docx"):
         pkg = load(FIXTURES / file)
         paragraphs = pkg.main_document_part.contents.body.content
         result = extract(pkg)
-        for block in result.blocks:
+        for index, block in enumerate(result.blocks):
             runs = [run for run in block.runs if run.kind == "TEXT"]
             source = runs[0].source.paragraph
             office = office_as_model(segments_of(source))
             assert source in paragraphs
             for run in runs:
+                if index and run.text not in "[]" and not run.text.endswith("["):
+                    assert run.office_offset is None, (file, run.text)
+                    continue
                 assert run.office_offset is not None, (file, run.text)
                 assert office[run.office_offset : run.office_offset + len(run.text)] == run.text
+            if index:
+                assert [run.text for run in runs][-1] == "]", "the emoji's run stands alone"

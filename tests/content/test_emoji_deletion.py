@@ -136,13 +136,15 @@ def test_words_save_holds_the_forms_the_round_measured(words: dict[str, bytes]) 
 
 
 def _the_emoji(paragraph) -> None:
-    at = paragraph.text.index(SMILE)
-    Range(paragraph, at, at + 1).delete()
+    """The emoji's own range, its ``12`` in Office JS's characters (core-ts CR-040 D1)."""
+    (emoji,) = [segment for segment in paragraph.segments() if segment.emoji]
+    assert emoji.text == "12"
+    Range(paragraph, emoji.start, emoji.end).delete()
 
 
 _DELETIONS = {
     "the emoji alone": _the_emoji,
-    "a span across three runs": lambda paragraph: paragraph.search(f"[{SMILE}]")[0].delete(),
+    "a span across three runs": lambda paragraph: paragraph.search("[12]")[0].delete(),
     "the paragraph": lambda paragraph: paragraph.delete(),
 }
 
@@ -183,7 +185,7 @@ def test_the_content_apis_reject_of_words_deletion_gives_the_fallback_w_t(case: 
     assert not deletions(paragraph.element)
     if case == E7:
         assert isinstance(run.parent, RunIns), "E7's insertion stays, the run in it"
-    assert paragraph.text.endswith(f"[{SMILE}]")
+    assert paragraph.text.endswith("[12]"), "Office JS's characters (core-ts CR-040 D1)"
 
 
 def test_a_tracked_deletion_rejected_gives_back_words_e0_form(words: dict[str, bytes]) -> None:

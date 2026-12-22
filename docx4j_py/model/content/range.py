@@ -70,6 +70,7 @@ from docx4j_py.model.content.text_model import (
     refuse_mark_replacement,
     refuse_wildcard_mark_replacement,
     require_view,
+    take_emoji_whole,
     wildcard_matches_across,
 )
 from docx4j_py.model.content.tracking import REVISION_NAMES
@@ -229,6 +230,29 @@ class Range:
         self.whole = False
         self.mark = False
         self.end_mark = None
+
+    def _take_emoji_whole(self) -> None:
+        """Widen this range over Word's emoji at either end it cuts, before a write (core-ts CR-040 D2).
+
+        An emoji reads ``12`` in Office JS's characters, and is one item to the
+        writers: a delete or a replacement over a span holding either unit takes
+        it whole, as Word's delete and format take its run (the round
+        ``core-ts-emoji``'s ``e04``, ``e05`` and ``e12``). Office JS makes no
+        range ending between the ``1`` and the ``2``; an address can. A
+        collapsed range is left as it is, and an insertion there is refused
+        (``range.cuts_emoji``).
+        """
+        spans = self.spans_paragraphs
+        if self.start == self.end and not spans:
+            return
+        first = self.paragraph.segments()
+        last = self.end_paragraph.segments() if spans else first
+        if not spans:
+            self.start, self.end = take_emoji_whole(first, self.start, self.end)
+            return
+        start, _ = take_emoji_whole(first, self.start, self.start + 1)
+        _, end = take_emoji_whole(last, max(0, self.end - 1), self.end)
+        self.start, self.end = min(start, self.start), max(end, self.end)
 
     def _refuse_read_only(self, operation: str, *, ends_only: bool = False) -> None:
         """Refuse a write through a paragraph of the range that is read-only: one in a kept branch (CR-012 Phase A).
@@ -1023,6 +1047,9 @@ class Range:
             # a paragraph's End range at any location, and its Content range's End and After: after everything
             # the paragraph holds, as Word 365 writes there (CR-019 Phase D; core-ts's D12 to D14, checks 69 and 70)
             return self._insert_at_paragraph_end(text, location)
+        if location == "Replace":
+            # a replacement over a span cutting Word's emoji takes it whole (core-ts CR-040 D2)
+            self._take_emoji_whole()
         if location == "Replace" and (
             self.spans_paragraphs or self.end_mark is not None or self.paragraph.change_tracker is not None
         ):
@@ -1799,6 +1826,8 @@ class Range:
                 change tracking for one holding a whole ``w:altChunk`` or kept
                 ``mc:AlternateContent``. Nothing has changed.
         """
+        # a span cutting Word's emoji takes it whole, as Word's delete takes its run (core-ts CR-040 D2; e04, e05)
+        self._take_emoji_whole()
         if self.of_control is not None:
             # a control's own range takes a control showing its placeholder as Word does (CR-019 section
             # 4.4, core-ts's D3 and D4)

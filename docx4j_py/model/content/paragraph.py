@@ -72,6 +72,7 @@ from docx4j_py.model.content.text_model import (
     segments_of,
     set_text,
     split_at,
+    take_emoji_whole,
     text_items,
     text_run,
 )
@@ -2281,6 +2282,8 @@ class Paragraph:
         length = segments[-1].end if segments else 0
         start = max(0, min(start, length))
         end = max(start, min(end, length))
+        # a span cutting Word's emoji takes it whole, as _splice_text does (core-ts CR-040 D2)
+        start, end = take_emoji_whole(segments, start, end)
         whole = start == 0 and end == length and end > start
         hidden = [segment for segment in listed if segment.object and _in_span(segment.start, start, end, whole)]
         tracker = self.change_tracker
@@ -2341,6 +2344,9 @@ class Paragraph:
         length = segments[-1].end if segments else 0
         start = max(0, min(start, length))
         end = max(start, min(end, length))
+        # Word's emoji is one item to the writers: a span holding either of its units takes it whole,
+        # the edges widened before anything is asked (core-ts CR-040 D2; Word's e04, e05 and e12)
+        start, end = take_emoji_whole(segments, start, end)
         whole = _edges_of(whole, start, end, length)
         if segments and any(segment.branch is not None for segment in segments):
             self.refuse_branch_text(start, end)
