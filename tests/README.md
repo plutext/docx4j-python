@@ -868,6 +868,13 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > control; the user: "push and do the Word checks"). All 32 runs silent. Word's save of each of this package's edited
 > saves of the `xsi:nil` inputs holds no `xsi:nil`, and each PDF's text is that of Word's own round of the input, marker
 > for marker (`out/cr046-b/read_results.py`).
+>
+> **2026-12-23, CR-047 Phase B (five probes, three edits each, in `out/cr047-b/`, built over `5a80c21`, staged as
+> `bridge/staging/cr047-b/`): passed, one finding** (CR-047 section 12; Word 16.0.20326.20440, through the bridge, bridge
+> `958f35f`, run twice, 30 jobs and the control; the user: "push and do the Word checks"). All 32 runs silent. Word's save
+> keeps every `w:sz` this package wrote over the edited paragraphs and adds none, and Word draws each edited word in the
+> face and at the size this package reads (`out/cr047-b/read_results.py`). The finding (CR-047 Q8): in wdd01, with no
+> styles part, Word reads the `Heading1` that `ensure_style` named as Normal and drops it on save.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

@@ -190,7 +190,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   cell margins. A paragraph's `w:pStyle` naming a character, table or numbering style reads as the default
   (`paragraph_style_id_for`), kept on save; a style id given directly to `get_effective_ppr` resolves as that style, so
   the 46 goldens stand. `ensure_style` still adds no styles part (CR-002 section 12.3 item 14). Fixtures
-  `tests/fixtures/word-defaults/` (docx4j's 59 probes). B, the Word check of the two writes, waits on the user's go.
+  `tests/fixtures/word-defaults/` (docx4j's 59 probes). B, the Word check of the two writes (round `cr047-b`), passed
+  2026-12-23. Q8 is open (section 13): with no styles part, Word reads the style `ensure_style` names as Normal and drops it.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.

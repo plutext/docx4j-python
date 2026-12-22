@@ -12,7 +12,10 @@ xsi:nil read as Word reads it; - CR-047, Word's defaults where a package states 
 made (5f1bf4945)": `DocumentDefaults`, the resolver's defaults, the fonts in use, the 10-twip cell margins and phase 1b's
 three rules, with docx4j's 59 probes as fixtures. Against `DocumentDefaultsTest`'s and `StyleFallbacksTest`'s numbers,
 36 of 36 probes agree on face, size and spacing (10 before), 36 of 36 on the cell margins (2 before) and 30 of 30 of
-phase 1b's checks (9 before). **Phase B** (the Word check of section 4.3's writes) waits on the user's go.
+phase 1b's checks (9 before). **Phase B done 2026-12-23, Word-checked** (round `cr047-b`, section 12), on the user's
+"push and do the Word checks": all 32 jobs silent, every `w:sz` written kept and none added, and each edited word drawn
+in the face and at the size this package reads. One finding, **Q8** (section 13, the user's): in a package with no
+styles part, Word reads a style `ensure_style` names but can't define as Normal, and its save drops it.
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
@@ -596,3 +599,78 @@ Run one at a time.
   `el` regeneration, the private readers over every document and `tests/test_performance.py`).
 - The 46 parity goldens (`test_properties_goldens.py`, `test_fonts_goldens.py`, `test_numbering_goldens.py`): 277
   passed, `PINS` unchanged.
+
+## 12. Phase B, the Word check: round `cr047-b` (2026-12-23): passed, with one finding (Q8)
+
+The user: "push and do the Word checks". The round was to-vm 1081 (after `cr046-b`), staged with its controls
+(`cr047-b-control`, `cr043-c-control`'s two jobs renamed) and handed to the VM by the portfolio. It ran on bridge
+`958f35f`, Word 16.0.20326.20440, from 09:23:07 to 09:34:43 AEDT.
+- **The inputs:** five of the fixtures: wdd01 (no styles part), wdd07 (no `w:docDefaults`), wdd22 (`w:pPrDefault`
+  absent), wnd05 (Normal by name, another id) and wps01 (`w:pStyle` naming a character style). Each was given three
+  edits, each saved by default:
+  - `sz10`: a range across paragraphs 1 and 2 set to 10 pt (`format_span`);
+  - `sz12`: the same range set to 12 pt;
+  - `carried`: paragraph 3 given the style "Heading 1" (`ensure_style`), then the text from "short" in paragraph 2 to
+    "quick" in paragraph 3 replaced by "Carried" (`look_of`).
+
+  Each was run a and b, with docx and PDF: 30 jobs and the two controls. Built by `out/cr047-b/build.py`, read by
+  `out/cr047-b/read_results.py`, against `out/cr047-b/expected.json`, which is what this package read and wrote for
+  each job. Each save dropped, lost and introduced nothing, and kept its input's parts.
+- **All 32 jobs opened silently,** with no dialog, `complete` true, a and b agreeing, and the inputs the bytes built here.
+- **Word's save keeps every `w:sz` this package wrote, and adds none where it wrote none,** character by character over
+  the edited paragraphs.
+- **Word draws the edited text in the face this package reads and at the size it reads.** The face is pdftohtml's
+  font family of the text holding the edited word. The size is the word's height over the size read, which is one
+  figure per face across every job: Aptos 1.221 to 1.231 (12 jobs), Times New Roman 1.107 to 1.116 (4), Aptos Display
+  1.231 (2), Arial 1.109 to 1.124 (12).
+
+| Probe | `sz10`: written, drawn | `sz12`: written, drawn | `carried`: written, drawn |
+|---|---|---|---|
+| wdd01 | `w:sz` 20, Aptos 10 | nothing, Aptos 12 | nothing, Aptos 12 (Q8) |
+| wdd07 | `w:sz` 20, Aptos 10 | nothing, Aptos 12 | `w:sz` 24 and the minor theme fonts, Aptos 12 in a Heading 1 drawn in Aptos Display |
+| wdd22 | nothing, Times New Roman 10 | `w:sz` 24, Times New Roman 12 | `w:sz` 20, Aptos Display 10 |
+| wnd05 | `w:sz` 20, Arial 10 | `w:sz` 24, Arial 12 | `w:rFonts` Arial, Arial 14 |
+| wps01 | `w:sz` 20, Arial 10 | `w:sz` 24, Arial 12 | `w:rFonts` Arial, Arial 14 |
+
+Before Phase A, wdd07's `sz10` wrote nothing (section 4.3) and Word drew the runs at 12 pt. Now it writes `w:sz` 20 and
+Word draws 10.
+
+**What Word's saves add,** each confirming the rule:
+- In wdd22, Word's save writes the paragraph defaults out: `w:pPrDefault` with after 160, line 278 auto, the values
+  `DocumentDefaults` gives an absent `w:pPrDefault`.
+- In wdd22, Word's save drops the probe's own direct `w:sz` 20 on its "Reference" line, outside the edits. With
+  `w:rPrDefault` present and empty, the inherited size is the standard's 10 pt, so the direct value is redundant. In
+  wdd07 the inherited size is Word's 12 pt, and the same `w:sz` 20 is kept. The reader reports it as a note.
+- In wdd22's `carried`, only the size is carried. The replaced text's Times New Roman is the standard's fallback face,
+  stated nowhere, so Heading 1's Aptos Display applies. This package read that, and Word drew it.
+
+### 12.1 The finding: a style named in a package with no styles part (Q8)
+
+In wdd01's `carried`, `paragraph.style = "Heading 1"` wrote `w:pStyle w:val="Heading1"` with no definition, since
+`ensure_style` adds no styles part (Q4). Word drew the whole paragraph as Normal (Aptos 12), and its save dropped the
+`w:pStyle` and defined no Heading 1. So Word doesn't resolve the id against its latent styles, as Q4's reasoning
+assumed. It reads an undefined style as Normal, as docx4j's wps03 measured with a styles part present.
+- **This package's reading agrees with Word's.** Rule (C) reads the undefined id as the default paragraph style, so the
+  carried text read Aptos 12, and `look_of` wrote nothing.
+- **But the edit is lost in Word.** A heading set through the content API in such a package isn't a heading in Word,
+  and Word's save forgets it.
+- **wdd07 shows the alternative works.** Its styles part has no `w:docDefaults`. `ensure_style` added Heading 1 there,
+  Word drew it in Aptos Display, and the rest of the document kept Word's defaults (Aptos 12, 8 pt after).
+
+That's Q8, below. Nothing is changed until the user decides it.
+
+## 13. Questions after Phase B
+
+- **Q8. `ensure_style` in a package with no styles part.**
+  - (a) Keep Q4: write the style id alone. Word reads it as Normal and drops it on save, and this package reads it the
+    same way, so the edit is lost.
+  - (b) Add a styles part holding only the styles `ensure_style` adds: no `w:docDefaults` and no latent styles. That's
+    wdd07's form, measured in this round: the added style works, and every other paragraph keeps Word's defaults,
+    because an absent `w:docDefaults` reads as Word's.
+  - (c) docx4j's: add the default Word 2010 styles part. Word then draws the whole document in Word 2010's defaults
+    (11 pt, 10 pt after), which Q4 rejected.
+
+  **Recommended: (b).** It keeps both Word 365's look, which Q4 was for, and the edit. It departs from docx4j as (a)
+  does, in a different way. It changes what a save writes, so it needs a Word check of its own. It is one change in
+  `ensure_style`, which every style the content API names goes through: `Paragraph.style`, lists' List Paragraph, the
+  comments' styles, the Markdown importer's headings and `TableGrid`, and the python-docx facade's style setters.
