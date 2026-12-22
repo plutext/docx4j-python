@@ -3,7 +3,9 @@
 docx4j's ``org.docx4j.model.math.OmmlToLatex`` at ``198d015a3`` (its CR-046
 D3): the reverse of docx4j-markdown's ``LatexToOmml``, for the same subset.
 Anything outside it raises :class:`OmmlMathError`, and a reader then writes
-the equation as its runs' text.
+the equation as its runs' text. A mark among an equation's elements (a
+bookmark, a range mark, a permission mark, a proofing mark) is skipped, as
+docx4j's ``5f1bf4945`` skips it.
 
 The LaTeX is normalised: braced arguments (``U^{3}``, ``\\frac{1}{2}``), the
 shortest symbol command on a collision (``\\le``, not ``\\leq``), display math
@@ -120,8 +122,27 @@ def _classes() -> dict[str, type]:
         found = {name: getattr(math, name) for name in names}
         found["CTMathRunTrackChange"] = wml.CTMathRunTrackChange
         found["texts"] = (wml.T, wml.InstrText, wml.DelInstrText)
+        # the marks among an equation's elements, and the revisions that are CT_Markup too but hold content
+        found["marks"] = (wml.CTMarkup, wml.CTPerm, wml.CommentRangeStart, wml.CommentRangeEnd, wml.ProofErr)
+        found["wrappers"] = (wml.RunIns, wml.RunDel, wml.RunTrackChange, wml.CTMathRunTrackChange)
         _CLASSES = found
     return _CLASSES
+
+
+def _is_mark(u: Any) -> bool:
+    """A mark with no content of its own, which an equation may hold among its elements. docx4j ``isMarker``.
+
+    A bookmark's, a comment's, a move's or a custom XML range's start or end, a
+    permission's start or end, a proofing error (``w:EG_RunLevelElts`` less its
+    revisions and nested math): it adds nothing to the LaTeX, and Word draws
+    nothing for it. docx4j ``5f1bf4945``; before it, one made the conversion
+    fail and the reader wrote the equation as its runs' text. A ``w:ins``,
+    ``w:del``, ``w:moveFrom`` or ``w:moveTo`` around math elements holds content,
+    so it is not one, and neither is a ``w:ins`` or ``w:del`` inside a run, which
+    the schema never puts among the elements.
+    """
+    c = _classes()
+    return isinstance(u, c["marks"]) and not isinstance(u, c["wrappers"])
 
 
 def _value(element: Any) -> Any:
@@ -182,6 +203,8 @@ class OmmlToLatex:
             if isinstance(u, str):
                 continue
             if not self._keep(u):
+                continue
+            if _is_mark(u):
                 continue
             if isinstance(u, c["CTR"]):
                 self._run(u, builder, in_eq_arr)
