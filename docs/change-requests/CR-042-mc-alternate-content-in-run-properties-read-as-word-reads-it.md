@@ -510,6 +510,12 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
   halves alone. Its `2238db2f2` (`Trees.itemText` reads a run-level element's branch and a `w16se:symEx`, so two
   insertions either side of an untracked emoji are listed apart) was behaviour this package already had since
   `af97529`, through `rtrees.item_text`; its case is ported by name.
+  - **The reject direction, measured since.** symex5 measured Word's save of a deleted emoji, not a rejected one.
+    core-ts's Office JS round `core-ts-emoji` (2026-12-22, Word 16.0.20326.20440, 12 jobs, all silent; results in
+    `~/claude-scratch-archive/core-ts/emoji-results/`, cited only) measured both. Word's own tracked range delete of an
+    emoji writes its Fallback as `w:delText`, and Reject All writes it back as `w:t`: the forms the two renamers now
+    write. The same round measured Office JS's characters for an emoji, which this fix doesn't touch (the open point
+    after this bullet).
   - **Built.** `rtrees.rename_text_in_branches` renames by `DELETED_TEXT_NAMES` or `RESTORED_TEXT_NAMES` in every
     `mc:Choice` and the `mc:Fallback` of an element in a run, and in an element nested in a branch. The content API's
     `tracking.to_deleted_text` and `to_restored_text` call it for each such element among a run's items, and so do
@@ -538,6 +544,17 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
     renamers, as docx4j's, rename in any run-level element, so the revisions engine renames both branches of one
     holding no emoji (a Choice `w14` and a Fallback, each `w:delText`, rejected). But the content API still refuses a
     tracked edit through one, since Word's tracked form of such an element is unmeasured.
+- **Open, the user's: Office JS's characters for an emoji.** The content API's `office_item_text` gives a
+  `w16se:symEx` the character `w16se:char` names (the first bullet: unmeasured then). core-ts's round `core-ts-emoji`
+  (above) measured Office JS. `Paragraph.text`, `Body.text` and a range read each `w16se:symEx` as the two characters
+  `12` (U+0031 U+0032), whatever the Fallback holds, as they read any `w:sym` as `(`. So `[😀]` in Word's form reads
+  `[12]`, two in one Choice `1212`. An emoji as plain `w:t` reads as itself. `search("😀")` finds only a plain one,
+  and a wildcard `\[?\]` doesn't match `[12]`. A bare `w16se:symEx` opens silently and reads `12`. Word deletes and
+  formats the run whole, and `insertText("😀")` writes a plain `w:t` in a run of its own. So this package's content
+  API differs from Office JS on an emoji's text, its length and offsets, and search. core-ts's CR-040 D1 recommends
+  `12` for the Office JS readers, the character staying in the text model and tracked changes; it waits on the user,
+  and one ruling would cover both ports. What `search("1")`, `"2"` or `"12"` find over an emoji is unmeasured
+  (core-ts's CR-040 D7 proposes a three-job round).
 - **Decided 2026-12-22: `strict=True` keeps refusing `mv01-runs`** (section 10.2; the user: "(a) for the first"). A
   value the merge replaces is reported as CR-039 reports one, in every part, so `strict=True` still means that nothing
   the source said was set aside. Word never writes the shape: its emoji pair gives the same `w:rFonts` in both branches
