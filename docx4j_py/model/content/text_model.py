@@ -94,11 +94,21 @@ revisions engine (so :attr:`TrackedChange.text`) and :func:`item_text` keep
 the character. Such an item (:attr:`Segment.emoji`) is **one item to the
 writers** (D2 (a); ``e04``, ``e05``, ``e12``): a span holding either of its
 units takes it whole, a delete removing the element and a format formatting
-its run (:func:`take_emoji_whole`, and :func:`split_at` snapping outwards);
-an insertion point strictly inside it is refused (``range.cuts_emoji``,
-:func:`refuse_emoji_point`), Word's answer there unmeasured. To **search** it
-is atomic (D7, the round ``core-ts-emoji-search``): a hit may take its units
-whole, never start or end strictly inside them (:func:`cuts_emoji`).
+its run. To **search** it is atomic (D7, the round ``core-ts-emoji-search``):
+a hit may take its units whole, never start or end strictly inside them
+(:func:`cuts_emoji`). So, as core-ts's CR-040 section 6.2 has it (aligned
+2026-12-22, the user: "align all three with core-ts"), a ``Range`` made
+with width never has an edge inside one: its start moves to the emoji's
+start and its end to the emoji's end **when the range is made**, so it reads
+the emoji whole and writes it whole (:func:`emoji_around`,
+:func:`holds_emoji`, the fast path for a paragraph holding none). A
+paragraph primitive taking offsets widens a span the same way
+(:func:`take_emoji_whole`, and :func:`split_at` snapping outwards). A
+collapsed range inside one is left as it is: a non-empty insertion there is
+refused (``range.cuts_emoji``, :func:`refuse_emoji_point`, asked by each
+insertion writer), and an empty write or a format there changes nothing, as
+at any other point. Office JS can make no such range, so Word can settle
+none of it.
 
 Offsets are **code points** (CR-003 decided question 3), and a split never falls
 inside a grapheme cluster (section 3.12): :func:`is_grapheme_boundary` is
@@ -159,10 +169,12 @@ __all__ = [
     "cells_of",
     "cuts_emoji",
     "drop_unwritable",
+    "emoji_around",
     "find_all",
     "for_writer",
     "grapheme_clusters",
     "hidden_runs_of",
+    "holds_emoji",
     "in_showing_placeholder",
     "is_block_container",
     "is_branch",
@@ -892,15 +904,15 @@ def refuse_branch_text(
     branch Word shows, and an edit there would change that branch alone. Called
     by every verb before it changes anything.
 
-    An insertion point strictly inside Word's emoji is refused here too, before
-    anything changes (:func:`refuse_emoji_point`, core-ts CR-040 D2).
+    Word's emoji is no kept branch here (:attr:`Segment.emoji`): an insertion
+    point inside one is :func:`refuse_emoji_point`'s, which each insertion
+    writer asks, so that a format or an empty write there is not refused
+    (core-ts CR-040 section 6.2; until 2026-12-22 this refused one too).
 
     Raises:
         AddressError: ``address.read_only``.
-        SpanError: ``range.cuts_emoji``.
     """
     found = segments if segments is not None else segments_of(container, hidden=hidden)
-    refuse_emoji_point(found, start, end)
     if not touches_branch_text(found, start, end):
         return
     from docx4j_py.model.content.errors import AddressError
@@ -922,12 +934,112 @@ def refuse_branch_text(
 # ---------------------------------------------------------------------------
 
 
-def _emoji_around(segments: list[Segment], at: int) -> Segment | None:
-    """The emoji segment `at` falls strictly inside, or None: between its ``1`` and its ``2``, or between two codes."""
+def emoji_around(segments: list[Segment], at: int) -> Segment | None:
+    """The segment of Word's emoji whose text holds offset `at` strictly inside, or None (core-ts's ``emojiAround``).
+
+    Between an emoji's ``1`` and its ``2``, or between two codes of one Choice
+    kept whole (``1212``), bare or in its run-level ``mc:AlternateContent``
+    (:attr:`Segment.emoji`). What :func:`cuts_emoji` asks for a search hit,
+    :func:`take_emoji_whole` for a span, a ``Range`` for its edges when it is
+    made (:meth:`~.paragraph.Paragraph.emoji_at`) and
+    :func:`refuse_emoji_point` for an insertion point.
+    """
     for segment in segments:
         if segment.emoji and not segment.object and segment.start < at < segment.end:
             return segment
     return None
+
+
+def holds_emoji(container: Any) -> bool:
+    """Whether :func:`segments_of` may find Word's emoji in a run holder: a quick walk that reads no text. Extension.
+
+    core-ts's ``holdsSymEx`` (its CR-040 section 6.2): a ``Range`` widens an
+    edge inside an emoji when it is made, and a paragraph holding none is
+    answered here, without its segments, its hidden runs or the property
+    resolver. True where a run holds a ``w16se:symEx``, Word's
+    ``mc:AlternateContent`` for one, or a run-level element whose branch Word
+    reads holds either; and, erring towards the segments, wherever a
+    paragraph-level ``mc:AlternateContent`` or a wildcard stands in a
+    run-level list, whose runs are read from a branch. Every revision holder is
+    walked, whatever the view. False only where no segment can be
+    :attr:`Segment.emoji`.
+    """
+    cls = container.__class__
+    paragraph = _PARAGRAPH_CLASSES.get(cls)
+    if paragraph is None:
+        paragraph = _PARAGRAPH_CLASSES[cls] = element_name(cls) == W_P
+    return _holds_emoji(getattr(container, "content", None) if paragraph else run_items_of(container))
+
+
+#: Whether a class is a ``w:p``, whose run-level list is its ``content``: asked for every range made.
+_PARAGRAPH_CLASSES: dict[type, bool] = {}
+#: What :func:`holds_emoji` makes of each class it meets in a run-level list: ``"run"``, ``"holder"`` (a list of
+#: runs, a revision's too), ``"kept"`` (an ``mc:AlternateContent``, or a wildcard) or ``"other"``.
+_RUN_LEVEL_KINDS: dict[type, str] = {}
+#: What :func:`holds_emoji` makes of each class it meets in a run: ``"emoji"`` (a typed ``w16se:symEx``),
+#: ``"kept"`` (an ``mc:AlternateContent``), ``"wildcard"`` or ``"other"``.
+_RUN_CHILD_KINDS: dict[type, str] = {}
+
+
+def _holds_emoji(items: list | None) -> bool:
+    """:func:`holds_emoji` over a run-level list."""
+    if not items:
+        return False
+    for element in items:
+        if isinstance(element, str):
+            continue
+        cls = element.__class__
+        kind = _RUN_LEVEL_KINDS.get(cls)
+        if kind is None:
+            if is_any_element(element) or is_alternate_content(element):
+                kind = "kept"
+            else:
+                name = element_name(cls)
+                kind = (
+                    "run" if name == W_R else "holder" if name in RUN_HOLDER_NAMES or name in _REVISIONS else "other"
+                )
+            _RUN_LEVEL_KINDS[cls] = kind
+        if kind == "run":
+            content = getattr(element, "content", None)
+            if content and _run_holds_emoji(content):
+                return True
+        elif kind == "holder":
+            if _holds_emoji(run_items_of(element)):
+                return True
+        elif kind == "kept":
+            # a paragraph-level element kept whole, its runs the branch Word shows: the segments decide
+            return True
+    return False
+
+
+def _run_holds_emoji(content: list) -> bool:
+    """:func:`holds_emoji` over a run's children, or a run-level element's branch read as them."""
+    for item in content:
+        if isinstance(item, str):
+            continue
+        cls = item.__class__
+        kind = _RUN_CHILD_KINDS.get(cls)
+        if kind is None:
+            if is_any_element(item):
+                kind = "wildcard"
+            elif is_alternate_content(item):
+                kind = "kept"
+            else:
+                kind = "emoji" if element_name(cls) == SYMEX else "other"
+            _RUN_CHILD_KINDS[cls] = kind
+        if kind == "other":
+            continue
+        if kind == "emoji" or (kind == "wildcard" and item.qname == SYMEX):
+            return True
+        if kind == "wildcard" and not is_alternate_content(item):
+            continue
+        # a run-level element kept whole: Word's form for an emoji, or a branch read as the run's own items
+        if emoji_text(item) is not None:
+            return True
+        inner = _branch_items(mce_branch(item))
+        if inner and _run_holds_emoji(inner):
+            return True
+    return False
 
 
 def cuts_emoji(segments: list[Segment], at: int) -> bool:
@@ -942,7 +1054,7 @@ def cuts_emoji(segments: list[Segment], at: int) -> bool:
     element; ``"1"``, ``"2"`` and ``"21"`` find nothing anywhere. core-ts's
     ``cutsEmoji``.
     """
-    return _emoji_around(segments, at) is not None
+    return emoji_around(segments, at) is not None
 
 
 def _whole_emoji(segments: list[Segment], hits: list[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -960,40 +1072,49 @@ def take_emoji_whole(segments: list[Segment], start: int, end: int) -> tuple[int
     and a format formatting its run, as Word deletes and formats the run whole
     (the round ``core-ts-emoji``'s ``e04``, ``e05`` and ``e12``). Office JS makes
     no range ending between the ``1`` and the ``2``; an address can, and
-    Word's answer there is unmeasured. A collapsed span is returned as it is:
-    an insertion point inside one is :func:`refuse_emoji_point`'s.
+    Word's answer there is unmeasured. A ``Range`` widens so when it is made
+    (core-ts CR-040 section 6.2); this is the paragraph primitives' rule, for
+    the offsets they take. A collapsed span is returned as it is: an insertion
+    point inside one is :func:`refuse_emoji_point`'s.
     """
     if end <= start:
         return start, end
-    first = _emoji_around(segments, start)
+    first = emoji_around(segments, start)
     if first is not None:
         start = first.start
-    last = _emoji_around(segments, end)
+    last = emoji_around(segments, end)
     if last is not None:
         end = last.end
     return start, end
 
 
-def refuse_emoji_point(segments: list[Segment], start: int, end: int) -> None:
-    """Refuse an insertion point strictly inside Word's emoji (core-ts CR-040 D2).
+def refuse_emoji_point(segments: list[Segment], start: int, end: int, operation: str | None = None) -> None:
+    """Refuse an insertion point strictly inside Word's emoji (core-ts CR-040 D2 and section 6.2).
 
     The emoji is one item to the writers (:func:`take_emoji_whole`), and a
     point between its ``1`` and its ``2`` is inside no text a person can see.
     Office JS can make no such point, and Word's answer there is unmeasured.
-    A span is never refused here: it is widened.
+    A span is never refused here: it is widened. Each insertion writer asks
+    here before anything changes, as core-ts's ``assertOutsideEmoji`` is asked
+    (it throws ``InvalidArgument``; this package's code is its own, as
+    ``range.cuts_equation`` is): a text, a paragraph, a fragment, a comment, a
+    content control or a split. An empty text is no insertion, and is not
+    refused; nor is a format, a style or a delete of nothing (since
+    2026-12-22, the user: "align all three with core-ts").
 
     Raises:
         SpanError: ``range.cuts_emoji``.
     """
     if end > start:
         return
-    segment = _emoji_around(segments, start)
+    segment = emoji_around(segments, start)
     if segment is None:
         return
     from docx4j_py.model.content.errors import SpanError
 
     raise SpanError(
-        f"offset {start} is inside Word's emoji at {segment.start}:{segment.end}, which Office JS reads as "
+        f"{operation + ' refused: ' if operation else ''}offset {start} is inside Word's emoji at "
+        f"{segment.start}:{segment.end}, which Office JS reads as "
         f"{segment.text!r}: an insertion there would cut one item in two (core-ts CR-040 D2)",
         code="range.cuts_emoji",
         hint=f"insert at {segment.start} or {segment.end}, either side of the emoji",
@@ -1180,17 +1301,17 @@ def refuse_equation(segments: list[Segment], start: int, end: int, *, tracked: b
     the new text beside a deleted equation isn't measured. docx4j-core-ts's
     ``assertPlaceable`` at ``906d5e3``.
 
-    Every writer's insertion asks here first, so an insertion point strictly
-    inside Word's emoji is refused here too (:func:`refuse_emoji_point`, core-ts
-    CR-040 D2); a span cutting one is widened by the writer, never refused.
+    Word's emoji, the other segment of several characters that is one item, has
+    its own rule: a span cutting one is widened, never refused, and an
+    insertion point inside one is :func:`refuse_emoji_point`'s, which each
+    insertion writer asks beside this (until 2026-12-22 this asked it, so that
+    an empty write there was refused too).
 
     Raises:
         SpanError: ``range.cuts_equation``, an edit or an insertion strictly
-            inside the equation's text; ``range.cuts_emoji``, an insertion
-            strictly inside an emoji.
+            inside the equation's text.
         TrackedChangeError: ``tracking.equation``, a tracked edit taking one.
     """
-    refuse_emoji_point(segments, start, end)
     for segment in segments:
         if not segment.math:
             continue
@@ -1825,7 +1946,7 @@ def split_at(
     segments = segments_of(paragraph_element, hidden=hidden)
     text = "".join(segment.text for segment in segments)
     offset = snap_back(text, offset) if prefer == "back" else snap_forward(text, offset)
-    emoji = _emoji_around(segments, offset)
+    emoji = emoji_around(segments, offset)
     if emoji is not None:
         # Word's emoji is one item: an edge inside its "12" goes to its start or its end, as a
         # grapheme cluster's does, so that a format or a marker takes it whole (core-ts CR-040 D2)

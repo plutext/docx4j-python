@@ -194,6 +194,8 @@ def insert_content_control_in_range(span: Any, kind: str = "RichText") -> Conten
             hint="call insert_content_control on a paragraph or on the body",
         )
     span.refuse_branch_text("insert_content_control")
+    # no control goes in between Word's emoji's units (core-ts CR-040 section 6.2)
+    span._refuse_emoji_point("insert_content_control")
     span.require_one_holder("insert_content_control")
     _require_no_revision_between(span)
 
@@ -376,6 +378,7 @@ def _insert_at_point(paragraph: Any, offset: int, element: Any) -> None:
     at the same point come out in the order they were asked for.
     """
     paragraph.refuse_branch_text(offset, offset, "insert_content_control")
+    paragraph.refuse_emoji_point(offset, "insert_content_control")
     paragraph.refuse_equation(offset, offset)
     offset = paragraph.split_at(offset)
     segments = paragraph.segments()

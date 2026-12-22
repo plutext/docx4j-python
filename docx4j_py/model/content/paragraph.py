@@ -56,14 +56,17 @@ from docx4j_py.model.content.text_model import (
     addressable_para_id,
     canonical_view,
     drop_unwritable,
+    emoji_around,
     explode_mapped,
     for_writer,
     hidden_runs_of,
+    holds_emoji,
     in_showing_placeholder,
     markup_text,
     office_matches,
     paragraph_mark_pieces,
     refuse_branch_text,
+    refuse_emoji_point,
     refuse_equation,
     refuse_mark_replacement,
     refuse_wildcard_mark_replacement,
@@ -516,6 +519,54 @@ class Paragraph:
         """
         tracked = self.change_tracker is not None
         refuse_equation(self.segments(), start, end, tracked=("delete" if deleting else "replace") if tracked else False)
+
+    def emoji_at(self, offset: int) -> tuple[int, int] | None:
+        """``(start, end)`` of Word's emoji whose text holds `offset` strictly inside, or None. Extension.
+
+        core-ts's ``emojiAt`` (its CR-040 section 6.2): where a ``Range`` over
+        this paragraph widens an edge to when it is made, its start to the
+        emoji's start and its end to the emoji's end. An emoji reads ``12`` in
+        Office JS's characters, ``1212`` for two codes in one Choice kept whole
+        (:func:`~.text_model.emoji_around`). A paragraph holding no
+        ``w16se:symEx`` is answered without its segments
+        (:func:`~.text_model.holds_emoji`), since ranges are made often: every
+        search hit is one.
+        """
+        if offset <= 0 or not holds_emoji(self.element):
+            return None
+        segment = emoji_around(self.segments(), offset)
+        return None if segment is None else (segment.start, segment.end)
+
+    def take_emoji_whole(self, start: int, end: int) -> tuple[int, int]:
+        """``[start, end)`` widened over each of Word's emoji it cuts, both edges from one reading. Extension.
+
+        :func:`~.text_model.take_emoji_whole` over this paragraph's segments:
+        what a ``Range`` within it asks when it is made (core-ts CR-040 section
+        6.2), :meth:`emoji_at` for both edges at once. A collapsed span is
+        returned as it is, and a paragraph holding no ``w16se:symEx`` is
+        answered without its segments (:func:`~.text_model.holds_emoji`).
+        """
+        if end <= start or not holds_emoji(self.element):
+            return start, end
+        return take_emoji_whole(self.segments(), start, end)
+
+    def refuse_emoji_point(self, offset: int, operation: str = "this insertion") -> None:
+        """Refuse, before anything changes, an insertion at `offset` strictly inside Word's emoji. Extension.
+
+        core-ts's ``assertOutsideEmoji`` (its CR-040 section 6.2, where it
+        throws ``InvalidArgument``): nothing can go between an emoji's units,
+        and Office JS can make no such point, so Word's answer there is
+        unmeasured (:func:`~.text_model.refuse_emoji_point`). Asked by the
+        insertion writers at a collapsed range, and by the paragraph primitives
+        that insert at an offset; never by a format or an empty write, which
+        change nothing there, as at any other point.
+
+        Raises:
+            SpanError: ``range.cuts_emoji``.
+        """
+        if offset <= 0 or not holds_emoji(self.element):
+            return
+        refuse_emoji_point(self.segments(), offset, offset, operation)
 
     def holds_branch_text(self) -> bool:
         """Whether this paragraph's text holds text read from a kept branch (CR-011 Phase F). Extension."""
@@ -1546,7 +1597,8 @@ class Paragraph:
         hits = office_matches(self.segments(objects=True), text, **options)
         if limit is not None:
             hits = hits[:limit]
-        return [Range(self, start, end) for start, end in hits]
+        # a hit cuts no emoji (core-ts CR-040 D7's filter), so its edges are not asked again
+        return [Range._uncut(self, start, end) for start, end in hits]
 
     def replace_text(self, find: str, replace: str, **options: Any) -> int:
         """Replace every match, last first so the offsets stay valid.
@@ -2252,6 +2304,8 @@ class Paragraph:
         if not PARAGRAPH_BREAKS.search(text):
             return
         segments = self.segments()
+        # a paragraph break is no empty write: none goes in between an emoji's units (core-ts CR-040 section 6.2)
+        refuse_emoji_point(segments, start, end, operation)
         if any(segment.branch is not None for segment in segments):
             self.refuse_branch_text(start, end, operation)
         refuse_equation(segments, start, end, tracked=self.change_tracker is not None)
@@ -2347,6 +2401,10 @@ class Paragraph:
         # Word's emoji is one item to the writers: a span holding either of its units takes it whole,
         # the edges widened before anything is asked (core-ts CR-040 D2; Word's e04, e05 and e12)
         start, end = take_emoji_whole(segments, start, end)
+        if text:
+            # nothing goes in between its units: a text at a point inside one is refused, where an empty
+            # one changes nothing, as at any other point (core-ts CR-040 section 6.2)
+            refuse_emoji_point(segments, start, end)
         whole = _edges_of(whole, start, end, length)
         if segments and any(segment.branch is not None for segment in segments):
             self.refuse_branch_text(start, end)
@@ -2485,7 +2543,10 @@ class Paragraph:
         if not items:
             return
         self.refuse_branch_text(offset, offset, "this insertion")
-        refuse_equation(self.segments(), offset, offset)
+        segments = self.segments()
+        # nothing goes in between Word's emoji's units (core-ts CR-040 section 6.2's insertItemsAt)
+        refuse_emoji_point(segments, offset, offset, "this insertion")
+        refuse_equation(segments, offset, offset)
         offset = self.split_at(offset)
         segments = self.segments()
         after = next((s for s in segments if s.start >= offset), None)

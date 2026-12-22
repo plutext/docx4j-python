@@ -127,6 +127,7 @@ LISTED: dict[str, str] = {
     "model/content/ooxml.py::_visit_references.typed::setattr(node, field, ...)": NAME_ONLY,
     "model/content/paragraph.py::Paragraph.outline_level::el.outlineLvl(val=...)": NOT_A_MEASUREMENT,
     "model/content/paragraph.py::_carry_attributes::setattr(made, name, ...)": COPY,
+    "model/content/range.py::Range._uncut::out.end =": NOT_A_FIELD,
     "model/content/span_edits.py::look_of::setattr(out, name, ...)": COPY,
     "model/content/split.py::_holder_like::clone.id =": NOT_A_MEASUREMENT,
     "model/content/styles.py::_reconcile_style_numbering::num_pr.num_id.val =": NOT_A_MEASUREMENT,

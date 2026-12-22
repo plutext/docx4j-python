@@ -1480,6 +1480,8 @@ def insert_comment_into(span: Range, text: str, *, marks: Any = None) -> Comment
     with recording(body, "insert_comment") as change:
         if not span.spans_paragraphs:
             span.refuse_branch_text("insert_comment")
+            # no marker goes in between Word's emoji's units (core-ts CR-040 section 6.2)
+            span._refuse_emoji_point("insert_comment")
             span.require_one_holder("insert_comment")
         main = _main_part_of(body)
         parts = create_comment_parts(main)

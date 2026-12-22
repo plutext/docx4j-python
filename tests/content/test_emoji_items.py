@@ -11,7 +11,8 @@ replaces it whole and never changes one branch alone. Any other kept element kee
 Its text in Office JS's characters is ``12`` for each ``w16se:symEx`` (core-ts CR-040 D1 (a), measured by its round
 ``core-ts-emoji``, Word 16.0.20326.20440; ``tests/content/test_emoji_office_js.py`` holds the round's cases), so it is
 two offsets long; the text model and the tracked changes keep the character (``tests/text/test_symex.py``). A span
-holding either unit takes it whole, and an insertion point strictly inside it is refused (D2, ``range.cuts_emoji``).
+holding either unit takes it whole, a range widened so when it is made, and a non-empty insertion at a point strictly
+inside it is refused (D2 and core-ts CR-040 section 6.2, ``range.cuts_emoji``; ``test_emoji_office_js.py``).
 
 What is held, the element kept whole (the default load) and, where it says, ``mce_preprocess=True``'s run of a bare
 ``w16se:symEx``:

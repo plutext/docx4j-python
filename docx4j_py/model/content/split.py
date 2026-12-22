@@ -426,15 +426,16 @@ def refuse_split(paragraph: Paragraph, offset: int, keep: str = "head", operatio
     paragraph with something of the paragraph on either side.
 
     Raises:
-        SpanError: ``range.splits_control``, ``range.splits_field`` or
-            ``range.cuts_equation``.
+        SpanError: ``range.splits_control``, ``range.splits_field``,
+            ``range.cuts_equation``, or ``range.cuts_emoji``, the split is
+            strictly inside Word's emoji (core-ts CR-040 section 6.2).
         AddressError: ``address.read_only``, the split is strictly inside text
             read from a kept ``mc:AlternateContent`` branch.
         BindingError: ``binding.one_paragraph``, the paragraph is in a bound
             block control Word reads as plain text.
     """
     from docx4j_py.model.content.controls import refuse_second_block
-    from docx4j_py.model.content.text_model import refuse_equation
+    from docx4j_py.model.content.text_model import refuse_emoji_point, refuse_equation
     from docx4j_py.wml import P
 
     # a split gives a bound block control a second paragraph (CR-014 sections 3.2 and 3.6)
@@ -442,6 +443,7 @@ def refuse_split(paragraph: Paragraph, offset: int, keep: str = "head", operatio
         paragraph.parent_body, getattr(paragraph.element, "parent", None), paragraph.container, [P()], operation=operation
     )
     segments = paragraph.segments()
+    refuse_emoji_point(segments, offset, offset, operation)
     refuse_equation(segments, offset, offset)
     inside = next((s for s in segments if s.start < offset < s.end), None)
     if inside is not None and inside.branch is not None:

@@ -555,10 +555,13 @@ def insert_ooxml_into_range(
                 refuse_tracked_content(extent, "insert_ooxml", body)
         else:
             span.refuse_branch_text("insert_ooxml")
+            # nothing goes in between Word's emoji's units (core-ts CR-040 section 6.2)
+            span._refuse_emoji_point("insert_ooxml")
     else:
         target = paragraph if location == "Before" else span.end_paragraph
         at = span.start if location == "Before" else span.end
         target.refuse_branch_text(at, at, "insert_ooxml")
+        target.refuse_emoji_point(at, "insert_ooxml")
     def check(items: list[Any]) -> None:
         # several blocks beside the range; one paragraph's runs go into it (CR-014 section 3.2, Q6)
         if not (len(items) == 1 and isinstance(items[0], P)):

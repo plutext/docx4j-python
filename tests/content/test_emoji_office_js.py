@@ -24,9 +24,14 @@ What Office JS did, and what this package now does:
   round measured, ``"1212"`` and ``"[12]"`` among them, is held as predicted. Under ``mce_preprocess=True`` a two-code
   Choice is two bare ``w16se:symEx``, each a whole ``12``, so ``"12"`` finds two there (core-ts's route note).
 * **D2, the writers** (``e04``, ``e05``, ``e12``): a delete of ``[😀]`` takes all three runs; tracked, one ``w:del``
-  holds them, the Fallback ``w:delText``; bold formats all three. A range made by address can end between the ``1``
-  and the ``2``, which Office JS can't make: a delete, a replacement or a format over it takes the whole emoji. An
-  insertion point strictly inside one is refused, ``range.cuts_emoji``, Word's answer there unmeasured.
+  holds them, the Fallback ``w:delText``; bold formats all three.
+* **Ranges Office JS can't make** (core-ts CR-040 section 6.2; aligned 2026-12-22, the user: "align all three with
+  core-ts"). A range made by address with an edge between the ``1`` and the ``2`` is widened **when it is made**, its
+  start to the emoji's start and its end to its end, each in its own paragraph, so it reads the emoji whole
+  (``Range(p, 2, 3)`` on ``[12]`` is ``[1, 3)``, ``12``; it read ``2`` until then) and a delete, a replacement or a
+  format over it takes the whole emoji. A collapsed range inside one is left: a non-empty insertion there is refused,
+  ``range.cuts_emoji`` (core-ts's ``InvalidArgument``), while an empty write and a font write there change nothing, as
+  at any other point (both were refused until then). Word's answer is unmeasured: Office JS can make no such range.
 """
 
 from __future__ import annotations
@@ -35,15 +40,16 @@ import io
 import zipfile
 
 import pytest
+from conftest import FIXTURES, ROOT
 
 from docx4j_py import load
 from docx4j_py.model.content.errors import SpanError
 from docx4j_py.model.content.range import Range
-from docx4j_py.model.content.text_model import segments_of, text_of_view
+from docx4j_py.model.content.text_model import holds_emoji, segments_of, text_of_view
 from docx4j_py.model.revisions import trees as rtrees
 from docx4j_py.model.text import extract, markdown, plain_text
 from docx4j_py.openpackaging.load import LoadOptions
-from docx4j_py.wml import to_xml
+from docx4j_py.wml import to_xml, wml
 from tests.text.mini_docx import MiniDocx
 
 W16SE_NS = "http://schemas.microsoft.com/office/word/2015/wordml/symex"
@@ -112,10 +118,20 @@ def document_xml(pkg) -> str:
         return zf.read("word/document.xml").decode("utf-8")
 
 
+def tree_xml(pkg) -> str:
+    """The main part's tree as marshalled: a part read and not changed is saved from its bytes, so a save says less."""
+    return to_xml(pkg.main_document_part.contents)
+
+
 def bracket_range(pkg, index: int = 1) -> Range:
     """The round's ``bracketRange``: paragraph `index`'s range from ``[`` to ``]``."""
     p = pkg.body.paragraphs[index]
     return Range(p, p.text.index("["), p.text.index("]") + 1)
+
+
+def span_of(span) -> tuple[int, int, str]:
+    """A range's two offsets and its text."""
+    return span.start, span.end, span.text
 
 
 def hits(pkg, query: str, **options) -> list[str]:
@@ -334,19 +350,117 @@ def test_e12_bold_over_the_bracket_range_formats_all_three_runs(route: str) -> N
     assert first.text == "[12]"
 
 
+# ---------------------------------------------------------------------------
+# Ranges Office JS can't make: core-ts CR-040 section 6.2, aligned 2026-12-22
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("route", list(ROUTES))
+@pytest.mark.parametrize(
+    ("index", "start", "end", "kept", "resolved"),
+    [
+        (1, 2, 3, (1, 3, "12"), (1, 3, "12")),
+        (1, 1, 2, (1, 3, "12"), (1, 3, "12")),
+        (1, 2, 4, (1, 4, "12]"), (1, 4, "12]")),
+        (1, 0, 2, (0, 3, "[12"), (0, 3, "[12")),
+        (1, 1, 3, (1, 3, "12"), (1, 3, "12")),
+        # [1212]: two codes in one Choice kept whole are one item; resolved, two bare w16se:symEx, two items
+        (2, 2, 3, (1, 5, "1212"), (1, 3, "12")),
+        (2, 3, 4, (1, 5, "1212"), (3, 5, "12")),
+        (2, 2, 4, (1, 5, "1212"), (1, 5, "1212")),
+        (2, 4, 6, (1, 6, "1212]"), (3, 6, "12]")),
+        (4, 2, 5, (1, 6, "12b12"), (1, 6, "12b12")),
+    ],
+)
+def test_a_range_with_an_edge_inside_an_emoji_takes_it_whole_when_made(
+    route: str, index: int, start: int, end: int, kept: tuple, resolved: tuple
+) -> None:
+    """core-ts CR-040 section 6.2 (the user, 2026-12-22: "align all three with core-ts"): a range made with an edge
+    strictly inside an emoji has its start moved to the emoji's start and its end to its end, so it reads the emoji
+    whole, as Office JS, which can make no such range, never shows half of one. Until then it widened at a write
+    only, and ``Range(p, 2, 3).text`` read ``"2"``."""
+    pkg = em_read(route)
+    p = pkg.body.paragraphs[index]
+    span = Range(p, start, end)
+    assert (span.start, span.end, span.text) == (kept if route == "kept" else resolved)
+    assert p.text == E01_TEXTS[index], "a range made changes nothing"
+
+
+@pytest.mark.parametrize("route", list(ROUTES))
+def test_a_range_across_paragraphs_widens_each_edge_in_its_own_paragraph(route: str) -> None:
+    pkg = em_read(route)
+    one, two, three = pkg.body.paragraphs[1:4]
+    span = Range(one, 2, 3, end_paragraph=two)
+    end = 5 if route == "kept" else 3
+    assert (span.start, span.end) == (1, end)
+    assert span.text == "12]\r" + "[1212"[:end]
+    # a start and an end at the same offset in two paragraphs are no collapsed range: both widen
+    span = Range(one, 2, 2, end_paragraph=three)
+    assert (span.start, span.end, span.text) == (1, 3, "12]\r[1212]\r[12")
+    # edges outside an emoji are left
+    assert span_of(Range(one, 1, 3, end_paragraph=three))[:2] == (1, 3)
+
+
+#: Word's emoji in each run holder a paragraph keeps runs in, and bare.
+_HELD = {
+    "a hyperlink": f'<w:hyperlink w:anchor="a">{text_run("[")}{emoji_run()}</w:hyperlink>{text_run("]")}',
+    "an insertion": f'{text_run("[")}<w:ins w:id="1" w:author="A">{emoji_run()}</w:ins>{text_run("]")}',
+    "a run-level control": f"{text_run('[')}<w:sdt><w:sdtPr/><w:sdtContent>{emoji_run()}</w:sdtContent></w:sdt>"
+    f"{text_run(']')}",
+    "a smart tag": f'{text_run("[")}<w:smartTag w:uri="u" w:element="e">{emoji_run()}</w:smartTag>{text_run("]")}',
+    "a bare w16se:symEx": text_run("[")
+    + '<w:r><w16se:symEx w16se:font="Segoe UI Emoji" w16se:char="1F600"/></w:r>'
+    + text_run("]"),
+}
+
+
+@pytest.mark.parametrize("route", list(ROUTES))
+@pytest.mark.parametrize("where", list(_HELD))
+def test_a_range_widens_over_an_emoji_in_any_run_holder(where: str, route: str) -> None:
+    """The fast path (:func:`holds_emoji`, core-ts's ``holdsSymEx``) finds an emoji wherever the segments do."""
+    pkg = load(MiniDocx.body(paragraph(_HELD[where]) + "<w:sectPr/>").save(), options=ROUTES[route])
+    p = pkg.body.paragraphs[0]
+    assert p.text == "[12]"
+    assert holds_emoji(p.element)
+    assert span_of(Range(p, 2, 4)) == (1, 4, "12]")
+    with pytest.raises(SpanError):
+        Range(p, 2, 2).insert_text("x")
+
+
+def test_the_fast_path_says_no_only_where_the_segments_hold_no_emoji() -> None:
+    """:func:`holds_emoji` answers a paragraph holding no ``w16se:symEx`` without its segments, and errs only towards
+    them: over em-read, em-bare, Word's own save of ``symex1``'s s03 and every ``samples/`` document."""
+    packages = [em_read(), em_read("mce_preprocess"), load(MiniDocx.body("".join(EM_BARE) + "<w:sectPr/>").save())]
+    packages.append(load(FIXTURES / "symex1" / "s03-read-choice.word.docx"))
+    packages.extend(load(path) for path in sorted((ROOT / "samples").glob("*.docx")))
+    held = 0
+    for pkg in packages:
+        for p in pkg.body.paragraphs:
+            emoji = any(segment.emoji for segment in p.segments())
+            assert holds_emoji(p.element) or not emoji, p.text
+            held += emoji
+    assert held == 4 + 4 + 1 + 6
+    assert [holds_emoji(p.element) for p in em_read().body.paragraphs] == [False, True, True, True, True, False, False]
+
+
+def test_a_collapsed_range_inside_an_emoji_is_left_where_it_is() -> None:
+    pkg = em_read()
+    one, two = pkg.body.paragraphs[1:3]
+    assert [(r.start, r.end, r.text) for r in (Range(one, 2, 2), Range(two, 3, 3))] == [(2, 2, ""), (3, 3, "")]
+
+
 @pytest.mark.parametrize("route", list(ROUTES))
 @pytest.mark.parametrize(
     ("start", "end", "left", "landed"), [(0, 2, "]", 0), (2, 4, "[", 1), (2, 3, "[]", 1), (1, 2, "[]", 1)]
 )
-def test_a_delete_over_a_range_ending_inside_an_emoji_takes_it_whole(
+def test_a_delete_over_a_range_made_inside_an_emoji_takes_it_whole(
     route: str, start: int, end: int, left: str, landed: int
 ) -> None:
-    """A range made by address ending between the ``1`` and the ``2``: the delete takes the whole emoji, and the
-    range is left collapsed where the emoji was (D2; Word's answer for such a range unmeasured)."""
+    """A range made by address with an edge between the ``1`` and the ``2``, widened when made: the delete takes the
+    whole emoji, and the range is left collapsed where the emoji was (D2; Word's answer for such a range unmeasured)."""
     pkg = em_read(route)
     first = pkg.body.paragraphs[1]
     span = Range(first, start, end)
-    assert span.text == "[12]"[start:end]
     span.delete()
     assert first.text == left
     assert "symEx" not in to_xml(first.element)
@@ -354,12 +468,13 @@ def test_a_delete_over_a_range_ending_inside_an_emoji_takes_it_whole(
 
 
 @pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
-def test_a_replacement_over_a_range_ending_inside_an_emoji_takes_it_whole(tracked: bool) -> None:
+def test_a_replacement_over_a_range_made_inside_an_emoji_takes_it_whole(tracked: bool) -> None:
     pkg = em_read()
     if tracked:
         pkg.change_tracking_mode = "TrackAll"
     first = pkg.body.paragraphs[1]
     span = Range(first, 2, 4)
+    assert (span.start, span.end) == (1, 4)
     out = span.insert_text("x")
     assert first.text == "[x"
     assert (out.start, out.end) == (1, 2)
@@ -369,10 +484,41 @@ def test_a_replacement_over_a_range_ending_inside_an_emoji_takes_it_whole(tracke
         assert "symEx" not in to_xml(first.element)
 
 
-def test_a_format_over_a_range_ending_inside_an_emoji_formats_its_run() -> None:
+@pytest.mark.parametrize(
+    ("write", "left"),
+    [
+        (lambda span: span.insert_text("X", location="Replace"), "[X]"),
+        (lambda span: setattr(span, "text", "X"), "[X]"),
+        (lambda span: span.delete(), "[]"),
+    ],
+    ids=["insert_text Replace", "text =", "delete"],
+)
+def test_the_writes_over_range_2_3_take_the_emoji(write, left: str) -> None:
+    """The probe's ``Range(p, 2, 3)`` on ``[12]``: ``[1, 3)`` once made, so a replacement and a delete take the
+    emoji whole, as they did when the range widened at the write."""
+    pkg = em_read()
+    first = pkg.body.paragraphs[1]
+    write(Range(first, 2, 3))
+    assert first.text == left
+    assert "symEx" not in to_xml(first.element)
+
+
+def test_a_range_whose_offsets_are_set_inside_an_emoji_still_writes_it_whole() -> None:
+    """A delete and a replacement widen again, for offsets set after the range was made."""
+    pkg = em_read()
+    first = pkg.body.paragraphs[1]
+    span = Range(first, 0, 1)
+    span.start, span.end = 2, 3
+    assert span.text == "2", "a read of offsets set by hand reads them"
+    span.delete()
+    assert first.text == "[]"
+
+
+def test_a_format_over_a_range_made_inside_an_emoji_formats_its_run() -> None:
     pkg = em_read()
     first = pkg.body.paragraphs[1]
     span = Range(first, 2, 4)
+    assert (span.start, span.end) == (1, 4)
     span.font.bold = True
     assert (span.start, span.end) == (1, 4)
     opening, emoji, closing = first.element.content
@@ -389,24 +535,64 @@ def test_a_format_over_a_range_ending_inside_an_emoji_formats_its_run() -> None:
     ]
 
 
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+@pytest.mark.parametrize(
+    ("make", "location", "left"),
+    [
+        (lambda p: Range(p, 0, 2), "After", "[12x]"),
+        (lambda p: Range(p, 0, 2), "End", "[12x]"),
+        (lambda p: Range(p, 2, 3), "Before", "[x12]"),
+        (lambda p: Range(p, 2, 3), "Start", "[x12]"),
+    ],
+    ids=["0:2 After", "0:2 End", "2:3 Before", "2:3 Start"],
+)
+def test_an_insertion_at_the_end_of_a_range_made_inside_an_emoji_goes_beside_it(make, location: str, left: str, tracked: bool) -> None:
+    """A range with width never has an edge inside an emoji, so text put at its start or end goes beside the emoji,
+    where until 2026-12-22 the edge stayed inside and the insertion was refused."""
+    pkg = em_read()
+    if tracked:
+        pkg.change_tracking_mode = "TrackAll"
+    first = pkg.body.paragraphs[1]
+    make(first).insert_text("x", location=location)
+    assert first.text == left
+    assert to_xml(first.element).count("<w16se:symEx ") == 1
+
+
+def _run() -> object:
+    return wml("<w:r><w:t>x</w:t></w:r>")
+
+
+def _insert_text(text: str, location: str):
+    """``Range(p, at, at).insert_text(text, location)``, giving the range it returns as :func:`span_of` reads it."""
+    return lambda p, at: span_of(Range(p, at, at).insert_text(text, location=location))
+
+
+LOCATIONS = ("Replace", "Start", "Before", "After", "End")
+
 _INSERTIONS = {
-    "insert_text": lambda p, at: Range(p, at, at).insert_text("x"),
-    "insert_text After": lambda p, at: Range(p, 0, at).insert_text("x", location="After"),
-    "insert_text Before": lambda p, at: Range(p, at, at + 1).insert_text("x", location="Before"),
+    **{f"insert_text {location}": _insert_text("x", location) for location in LOCATIONS},
+    "text =": lambda p, at: setattr(Range(p, at, at), "text", "x"),
     "splice": lambda p, at: p.splice(at, at, "x"),
     "a paragraph break": lambda p, at: p.splice(at, at, "\n"),
-    "insert_paragraph": lambda p, at: Range(p, at, at).insert_paragraph("x", location="After"),
+    "a text with a break": lambda p, at: p.splice(at, at, "x\ny"),
+    "insert_paragraph After": lambda p, at: Range(p, at, at).insert_paragraph("x", location="After"),
+    "insert_paragraph Before": lambda p, at: Range(p, at, at).insert_paragraph("x", location="Before"),
+    "an empty insert_paragraph": lambda p, at: Range(p, at, at).insert_paragraph("", location="After"),
     "insert_comment": lambda p, at: Range(p, at, at).insert_comment("note"),
     "insert_content_control": lambda p, at: Range(p, at, at).insert_content_control(),
-    "insert_ooxml": lambda p, at: Range(p, at, at).insert_ooxml("<w:r><w:t>x</w:t></w:r>", location="After"),
+    "insert_ooxml After": lambda p, at: Range(p, at, at).insert_ooxml("<w:r><w:t>x</w:t></w:r>", location="After"),
+    "insert_ooxml Replace": lambda p, at: Range(p, at, at).insert_ooxml("<w:r><w:t>x</w:t></w:r>"),
+    "insert_items_at": lambda p, at: p.insert_items_at(at, [_run()]),
 }
 
 
 @pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
 @pytest.mark.parametrize("name", list(_INSERTIONS))
 def test_an_insertion_inside_an_emoji_is_refused(name: str, tracked: bool) -> None:
-    """D2: an insertion point strictly inside the item, between its ``1`` and ``2`` or between two codes, is refused
-    before anything changes; Office JS makes no such point, and Word's answer is unmeasured."""
+    """D2 and core-ts's section 6.2: a non-empty write at a point strictly inside the item, between its ``1`` and
+    ``2`` or between two codes, is refused before anything changes; a paragraph, a fragment, a comment and a control
+    are never empty. Office JS makes no such point, and Word's answer is unmeasured (core-ts throws
+    ``InvalidArgument``)."""
     pkg = em_read()
     if tracked:
         pkg.change_tracking_mode = "TrackAll"
@@ -418,6 +604,80 @@ def test_an_insertion_inside_an_emoji_is_refused(name: str, tracked: bool) -> No
         assert raised.value.code == "range.cuts_emoji", (name, index, at)
         assert to_xml(p.element) == before
     assert [p.text for p in pkg.body.paragraphs] == E01_TEXTS
+
+
+_EMPTY_WRITES = {
+    **{f"insert_text '' {location}": _insert_text("", location) for location in LOCATIONS},
+    "text = ''": lambda p, at: setattr(Range(p, at, at), "text", ""),
+    "delete": lambda p, at: Range(p, at, at).delete(),
+    "splice ''": lambda p, at: span_of(p.splice(at, at, "")),
+    "insert_items_at []": lambda p, at: p.insert_items_at(at, []),
+}
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+@pytest.mark.parametrize("name", list(_EMPTY_WRITES))
+def test_an_empty_write_inside_an_emoji_changes_nothing(name: str, tracked: bool) -> None:
+    """core-ts CR-040 section 6.2: an empty write at a point inside an emoji is no insertion, and changes nothing, as
+    at any other point; ``insert_text("")`` returns the collapsed range. Until 2026-12-22 each was refused."""
+    pkg = em_read()
+    if tracked:
+        pkg.change_tracking_mode = "TrackAll"
+    before = tree_xml(pkg)
+    for index, at in ((1, 2), (2, 2), (2, 3), (2, 4), (1, 1), (1, 3), (6, 1)):
+        out = _EMPTY_WRITES[name](pkg.body.paragraphs[index], at)
+        if name.startswith(("insert_text", "splice")):
+            assert out == (at, at, ""), (name, index, at)
+    assert tree_xml(pkg) == before, "byte for byte"
+    assert pkg.body.get_tracked_changes() == []
+
+
+_FONT_WRITES = {
+    "bold": True,
+    "italic": True,
+    "name": "Arial",
+    "color": "#FF0000",
+    "size": 20,
+    "underline": "Single",
+    "highlight_color": "Yellow",
+    "strike_through": True,
+    "double_strike_through": True,
+    "superscript": True,
+    "subscript": True,
+}
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["untracked", "tracked"])
+@pytest.mark.parametrize("prop", list(_FONT_WRITES))
+def test_a_font_write_on_a_collapsed_range_inside_an_emoji_changes_nothing(prop: str, tracked: bool) -> None:
+    """core-ts CR-040 section 6.2: a font write on a collapsed range changes nothing, wherever the range is, an
+    emoji's inside and its edges included, as at any other point. Until 2026-12-22 one inside was refused."""
+    pkg = em_read()
+    if tracked:
+        pkg.change_tracking_mode = "TrackAll"
+    before = tree_xml(pkg)
+    for index, at in ((1, 2), (2, 2), (2, 3), (2, 4), (1, 1), (1, 3), (6, 1)):
+        setattr(Range(pkg.body.paragraphs[index], at, at).font, prop, _FONT_WRITES[prop])
+    assert tree_xml(pkg) == before, "byte for byte"
+
+
+def test_the_mce_preprocess_route_has_a_place_between_two_codes() -> None:
+    """Resolved, a two-code Choice is two bare ``w16se:symEx``, two items: offset 3 of ``[1212]`` is between them, a
+    place an insertion is taken at, where kept whole it is inside the one item and refused. (Untracked, the text goes
+    after the run holding both, as it goes after any run of items with no ``w:t`` to extend, two ``w:sym`` too: that
+    landing is older than this rule, and not pinned here.)"""
+    pkg = em_read("mce_preprocess")
+    two = pkg.body.paragraphs[2]
+    Range(two, 3, 3).insert_text("x")
+    assert sorted(two.text) == sorted("[1212x]") and to_xml(two.element).count("<w16se:symEx ") == 2
+    two = em_read("mce_preprocess").body.paragraphs[2]
+    for at in (2, 4):
+        with pytest.raises(SpanError) as raised:
+            Range(two, at, at).insert_text("y")
+        assert raised.value.code == "range.cuts_emoji"
+    kept = em_read().body.paragraphs[2]
+    with pytest.raises(SpanError):
+        Range(kept, 3, 3).insert_text("x")
 
 
 def test_an_insertion_at_either_end_goes_beside_it() -> None:

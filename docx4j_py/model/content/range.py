@@ -70,7 +70,6 @@ from docx4j_py.model.content.text_model import (
     refuse_mark_replacement,
     refuse_wildcard_mark_replacement,
     require_view,
-    take_emoji_whole,
     wildcard_matches_across,
 )
 from docx4j_py.model.content.tracking import REVISION_NAMES
@@ -123,6 +122,17 @@ class Range:
         too, so that an empty paragraph's ``'Content'`` range takes the
         comment reference it holds (core-ts's ``WHOLE``).
 
+        **Word's emoji** (core-ts CR-040 section 6.2; aligned 2026-12-22, the
+        user: "align all three with core-ts"): a range with width never has an
+        edge inside one. A `start` strictly inside an emoji's ``12`` (``1212``
+        for two codes in one Choice kept whole) moves to the emoji's start, and
+        an `end` strictly inside one to its end, each in its own paragraph
+        (:meth:`Paragraph.emoji_at`), so the range reads the emoji whole and its
+        writes take it whole. A collapsed range inside one is left as it is: a
+        non-empty insertion there is refused (``range.cuts_emoji``), and an
+        empty write or a format there changes nothing. Office JS makes no such
+        range, so Word settles none of it.
+
         Raises:
             SpanError: ``range.other_story``, `end_paragraph` in another story
                 (a note, a comment, a text box, a branch Word does not read);
@@ -158,6 +168,23 @@ class Range:
         )
         if self._end_paragraph is not None:
             _check_order(paragraph, self._end_paragraph)
+        if start != end or self._end_paragraph is not None:
+            # an edge inside Word's emoji takes it whole: to Office JS's search it is atomic (core-ts CR-040 D7),
+            # to the writers one item (D2); a collapsed range inside one is left (section 6.2)
+            self._widen_over_emoji()
+
+    @classmethod
+    def _uncut(cls, paragraph: Paragraph, start: int, end: int, *, whole: bool = False) -> Range:
+        """A range within one paragraph whose edges are known to cut none of Word's emoji, made without asking.
+
+        A search hit, which D7's filter keeps whole (:func:`~.text_model.cuts_emoji`),
+        and a piece of a range across paragraphs, whose own edges were asked
+        when it was made: ranges made by the thousand, where
+        :meth:`_widen_over_emoji` would walk the paragraph for each.
+        """
+        out = cls(paragraph, start, start, whole=whole)  # collapsed in one paragraph: nothing is asked
+        out.end = end
+        return out
 
     # -- the two ends (CR-013 Phase B) ---------------------------------------
 
@@ -231,28 +258,43 @@ class Range:
         self.mark = False
         self.end_mark = None
 
-    def _take_emoji_whole(self) -> None:
-        """Widen this range over Word's emoji at either end it cuts, before a write (core-ts CR-040 D2).
+    def _widen_over_emoji(self) -> None:
+        """Widen this range over Word's emoji at either end it cuts (core-ts CR-040 D2 and section 6.2).
 
         An emoji reads ``12`` in Office JS's characters, and is one item to the
-        writers: a delete or a replacement over a span holding either unit takes
-        it whole, as Word's delete and format take its run (the round
-        ``core-ts-emoji``'s ``e04``, ``e05`` and ``e12``). Office JS makes no
-        range ending between the ``1`` and the ``2``; an address can. A
-        collapsed range is left as it is, and an insertion there is refused
-        (``range.cuts_emoji``).
+        writers and atomic to search: an edge strictly inside one moves to take
+        it whole, the start to the emoji's start in :attr:`paragraph`, the end
+        to its end in :attr:`end_paragraph` (the round ``core-ts-emoji``'s
+        ``e04``, ``e05`` and ``e12`` for the writes). Asked when the range is
+        made, so that it reads the emoji whole, and again by a delete and a
+        replacement, for offsets set since. A collapsed range within one
+        paragraph is left as it is: a non-empty insertion there is refused
+        (``range.cuts_emoji``, :meth:`_refuse_emoji_point`), and an empty write
+        or a format there changes nothing, as at any other point.
         """
-        spans = self.spans_paragraphs
-        if self.start == self.end and not spans:
+        if not self.spans_paragraphs:
+            # both edges from one reading of the paragraph; a collapsed range is left
+            self.start, self.end = self.paragraph.take_emoji_whole(self.start, self.end)
             return
-        first = self.paragraph.segments()
-        last = self.end_paragraph.segments() if spans else first
-        if not spans:
-            self.start, self.end = take_emoji_whole(first, self.start, self.end)
-            return
-        start, _ = take_emoji_whole(first, self.start, self.start + 1)
-        _, end = take_emoji_whole(last, max(0, self.end - 1), self.end)
-        self.start, self.end = min(start, self.start), max(end, self.end)
+        found = self.paragraph.emoji_at(self.start)
+        if found is not None:
+            self.start = found[0]
+        found = self.end_paragraph.emoji_at(self.end)
+        if found is not None:
+            self.end = found[1]
+
+    def _refuse_emoji_point(self, operation: str) -> None:
+        """Refuse, before anything changes, an insertion at this range collapsed strictly inside Word's emoji.
+
+        core-ts's ``assertOutsideEmoji`` (its CR-040 section 6.2, where it
+        throws ``InvalidArgument``); a range with width has its edges outside
+        one already (:meth:`_widen_over_emoji`).
+
+        Raises:
+            SpanError: ``range.cuts_emoji``.
+        """
+        if self.start == self.end and not self.spans_paragraphs:
+            self.paragraph.refuse_emoji_point(self.start, operation)
 
     def _refuse_read_only(self, operation: str, *, ends_only: bool = False) -> None:
         """Refuse a write through a paragraph of the range that is read-only: one in a kept branch (CR-012 Phase A).
@@ -391,12 +433,13 @@ class Range:
         places = layout.places[first : last + 1]
         for index, place in enumerate(places):
             view = self._view_of(place.element, place.container)
+            # the range's own edges were asked when it was made, and a paragraph's edges cut nothing
             if index == 0:
-                out.append(Range(view, self.start, place.end - place.start, whole=self.whole))
+                out.append(Range._uncut(view, self.start, place.end - place.start, whole=self.whole))
             elif index == len(places) - 1:
-                out.append(Range(view, 0, self.end, whole=self.whole))
+                out.append(Range._uncut(view, 0, self.end, whole=self.whole))
             else:
-                out.append(Range(view, 0, place.end - place.start, whole=True))
+                out.append(Range._uncut(view, 0, place.end - place.start, whole=True))
         return out
 
     # -- text --------------------------------------------------------------
@@ -1036,6 +1079,10 @@ class Range:
                 code="location.invalid",
                 hint="Replace is the default; Before and After put text around the span",
             )
+        if text:
+            # nothing goes in between Word's emoji's units; an empty text changes nothing there (core-ts CR-040
+            # section 6.2)
+            self._refuse_emoji_point("insert_text")
         if self.of_control is not None:
             # a control's own range: into a control showing its placeholder, or an empty run-level one,
             # its writes go inside it (CR-019 section 4.4, core-ts's D4)
@@ -1048,8 +1095,9 @@ class Range:
             # the paragraph holds, as Word 365 writes there (CR-019 Phase D; core-ts's D12 to D14, checks 69 and 70)
             return self._insert_at_paragraph_end(text, location)
         if location == "Replace":
-            # a replacement over a span cutting Word's emoji takes it whole (core-ts CR-040 D2)
-            self._take_emoji_whole()
+            # a replacement over a span cutting Word's emoji takes it whole (core-ts CR-040 D2), its offsets
+            # set since the range was made too
+            self._widen_over_emoji()
         if location == "Replace" and (
             self.spans_paragraphs or self.end_mark is not None or self.paragraph.change_tracker is not None
         ):
@@ -1280,6 +1328,8 @@ class Range:
                 hint="Before splits the paragraph where the range starts, After where it ends",
             )
         self._refuse_read_only("insert_paragraph", ends_only=True)
+        # a paragraph break between Word's emoji's units, whatever the text (core-ts CR-040 section 6.2)
+        self._refuse_emoji_point("insert_paragraph")
         spans = self.spans_paragraphs
         with recording(self.paragraph.parent_body, "insert_paragraph") as change:
             if location == "Before":
@@ -1385,7 +1435,8 @@ class Range:
         )
         if limit is not None:
             hits = hits[:limit]
-        return [Range(self.paragraph, start, end) for start, end in hits]
+        # a hit cuts no emoji (core-ts CR-040 D7's filter), so its edges are not asked again
+        return [Range._uncut(self.paragraph, start, end) for start, end in hits]
 
     def _search_marks(self, pieces: list[str], options: dict[str, Any]) -> list[Range]:
         """A query's hits where it holds ``^p``, as Word finds them (core-ts's ``searchMarks``, check 52 case 2)."""
@@ -1563,7 +1614,7 @@ class Range:
             hits = office_matches(
                 self.paragraph.segments(objects=True), text, start=self.start, end=self.end, **options
             )
-            out = [Range(self.paragraph, start, end) for start, end in hits]
+            out = [Range._uncut(self.paragraph, start, end) for start, end in hits]
         return out if limit is None else out[:limit]
 
     def replace_text(self, find: str, replace: str, **options: Any) -> int:
@@ -1826,8 +1877,9 @@ class Range:
                 change tracking for one holding a whole ``w:altChunk`` or kept
                 ``mc:AlternateContent``. Nothing has changed.
         """
-        # a span cutting Word's emoji takes it whole, as Word's delete takes its run (core-ts CR-040 D2; e04, e05)
-        self._take_emoji_whole()
+        # a span cutting Word's emoji takes it whole, as Word's delete takes its run (core-ts CR-040 D2; e04,
+        # e05), its offsets set since the range was made too; a collapsed range deletes nothing anywhere
+        self._widen_over_emoji()
         if self.of_control is not None:
             # a control's own range takes a control showing its placeholder as Word does (CR-019 section
             # 4.4, core-ts's D3 and D4)
