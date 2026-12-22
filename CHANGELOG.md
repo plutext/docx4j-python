@@ -445,10 +445,18 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   section 10.6). Word writes an emoji as an `mc:AlternateContent` whose `Choice` holds a `w16se:symEx` and whose
   `Fallback` the character. Readers took the `Choice` and read nothing from it, so every emoji Word wrote was missing
   from `extract`, `plain_text`, `markdown`, `text_of`, `Paragraph.text`, `Body.text`, search and a tracked change's text.
-  Each now gives the character its `w16se:char` names, as Word's own text save does (the bridge's `symex1` round,
-  `tests/fixtures/symex1/`). In the content API the element is one item of its run, as a `w:sym` is: an edit over it
-  deletes or replaces the whole element. A `Fallback` holding other text now raises `mce.branches_differ` (REQ-307),
-  as docx4j's does.
+  The text model, `text_of`, the revisions engine and a tracked change's `text` now give the character its
+  `w16se:char` names, as Word's own text save does (the bridge's `symex1` round, `tests/fixtures/symex1/`). The content
+  API's Office JS readers give what Office JS gives, `12` for each `w16se:symEx` (core-ts's CR-040 D1 and its Office
+  JS round `core-ts-emoji`, Word 16.0.20326.20440): `[😀]` in Word's form reads `[12]` in `Paragraph.text`, `Body.text`,
+  a range, a cell or a control, two codes in one `Choice` `1212`, and every offset counts two per code. An emoji
+  written as plain text still reads as itself, and `search("😀")` finds only that one, as Office JS's does. In the
+  content API the element is one item of its run, as a `w:sym` is: an edit over it deletes, replaces or formats the
+  whole element, a range ending between its `1` and its `2` included, and an insertion point inside one is refused
+  (`range.cuts_emoji`). To a search it is atomic (core-ts's round `core-ts-emoji-search`): `search("12")` finds an
+  emoji of one code, never part of one, so `"1"`, `"2"` and `"21"` find nothing and `replace_text("1", ...)` leaves
+  every emoji alone. A tracked change's `text` keeps the character where Office JS's reads `12`, as core-ts's does.
+  A `Fallback` holding other text now raises `mce.branches_differ` (REQ-307), as docx4j's does.
 
 - **A deleted emoji's text is `w:delText`, as Word writes it** (docx4j `d9ed3e000`; no CR, on the user's word,
   recorded in [CR-042](docs/change-requests/CR-042-mc-alternate-content-in-run-properties-read-as-word-reads-it.md)
