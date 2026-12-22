@@ -6,8 +6,13 @@ day for docx4j CR-085's phase 1b, three style rules (section 5.5, Q2 and Q7). **
 "CR-046, CR-047: as recommended"; section 9): the rule as docx4j built it (Q1); the 10 twips and the built-in Normal
 Table as phase 1b has them (Q2); the python-docx facade as python-docx reads (Q3); `ensure_style` adding no styles
 part, a departure recorded in CR-002 section 12.3 (Q4); Word's 12 pt a stated size for CR-008 (Q5); Phase B's Word
-check (Q6); phase 1b's default paragraph style and `w:pStyle` rule, the save keeping the `w:pStyle` (Q7). Nothing is
-built; the phases wait on the user's go.
+check (Q6); phase 1b's default paragraph style and `w:pStyle` rule, the save keeping the `w:pStyle` (Q7).
+**Phase A done 2026-12-23** (`71331fd`, `b4ac5b4` and the records' commit; section 11), on the user's "build: - CR-046,
+xsi:nil read as Word reads it; - CR-047, Word's defaults where a package states none; - the equation fix docx4j already
+made (5f1bf4945)": `DocumentDefaults`, the resolver's defaults, the fonts in use, the 10-twip cell margins and phase 1b's
+three rules, with docx4j's 59 probes as fixtures. Against `DocumentDefaultsTest`'s and `StyleFallbacksTest`'s numbers,
+36 of 36 probes agree on face, size and spacing (10 before), 36 of 36 on the cell margins (2 before) and 30 of 30 of
+phase 1b's checks (9 before). **Phase B** (the Word check of section 4.3's writes) waits on the user's go.
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
@@ -354,7 +359,7 @@ API's `Font.name` and `Font.size` of the body's second paragraph, and `get_effec
   `DocumentDefaultsTest`'s and `StyleFallbacksTest`'s numbers.
   - Records: a CHANGELOG entry under "Behaviour changes". A document that states no defaults now reads 12 pt in its
     theme's minor font with 8 pt after and 1.16 lines, and a table with no table style has 10-twip cell margins.
-  - The implementation notes go in this CR's section 10.
+  - The implementation notes go in this CR's section 11 (section 10 is the sources).
 - **B (½ day): the Word check of section 4.3's writes**, a save round staged with the user's go.
   - Inputs, for each of wdd01 (no styles part), wdd07 (no `w:docDefaults`), wdd22 (`w:pPrDefault` absent), wnd05
     (Normal by name, another id) and wps01 (`w:pStyle` naming a character style):
@@ -431,3 +436,163 @@ The user, 2026-12-22: "CR-046, CR-047: as recommended". Each question below is d
   - CR-044 (the cr089-w2 fixtures).
 - **The survey scripts** (scratch, not committed): the 36-probe comparison, the fixture-form scan, the span-write probe
   and the scratch rule.
+
+## 11. Phase A implementation notes (2026-12-23)
+
+Phase A as built, sections 5 and 6, every question decided as recommended (section 9), on the user's "build: - CR-046,
+xsi:nil read as Word reads it; - CR-047, Word's defaults where a package states none; - the equation fix docx4j already
+made (5f1bf4945)". Phase B (the Word check) is not started: no round is staged, nothing is on the bridge share, and no
+input is prepared beyond what Phase A's tests read. docx4j was read with git at `605cf60dd` (phase 1: `ab4ea1dfa`,
+`bcd226ab7`, `9a4eba48d`, `77d96dad5`, `c8bd76ba8`) and `34b1c918b` (phase 1b: `83795c2a8` and its record), never from
+the working tree, which sits at a later commit.
+
+**Commits.**
+- `71331fd`: the fixtures, `tests/fixtures/word-defaults/` (11.3).
+- `b4ac5b4`: `DocumentDefaults`, the resolver, the readers, `tests/content/test_document_defaults.py` and the two
+  existing tests that moved (11.4).
+- the commit after `b4ac5b4`: the records: this section, the Status line, section 7's pointer, CR-002 section 12.3
+  item 14 (Q4), CR-008's notes (Q5, and its name rule), the index row, CLAUDE.md, the CHANGELOG and `tests/README.md`.
+
+### 11.1 What landed
+
+| piece | where | what |
+|---|---|---|
+| the rule (5.1) | `docx4j_py/model/document_defaults.py` (new; `codegen/clean.py`'s `KEEP`, its own line) | `DocumentDefaults`: `of(doc_defaults)`, `of_styles(styles)`, `of_package(package)` (the live tree where the part is unmarshalled, else `read_contents()`), each taking None; `r_pr()` and `p_pr()` private copies (the stated element, an empty one for a childless element, Word's for an absent one); `states_run_defaults`, `states_paragraph_defaults`; the static `word_run_defaults()` and `word_paragraph_defaults()`; `WORD_SZ`, `WORD_KERN`, `WORD_SPACING_AFTER`, `WORD_SPACING_LINE`, module constants and class attributes. Nothing is made explicit |
+| the resolver's defaults (5.2) | `model/property_resolver.py`, `PropertyResolver._init` | `DocumentDefaults.of_styles(self._styles)`; the 10 pt made explicit only where a stated `w:rPr` has no `w:sz`; `states_size` (a property, docx4j's `docDefaultsStateSize`, Word's 12 pt counting); the docstrings of `get_document_default_rpr` and `get_document_default_ppr` |
+| the fonts in use (5.2) | `model/fonts/fonts_in_use.py`, `fonts_in_use` | the resolver's `get_document_default_rpr().r_fonts`, with or without a styles part, in place of the tree's `w:rPrDefault`; `default_font_of` is given the same |
+| the stale comment (5.2) | `model/text/markdown.py`, `_resolver_of` | corrected; the guard stays |
+| (A) the default paragraph style (5.5) | `property_resolver.py`, `default_paragraph_style_id_of(styles)` and `default_paragraph_style_id_among(facts)`; `_init` | docx4j's `defaultParagraphStyleOf` and `getDefaultParagraphStyle`'s fallbacks: the first marked paragraph style, else the first named exactly Normal that isn't `w:customStyle` on, else one named Default, else id `style0`; a style with no `w:type` is never it, nor one with no `w:styleId`. `get_default_paragraph_style_id()` and `default_paragraph_style_id` are it |
+| (A), the grep | `model/listnumbering/emulator.py`, `_read_styles` | every reader of `w:default`: the resolver's `_init` (above); the emulator's lxml reading, the fallback where there is no resolver, now `default_paragraph_style_id_among` over the same facts; the python-docx facade's `Styles.default` (`docx/styles.py`), left as python-docx reads it (Q3). The emulator's main path, `fonts_in_use`'s styles in use, and the text model take the resolver's |
+| (B) the built-in Normal Table (5.3, 5.5) | `property_resolver.py`, `is_built_in_normal_table(style)`; `get_effective_table_style`, `reaches_default_table_style`, `get_table_style_id_of` (new), `_built_in_table_normal_underlies`, `_table_chain_above_built_in`, `_package_has_no_built_in_normal_table`, `_without_table_styles`; `WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS` | docx4j's `getEffectiveTableStyle` at `34b1c918b`: the table's style is its `w:tblStyle`, else the default table style whatever its name; the built-in (108) underlies where the chain reaches a style `is_built_in_normal_table` accepts, the style is missing, or there is none, and stands in for that style and everything it is based on; every other style applies as written; where the built-in would underlie and the package has no built-in Normal Table (or no styles part), 10 twips left and right, top, bottom and `w:tblInd` 0. The flag is kept by `_scan_styles` and `_activate`, and the part is scanned again where its count has changed, so a style added later is seen |
+| (C) a `w:pStyle` naming no paragraph style (5.5) | `property_resolver.py`, `paragraph_style_id_for(p_style_val)`; `_paragraph_style_of` | docx4j's `paragraphStyleIdFor`: the id where it names a paragraph style (or one with no `w:type`); the default's for None, empty, missing, character, table or numbering; a warning once per id. Every resolution of a paragraph's style goes through it: `get_effective_ppr(p_pr)`, `get_effective_rpr(r_pr, p_pr)`, `get_effective_paragraph_mark_rpr`, `is_vanished_by_styles`. The emulator's `effective_numbering` asks it first. The save keeps the `w:pStyle` (Q7); `Paragraph.style` and `style_built_in` read it as stated |
+| the content API's table style | `model/content/table.py`, `Table.effective_style_id` | the resolver's ids (the table's `w:tblStyle`, else the default table style's, else `TableNormal`), where it read the merged style's id: a default table style that isn't the built-in now applies as written, and a merged style carries no `w:styleId`. Its answers are as before for every table |
+| the departure of Q4 | CR-002 section 12.3, item 14 | `ensure_style` adds no styles part; docx4j's `activateStyle` adds its Word 2010 part |
+| Q5 | CR-008, sections 2 and 3.4 | Word's 12 pt a stated size for the [MS-DOCX] exception, with `77d96dad5`; and its section 2's name rule recorded as built here |
+
+No fork stage, generated file, schema patch or pin changed. `tests/content/goldens.py`'s `PINS` is still `()`.
+
+### 11.2 The numbers
+
+Against the constants of docx4j's `DocumentDefaultsTest` and `StyleFallbacksTest` at `34b1c918b`, Word's numbers, over
+the 59 probes (a scratch script outside the fixtures, `-I`): "before" is `71331fd`'s code, "after" `b4ac5b4`'s.
+
+| | before | after |
+|---|---|---|
+| `DocumentDefaultsTest`: face, `w:sz`, after and line through the resolver, per probe | 10 of 36 | **36 of 36** |
+| `DocumentDefaultsTest`: the first table's cell margins (10, or 108 on wdd35 and wdd36; top and bottom 0) | 2 of 36 | **36 of 36** |
+| `StyleFallbacksTest`: the default paragraph style's id, face and size (10), the cell margins (15), each `wps` probe's resolved style, face, size, bold, italic and space after (5) | 9 of 30 | **30 of 30** |
+
+That is sections 4.2 and 5.5's "today", measured again, and the CR's expectation. Of phase 1b's 30, the 21 that moved
+are the six `wnd` probes with an unmarked Normal (A), wcs02, 03, 06, 07 and the eight tables in a package with no built-in
+Normal Table (B), and wps01, 02 and 04 (C).
+
+`tests/content/test_document_defaults.py` holds all of it: 273 tests, of which 181 fail on `71331fd`'s code (some only
+for a name that didn't exist).
+
+### 11.3 The fixtures
+
+`tests/fixtures/word-defaults/`: docx4j's 59 probes, `wdd01` to `wdd36`, `wnd01` to `wnd10`, `wcs01` to `wcs08` and
+`wps01` to `wps05`, copied unedited on 2026-12-23 with docx4j-76's leave, each file's bytes taken from
+`34b1c918b` with `git archive` and checked against its blob there. The 36 `wdd` blobs are the same at `605cf60dd`.
+
+- **The document properties.** No probe has a `docProps` part: each holds `[Content_Types].xml`, the two relationships
+  parts and `word/document.xml`, and as its form asks `word/styles.xml` (47), `word/settings.xml` (57),
+  `word/theme/theme1.xml` (50) and a header and footer (15). A search of every part of the 59 for a creator, a
+  modifier, a company, a path or an address found nothing.
+- `README.md` names the commits, the generators (`docx4j-layout-fidelity/tools/word_defaults_probes.py`,
+  `word_style_probes.py`), the five rounds and the Words they ran on, and credits the probes as Apache-2.0 docx4j test
+  resources, purpose-built. `SHA1SUMS` lists the 59.
+
+### 11.4 The tests
+
+`tests/content/test_document_defaults.py`, 273 tests, section 6 bullet by bullet: the fixtures (`SHA1SUMS`, no
+`docProps`); `DocumentDefaults` per form (36), the childless forms (4), the constructors, Word's elements and the copies,
+`of_package` unmarshalling nothing; through the resolver (36: `w:sz`, after, line, the face by `default_font_of`, no
+part added); the face among the fonts in use (36); `states_size`; `Font.name` and `Font.size` of wdd01, wdd07, wdd22,
+wdd23 and wdd28; a resolver over a tree with no `w:docDefaults`, and one over none; the cell margins (36), a table style
+added to wdd07 (neither the default nor Normal Table: 10; named Normal Table: 108) and one activated, and CR-044's 11
+`cr089-w2` inputs (10); phase 1b's three tables (10, 15 and 5), the emulator's default and its lxml reading,
+`reaches_default_table_style` on nine probes, `Table.effective_style_id` on wcs02 and wcs08, `is_built_in_normal_table`'s
+five forms, `paragraph_style_id_for`'s six cases (docx4j's five and wnd04's None), the rule over facts, a style id given
+directly resolving as that style (11.5, 1), the warning logged once, the emulator reading a `w:pStyle` naming a
+character style as the default; nothing added by a read or a default save of any of the 59, every part not unmarshalled
+saved byte for byte; an edited save keeping a `w:pStyle` that names a character style (Q7); and section 4.3's two writes
+on wdd07, Phase B's inputs' held behaviour: `font.size` over a range across two paragraphs writes `w:sz` 20 for 10 and
+nothing for 12 (as wdd15 does, Word's defaults stated), and a replacement carried into a `Heading1` paragraph (added by
+`ensure_style`) carries `w:sz` 24 and the minor theme fonts, reading 12 pt Aptos.
+
+Of `DocumentDefaultsTest`'s ten tests, six are ported; `throughTheStyleTree` and `anHtmlRenderAddsNoStylesPart` have no
+counterpart here (no `StyleTree`, no exporter: "nothing added" is held over every read and a save instead), and
+`activatingAStyleAddsTheStylesPart` and `aStylesPartAskedForIsAddedAndResolvedOver` are Q4's departure. Of
+`StyleFallbacksTest`'s six, five are ported; `theDefaultParagraphStyleInHtml` has no counterpart.
+
+**Existing tests that moved.** The fast suite's first run over the code found 13 new failures, two tests:
+
+- `content/test_universal_measures.py::test_the_facade_and_the_content_api_read_word_s_value` (12 cases) tested the old
+  fallback: each input of round `cr089-j1` has no styles part and read 10 pt, Word's save 12. Both read 12 now, as Word
+  draws them; the test holds that, j12's run its own 24.
+- `openpackaging/test_private_readers.py::test_every_read_contents_caller_is_listed`: `DocumentDefaults.of_package` is a
+  new caller of `read_contents`, so it is in the table and the docstring, and `read_resolver` reaches it (and calls
+  `paragraph_style_id_for` and `get_table_style_id_of`).
+
+Section 6's three files that build `PropertyResolver(styles=...)` over a tree with no `w:docDefaults` pass unchanged:
+none asserts a default size or spacing. The 46 parity goldens pass, `PINS` unchanged (11.5, 1).
+
+### 11.5 Departures
+
+1. **(C) is read where a paragraph names its style, not where a style id is given directly.** docx4j's
+   `getEffectivePPr(String)` goes through `existingParagraphStyle`, so since 17.3.9 it answers a character or table
+   style's id with the default paragraph style's properties. Here `get_effective_ppr(style_id)` resolves the style it is
+   given, whatever its type, as before. The 46 parity goldens, made by a docx4j before 17.3.9, ask `effectivePPr` of every
+   style id, `TableGrid` and `DefaultParagraphFont` among them, and with (C) there too 34 of them failed; `PINS` stays
+   unchanged. Every paragraph is read as docx4j reads it: `_paragraph_style_of` and the emulator's `effective_numbering`
+   (docx4j's `Emulator` passes the paragraph's `w:pStyle` to `getEffectivePPr(String)`) go through
+   `paragraph_style_id_for`. When core-ts regenerates the goldens at 17.3.9 or later, the str path can follow.
+2. **docx4j 17.3.8's reading of a `w:tblStyle` naming no table style is not ported.** docx4j's `getTableStyleIdOf` reads
+   a `w:tblStyle` naming a missing style, or one of another type, as naming none, so the table takes the default table
+   style (CR-089 round `cr089-ag1`). That is outside this CR. Here `get_table_style_id_of` returns the id named, so a
+   missing style resolves to no style (the built-in, or the 10 twips), and a paragraph or character style's layer applies
+   as it did.
+3. **The default rule passes over a style with no `w:styleId`.** docx4j returns the first marked paragraph style even
+   when it has no id, and then has no default. Here it is passed over, as `_init` passed it over before: no paragraph can
+   name it.
+4. **A `w:pStyle` of `""` reads as the default without the "not found" warning** docx4j's `paragraphStyleOf` logs.
+5. **`states_size`** is a public property, where docx4j's `docDefaultsStateSize` is private; section 5.2 names it.
+6. **Section 5.5 (B) brings CR-008 section 2's name rule with it.** The CR's own table (wcs02, 03, 06, 07) needs it: a
+   table naming no style takes the default table style, which applies as written unless it is the built-in, and a
+   chain reaching a built-in Normal Table that isn't the default takes the built-in. So `reaches_default_table_style` is
+   "the built-in underlies" (docx4j's) where it was "the chain reaches the default's id", and the styles a built-in Normal
+   Table is based on are no longer applied. CR-008 records it.
+
+Section 4.4's readers don't move, as the CR says. The python-docx facade is unchanged (Q3). `ensure_style` adds no
+styles part (Q4, CR-002 section 12.3 item 14).
+
+### 11.6 Found, and not done
+
+1. **docx4j after `34b1c918b`.** On `origin/VERSION_17_3_10` nothing has changed `DocumentDefaults`, `PropertyResolver`,
+   `StyleDefinitionsPart`, `MainDocumentPart`, `StyleTree`, the two tests or the probes since. docx4j's local branch is
+   three commits ahead of origin; one of them, `d517fc0d3` (CR-103, unpushed), makes `KnownStyles.xml` and the default
+   `styles.xml` Word 365's own and has `activateStyle` add a copy, with a list style's numbering; it changes one assertion
+   of `DocumentDefaultsTest` (`aStylesPartAskedForIsAddedAndResolvedOver`, 22 to 24), a test this package has no
+   counterpart of (Q4). Not ported: it isn't on docx4j's origin and isn't this CR's.
+2. **Phase B**, the Word check of section 4.3's writes, waits for the user's go. Nothing is staged.
+3. **The portfolio's registry.** Phase A's status belongs in `../docx4j-portfolio/tasks.yaml` (`python/CR-047.A`),
+   through the docx4j-portfolio session; it isn't edited here.
+
+### 11.7 The gates
+
+Run one at a time.
+
+- `scripts/acceptance.py` into `out/acceptance-cr047-before` (at `71331fd`, before any change) and `out/acceptance`
+  (at `b4ac5b4`), compared by `scripts/compare_acceptance.py`: "17 artefacts, 246 entries compared, 0 differ beyond the
+  wall-clock dates". Every artefact is made by `create_package` or a loaded sample, each stating its defaults.
+- The fast suite (`-m "not slow"`), at `b4ac5b4` with the records in place: 11,977 passed, 8 skipped, 6 xfailed,
+  1 failed: the known `test_office_js_subset.py::test_the_script_would_write_what_is_committed` (core-ts section 67's
+  `shadingColor`). The baseline was 11,704 passed with the same failure; the 273 more are this file's.
+- The text conformance suites (`tests/text/conformance.py`, its two reports written to a scratch directory and compared
+  with the committed ones): `phase0/` 1,294 passed, 0 failed, 478 pending, goldens 12 of 12; `dpp/` 9 passed, 0 failed,
+  183 pending, goldens 0 of 2, as committed. Both reports are byte for byte the committed ones: no row moved.
+- The slow suite (`-m slow`): 2,120 passed, 1 skipped, 0 failed, as at CR-046's records (the corpus round trip, the
+  `el` regeneration, the private readers over every document and `tests/test_performance.py`).
+- The 46 parity goldens (`test_properties_goldens.py`, `test_fonts_goldens.py`, `test_numbering_goldens.py`): 277
+  passed, `PINS` unchanged.

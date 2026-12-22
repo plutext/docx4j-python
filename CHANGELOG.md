@@ -166,6 +166,36 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **A document that states no defaults now reads 12 pt in its theme's minor font with 8 pt after and 1.16 lines, and a
+  table with no table style has 10-twip cell margins**
+  ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md), section
+  [11](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#11-phase-a-implementation-notes-2026-12-23);
+  docx4j CR-085 phases 1 and 1b, `605cf60dd` and `34b1c918b`). Word sets such a document in its own new-document
+  defaults, and this package read it as Times New Roman 10 pt, single, nothing after, and gave its tables the built-in
+  Normal Table's 108 twips. About 2.3% of real documents are such a form (docx4j's survey of 3.2 million).
+  - **Which documents.** One with no styles part, a styles part with no `w:docDefaults`, an empty `<w:docDefaults/>`,
+    or a `w:docDefaults` with no `w:rPrDefault` or no `w:pPrDefault`: each absent element takes Word's, on its own (the
+    minor theme fonts, `w:kern` 2 and 12 pt for the run; 8 pt after and line 278 auto for the paragraph). An element
+    that is present keeps the standard's defaults, however little it holds, as before. With no theme part the face is
+    Aptos. The language stays unstated. `docx4j_py.model.document_defaults.DocumentDefaults` is the rule.
+  - **What reads it.** The resolver's `get_document_default_rpr()` and `get_document_default_ppr()`, and so every
+    effective read: `Font.name` and `Font.size`, the run font selector's default font, the fonts in use (the theme's
+    minor font is now among them where the run defaults are Word's), and the two writes that compare effective
+    formatting: a range's `font` write across paragraphs goes only where a run doesn't read the value already, and
+    text carried into a paragraph of another style keeps the look it had, now 12 pt where it was 10. Nothing is added to the package by a read or a save, and `create_package()`
+    states its defaults as before.
+  - **Cell margins.** A table that resolves to no style, in a package with no style Word reads as its built-in Normal
+    Table (or no styles part), has 10 twips left and right, as Word's save writes them.
+  - **Three style rules of Word's.** Where no paragraph style is marked `w:default`, the default is the one named
+    Normal, whatever its id, unless it's a custom style. A style named "Normal Table" is Word's built-in, 108 twips
+    whatever it states, only where it isn't a custom style; a custom one, or "Table Normal", applies as written, and a
+    table naming no style takes the default table style as written where that isn't the built-in. A `w:pStyle` naming
+    a character, table or numbering style reads as the default paragraph style (`paragraph_style_id_for`); the save
+    keeps the `w:pStyle`.
+  - **New:** `DocumentDefaults`, `is_built_in_normal_table`, `default_paragraph_style_id_of`,
+    `PropertyResolver.paragraph_style_id_for`, `get_table_style_id_of`, `states_size` and
+    `WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS`.
+
 - **The python-docx facade's `Cell.width` is None unless the width is in twips**, as python-docx's is
   ([CR-043](docs/change-requests/CR-043-a-universal-measure-read-as-word-reads-it.md) section 16). A percentage
   (`w:type="pct"`), an `auto` width or a width with no type is None; the facade used to read a `pct` `2500` as 2500

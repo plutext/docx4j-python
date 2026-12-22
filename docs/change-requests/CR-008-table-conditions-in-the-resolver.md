@@ -4,6 +4,10 @@
 Amended the same day for CR-030's D11 (docx4j `0349796f9`): a band size stated nowhere means no
 banding (section 3.1).
 Not scheduled; Jason decides. Three questions are open (section 9).
+**Amended 2026-12-23 by CR-047** (Word's defaults where a package states none, Phase A): section 2's name rule is built,
+with docx4j CR-085 phase 1b's refinement that a style named "Normal Table" is the built-in only where it isn't
+`w:customStyle` on (section 2's note); and Word's 12 pt counts as a stated size for the [MS-DOCX] exception, with docx4j's
+`77d96dad5` (section 3.4's note).
 **Depends on:** docx4j CR-030 (done 2026-10-04: commits `3577e5181`, `ecaa95c1d`, `8c387f484`,
 `446d65c5d`, `843ac12df`, and `0349796f9` for D11; shipped in docx4j 17.3.1, Maven Central 2026-10-07) and this repository's
 CR-002 Phase B (implemented, section 15), whose item 6 of section 15.1 --- "table conditional
@@ -53,6 +57,16 @@ none with a case from the table). `Table.effective_table_style`, `reaches_defaul
 
 Nothing else disagrees, because nothing else is here yet: no in-context resolution, and so no
 [MS-DOCX] exception to get wrong (section 3.4).
+
+**Built by CR-047 (2026-12-23).** CR-047's Phase A ported docx4j CR-085 phase 1b's `getEffectiveTableStyle`
+(`34b1c918b`), which needs this section's four rows: a table's style is its `w:tblStyle`, else the default table style
+whatever its name (`get_table_style_id_of`); a style Word reads as its built-in Normal Table stands in for itself and
+everything beneath it, and every other style applies as written. Phase 1b narrows "named Normal Table" to "named Normal
+Table and not `w:customStyle` on" (`is_built_in_normal_table`; docx4j's round `style-fallbacks`, wcs01 to wcs07), and puts
+10-twip cell margins where the built-in would underlie a package that has none. `reaches_default_table_style` is the
+built-in underlying, as docx4j's. Not built there: docx4j 17.3.8's reading of a `w:tblStyle` naming a missing style, or a
+style of another type, as naming none (CR-089 round `cr089-ag1`); such a table still takes the built-in (CR-047 section
+11). So this CR's Phase A no longer has the name rule to build; its first commit is the rest.
 
 ## 3. What is ported
 
@@ -165,6 +179,15 @@ names over it.
 Two consequences worth stating. A document from `create_package()` declares mode 15 (CR-002
 section 12.10), so the exception never applies to a created document. And a resolver built from a
 styles tree alone, with no package, has no settings to read: question 3.
+
+**Word's 12 pt counts as a stated size** ([CR-047](CR-047-word-defaults-where-a-package-states-none.md) Q5, decided
+2026-12-22). The exception takes the document defaults' size only where they state one (docx4j's
+`docDefaultsStateSize`). Where a package states no `w:rPrDefault`, Word's own defaults stand in, 12 pt, and they count as
+stated: Word's save writes them as the `w:docDefaults`. docx4j has it so (CR-085, `ab4ea1dfa`), unmeasured under the
+exception. The resolver records it as `states_size` since CR-047. docx4j's `77d96dad5` goes with it: a paragraph with no
+style at all (no `w:pStyle`, and no default paragraph style) resolves to the document defaults in the exception's test,
+where `getEffectiveRPr(null)` threw and lost the paragraph's text in a table whose style formats text, below mode 15.
+Word's 12 pt brought such documents to that path. Port both with section 3.4.
 
 ### 3.5 Not ported
 

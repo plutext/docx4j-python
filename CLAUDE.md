@@ -177,6 +177,20 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   writes none, an untouched one byte for byte; an lxml-held part keeps it; `canon.compare` counts each as `read-as-word`.
   Fixtures `tests/fixtures/xsi-nil/` (rounds `cr089-nil1`, `xsinil-w1`, `cr089-p9`). B, the Word check (round
   `cr046-b`), waits on the user's go.
+- **CR-047** (Word's defaults where a package states none, and three style rules; docx4j CR-085 phases 1 and 1b,
+  `605cf60dd` and `34b1c918b`): decided 2026-12-22 (Q1 to Q7 as recommended); Phase A done 2026-12-23.
+  `model/document_defaults.py`'s `DocumentDefaults` is the rule, per element: an absent `w:rPrDefault` takes Word's run
+  defaults (the minor theme fonts, `w:kern` 2, `w:sz` 24, no `w:lang`), an absent `w:pPrDefault` after 160, line 278
+  auto; a present one, even childless, is taken as it stands (the 10 pt still made explicit where it states no size,
+  `states_size` docx4j's `docDefaultsStateSize`). The resolver reads its defaults through it, and `fonts_in_use` the
+  resolver's. The default paragraph style is the marked one, else the one named Normal that isn't custom
+  (`default_paragraph_style_id_of`, the emulator's lxml reading too). The built-in Normal Table is decided by name and
+  not custom (`is_built_in_normal_table`), which brings CR-008 section 2's name rule (`get_table_style_id_of`, the chain
+  from above the built-in), and a table that resolves to no style in a package with no built-in Normal Table has 10-twip
+  cell margins. A paragraph's `w:pStyle` naming a character, table or numbering style reads as the default
+  (`paragraph_style_id_for`), kept on save; a style id given directly to `get_effective_ppr` resolves as that style, so
+  the 46 goldens stand. `ensure_style` still adds no styles part (CR-002 section 12.3 item 14). Fixtures
+  `tests/fixtures/word-defaults/` (docx4j's 59 probes). B, the Word check of the two writes, waits on the user's go.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.

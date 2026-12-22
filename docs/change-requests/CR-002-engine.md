@@ -608,6 +608,16 @@ includes `settings.xml` and `webSettings.xml` (which the `CT_StylePaneFilter` pa
     a plain repeat there (`reparts-w1` T1 and T3). docx4j leaves those items as they were (its
     CR-079's case). And outside the main part a plain property given twice in a `w:pPr` or `w:rPr` is
     merged by REQ-322 (CR-042 Q7 (a)), where docx4j's CR-079 keeps the later copy whole.
+14. **A style used in a package with no styles part adds no styles part** (CR-047 Q4, decided
+    2026-12-22). docx4j's `PropertyResolver.activateStyle`, through the resolver of a package with no
+    styles part, adds docx4j's default styles part and puts the style in it (CR-085, `9a4eba48d`);
+    `createStyledParagraphOfText` asks for the part first. That part states Word 2010's defaults (11 pt,
+    10 pt after), so Word then draws the whole document in them. Here `ensure_style`
+    (`model/content/styles.py`) writes the style id as it stands where the package has no styles part,
+    and Word resolves it against its own latent styles: no edit adds the part, which is REQ-204's
+    reading and keeps the Word 365 look CR-047 reads. `activate_style` over such a package adds
+    nothing either (the resolver has no tree to add to). A docx4j parity test of "a style activated in
+    a package with no styles part" would differ.
 
 Two behaviours that *look* like departures and are not: `AddPartBehaviour.RENAME_IF_NAME_EXISTS`
 turns `image1.png` into `image12.png` rather than `image2.png` (docx4j's own arithmetic, pinned by
