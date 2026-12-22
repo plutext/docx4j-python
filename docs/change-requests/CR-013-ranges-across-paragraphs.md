@@ -1547,10 +1547,12 @@ CR-010 sections 13 and 13.3a ported docx4j CR-043 section 17 (`29dbf5964`, revis
   it stands: `insert_items_at` (`insert_ooxml`, a span's untracked `Replace`), `_insert_at_point` (a control at a
   point), `_place_around` (a comment at a point), and a link's and a control's span. `_insert_tracked`'s own cut, item 4
   of section 14.5, is `split_at`'s now, and was removed. `_landing`'s two reads name, at such a point, the item the tail
-  begins with and `"before"`, as the writes now put it. This is the shape docx4j-core-ts proposes for the same finding,
-  not yet built there as core-ts reported it (its `splitAt` cutting at an item boundary with `splitRunAtItem`, and
-  `spliceText` calling it), so that the two engines keep one design. core-ts reports its `insertOoxml` and
-  `insertContentControl` landing wrongly there too, and its tracked route.
+  begins with and `"before"`, as the writes now put it. docx4j-core-ts has the same fix, in the same shape, as its
+  CR-002 section 68, `2ba7aac`, which cites `a684100`. Its `splitAt` splits at an item boundary (`splitRunBetweenItems`
+  over `splitRunAtItem`), and `spliceText` calls it, so that the two engines keep one design. core-ts had the bug in
+  more places: its `insertOoxml` and `insertContentControl` landed wrongly there too, and so did its tracked route.
+  Its probe of the fix and this package's agree on every case either reported: three tabs, two `w:sym`, a `w:sym` and
+  a `w:tab`, `w:br`, `w:cr`, `w:noBreakHyphen` and `w:softHyphen`, `"x\ny"`, and `insert_ooxml` beside a `w:t`.
 - **What the text looks like.** The rule for the new run's look is the one it was: the look of the run before the point.
   The run cut in two keeps its `w:rPr` in both halves, a `w:rPrChange` too, as `split_at`'s cut of a `w:t` always kept
   it; `_split_run_before`, which item 4's cut used, dropped a `w:rPrChange` from the half it made. On `[\t\t\t]`, its
