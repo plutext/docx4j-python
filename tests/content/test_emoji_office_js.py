@@ -4,7 +4,7 @@ The user, 2026-12-22: "follow core-ts's CR-040 D1, which keeps the real characte
 changes". core-ts's CR-040 (``../docx4j-core-ts/docs/change-requests/CR-040-word-emoji.md``, sections 3.4 to 3.6, 4.1
 and 5) is decided, and its phase 0 round ``core-ts-emoji`` (2026-12-22, Word 16.0.20326.20440, 12 jobs, all silent)
 measured how Office JS reads Word's emoji. Its D7 round ``core-ts-emoji-search`` (2026-12-22, 16:37 to 16:40, the same
-Word, 5 of 5 silent; core-ts's ``test/emoji/results-search/``, uncommitted there) measured search over one, on the same
+Word, 5 of 5 silent; core-ts's ``test/emoji/results-search/`` at ``5458739``) measured search over one, on the same
 template. The results are in the scratch archive, ``~/claude-scratch-archive/core-ts/emoji-results/`` (jobs
 ``e01-read`` to ``e12-bold-span``) and ``emoji-search-results/`` (jobs ``s01-search-12`` to ``s03-search-2``), each
 with its ``check-result.json``, cited here and copied nowhere: the rounds' templates ``em-read.docx`` and

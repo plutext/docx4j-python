@@ -588,7 +588,7 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
     OOXML, tracked or not).
   - **Search: the measured rule, replacing (c)** (core-ts's D7 round `core-ts-emoji-search`, 2026-12-22, 16:37 to 16:40
     AEDT, Word 16.0.20326.20440, 3 jobs between the controls, 5 of 5 silent, on phase 0's `em-read.docx` byte for byte;
-    core-ts's `test/emoji/results-search/`, uncommitted there, its hash to follow, and the scratch archive's
+    core-ts's `test/emoji/results-search/` at `5458739` (its `manifest.json` lists each file's SHA-1), and the scratch archive's
     `~/claude-scratch-archive/core-ts/emoji-search-results/`, cited only; the portfolio's WD 0.110 REQ-202 NOTE,
     uncommitted). `search("12")` finds four hits, each in Segoe UI Emoji: paragraph 1's `[12]`, paragraph 3's (the `#`
     Fallback) and both in `a12b12c`, and none in `[1212]`, the one Choice holding two `w16se:symEx`. `"1"`, `"2"` and
