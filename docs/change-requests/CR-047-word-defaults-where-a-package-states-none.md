@@ -667,8 +667,18 @@ That's Q8, below. Nothing is changed until the user decides it.
   - (b) Add a styles part holding only the styles `ensure_style` adds: no `w:docDefaults` and no latent styles. That's
     wdd07's form, measured in this round: the added style works, and every other paragraph keeps Word's defaults,
     because an absent `w:docDefaults` reads as Word's.
-  - (c) docx4j's: add the default Word 2010 styles part. Word then draws the whole document in Word 2010's defaults
-    (11 pt, 10 pt after), which Q4 rejected.
+  - (c) docx4j's: add its default styles part. Before docx4j CR-103, that part was Word 2010's, and Word drew the whole
+    document in Word 2010's defaults (11 pt, 10 pt after), which Q4 rejected. *Amended 2026-12-23:* since CR-103
+    (`d517fc0d3`, on docx4j's origin at `edd8d90cd`, handed off by docx4j-76 the same day), it's Word 365's: 23 styles
+    and Word 365's `w:docDefaults` stated (12 pt, 8 pt after, line 278, `w:kern` 2, standard contextual ligatures, and
+    `w:lang` en-US). So (c) would no longer change the size or spacing. It would still state a language, where Word
+    applies the installation's (this CR's D4 (a); Word's save of wdd22 in round `cr047-b` wrote en-AU), and it would
+    add all 23 of docx4j's default styles, not only the one the edit named. It also needs this package's copy of that part, which is still docx4j 17.3.9's.
+
+  **The definitions `ensure_style` adds are Word 2010's** in every option. This package's
+  `resources/KnownStyles.xml` is docx4j 17.3.9's (the same blob, `0ede7bf5`), whose Heading 1 is the bold 14 pt
+  `365F91` that round `cr047-b` drew. docx4j CR-103 replaced it with Word 365's own 413 styles, and added
+  `KnownNumbering.xml` for the 13 list styles. Porting CR-103 is a CR of its own, independent of Q8.
 
   **Recommended: (b).** It keeps both Word 365's look, which Q4 was for, and the edit. It departs from docx4j as (a)
   does, in a different way. It changes what a save writes, so it needs a Word check of its own. It is one change in
