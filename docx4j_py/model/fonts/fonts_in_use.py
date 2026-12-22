@@ -11,7 +11,8 @@ the document could ask for, so that the mapper can map it: the four slots of
 every ``w:rFonts`` on the runs, the paragraph marks and the content controls,
 over the body, headers, footers, footnotes, endnotes and comments; the styles in
 use with what they are based on (a table style's ``w:tblStylePr`` run properties
-included); the numbering levels; the document defaults; and the default font.
+included); the numbering levels; the document defaults, as the resolver has them
+(Word's minor theme fonts where the package states none, CR-047); and the default font.
 Each theme reference is resolved through the theme part for the document's
 ``w:themeFontLang``, and a CJK font name is collected by its English name.
 """
@@ -205,13 +206,14 @@ def fonts_in_use(
     add = _Collector(selector, fonts)
     all_styles = None if resolver is None else getattr(resolver, "styles_tree", None)
 
-    doc_defaults_r_fonts = None
+    # the document defaults' fonts as the resolver has them: the stated ones, or
+    # Word's (the minor theme fonts) where the package states no w:rPrDefault or
+    # has no styles part, so that the face Word sets such a document in is
+    # offered to the mapper (CR-047, docx4j CR-085's fontsInUse)
+    default_r_pr = None if resolver is None else resolver.get_document_default_rpr()
+    doc_defaults_r_fonts = None if default_r_pr is None else default_r_pr.r_fonts
+    add.r_fonts(doc_defaults_r_fonts)
     if all_styles is not None:
-        doc_defaults = all_styles.doc_defaults
-        r_pr_default = None if doc_defaults is None else doc_defaults.r_pr_default
-        r_pr = None if r_pr_default is None else r_pr_default.r_pr
-        doc_defaults_r_fonts = None if r_pr is None else r_pr.r_fonts
-        add.r_fonts(doc_defaults_r_fonts)
         # the styles in use, each with the chain it is based on
         for style_id in found.styles:
             style = _style_by_id(all_styles, style_id)

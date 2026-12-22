@@ -7,14 +7,19 @@ and Word's::
     effective_rpr(direct, pPr) = docDefaults.rPr (+) chain_rpr(style_of(pPr))
                                  (+) chain_rpr(direct.rStyle) (+) direct
     paragraph_mark_rpr(pPr)    = docDefaults.rPr (+) chain_rpr(style_of(pPr)) (+) pPr.rPr
-    table_style(tblPr)         = Word's built-in Normal Table (where the chain reaches the
-                                 default table style, or the table names none)
-                                 (+) the chain (+) tblPr
+    table_style(tblPr)         = Word's built-in Normal Table (where the table's style chain
+                                 reaches it, or the table resolves to no style)
+                                 (+) the chain above it (+) tblPr
 
-where ``style_of(pPr)`` is the paragraph's ``w:pStyle`` if it names a style that
-exists, else the ``w:default="1"`` paragraph style (Word writes no ``w:pStyle``
-for it, and treats a missing style as it), and ``chain_ppr`` / ``chain_rpr`` are
-a style's ``w:basedOn`` chain merged root-first *without* the document defaults,
+where ``docDefaults`` is what ``w:docDefaults`` states, and Word's own defaults
+where it states no ``w:rPrDefault`` or no ``w:pPrDefault``
+(:class:`~docx4j_py.model.document_defaults.DocumentDefaults`, CR-047);
+``style_of(pPr)`` is the paragraph's ``w:pStyle`` if it names a paragraph style
+that exists, else the default paragraph style (Word writes no ``w:pStyle`` for it,
+and reads a missing style, a character style and a table style as it), which is
+the ``w:default="1"`` paragraph style, else the one named Normal
+(:func:`default_paragraph_style_id_of`); and ``chain_ppr`` / ``chain_rpr`` are a
+style's ``w:basedOn`` chain merged root-first *without* the document defaults,
 cached per style id. The merging itself is
 :mod:`docx4j_py.model.style_util`, driven by the property catalogue. Numbering
 level indents are folded in per layer; table styles are not applied to
@@ -46,6 +51,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Iterable
 from typing import Any
 
 from docx4j_py.model.color import ThemeColors, WordColors
@@ -62,9 +68,13 @@ from docx4j_py.model.style_util import (
 from docx4j_py.model.values import effective, is_on, on_off
 
 __all__ = [
+    "WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS",
     "WORD_DEFAULT_CELL_MARGIN_TWIPS",
     "PropertyResolver",
+    "default_paragraph_style_id_among",
+    "default_paragraph_style_id_of",
     "heading_level_by_name",
+    "is_built_in_normal_table",
     "resolver_of",
 ]
 
@@ -75,6 +85,10 @@ _NO_STYLE = ""
 
 #: 108 twips (0.08 in): the left and right cell margin of Word's built-in Normal Table.
 WORD_DEFAULT_CELL_MARGIN_TWIPS = 108
+
+#: 10 twips (0.5 pt): the left and right cell margin Word gives a table which resolves to no
+#: style in a package with no built-in Normal Table, or no styles part (CR-047, docx4j CR-085).
+WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS = 10
 
 _HEADING_NAME = re.compile(r"^heading ([1-9])$", re.IGNORECASE)
 _HEADING_STYLE = "Heading"
@@ -104,6 +118,82 @@ def _style_kind(style: Any) -> str | None:
     return None if value is None else str(getattr(value, "value", value))
 
 
+def _name_of(style: Any) -> str | None:
+    return getattr(getattr(style, "name", None), "val", None)
+
+
+def default_paragraph_style_id_among(
+    entries: Iterable[tuple[str | None, str | None, bool, bool, str | None]],
+) -> str | None:
+    """Word's default paragraph style's id among styles given as facts, or None.
+
+    Each entry is ``(style id, w:type, marked w:default, w:customStyle, w:name)``,
+    in the styles part's order; :func:`default_paragraph_style_id_of` is the rule
+    itself, and this is it over facts, for a reader of the styles part that has
+    no typed styles (the numbering emulator's lxml reading). A style with no
+    ``w:styleId`` is passed over, as a style no paragraph can name.
+    """
+    named = fallback_default = fallback_style0 = None
+    for style_id, kind, marked, custom, name in entries:
+        if style_id is None or kind != "paragraph":
+            continue
+        if marked:
+            return style_id
+        if named is None and not custom and name == "Normal":
+            named = style_id
+        if fallback_default is None and name == "Default":
+            fallback_default = style_id
+        if fallback_style0 is None and style_id == "style0":
+            fallback_style0 = style_id
+    return named or fallback_default or fallback_style0
+
+
+def default_paragraph_style_id_of(styles: Iterable[Any]) -> str | None:
+    """The id of Word's default paragraph style among these ``w:style`` elements, or None.
+
+    docx4j ``StyleDefinitionsPart.defaultParagraphStyleOf`` and the fallbacks of
+    its ``getDefaultParagraphStyle`` (CR-047 section 5.5 (A), docx4j CR-085
+    phase 1b). The paragraph style marked ``w:default`` (on/off: ``"0"`` is not
+    marked); else, as Word decides it, the first paragraph style whose
+    ``w:name`` is exactly ``Normal``, whatever its id, unless it is
+    ``w:customStyle`` on (measured, docx4j's round ``normal-default``, wnd01 to
+    wnd10: a style whose id is Normal under another name is not it); else, as
+    docx4j has it and unmeasured, one named ``Default``, else one of id
+    ``style0``, as OpenOffice's conversions wrote. A style with no ``w:type`` is
+    never the default. A read: nothing is marked in the styles part.
+    """
+    return default_paragraph_style_id_among(
+        (
+            getattr(style, "style_id", None),
+            _style_kind(style),
+            on_off(effective(style, "default")),
+            on_off(effective(style, "custom_style")),
+            _name_of(style),
+        )
+        for style in styles
+        if style is not None
+    )
+
+
+def is_built_in_normal_table(style: Any) -> bool:
+    """Whether Word reads this style as its built-in Normal Table. docx4j ``PropertyResolver.isBuiltInNormalTable``.
+
+    Named exactly ``Normal Table`` and not ``w:customStyle`` on (absent or
+    ``"0"``); a style with no ``w:name`` (Google Docs writes table styles
+    without one) is not it. The built-in stands in for whatever such a style
+    states: cell margins of 108 twips left and right, 0 top and bottom,
+    ``w:tblInd`` 0. A custom style of that name, and one named "Table Normal",
+    is a style like any other and applies as written, the default or named by
+    the table (measured, docx4j's round ``style-fallbacks``, wcs01 to wcs07;
+    CR-047 section 5.5 (B)).
+    """
+    return (
+        style is not None
+        and _name_of(style) == "Normal Table"
+        and not on_off(effective(style, "custom_style"))
+    )
+
+
 class PropertyResolver:
     """The effective paragraph, run and table properties of a package.
 
@@ -116,6 +206,7 @@ class PropertyResolver:
     __slots__ = (
         "_any_vanish",
         "_any_vanish_count",
+        "_built_in_normal_table_seen",
         "_chain_ppr",
         "_chain_rpr",
         "_character_level_rpr",
@@ -127,9 +218,11 @@ class PropertyResolver:
         "_effective_rpr_by_style",
         "_live_styles",
         "_missing_logged",
+        "_not_paragraph_style_logged",
         "_numbering_indents",
         "_package",
         "_scanned_style_count",
+        "_states_size",
         "_styles",
         "_styles_are_private",
         "_theme_colors",
@@ -151,8 +244,13 @@ class PropertyResolver:
         self._effective_rpr_by_style: dict[str, Any] = {}
         self._live_styles: dict[str, Any] = {}
         self._missing_logged: set[str] = set()
+        #: The ids a ``w:pStyle`` named that are no paragraph style, so as to log each once.
+        self._not_paragraph_style_logged: set[str] = set()
         self._numbering_indents: Any = None
         self._scanned_style_count = -1
+        #: Whether a style Word reads as its built-in Normal Table was in the part at the last scan.
+        self._built_in_normal_table_seen = False
+        self._states_size = False
         #: ``is_vanished_by_styles``'s answers, by paragraph style then character style.
         self._vanish: dict[tuple[str | None, str | None], bool] = {}
         #: Whether any style or the document defaults state ``w:vanish``; None: not known yet.
@@ -195,51 +293,57 @@ class PropertyResolver:
             self._styles_are_private = True
 
     def _init(self) -> None:
-        from docx4j_py.child import deep_copy
-        from docx4j_py.wml import HpsMeasure, PPr, RPr
+        from docx4j_py.model.document_defaults import DocumentDefaults
+        from docx4j_py.wml import HpsMeasure
 
         styles = self._styles
         self._live_styles.clear()
         self._scanned_style_count = -1
+        self._built_in_normal_table_seen = False
         self.default_paragraph_style_id = None
         self._default_character_style_id = None
         self._default_table_style_id = None
         if styles is not None:
             self._scan_styles()
+            # Word's default paragraph style: the marked one, else the one named Normal (CR-047 section 5.5 (A))
+            self.default_paragraph_style_id = default_paragraph_style_id_of(styles.style or ())
             for style in styles.style or ():
                 if not on_off(effective(style, "default")) or style.style_id is None:
                     continue
                 kind = _style_kind(style)
-                if kind == "paragraph" and self.default_paragraph_style_id is None:
-                    self.default_paragraph_style_id = style.style_id
-                elif kind == "character" and self._default_character_style_id is None:
+                if kind == "character" and self._default_character_style_id is None:
                     self._default_character_style_id = style.style_id
                 elif kind == "table" and self._default_table_style_id is None:
                     self._default_table_style_id = style.style_id
         if self.default_paragraph_style_id is None:
             logger.warning("No default paragraph style!!")
 
-        # Private copies: the resolver's defaults are its own, so nothing below
-        # writes into the styles part. Until docx4j's CR-015 phase 3 the w:sz 20
-        # default went into the part, and a docx saved after an export carried it.
-        doc_defaults = None if styles is None else styles.doc_defaults
-        p_pr_default = None if doc_defaults is None else doc_defaults.p_pr_default
-        r_pr_default = None if doc_defaults is None else doc_defaults.r_pr_default
-        source_ppr = None if p_pr_default is None else p_pr_default.p_pr
-        source_rpr = None if r_pr_default is None else r_pr_default.r_pr
-        self._document_default_ppr = PPr() if source_ppr is None else deep_copy(source_ppr)
-        self._document_default_rpr = RPr() if source_rpr is None else deep_copy(source_rpr)
+        # The document defaults: what w:docDefaults states, and Word's own where
+        # an element is absent (CR-047; the rule is DocumentDefaults'). Private
+        # copies: the resolver's defaults are its own, so nothing below writes
+        # into the styles part. Until docx4j's CR-015 phase 3 the w:sz 20 default
+        # went into the part, and a docx saved after an export carried it.
+        defaults = DocumentDefaults.of_styles(styles)
+        self._document_default_ppr = defaults.p_pr()
+        self._document_default_rpr = defaults.r_pr()
+        self._states_size = self._document_default_rpr.sz is not None
         if self._document_default_rpr.sz is None:
-            # Word's default made explicit: 10 pt where nothing states a size
-            # (measured, docx4j CR-015's probe styles-no-size-anywhere: identical
-            # to an explicit 10 pt run)
+            # Word's default made explicit: 10 pt where a stated w:rPrDefault
+            # states no size (measured, docx4j CR-015's probe
+            # styles-no-size-anywhere: identical to an explicit 10 pt run)
             self._document_default_rpr.sz = HpsMeasure(val=20)
 
         self._numbering_indents = None
 
     def _scan_styles(self) -> None:
-        """(Re)read the styles part into the live map. A style with no id is skipped."""
+        """(Re)read the styles part into the live map. A style with no id is skipped.
+
+        And whether it holds a table style Word reads as its built-in Normal
+        Table (:func:`is_built_in_normal_table`), which decides a style-less
+        table's cell margins (:meth:`get_effective_table_style`).
+        """
         entries = [] if self._styles is None else list(self._styles.style or ())
+        self._built_in_normal_table_seen = _holds_built_in_normal_table(entries)
         for style in entries:
             if style.style_id is None:
                 continue
@@ -262,6 +366,7 @@ class PropertyResolver:
         self._effective_ppr_by_style.clear()
         self._effective_rpr_by_style.clear()
         self._missing_logged.clear()
+        self._not_paragraph_style_logged.clear()
         self._vanish.clear()
         self._any_vanish = None
         self._read_source()
@@ -384,15 +489,46 @@ class PropertyResolver:
     # -- defaults ----------------------------------------------------------
 
     def get_document_default_ppr(self) -> Any:
-        """``w:docDefaults/w:pPrDefault/w:pPr``, as a private copy."""
+        """The default paragraph properties, a private copy: ``w:docDefaults/w:pPrDefault/w:pPr``, else Word's.
+
+        :meth:`DocumentDefaults.p_pr <docx4j_py.model.document_defaults.DocumentDefaults.p_pr>`:
+        the stated ``w:pPr``, empty where the element has none, and Word's
+        (8 pt after, line 278 auto) where the package states no
+        ``w:pPrDefault``, has no ``w:docDefaults`` or no styles part (CR-047).
+        Live: copy it before changing it.
+        """
         return self._document_default_ppr
 
     def get_document_default_rpr(self) -> Any:
-        """``w:docDefaults/w:rPrDefault/w:rPr``, with Word's 10 pt made explicit."""
+        """The default run properties, a private copy: ``w:docDefaults/w:rPrDefault/w:rPr``, else Word's.
+
+        :meth:`DocumentDefaults.r_pr <docx4j_py.model.document_defaults.DocumentDefaults.r_pr>`:
+        the stated ``w:rPr``, empty where the element has none, and Word's (the
+        minor theme fonts, ``w:kern`` 2, 12 pt) where the package states no
+        ``w:rPrDefault``, has no ``w:docDefaults`` or no styles part (CR-047).
+        Where a stated ``w:rPr`` has no ``w:sz``, Word's 10 pt is made explicit
+        here. Live: copy it before changing it.
+        """
         return self._document_default_rpr
 
+    @property
+    def states_size(self) -> bool:
+        """Whether the document defaults state a size, rather than the 10 pt made explicit. docx4j ``docDefaultsStateSize``.
+
+        A stated ``w:rPrDefault`` with a ``w:sz``, or Word's 12 pt where the
+        package states no ``w:rPrDefault`` (Word's save writes them as the
+        ``w:docDefaults``; docx4j counts them as stated, unmeasured). Recorded
+        for [MS-DOCX]'s table-style size exception, which CR-008 ports and this
+        package has not built (CR-047 Q5).
+        """
+        return self._states_size
+
     def get_default_paragraph_style_id(self) -> str | None:
-        """The ``w:default="1"`` paragraph style's id, or None."""
+        """Word's default paragraph style's id, or None: :func:`default_paragraph_style_id_of`.
+
+        The ``w:default="1"`` paragraph style, else the one named Normal that
+        isn't custom (CR-047 section 5.5 (A)).
+        """
         return self.default_paragraph_style_id
 
     @property
@@ -520,14 +656,57 @@ class PropertyResolver:
             getattr(source, "r_pr", None), destination.r_pr, ParaRPr
         )
 
+    def paragraph_style_id_for(self, p_style_val: str | None) -> str | None:
+        """The id of the paragraph style a ``w:pStyle`` of this value gives a paragraph. docx4j ``paragraphStyleIdFor``.
+
+        The id itself where it names a paragraph style; the default paragraph
+        style's where it is None or empty, names no style, or names a style
+        that is not a paragraph style: a character style (one linked to a
+        paragraph style too), a table or a numbering style. That is Word's
+        reading (measured, docx4j's round ``style-fallbacks``, wps01 to wps05:
+        each drawn as Normal; CR-047 section 5.5 (C)). A style with no
+        ``w:type`` is a paragraph style. None where the default applies and the
+        package has no default paragraph style. A read: the ``w:pStyle`` stays
+        as it stands, and a save keeps it (CR-047 Q7).
+        """
+        if not p_style_val:
+            return self.default_paragraph_style_id
+        style = self._live_style(p_style_val)
+        if style is None:
+            self._log_missing(p_style_val)
+            return self.default_paragraph_style_id
+        kind = _style_kind(style)
+        if kind is not None and kind != "paragraph":
+            if p_style_val not in self._not_paragraph_style_logged:
+                self._not_paragraph_style_logged.add(p_style_val)
+                logger.warning(
+                    "w:pStyle %s names a %s style; read as the default paragraph style, "
+                    "as Word reads it (logged once)",
+                    p_style_val,
+                    kind,
+                )
+            return self.default_paragraph_style_id
+        return p_style_val
+
     def _paragraph_style_of(self, p_pr: Any) -> str | None:
-        """The paragraph's style: its ``w:pStyle`` where that exists, else the default."""
+        """The paragraph's style: its ``w:pStyle`` where that names a paragraph style, else the default.
+
+        :meth:`paragraph_style_id_for` of the ``w:pStyle``'s value; the default
+        paragraph style where the paragraph has none.
+        """
         if p_pr is None or p_pr.p_style is None:
             return self.default_paragraph_style_id
-        return self._existing_paragraph_style(p_pr.p_style.val)
+        return self.paragraph_style_id_for(p_pr.p_style.val)
 
     def _existing_paragraph_style(self, style_id: str | None) -> str | None:
-        """`style_id` if it names a style that exists, else the default's id (logged once)."""
+        """`style_id` if it names a style that exists, else the default's id (logged once).
+
+        What a style id given directly resolves as (``get_effective_ppr(style_id)``):
+        that style, whatever its type, as the parity goldens have it. A
+        paragraph's ``w:pStyle`` goes through :meth:`paragraph_style_id_for`
+        as well, which reads a style of another type as the default (CR-047
+        section 11).
+        """
         if style_id is None:
             return self.default_paragraph_style_id
         if self._live_style(style_id) is None:
@@ -544,7 +723,9 @@ class PropertyResolver:
         style's chain, then the direct formatting. Given a **style id** (a
         ``str``, or None): what that style resolves to, document defaults
         included; a style id naming no style resolves as the default paragraph
-        style does.
+        style does, and one naming a style of another type as that style. A
+        paragraph's ``w:pStyle`` naming a character, table or numbering style
+        is read as the default (:meth:`paragraph_style_id_for`, CR-047).
 
         Run properties are not resolved here; the paragraph mark's ``w:rPr`` is
         carried as ``w:pPr/w:rPr`` but is not a run's formatting
@@ -740,31 +921,43 @@ class PropertyResolver:
     def get_effective_table_style(self, tbl_pr: Any) -> Any:
         """The table style which applies, merged root-first, then the table's own ``w:tblPr``.
 
-        Word's built-in *Normal Table* (``w:tblInd`` 0; cell margins 108 twips
-        left and right, 0 top and bottom) underlies a table naming no style and
-        a table whose chain reaches the document's default table style --- and
-        it is the **built-in** that applies, not the document's definition of
-        that style (measured, docx4j CR-015's probe ``styles-table-default``).
-        So the default style's own layer is skipped in favour of the built-in,
-        and a chain that does not reach it starts from nothing.
+        docx4j ``getEffectiveTableStyle`` at ``34b1c918b`` (CR-047 sections 5.3
+        and 5.5 (B)). The table's style is its ``w:tblStyle``, else the
+        document's default table style, whatever its name
+        (:meth:`get_table_style_id_of`). Word goes by the style's **name**: a
+        style Word reads as its built-in *Normal Table*
+        (:func:`is_built_in_normal_table`: named so, and not custom) stands in
+        for whatever it states --- ``w:tblInd`` 0, cell margins 108 twips left
+        and right, 0 top and bottom --- and the chain's walk ends there, so the
+        styles it is based on are not reached (measured, docx4j CR-015's probe
+        ``styles-table-default``, CR-030's T1, T2 and T7, and CR-085's round
+        ``style-fallbacks``). Every other style applies as written, with nothing
+        beneath it: a chain which reaches no built-in starts from nothing, and a
+        custom style named Normal Table, the default or named by the table,
+        applies as written (wcs02, wcs03, wcs05).
+
+        The built-in also underlies a table which resolves to no style (it names
+        none and there is no default table style, or it names a missing one) ---
+        unless the package has **no built-in Normal Table** (none of its table
+        styles is one, or it has no styles part), where the cell margins are
+        10 twips left and right instead
+        (:data:`WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS`): Word's save of
+        such a package writes ``w:tblCellMar`` left and right 10 (docx4j's rounds
+        ``word-defaults``, ``word-defaults-2`` and ``style-fallbacks``' wps04,
+        and CR-089's). A table style added since the last scan is seen.
 
         A new ``w:style`` each call, with a non-None ``w:tblPr``.
         """
         from docx4j_py.wml import CTTblPrBase
 
-        chain = self._table_chain(tbl_pr)
-        result = (
-            self._built_in_table_normal()
-            if self._reaches_default(chain)
-            else _empty_table_style()
-        )
-        for layer in chain:
-            # the built-in stands in for the document's definition of the default
-            if (
-                self._default_table_style_id is not None
-                and layer.style_id == self._default_table_style_id
-            ):
-                continue
+        style_id = self.get_table_style_id_of(tbl_pr)
+        if not self._built_in_table_normal_underlies(style_id):
+            result = _empty_table_style()
+        elif self._package_has_no_built_in_normal_table():
+            result = self._without_table_styles()
+        else:
+            result = self._built_in_table_normal()
+        for layer in self._table_chain_above_built_in(style_id):
             apply_style(layer, result)
         if tbl_pr is not None:
             result.tbl_pr = apply_tbl_pr(tbl_pr, result.tbl_pr)
@@ -773,22 +966,72 @@ class PropertyResolver:
         return result
 
     def reaches_default_table_style(self, tbl_pr: Any) -> bool:
-        """Whether a table's style chain reaches the document's default table style.
+        """Whether Word's built-in Normal Table underlies a table. docx4j ``reachesDefaultTableStyle``.
 
-        The flag :meth:`get_effective_table_style` decides Word's built-in Normal
-        Table by; a table naming no style counts as reaching it.
+        The flag :meth:`get_effective_table_style` decides by: the table's style
+        chain (its own ``w:tblStyle``, else the default table style) reaches a
+        style Word reads as its built-in (:func:`is_built_in_normal_table`), or
+        the style is missing, or there is none. The name is docx4j's, from when
+        the flag was decided by the default style's id; since CR-047 it is
+        decided by name, as docx4j's has been since 17.3.1.
         """
-        return self._reaches_default(self._table_chain(tbl_pr))
+        return self._built_in_table_normal_underlies(self.get_table_style_id_of(tbl_pr))
 
-    def _table_chain(self, tbl_pr: Any) -> list[Any]:
+    def get_table_style_id_of(self, tbl_pr: Any) -> str | None:
+        """The id of the table style a table resolves to: its ``w:tblStyle``, else the default table style's.
+
+        docx4j ``getTableStyleIdOf`` as at 17.3.1: the default's whatever its
+        name; None where the table names none and the document has no default.
+        A ``w:tblStyle`` naming a missing style is that id, which resolves to no
+        style (docx4j 17.3.8 reads it, and one naming a style of another type,
+        as naming none: not ported, CR-047 section 11).
+        """
         style_id = getattr(getattr(tbl_pr, "tbl_style", None), "val", None)
-        return [] if style_id is None else self.ancestry(style_id)
+        return self._default_table_style_id if style_id is None else style_id
 
-    def _reaches_default(self, chain: list[Any]) -> bool:
-        return not chain or (
-            self._default_table_style_id is not None
-            and any(s.style_id == self._default_table_style_id for s in chain)
-        )
+    def _built_in_table_normal_underlies(self, style_id: str | None) -> bool:
+        if style_id is None:
+            return True
+        chain = self.ancestry(style_id)
+        return not chain or any(is_built_in_normal_table(style) for style in chain)
+
+    def _table_chain_above_built_in(self, style_id: str | None) -> list[Any]:
+        """The table's style chain, root first, from above the last style Word reads as its built-in.
+
+        docx4j ``getTableStyleChain``'s walk: the built-in stands in for that
+        style and for everything it is based on.
+        """
+        if style_id is None:
+            return []
+        chain = self.ancestry(style_id)
+        for index in range(len(chain) - 1, -1, -1):
+            if is_built_in_normal_table(chain[index]):
+                return chain[index + 1 :]
+        return chain
+
+    def _package_has_no_built_in_normal_table(self) -> bool:
+        """Whether the package has no built-in Normal Table: no styles part, or no table style Word reads as one.
+
+        docx4j ``packageHasNoBuiltInNormalTable``. A style added since the last
+        scan is seen: the part is scanned again where its count has changed.
+        """
+        if self._styles is None:
+            return True
+        if self._style_count() != self._scanned_style_count:
+            self._scan_styles()
+        return not self._built_in_normal_table_seen
+
+    def _without_table_styles(self) -> Any:
+        """What underlies a table which resolves to no style in a package with no built-in Normal Table.
+
+        docx4j ``withoutTableStyles``: as the built-in, but with left and right
+        cell margins of 10 twips.
+        """
+        style = self._built_in_table_normal()
+        margins = style.tbl_pr.tbl_cell_mar
+        margins.left = _twips(WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS)
+        margins.right = _twips(WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS)
+        return style
 
     def _built_in_table_normal(self) -> Any:
         """Word's built-in Normal Table, whatever the document's own definition says."""
@@ -860,6 +1103,7 @@ class PropertyResolver:
         entries.append(style)
         self._live_styles[style.style_id] = style
         self._scanned_style_count = len(entries)
+        self._built_in_normal_table_seen = _holds_built_in_normal_table(entries)
         # resolution of this style, and of anything based on it, has to be redone
         self._chain_ppr.clear()
         self._chain_rpr.clear()
@@ -884,6 +1128,11 @@ class PropertyResolver:
             f"PropertyResolver({len(self._live_styles)} styles, "
             f"default={self.default_paragraph_style_id!r})"
         )
+
+
+def _holds_built_in_normal_table(entries: Iterable[Any]) -> bool:
+    """Whether these styles hold a table style Word reads as its built-in Normal Table."""
+    return any(_style_kind(style) == "table" and is_built_in_normal_table(style) for style in entries)
 
 
 def _twips(value: int) -> Any:

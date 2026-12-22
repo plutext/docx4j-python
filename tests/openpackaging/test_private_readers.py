@@ -16,6 +16,8 @@ reached over the documents.
 
 - ``model/property_resolver.py``, ``PropertyResolver._read_source``: the
   styles. The resolver, and every reader that builds one.
+- ``model/document_defaults.py``, ``DocumentDefaults.of_package``: the
+  styles, for their ``w:docDefaults`` (CR-047). The resolver's reader here.
 - ``openpackaging/packages/wordprocessingml_package.py``,
   ``WordprocessingMLPackage.get_run_font_selector``: the theme and the
   settings; ``WordprocessingMLPackage.set_font_mapper``: the font table.
@@ -102,6 +104,7 @@ from docx4j_py.openpackaging.exceptions import Docx4JException
 from docx4j_py.openpackaging.parts.xml_part import syntax_error_of
 from docx4j_py.child import Child, ChildList
 from docx4j_py.model import style_util
+from docx4j_py.model.document_defaults import DocumentDefaults
 from docx4j_py.model.listnumbering import NumberingStates, emulator_of
 from docx4j_py.model.property_resolver import (
     PropertyResolver,
@@ -254,6 +257,9 @@ def read_resolver(pkg: Any) -> None:
     resolver.get_document_default_ppr()
     resolver.get_document_default_rpr()
     resolver.get_resolved_default_paragraph_style()
+    defaults = DocumentDefaults.of_package(pkg)
+    defaults.r_pr()
+    defaults.p_pr()
     styles = resolver.styles_tree
     for style in (styles.style if styles is not None else None) or ():
         style_id = style.style_id
@@ -272,6 +278,7 @@ def read_resolver(pkg: Any) -> None:
             p_pr = paragraph.p_pr
             resolver.get_effective_ppr(p_pr)
             resolver.get_effective_paragraph_mark_rpr(p_pr)
+            resolver.paragraph_style_id_for(getattr(getattr(p_pr, "p_style", None), "val", None))
             if p_pr is not None:
                 style_util.is_empty_ppr(p_pr)
                 style_util.has_direct_formatting_ppr(p_pr)
@@ -285,6 +292,7 @@ def read_resolver(pkg: Any) -> None:
         for table in _tables(root):
             resolver.get_effective_table_style(table.tbl_pr)
             resolver.reaches_default_table_style(table.tbl_pr)
+            resolver.get_table_style_id_of(table.tbl_pr)
             if table.tbl_pr is not None:
                 style_util.is_empty_tbl_pr(table.tbl_pr)
                 style_util.apply_tbl_pr(table.tbl_pr, TblPr())
@@ -614,6 +622,7 @@ def test_a_reader_that_writes_is_caught(writer: Callable[[Any], None]) -> None:
 CALLERS: frozenset[str] = frozenset(
     {
         "model/property_resolver.py::PropertyResolver._read_source",
+        "model/document_defaults.py::DocumentDefaults.of_package",
         "openpackaging/packages/wordprocessingml_package.py::WordprocessingMLPackage.get_run_font_selector",
         "openpackaging/packages/wordprocessingml_package.py::WordprocessingMLPackage.set_font_mapper",
         "openpackaging/parts/wml/__init__.py::MainDocumentPart.fonts_in_use",

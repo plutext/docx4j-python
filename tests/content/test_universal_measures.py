@@ -436,12 +436,12 @@ def _readings(path: Path) -> dict[str, Any]:
 def test_the_facade_and_the_content_api_read_word_s_value(job: str) -> None:
     """Over the input as over Word's save: every reading the same.
 
-    The content API's ``font.size`` is the effective size, and Word's save adds a styles part (Normal at
-    12 pt) the inputs don't have, so it is compared where the run states its size, j12.
+    The content API's ``font.size`` is the effective size. The inputs have no styles part, so Word's own
+    defaults stand in, 12 pt, and Word's save states them (Normal at 12 pt): the same since CR-047, where
+    the input read the standard's 10 pt. j12's run states its size, 24 pt.
     """
     source, word = _readings(ROUND / f"{job}.docx"), _readings(ROUND / f"{job}.word.docx")
-    if job != "j12-sz-pt":
-        assert (source.pop("api_size"), word.pop("api_size")) == (10.0, 12.0)
+    assert source["api_size"] == (24.0 if job == "j12-sz-pt" else 12.0)
     assert source == word
 
 

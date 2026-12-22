@@ -494,9 +494,11 @@ class Table:
 
         docx4j ``PropertyResolver.getEffectiveTableStyle``: the ``w:basedOn``
         chain merged root-first with the table's own ``w:tblPr`` over it, on top
-        of Word's built-in *Normal Table* where the chain reaches the document's
-        default table style or the table names none (CR-002 section 6.1). A new
-        ``w:style`` each call.
+        of Word's built-in *Normal Table* where the chain reaches a style Word
+        reads as it (named so, and not custom) or the table resolves to no
+        style, and of 10-twip cell margins in its place where the package has no
+        built-in Normal Table (CR-002 section 6.1, CR-047 section 5.5 (B)). A
+        new ``w:style`` each call.
         """
         from docx4j_py.model.property_resolver import resolver_of
 
@@ -522,16 +524,21 @@ class Table:
         A table naming no style resolves to the document's default table style
         --- ``TableNormal`` where the part declares none --- which is what Word
         draws it with, where :attr:`style_id` reports the empty string the
-        markup has. A table that names one resolves to that one:
-        :attr:`effective_table_style` is the *merged* style and carries the
-        default's id, since docx4j's ``apply(Style, Style)`` never copies a
-        ``w:styleId``.
+        markup has. A table that names one resolves to that one. Read from the
+        resolver's ids, not from :attr:`effective_table_style`, which is the
+        *merged* style: since CR-047 a default table style that isn't Word's
+        built-in applies as written, and docx4j's ``apply(Style, Style)`` never
+        copies a ``w:styleId``.
         """
         direct = self.style_id
         if direct:
             return direct
-        style = self.effective_table_style
-        return "" if style is None else (style.style_id or "")
+        from docx4j_py.model.property_resolver import resolver_of
+
+        resolver = resolver_of(self.parent_body.package)
+        if resolver is None:
+            return ""
+        return resolver.default_table_style_id or "TableNormal"
 
     @property
     def style(self) -> str:

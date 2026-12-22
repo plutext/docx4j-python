@@ -413,7 +413,10 @@ class Emulator:
         """
         resolver = self.resolver
         if resolver is not None:
-            p_pr = resolver.get_effective_ppr(style_id)
+            # a w:pStyle naming a character, table or numbering style is read as
+            # the default paragraph style (CR-047 section 5.5 (C)), as docx4j's
+            # getEffectivePPr(String) reads it since 17.3.9
+            p_pr = resolver.get_effective_ppr(resolver.paragraph_style_id_for(style_id))
             num_pr = None if p_pr is None else p_pr.num_pr
             num_id = _value(getattr(num_pr, "num_id", None)) if num_pr is not None else None
             ilvl = _value(getattr(num_pr, "ilvl", None)) if num_pr is not None else None
@@ -967,14 +970,20 @@ def _read_styles(package: Any) -> tuple[dict[str, StyleNumbering], str | None]:
 
     Read from ``/word/styles.xml`` with lxml, as
     :func:`docx4j_py.model.content.styles.style_ids_of` reads it, so that
-    reading a document's list labels leaves the styles part untouched.
+    reading a document's list labels leaves the styles part untouched. The
+    default is the resolver's rule (the marked one, else the one named Normal:
+    :func:`~docx4j_py.model.property_resolver.default_paragraph_style_id_among`,
+    CR-047 section 5.5 (A)) over the same facts.
     """
+    from docx4j_py.model.property_resolver import default_paragraph_style_id_among
+
     part = getattr(package, "style_definitions_part", None)
     root = _root_of(part)
     styles: dict[str, StyleNumbering] = {}
     default_id: str | None = None
     if root is None:
         return styles, default_id
+    facts: list[tuple[str | None, str | None, bool, bool, str | None]] = []
     for style in root.findall(_w("style")):
         kind = style.get(_w("type")) or "paragraph"
         # a numbering style is here too: ``w:numStyleLink`` names one, and its
@@ -1014,9 +1023,17 @@ def _read_styles(package: Any) -> tuple[dict[str, StyleNumbering], str | None]:
             based_on = based_on_element.get(_w("val"))
         default = on_off(style.get(_w("default")), default=False)
         styles[style_id] = StyleNumbering(style_id, based_on, num_id, ilvl, default, ind, kind=kind)
-        if default and default_id is None and kind == "paragraph":
-            default_id = style_id
-    return styles, default_id
+        name_element = style.find(_w("name"))
+        facts.append(
+            (
+                style_id,
+                style.get(_w("type")),
+                default,
+                on_off(style.get(_w("customStyle")), default=False),
+                None if name_element is None else name_element.get(_w("val")),
+            )
+        )
+    return styles, default_paragraph_style_id_among(facts)
 
 
 def _as_int(text: str | None) -> int | None:

@@ -317,7 +317,8 @@ def _resolver_of(package: Any) -> Any:
     if package is None:
         return None
     try:
-        # asking a package with no styles part for a resolver would add one to it
+        # a package with no styles part has no block quote style to give an indent (its
+        # resolver, which adds no part, would answer with Word's defaults alone; CR-047)
         if getattr(package, "style_definitions_part", None) is None:
             return None
         return package.get_property_resolver()
