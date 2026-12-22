@@ -479,9 +479,11 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
   `mc:AlternateContent` whose Choice (`w16se`, understood) holds `w16se:symEx` and whose Fallback holds the emoji's
   `w:t`. The text model takes the Choice, as REQ-302 says, and reads no character from `w16se:symEx`, so the emoji isn't
   in `extract`'s text; docx4j reads its `w16se:char`. That predates this CR and isn't in its scope; the tests note it.
-- **Open: `strict=True` refuses `mv01-runs`** (section 10.2), by section 4.3's reading of a value the merge replaces.
-  If the user would rather a repeat made by resolving an element be silent too, it is one argument to
-  `read_as_one_in_all`.
+- **Decided 2026-12-22: `strict=True` keeps refusing `mv01-runs`** (section 10.2; the user: "(a) for the first"). A
+  value the merge replaces is reported as CR-039 reports one, in every part, so `strict=True` still means that nothing
+  the source said was set aside. Word never writes the shape: its emoji pair gives the same `w:rFonts` in both branches
+  with nothing plain beside it. The alternative, a repeat made by resolving an element left silent, was one argument
+  to `read_as_one_in_all`, and isn't taken.
 
 ## 11. Phase B: implementation notes (2026-12-22)
 
