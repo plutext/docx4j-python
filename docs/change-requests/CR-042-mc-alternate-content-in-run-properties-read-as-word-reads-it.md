@@ -467,7 +467,8 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
 - **`check86/`:** Word's saves, texts, results and the manifest from docx4j-core-ts `dfce2cb`; the six inputs, which
   core-ts doesn't keep, built for this copy by its `test/mc-rpr/build.mjs`, each matching the manifest's `inputFiles`.
 - **`reparts-w1/`:** the inputs, Word's saves, texts, results and the manifest from docx4j-core-ts `dfce2cb`.
-- symex1 to symex4's files are covered by no leave, so their cases are built in the tests.
+- symex1 to symex4's files are covered by no leave, so their cases are built in the tests. symex1's were copied later
+  the same day, under docx4j-76's leave, for the emoji fix (`tests/fixtures/symex1/`, section 10.6).
 
 ### 10.6 Departures and open points
 
@@ -475,10 +476,26 @@ its manifest; no PDF, since Word's embed subsets of its fonts (they stay in core
   merged too (section 4.7, `reparts-w1` T1 and T3); a plain repeat outside the main part is merged (Q7), where docx4j's
   CR-079 keeps the later copy; and the element is resolved on the bytes, never typed (Q1, Q2). docx4j records nothing on
   `getResolvedAlternateContent()` for run properties; this package records each element (Q3).
-- **Open: the text model reads no `w16se:symEx`.** Word's emoji run is `w:rPr`'s pair and, in content, an
-  `mc:AlternateContent` whose Choice (`w16se`, understood) holds `w16se:symEx` and whose Fallback holds the emoji's
-  `w:t`. The text model takes the Choice, as REQ-302 says, and reads no character from `w16se:symEx`, so the emoji isn't
-  in `extract`'s text; docx4j reads its `w16se:char`. That predates this CR and isn't in its scope; the tests note it.
+- **Resolved 2026-12-22, outside a CR: the text model reads `w16se:symEx`** (`af97529`; the user: "do the emoji fix
+  (no need for a CR)"). Word's emoji run is `w:rPr`'s pair and, in content, an `mc:AlternateContent` whose Choice
+  (`w16se`, understood) holds `w16se:symEx` and whose Fallback holds the emoji's `w:t`. The text model took the Choice,
+  as REQ-302 says, and read no character from `w16se:symEx`, so the emoji wasn't in `extract`'s text. That predated this
+  CR and wasn't in its scope. It now reads the character `w16se:char` names, by WD REQ-601 (since 0.104) and docx4j's
+  `e84af0b92` (`Extractor.symExText`): hex in either case with leading zeros, nothing where the value names no character,
+  a private-use code point as it is, the font never consulted (`symbols: unicode` stays refused, as docx4j refuses it).
+  `traversal.symex_character`, `symex_text` and `emoji_text` are the readers, and every reader of text goes through them:
+  `extract`, `plain_text` and `markdown` in every view, REQ-307's branch comparison (a Fallback holding other text now
+  raises `mce.branches_differ`, as docx4j's does), `text_of`, and `rtrees.item_text`, so a tracked change's text holds
+  the emoji (docx4j's `Trees.itemText` reads neither). **The content API** reads it too. Where the branch Word reads holds
+  `w16se:symEx` and nothing else, the element is one item of its run, as a `w:sym` is. So `Paragraph.text`, `Body.text`
+  and search hold the emoji, and an insertion beside it, a deletion or replacement over it and a font write take a
+  `w:sym`'s paths, a deletion removing the whole element. Any other kept element keeps CR-011 Phase F's read-only rule.
+  Tracked, a deletion takes the run into the `w:del` whole, the element as it stands with its Fallback's `w:t`. Neither
+  `w:t` renamer reads into a run-level branch, and Word's own form of a deleted emoji is unmeasured. Under
+  `mce_preprocess=True` the bare `w16se:symEx` is the item. symex1's three inputs and Word's saves of them are in
+  `tests/fixtures/symex1/`, and every reading of each gives Word's own text save of it. No conformance row moved. Held by
+  `tests/text/test_symex.py` (docx4j's `MarkupCompatibilityTest.symExGivesItsCharacter` by name) and
+  `tests/content/test_emoji_items.py`; `test_words_emoji_run` now reads the emoji.
 - **Decided 2026-12-22: `strict=True` keeps refusing `mv01-runs`** (section 10.2; the user: "(a) for the first"). A
   value the merge replaces is reported as CR-039 reports one, in every part, so `strict=True` still means that nothing
   the source said was set aside. Word never writes the shape: its emoji pair gives the same `w:rFonts` in both branches
