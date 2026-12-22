@@ -1470,7 +1470,14 @@ there (`dtd.entities_of`), before any use is expanded.
     `test_office_js_subset.py`'s check of the committed list failing, as before this change. Under 6.2.1 (a scratch
     venv with docx4j-xsdata 26.2.5 from PyPI): the same, but for 125 tests that use `insert_markdown`, which needs
     markdown-it-py, absent from that venv; with it on the path they pass, file by file. The same 16 tests warn under both.
-    `tests/test_performance.py` and the import-cost test pass. No lxml floor is set: that is the user's call.
+    `tests/test_performance.py` and the import-cost test pass. `d183798` set no lxml floor, leaving it to the user.
+  - **The floor, decided 2026-12-22.** The user: "require lxml 6.2.1 or later". `pyproject.toml`'s `dependencies` gain
+    `lxml>=6.2.1`, which the fork's `lxml` extra (`>=5.0.0`) does not require. 6.2.1, not 6.2.0: lxml's changelog says
+    6.2.0's fix for GHSA-59qx-3jjv-x996 (a crash in `iterparse()` and `XMLPullParser` on an entity that fails to parse)
+    did not cover a parser with `resolve_entities=False`, nor one fed again after an error, and every reader of
+    `parse_events` is a pull parser with `resolve_entities=False` (it never feeds after an error). 6.2.0 also fixed
+    GHSA-27mw-m39x-fm32 (DTD-subset comments and PIs reported to a pull parser). lxml 6.2.1 has wheels for CPython
+    3.12 to 3.14 on Linux, macOS and Windows, and an sdist. CHANGELOG Dependencies; `RELEASING.md`.
 
 ### 14.4 The engine's other parsers
 

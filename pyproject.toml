@@ -40,6 +40,11 @@ dependencies = [
     # base moves and the bindings are regenerated. Never against an unreleased
     # fork (RELEASING.md).
     "docx4j-xsdata[lxml]>=26.2.5,<26.3",
+    # lxml's security releases (the user's decision, 2026-12-22; CR-031
+    # section 14.3), which the fork's extra (`lxml>=5.0.0`) does not require.
+    # 6.2.1, not 6.2.0: 6.2.0's fix for GHSA-59qx-3jjv-x996 missed a pull
+    # parser with `resolve_entities=False`, which is `runtime.parse_events`.
+    "lxml>=6.2.1",
     # CR-003 section 3.5 and decided question 6: the one dependency the content
     # API adds, for `insert_markdown` only, imported lazily inside the call.
     # `to_markdown` needs nothing. A lower bound, not a pin: markdown-it-py is

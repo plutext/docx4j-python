@@ -731,6 +731,12 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Dependencies
 
+- `lxml >=6.2.1` (new, a direct dependency; the user's decision, 2026-12-22): lxml's security releases, 6.2.0
+  (2026-11-27: GHSA-59qx-3jjv-x996 and GHSA-27mw-m39x-fm32, crashes and memory corruption in `iterparse()` and
+  `XMLPullParser` on a document's entities and DTD subsets) and 6.2.1 (2026-11-29), whose fix for the first covers a
+  parser with `resolve_entities=False`, which every reader of `runtime.parse_events` is. The fork's `lxml` extra allows
+  `>=5.0.0`. Under 6.2 this package reads a part not well formed as it did under 6.1 (Fixed, above;
+  [CR-031](docs/change-requests/CR-031-a-part-not-well-formed-is-refused.md#143-where-it-runs-and-the-cost) section 14.3).
 - `docx4j-xsdata[lxml] >=26.2.5,<26.3`: the fork's
   [docx4j-xsdata 26.2.5](https://pypi.org/project/docx4j-xsdata/26.2.5/), published 2026-11-03 (its
   `docs/fork/CHANGES.md` stage 15, item 33: `ParserConfig(recover=)`, which the engine sets False,
