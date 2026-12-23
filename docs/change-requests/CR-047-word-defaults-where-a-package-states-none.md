@@ -15,7 +15,9 @@ three rules, with docx4j's 59 probes as fixtures. Against `DocumentDefaultsTest`
 phase 1b's checks (9 before). **Phase B done 2026-12-23, Word-checked** (round `cr047-b`, section 12), on the user's
 "push and do the Word checks": all 32 jobs silent, every `w:sz` written kept and none added, and each edited word drawn
 in the face and at the size this package reads. One finding, **Q8** (section 13, the user's): in a package with no
-styles part, Word reads a style `ensure_style` names but can't define as Normal, and its save drops it.
+styles part, Word reads a style `ensure_style` names but can't define as Normal, and its save drops it. **Q8 decided
+2026-12-23: (b)** (section 13), once the portfolio's language policy was settled (its L4): `ensure_style` adds a
+styles part holding only the styles it adds. Phase C, building it with its Word check, is proposed (section 7).
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
@@ -372,7 +374,24 @@ API's `Font.name` and `Font.size` of the body's second paragraph, and `get_effec
   - Expected: each opens silently. Word's PDF draws the edited text at the size and face this package reads. Word's
     save keeps the `w:sz` written, and writes none where nothing was written.
   - The control set is `cr043-c-control`'s two jobs, renamed, as round `cr044-b` did.
-- **Registry:** `python/CR-047`, `.A` and `.B`, proposed, sent to the portfolio when this CR is committed.
+- **C (½ day, added 2026-12-23): Q8 (b), section 13.** In a package with no styles part, `ensure_style` adds a styles
+  part holding only the styles it adds: no `w:docDefaults`, no `w:latentStyles` and no `w:lang` (the language policy's
+  rule 4). The definitions stay `resources/KnownStyles.xml`'s until docx4j CR-103 is ported.
+  - Every caller goes through it: `Paragraph.style`, lists' List Paragraph, the comments' styles, the Markdown
+    importer's headings and `TableGrid`, and the python-docx facade's style setters.
+  - Reading should not move: an absent `w:docDefaults` reads as Word's (D1), and no built-in Normal Table is added, so
+    a table with no style keeps its 10-twip cell margins (D3). The tests hold the probes' numbers for every paragraph
+    the edit doesn't touch.
+  - Records: CR-002 section 12.3 item 14 amended (the part is added, holding only what's named, where docx4j adds its
+    whole default part), a CHANGELOG entry, and the implementation notes in a section of this CR.
+  - **The Word check (round `cr047-c`, with the user's go):** wdd01's `carried` again, now with Heading 1 defined; a
+    list, a comment and a Markdown import holding a heading and a table, each in a package with no styles part.
+    Expected: each opens silently; the heading draws as Heading 1 and Word's save keeps its `w:pStyle` and definition;
+    every other paragraph draws in Word's defaults. A `TableGrid` table whose `basedOn` names a Normal Table that isn't
+    defined is unmeasured, so its cell margins are read from Word's save and PDF, not assumed. The control set is round
+    `cr047-b`'s two jobs, renamed.
+- **Registry:** `python/CR-047`, `.A` and `.B`, proposed, sent to the portfolio when this CR is committed; `.C` added
+  2026-12-23.
 
 ## 8. Risks
 
@@ -684,3 +703,10 @@ That's Q8, below. Nothing is changed until the user decides it.
   does, in a different way. It changes what a save writes, so it needs a Word check of its own. It is one change in
   `ensure_style`, which every style the content API names goes through: `Paragraph.style`, lists' List Paragraph, the
   comments' styles, the Markdown importer's headings and `TableGrid`, and the python-docx facade's style setters.
+
+  **Decided 2026-12-23: (b).** The user put Q8 off until a language policy across the ports was settled ("once that is
+  settled, we can decide Q8 of CR-047"). The policy is the portfolio's `docs/language_policy_across_ports.md`, decided
+  the same day ("decisions L1–L8 as recommended"). Its L4 (rule 4) says a part an engine adds to an existing document
+  states no language. (b) meets that as it stands; (c) would meet it only with its `w:lang` taken out, and would still
+  give every table with no style Normal Table's 108-twip cell margins, where Word reads 10. The user then chose (b) when
+  Q8 was put to them. Phase C (section 7) builds it. Nothing is built yet.
