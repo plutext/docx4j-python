@@ -878,7 +878,8 @@ Word save of round `cr088-w1` (`~/claude-scratch-archive/docx4j/cr088-w1-results
 `w:cnfStyle` was kept, Word's own 48, 80 and 48 in its saves of p03, p04 and p09 among them.
 
 **Found, and not done: a custom number format.** Word writes `w:numFmt w:val="custom"` inside an `mc:AlternateContent`
-in a `w:lvl` (2,098 documents, 0.06%; docx4j CR-088 section 2). The model has no place for the element there, so the
+in a `w:lvl`. At most 1,138 of the portfolio's 3,242,806 documents have a custom format, 0.04% (its count of
+2026-12-29; docx4j CR-088 section 2's 2,098 is of levels, not documents). The model has no place for the element there, so the
 load skips it and the gate calls it lost. A text edit saves, since the numbering part isn't changed. An edit that
 changes the numbering part, such as a Markdown list, is refused (measured on Word's save of p05). It is docx4j CR-088's
 part 3, being built there.
