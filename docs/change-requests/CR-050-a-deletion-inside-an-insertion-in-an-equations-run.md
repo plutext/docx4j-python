@@ -114,7 +114,7 @@ here logs the same skip, so `tracked_changes` can't list that deletion.
   the precedent of CR-001 section 14.11, where this file was copied on top of a refresh. `schemas/PATCHES.md`'s opening
   paragraph names the file's commit, as it names chartex's. It carries no patch of this repository's (Q1).
 - **The patch.** `wml/wml.xsd`'s `CT_RPrChange` gains an optional `w:del` of its own type after its `w:rPr`, as
-  docx4j's `c8c09a13d` has it, with docx4j's comment and a `docx4j-python` marker: patch 9 in `schemas/PATCHES.md`,
+  docx4j's `c8c09a13d` has it, with docx4j's comment and a `docx4j-python` marker: patch 10 in `schemas/PATCHES.md`,
   retired at the next refresh of `wml.xsd`, as patch 8 is (section 4.5, Q1). A copy of `wml.xsd` would bring docx4j's
   other changes since `46c727bf8` with it, among them CR-091's admission of `mc:AlternateContent` into `EG_RPrBase`,
   which CR-042 Q2 keeps out.
@@ -258,7 +258,7 @@ and `$x=\frac{a}{b}$` for a deletion. This is the markup gap docx4j's commit clo
 ## 7. Questions for the user
 
 - **Q1. The schema** (restated 2026-12-22).
-  - (a) Re-copy `shared-math-2ed.xsd` verbatim, and patch `wml.xsd`'s `CT_RPrChange` (patch 9, section 4.1).
+  - (a) Re-copy `shared-math-2ed.xsd` verbatim, and patch `wml.xsd`'s `CT_RPrChange` (patch 10, section 4.1).
   - (b) Patch both files.
 
   **Recommended: (a).** The math file differs from docx4j's by that change alone, so a copy brings nothing else and

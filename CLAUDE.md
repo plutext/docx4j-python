@@ -477,7 +477,8 @@ CR-002 section 12.3.
   `package.skipped`); `LoadOptions(strict=True)` and `wml(...)` (strict by default) raise. A save of a part
   whose contents were read goes through the gate (`openpackaging/save_gate.py`, CR-033 Phase B): what its load
   skipped and Word's own save leaves out too is written without, on `last_save.dropped`; anything else raises
-  `SaveLossError` (`save.content_lost`) unless `pkg.check_loss_on_save = False` (`last_save.lost`), and a part
+  `SaveLossError` (`save.content_lost`) unless `pkg.check_loss_on_save = False` (`last_save.lost`), a `w:` attribute ISO/IEC 29500 has and the
+  model lacks included (`ISO_W_ATTRIBUTES`, CR-033 section 15), and a part
   read and not changed is written from the bytes it was read from. A pass marks what it takes as Word's reading
   with `breaks.skipped_node(..., as_word=True)` (`TakenAsWord`), the default, and says `as_word=False` where no
   Word file measures it. A part the

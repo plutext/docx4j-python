@@ -5087,6 +5087,40 @@ class CTDocProtect(Child):
             "schema_default": "false",
         },
     )
+    algorithm_name: None | str = field(
+        default=None,
+        metadata={
+            "name": "algorithmName",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    hash_value: None | bytes = field(
+        default=None,
+        metadata={
+            "name": "hashValue",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "format": "base64",
+        },
+    )
+    salt_value: None | bytes = field(
+        default=None,
+        metadata={
+            "name": "saltValue",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "format": "base64",
+        },
+    )
+    spin_count: None | int = field(
+        default=None,
+        metadata={
+            "name": "spinCount",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
     crypt_provider_type: None | STCryptProv = field(
         default=None,
         metadata={
@@ -6496,6 +6530,40 @@ class CTWriteProtection(Child):
             "type": "Attribute",
             "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
             "schema_default": "false",
+        },
+    )
+    algorithm_name: None | str = field(
+        default=None,
+        metadata={
+            "name": "algorithmName",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    hash_value: None | bytes = field(
+        default=None,
+        metadata={
+            "name": "hashValue",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "format": "base64",
+        },
+    )
+    salt_value: None | bytes = field(
+        default=None,
+        metadata={
+            "name": "saltValue",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "format": "base64",
+        },
+    )
+    spin_count: None | int = field(
+        default=None,
+        metadata={
+            "name": "spinCount",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         },
     )
     crypt_provider_type: None | STCryptProv = field(

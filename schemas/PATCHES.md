@@ -65,7 +65,7 @@ with no patch.** The five files of docx4j's `xsd/vml/` that `vml-main.xsd`'s imp
   `o:gfxdata` (`xsd:base64Binary`), keep their source spelling through the fork's
   `ParserConfig(lexical_types=)` (stage 12, item 28), not by a patch: the types stay docx4j's.
 * `grep -ro 'docx4j-python' schemas --include='*.xsd'` still finds 26 matches: the VML files carry
-  none. (28 since patches 6 and 7, and 30 since patch 8, none of which is in the VML files.)
+  none. (28 since patches 6 and 7, 30 since patch 8 and 33 since patch 9, none of which is in the VML files.)
 
 ## `wml/wml.xsd` refreshed from docx4j `46c727bf8` (CR-018 Phase A)
 
@@ -194,16 +194,17 @@ and harmless, but it is the one patch that widens a type used outside a part roo
   `dml-stylesheet.xsd` was valid at `6b8048aab` and since docx4j's CR-021 phase 3 rewrote
   `odrawxml/oart14docprop.xsd` reports, patched or not, an import-order error about `a:AG_Locking`
   that only lxml's standalone parse of that one file sees — the generator starts from the root).
-* `grep -ro 'docx4j-python' schemas --include='*.xsd' | wc -l` = **30** matches: **29** marker
+* `grep -ro 'docx4j-python' schemas --include='*.xsd' | wc -l` = **33** matches: **32** marker
   comments --- 21 wildcards, one for `CT_Dir`/`CT_Bdo`, two for patch 3 (the new complexType and
   the element's `type=`), one each for patches 6 and 7, two for patch 8 (`w:start` and `w:end`),
+  three for patch 9 (the new group, and the two types that take it),
   and one in `docx4j_python__ROOT.xsd`,
   which is ours in its entirety and not a patch --- and one mention in docx4j's own comment in
   `odrawxml/office_drawing_2017_03_chart_.xsd` (since `c363a969f`, "Found by the docx4j-python
-  session's schema refresh"), which is not a marker. Twenty-eight patch markers, then. (There were
+  session's schema refresh"), which is not a marker. Thirty-one patch markers, then. (There were
   27 matches between CR-003 Phase A and the 2026-09-20 refresh, when patch 5 was retired, 27
   again from `c363a969f`, with docx4j's mention, until patch 4 was retired on 2026-10-21, 26
-  until patches 6 and 7, 2026-10-22, and 28 until patch 8, 2026-11-29.)
+  until patches 6 and 7, 2026-10-22, 28 until patch 8, 2026-11-29, and 30 until patch 9, 2026-12-29.)
 * Patches 6 and 7 leave lxml's report over the root, `wml/wml.xsd` and `odrawxml/inkml.xsd` as it
   was (the chartex QName for the first two; for `inkml.xsd` alone, its unimported `xml:id`), and
   each is checked for the language it accepts in its own section.
@@ -408,6 +409,29 @@ Word accepts (CR-044 D5). lxml's report over `wml/wml.xsd` is the one it was (th
 
 **Retires** at the next refresh, if docx4j's copy then declares the same (it does at `5a2d20619`).
 
+## 9. `AG_Password`: ISO's four password attributes (CR-033 section 15)
+
+`wml/wml.xsd` line ~2998 and the two types that take it, three marked places. ISO/IEC 29500 gives
+`w:documentProtection` and `w:writeProtection` two groups of password attributes: `AG_Password`, which is
+`w:algorithmName`, `w:hashValue`, `w:saltValue` and `w:spinCount`, and `AG_TransitionalPassword`, the 1st edition's
+`w:crypt*`, `w:hash` and `w:salt`. docx4j's copy at `46c727bf8` has the second alone, under the first's name. The
+patch is docx4j `6ba991b67`'s change (its CR-088 part 1, 2026-12-29), exactly: the new `AG_Password`, the old group
+renamed `AG_TransitionalPassword`, and `CT_DocProtect` and `CT_WriteProtection` taking both.
+
+**Why.** The four were skipped at load, so a save that wrote the settings part anew kept the restriction and lost its
+password (CR-033 section 15).
+
+**Not a refresh**, for patch 8's reason: docx4j's `wml.xsd` has moved on by much that isn't wanted here yet.
+
+**The language.** The four are optional, so every document the old types accepted they still accept. lxml's report over
+`wml/wml.xsd` is the one it was (the chartex QName).
+
+**Regeneration:** `docx4j_py.wml.CTDocProtect` and `CTWriteProtection` gain `algorithm_name` (`str`), `hash_value` and
+`salt_value` (`bytes`) and `spin_count` (`int`). No other class, module or `el` entry changes, the group's name being
+no part of the model.
+
+**Retires** at the next refresh past docx4j's `6ba991b67`.
+
 ## For the next refresh: keep `mc:AlternateContent` out of `EG_RPrBase` (CR-042 Q2)
 
 **Not a patch yet**: nothing in this copy changes. A note for whoever next refreshes `wml/wml.xsd` past docx4j's
@@ -415,7 +439,7 @@ CR-091 (docx4j 17.3.7), which admits `mc:AlternateContent` in `EG_RPrBase`, so i
 (`CT_RPr`, `CT_ParaRPr`, `CT_RPrOriginal`, `CT_ParaRPrOriginal`).
 
 **What to do at the refresh.** Take that one change back out with a marked patch, `<!-- docx4j-python: CR-042 Q2 ... -->`
-on the line before the element's declaration in `EG_RPrBase`, and record it here as patch 9 with the lines it touches.
+on the line before the element's declaration in `EG_RPrBase`, and record it here as the next patch with the lines it touches.
 The regeneration must then be byte identical to today's for the four types (`generate.sh --check`), and
 `tests/openpackaging/test_mc_run_properties.py::test_the_fork_still_skips_the_element_so_nothing_reaches_it_silently`
 must still pass.

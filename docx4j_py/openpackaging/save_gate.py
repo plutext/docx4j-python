@@ -22,10 +22,11 @@ measured is lost (refinement (b)), as CR-033 section 4.3's table has it:
 * an element or attribute in a namespace Word doesn't understand, the namespace in the root's ``mc:Ignorable``
   (``76a`` to ``76d``, ``76f`` to ``76h``, ``76k``, ``ui-06``): dropped;
 * an attribute in such a namespace, not ignorable (``76i``): dropped;
-* an attribute in ``w:`` the model doesn't hold anywhere (``76j``): dropped;
+* an attribute in ``w:`` whose name neither the model nor ISO/IEC 29500 has (``76j``, a made-up name): dropped;
 * an element in ``w:`` the model doesn't hold, which no pass read through, in a host check 76 measured, or in a
   ``w:pPr`` (``76f``, ``76g``): dropped, since Word's save leaves out every such element in those hosts;
-* anything else: an element or attribute in a namespace Word understands that the model doesn't hold (1b), an
+* anything else: an element or attribute in a namespace Word understands that the model doesn't hold (1b;
+  in ``w:``, :data:`ISO_W_ATTRIBUTES`), an
   element in a namespace Word doesn't understand that isn't ignorable (``76e``, ``76o``: Word won't open the file),
   a known name out of place, a second copy of a child REQ-322 doesn't read, what a pass took out with no Word file
   behind it: lost.
@@ -111,9 +112,41 @@ class Gate:
     lost: list[ContentLost]
 
 
+#: The ``w:`` attributes ISO/IEC 29500's transitional ``wml.xsd`` declares that the model holds on no element: docx4j's
+#: schema is mostly the 1st edition's. Word knows these names, so ``76j``, which measured a made-up one, says nothing
+#: of them: they are 1b's, lost and never dropped as Word's own save would (CR-033 section 15). A name the model gains
+#: leaves this list (``test_save_gate.py`` holds that).
+ISO_W_ATTRIBUTES = frozenset(
+    {
+        # w:cnfStyle's conditions; its firstRow, lastRow, firstColumn and lastColumn are w:tblLook's too
+        "evenHBand",
+        "evenVBand",
+        "firstRowFirstColumn",
+        "firstRowLastColumn",
+        "lastRowFirstColumn",
+        "lastRowLastColumn",
+        "oddHBand",
+        "oddVBand",
+        # w:numFmt's custom format
+        "format",
+        # w:objectEmbed's and w:objectLink's
+        "drawAspect",
+        "fieldCodes",
+        "lockedField",
+        "progId",
+        "shapeId",
+        "updateMode",
+        # w:charset's, w:document's and w:optimizeForBrowser's
+        "characterSet",
+        "conformance",
+        "target",
+    }
+)
+
+
 @functools.cache
 def _model_w_attributes() -> frozenset[str]:
-    """Every ``w:`` attribute name the model holds on some element: an attribute named otherwise is unknown (``76j``)."""
+    """Every ``w:`` attribute name the model holds on some element."""
     import docx4j_py.wml as wml
 
     names: set[str] = set()
@@ -140,7 +173,8 @@ def item_class(item: Any, ignorable: frozenset[str]) -> str:
     understood = namespace is not None and namespace in understood_namespaces()
     if item.kind == "attribute":
         if namespace == _W:
-            return DROPPED if item.qname.split("}", 1)[1] not in _model_w_attributes() else LOST
+            name = item.qname.split("}", 1)[1]
+            return LOST if name in _model_w_attributes() or name in ISO_W_ATTRIBUTES else DROPPED  # 76j
         if namespace is not None and not understood:
             return DROPPED  # ignorable or not (76i)
         return LOST

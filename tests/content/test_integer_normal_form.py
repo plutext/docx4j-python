@@ -258,7 +258,9 @@ def test_the_canon_s_integer_tables() -> None:
     """Every class that declares the attribute types it ``int``, alike; the three pairs that disagree, by holder."""
     table, by_holder = normalise._integer_tables()
     in_w = [(e, a) for (e, a), kind in table.items() if e.startswith(f"{{{W}}}") and a.startswith(f"{{{W}}}")]
-    assert len(in_w) == 217 and all(table[pair] == "word" for pair in in_w)  # 192 declared by every binding, 25 not
+    # 194 declared by every binding, 25 not; w:spinCount on the two protection elements since schema patch 9
+    assert len(in_w) == 219 and all(table[pair] == "word" for pair in in_w)
+    assert {(_w("documentProtection"), _w("spinCount")), (_w("writeProtection"), _w("spinCount"))} <= set(in_w)
     assert by_holder == {
         (_w("rPr"), _w("sz"), _w("val")): "word",
         (_w("ddList"), _w("default"), _w("val")): "word",

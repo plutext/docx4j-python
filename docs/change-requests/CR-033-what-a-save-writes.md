@@ -9,7 +9,7 @@ this package now reads its children as Word does (CR-039 section 9.13). **Phase 
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
 section 13). **Phase E closed, not built, 2026-11-12** (the user: "keep refuse; close Phase E"; section 4.7): D10's count found
-the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9). Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -305,7 +305,7 @@ of that part's source per package, not one per save.
 |---|---|---|
 | An element or attribute in a namespace Word doesn't understand (not in `understood-namespaces.txt`), the namespace in the root's `mc:Ignorable` (1a) | Opens with no message; its save drops it (`76a` to `76d`, `76f` to `76h`, `76k`, `ui-06`) | Dropped |
 | An attribute in such a namespace, not ignorable | The same (`76i`) | Dropped |
-| An attribute in `w:` that the model doesn't hold | The same (`76j`) | Dropped |
+| An attribute in `w:` that the model doesn't hold (amended 2026-12-29: nor ISO/IEC 29500; one ISO has is 1b's, section 15) | The same (`76j`) | Dropped |
 | What a pass takes out as Word reads it: an unknown `w:` element's tags (CR-037), what CR-030's rule 2 takes from a `w:t`, what a later copy replaced or a later `w:sectPr` named (CR-039, REQ-322, the `ur-*` children included), a branch not taken | Word's own reading, and its save holds the same | Dropped, each pass's items listed with their Word file |
 | An element or attribute in a namespace Word understands that the model doesn't hold (1b) | Its save keeps it | Lost |
 | An element in a namespace Word doesn't understand, not ignorable | Won't open the file (`76e`, `76o`): tier 3 | Lost |
@@ -784,3 +784,63 @@ introduced, dropped or lost anything.
   the save opens silently, held to the Word saves above. It would be recorded with the cut (`RelationshipsCut`, or a
   record of its own). About ⅜ day, Phase G. The alternatives are to say so in `RelationshipsCut`'s message and leave
   the references, or to drop them, which Word doesn't. A dangling `r:id` waits for a round of its own.
+
+## 15. ISO's password attributes, and the names `76j` never measured (2026-12-29)
+
+Two defects found on 2026-12-29 while checking docx4j's commits since 23 December, and fixed on the user's "fix the 2
+defects" (the second is CR-047 section 11.8's). They are one mistake in two places: the model's names were taken for all
+the names Word knows.
+
+**The password.** docx4j CR-088 part 1 (`6ba991b67`): `w:documentProtection` and `w:writeProtection` in ISO's form hold
+the password in `w:algorithmName`, `w:hashValue`, `w:saltValue` and `w:spinCount`. The schema copy had the 1st
+edition's group alone. The load skipped the four, and a save that wrote the settings part anew (a caller reading it, or
+`change_tracking_mode`) kept the restriction and lost its password. A save after a text edit, a comment or a Markdown
+insert doesn't write the settings part, so it kept them. The portfolio counts ISO's form on `w:documentProtection` in
+132 of 3,242,806 documents, and on `w:writeProtection` in none (docx4j CR-088 section 2).
+
+Schema patch 9 (`schemas/PATCHES.md`) is docx4j's change, exactly. Word opens a document protected in this form with its
+password (docx4j CR-088 D4, measured by the user), so losing it isn't Word's reading. docx4j's password check and
+its anonymiser's clearing have no counterpart here: this package neither sets, checks nor clears a protection password.
+
+**The gate.** Section 4.3 classed "an attribute in `w:` that the model doesn't hold" as dropped, on `76j`. But `76j`
+measured `w:madeUp`, a name nobody has. The same table's 1b row, a name Word understands that the model doesn't hold, is
+lost. An ISO attribute missing from the model is 1b's, and the gate read it as `76j`'s: it wrote the part without it and
+logged that Word's own save leaves it out too. Section 3.5 found 1b empty for the Word namespaces; it didn't ask about
+`w:` itself.
+
+`save_gate.ISO_W_ATTRIBUTES` now lists the 18 names that ISO/IEC 29500's transitional `wml.xsd` declares and the model
+holds on no element. They came from comparing every type's attributes in that schema (ECMA-376's transitional copy)
+with the model's. Each is lost. A name in neither is `76j`'s, dropped as before. A test holds the list to names the
+model lacks, so a later patch that binds one takes it off.
+
+| Where ISO has it | The names |
+|---|---|
+| `w:cnfStyle` | `evenHBand`, `evenVBand`, `firstRowFirstColumn`, `firstRowLastColumn`, `lastRowFirstColumn`, `lastRowLastColumn`, `oddHBand`, `oddVBand` |
+| `w:numFmt` | `format` |
+| `w:objectEmbed`, `w:objectLink` | `drawAspect`, `fieldCodes`, `lockedField`, `progId`, `shapeId`, `updateMode` |
+| `w:charset`, `w:document`, `w:optimizeForBrowser` | `characterSet`, `conformance` (kept by the root's wildcard), `target` |
+
+**What changes for a caller.** A changed part holding one of these, and nothing else lost, now raises `SaveLossError`
+where it was written without it. A part read and not changed is still copied.
+
+**Found, and not done: `w:cnfStyle`.** Word writes ISO's twelve on/off attributes beside `w:val` on a table's rows,
+cells and paragraphs (41,958 of the 3,242,806 documents, 1.3%; docx4j CR-088 section 2). The model holds `w:val` alone.
+Four of the twelve names are `w:tblLook`'s too, so the gate already called them lost, and since Phase B **a changed main
+part holding one is refused**: measured here on a one-row table with a paragraph added after it. 0.2.0 wrote it without
+them. The fix is docx4j CR-088's part 2 (`CT_Cnf` takes the twelve, `w:val` optional), with CR-008's `from_cnf` to read
+them. docx4j hasn't built it yet. It is the user's call, and should come before the next release.
+
+**The tests.** `tests/openpackaging/test_protection_passwords.py`, after docx4j's `IsoPasswordAttributesTest`: both
+elements, in ISO's form, the 1st edition's and both together, kept through a changed settings part, normalised or not,
+with nothing dropped or lost; the four typed; a strict load and a strict fragment taking them. `test_save_gate.py` gains
+two 1b rows (`w:cnfStyle/@w:oddHBand`, `w:numFmt/@w:format`) and the list's check. Each fails without its fix.
+
+**No Word check was run.** The settings part is saved with the source's attributes and values, which the tests compare.
+
+**The gates.** `generate.sh --check` byte identical. The corpus round trip clean, 50 of 50 parts. The whole suite, with
+CR-047 section 11.8's fix in place: 14,116 passed, 8 skipped, 6 xfailed, 2 failed. One failure is the known
+`test_office_js_subset.py::test_the_script_would_write_what_is_committed`. The other is a timing,
+`test_performance.py::test_the_list_check_leaves_the_parse_within_ten_percent` (213.7 ms against a limit of 211.2),
+under a load average above 5; run alone it passes three times of three, with this change and without it. Two tests that
+pin the schema copy's facts moved with patch 9: the canon's integer pairs in `w:` are 219, not 217 (`w:spinCount` on the
+two elements), and the defaults test knows the group's new name.

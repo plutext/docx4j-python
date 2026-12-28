@@ -449,6 +449,18 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A document protection password in ISO's form is kept when the settings part is saved**
+  ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md), section
+  [15](docs/change-requests/CR-033-what-a-save-writes.md#15-isos-password-attributes-and-the-names-76j-never-measured-2026-12-29);
+  docx4j CR-088 part 1, `6ba991b67`). `w:documentProtection` and `w:writeProtection` may hold their password as
+  `w:algorithmName`, `w:hashValue`, `w:saltValue` and `w:spinCount`, which this package didn't model. Once the settings
+  part was read, as turning tracked changes on does, a save kept the restriction and lost its password. 0.1.0 and 0.2.0
+  do this too. `CTDocProtect` and `CTWriteProtection` gain `algorithm_name`, `hash_value`, `salt_value` and
+  `spin_count`.
+- **A save no longer says Word would drop a `w:` attribute that Word knows** (CR-033 section 15). The save gate took any
+  `w:` attribute missing from the model for one Word doesn't know, wrote the part without it and listed it on
+  `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:numFmt`'s `w:format`, now counts as lost: a
+  changed part holding one raises `SaveLossError`, unless `pkg.check_loss_on_save = False`.
 - **`xsi:nil` is ignored as Word ignores it: a nil element was skipped**
   ([CR-046](docs/change-requests/CR-046-xsi-nil-read-as-word-reads-it.md), section
   [10](docs/change-requests/CR-046-xsi-nil-read-as-word-reads-it.md#10-phase-a-implementation-notes-2026-12-23);

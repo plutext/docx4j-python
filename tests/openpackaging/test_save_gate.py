@@ -22,7 +22,12 @@ from docx4j_py import load
 from docx4j_py.model.text import extract, plain_text
 from docx4j_py.openpackaging import LoadOptions
 from docx4j_py.openpackaging.api import create_package
-from docx4j_py.openpackaging.save_gate import ContentLost, SaveLossError
+from docx4j_py.openpackaging.save_gate import (
+    ISO_W_ATTRIBUTES,
+    ContentLost,
+    SaveLossError,
+    _model_w_attributes,
+)
 from docx4j_py.wml import p
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -154,6 +159,13 @@ LOST = {
     # 1b: a namespace Word understands that the model doesn't hold this name of
     "1b-w14-unknown": (package_of(document(f"<w:p><w14:madeUp/>{TARGET}</w:p>", more=f' xmlns:w14="{W14}"')
                                   .replace(b'mc:Ignorable="ext"', b'mc:Ignorable="ext w14"')), ("w14:madeUp",)),
+    # 1b in w: itself: ISO's names the model lacks, which 76j's made-up one isn't (section 15)
+    "1b-w-iso-attribute": (
+        package_of(document(f'<w:p><w:pPr><w:cnfStyle w:val="000000100000" w:oddHBand="1"/></w:pPr>{TARGET}</w:p>'
+                            f'<w:p>{TARGET}</w:p>')), ("@w:oddHBand",)),
+    "1b-w-iso-numfmt-format": (
+        package_of(document(f'<w:p><w:pPr><w:sectPr><w:footnotePr><w:numFmt w:val="decimal" w:format="001, 002, 003, ..."/>'
+                            f"</w:footnotePr></w:sectPr></w:pPr>{TARGET}</w:p>")), ("@w:format",)),
     # a second w:tblGrid: Word builds the grid again, so there's no reading to copy (ur-12)
     "ur-12-tblgrid-in-one-tbl": ((FIXTURES / "repeated" / "ur-12-tblgrid-in-one-tbl.docx").read_bytes(), ("w:tblGrid",)),
     # what an unexpected root held (REQ-320): Word's save moves a header's words into the separator footnote
@@ -221,6 +233,11 @@ def test_the_copy_reads_the_bytes_again_through_the_passes() -> None:
     with pytest.raises(SaveLossError) as raised:
         edited(data).save()
     assert raised.value.losses[0].items == ("{urn:docx4j:check76}opaque",), "the passes' items are Word's, and not lost"
+
+
+def test_the_iso_attribute_list_holds_only_what_the_model_lacks() -> None:
+    """A schema patch or a refresh that binds one of these takes it off the list (section 15)."""
+    assert not ISO_W_ATTRIBUTES & _model_w_attributes()
 
 
 def test_a_part_never_read_is_written_byte_for_byte() -> None:

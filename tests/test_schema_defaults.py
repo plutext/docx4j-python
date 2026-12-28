@@ -237,9 +237,13 @@ def test_the_copy_declares_docx4j_s_defaults_at_the_refresh(copy: _Schema) -> No
     theirs = _Schema(_docx4j_wml()).every()
     ours = copy.every()
     # the copy's patches (schemas/PATCHES.md) promote CT_Dir and CT_Bdo (patch 1) and name CT_StylePaneFilter
-    # (patch 3): keyed by where they are, those attributes sit elsewhere, and none of them has a default
+    # (patch 3): keyed by where they are, those attributes sit elsewhere, and none of them has a default. Patch 9 adds
+    # ISO's AG_Password and renames docx4j's, whole, to AG_TransitionalPassword
     moved = {key for key in ours if key not in theirs}
-    patched = ("complexType:CT_Dir", "complexType:CT_Bdo", "complexType:CT_StylePaneFilter")  # patches 1 and 3
+    old, renamed = "attributeGroup:AG_Password", "attributeGroup:AG_TransitionalPassword"
+    assert {name for where, name in theirs if where == old} == {name for where, name in ours if where == renamed}
+    assert {name for where, name in ours if where == old} == {"algorithmName", "hashValue", "saltValue", "spinCount"}
+    patched = ("complexType:CT_Dir", "complexType:CT_Bdo", "complexType:CT_StylePaneFilter", old, renamed)
     assert all(key[0].startswith(patched) for key in moved), sorted(moved)
     differ = [
         f"{where} @{name}: copy {ours[(where, name)]!r}, docx4j {default!r}"
@@ -248,5 +252,5 @@ def test_the_copy_declares_docx4j_s_defaults_at_the_refresh(copy: _Schema) -> No
     ]
     assert not differ, "\n".join(differ)
     gone = sorted(key for key in theirs if key not in ours)
-    assert all(where.endswith(("element:dir", "element:bdo")) for where, _ in gone), gone
+    assert all(where.endswith(("element:dir", "element:bdo")) or where == old for where, _ in gone), gone
     assert all(theirs[key] is None for key in gone) and all(ours[key] is None for key in moved), (gone, moved)
