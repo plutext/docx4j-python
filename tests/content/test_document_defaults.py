@@ -620,6 +620,36 @@ def test_a_p_style_naming_a_character_style_numbers_as_the_default() -> None:
     assert numbered is None or numbered.effective_numbering("BigChar").num_id is None
 
 
+@pytest.mark.parametrize("p_style", ["Char", "Table", "Numbering", "Missing", "Real"])
+def test_a_style_that_is_no_paragraph_style_puts_the_default_ones_font_in_use(p_style: str) -> None:
+    """docx4j's FontsInUseTest.aStyleWhichIsNoParagraphStyleIsTheDefaultOne (``7fec31c53``): the text is set in the default's face."""
+    from docx4j_py import create_package
+    from docx4j_py.fragments import wml
+
+    package = create_package()
+    package.style_definitions_part.set_contents(wml(
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Default Font" w:hAnsi="Default Font"/></w:rPr></w:rPrDefault></w:docDefaults>'
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>'
+        '<w:rPr><w:rFonts w:ascii="Normal Font" w:hAnsi="Normal Font"/></w:rPr></w:style>'
+        '<w:style w:type="paragraph" w:styleId="Real"><w:name w:val="Real"/></w:style>'
+        '<w:style w:type="character" w:styleId="Char"><w:name w:val="Char"/></w:style>'
+        '<w:style w:type="table" w:styleId="Table"><w:name w:val="Table"/></w:style>'
+        '<w:style w:type="numbering" w:styleId="Numbering"><w:name w:val="Numbering"/></w:style></w:styles>'
+    ))
+    package.refresh_property_resolver()
+    main = package.main_document_part
+    main.contents.body.content[:] = [wml(
+        '<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:pPr>'
+        f'<w:pStyle w:val="{p_style}"/></w:pPr><w:r><w:t>x</w:t></w:r></w:p>')]
+    falls_back = p_style != "Real"
+    assert ("Normal Font" in main.fonts_in_use()) is falls_back
+    in_use = main.styles_in_use()
+    assert ("Normal" in in_use) is falls_back
+    assert p_style in in_use, "the id the paragraph names counts too"
+    assert package.body.paragraphs[0].font.name == ("Normal Font" if falls_back else "Default Font")
+
+
 # ---------------------------------------------------------------------------
 # nothing added, and the save
 # ---------------------------------------------------------------------------

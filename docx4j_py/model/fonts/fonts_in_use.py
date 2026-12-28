@@ -96,7 +96,11 @@ def walk_stories(
     """One traversal of every story, collecting font names and the style ids used.
 
     docx4j's ``FontAndStyleFinder``. The default paragraph, character and table
-    styles count as used where a paragraph, run or table names none of its own.
+    styles count as used where a paragraph, run or table names none of its own,
+    and the default paragraph style where a ``w:pStyle`` names no paragraph
+    style (one that is missing, or a character, table or numbering style): the
+    paragraph is set in it, as Word reads it (CR-047 section 5.5 (C); docx4j
+    ``7fec31c53``). The id it names counts too, as docx4j's does.
 
     Args:
         stories: the body and the other story parts' content.
@@ -115,6 +119,16 @@ def walk_stories(
     default_character_style_used = False
     default_table_style_used = False
     all_styles = None if resolver is None else getattr(resolver, "styles_tree", None)
+    paragraph_styles: dict[str, bool] = {}
+
+    def names_a_paragraph_style(style_id: str) -> bool:
+        if all_styles is None:
+            return True  # no styles part, so no telling
+        known = paragraph_styles.get(style_id)
+        if known is None:
+            known = resolver.paragraph_style_id_for(style_id) == style_id
+            paragraph_styles[style_id] = known
+        return known
 
     for story in stories:
         if story is None:
@@ -127,7 +141,7 @@ def walk_stories(
                 custom_p_style = False
                 if p_pr is not None:
                     if getattr(p_pr.p_style, "val", None) is not None:
-                        custom_p_style = True
+                        custom_p_style = names_a_paragraph_style(p_pr.p_style.val)
                         styles.add(p_pr.p_style.val)
                     mark_style = getattr(
                         getattr(getattr(p_pr, "r_pr", None), "r_style", None), "val", None

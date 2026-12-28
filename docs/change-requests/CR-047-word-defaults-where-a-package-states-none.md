@@ -619,6 +619,18 @@ Run one at a time.
 - The 46 parity goldens (`test_properties_goldens.py`, `test_fonts_goldens.py`, `test_numbering_goldens.py`): 277
   passed, `PINS` unchanged.
 
+### 11.8 The fonts in use, where a `w:pStyle` names no paragraph style (2026-12-29)
+
+Rule (C) (section 5.5) puts such a paragraph in the default paragraph style. Phase A gave that to the effective reads
+and the emulator, and missed `walk_stories`, under `fonts_in_use()` and `styles_in_use()`: any `w:pStyle` counted as a
+style of the paragraph's own, so where nothing else used the default style, neither it nor its font was in use, and the
+font mapper was never offered the face the text is set in. docx4j had missed the same and fixed it in `7fec31c53`
+(2026-12-28). Fixed here on the user's "fix the 2 defects": `walk_stories` asks the resolver's `paragraph_style_id_for`.
+The id the paragraph names still counts as in use, as docx4j's does. A read only: no save changes.
+
+The test is docx4j's `FontsInUseTest.aStyleWhichIsNoParagraphStyleIsTheDefaultOne`, with a numbering style added
+(`test_document_defaults.py`): a character, table, numbering and missing style fall back, a paragraph style doesn't.
+
 ## 12. Phase B, the Word check: round `cr047-b` (2026-12-23): passed, with one finding (Q8)
 
 The user: "push and do the Word checks". The round was to-vm 1081 (after `cr046-b`), staged with its controls

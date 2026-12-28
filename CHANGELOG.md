@@ -461,6 +461,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `w:` attribute missing from the model for one Word doesn't know, wrote the part without it and listed it on
   `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:numFmt`'s `w:format`, now counts as lost: a
   changed part holding one raises `SaveLossError`, unless `pkg.check_loss_on_save = False`.
+- **`fonts_in_use()` counts the default paragraph style's font where a `w:pStyle` names no paragraph style**
+  ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md) section 11.8; docx4j
+  `7fec31c53`). Such a paragraph is set in the default style, and `Font.name` read it so, but its font was missing from
+  `fonts_in_use()` and the style from `styles_in_use()`, so the font mapper was never offered it.
 - **`xsi:nil` is ignored as Word ignores it: a nil element was skipped**
   ([CR-046](docs/change-requests/CR-046-xsi-nil-read-as-word-reads-it.md), section
   [10](docs/change-requests/CR-046-xsi-nil-read-as-word-reads-it.md#10-phase-a-implementation-notes-2026-12-23);
