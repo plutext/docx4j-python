@@ -461,6 +461,13 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `w:` attribute missing from the model for one Word doesn't know, wrote the part without it and listed it on
   `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:numFmt`'s `w:format`, now counts as lost: a
   changed part holding one raises `SaveLossError`, unless `pkg.check_loss_on_save = False`.
+- **A document whose tables Word formatted can be edited again, and `w:cnfStyle` keeps its twelve attributes**
+  ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md), section
+  [16](docs/change-requests/CR-033-what-a-save-writes.md#16-wcnfstyles-twelve-attributes-2026-12-29); docx4j CR-088 part
+  2, `56c8370a4`). Word writes `w:firstRow`, `w:oddHBand` and ten more beside `w:val`, in about 1.3% of real documents.
+  0.1.0 and 0.2.0 drop them from a part they write anew, and since the save gate (unreleased) such a save was refused.
+  `CTCnf` gains the twelve, `first_row` to `last_row_last_column`, and an effective `w:pPr` or `w:tcPr` carries either
+  form whole.
 - **`fonts_in_use()` counts the default paragraph style's font where a `w:pStyle` names no paragraph style**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md) section 11.8; docx4j
   `7fec31c53`). Such a paragraph is set in the default style, and `Font.name` read it so, but its font was missing from

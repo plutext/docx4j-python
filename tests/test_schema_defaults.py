@@ -243,7 +243,9 @@ def test_the_copy_declares_docx4j_s_defaults_at_the_refresh(copy: _Schema) -> No
     old, renamed = "attributeGroup:AG_Password", "attributeGroup:AG_TransitionalPassword"
     assert {name for where, name in theirs if where == old} == {name for where, name in ours if where == renamed}
     assert {name for where, name in ours if where == old} == {"algorithmName", "hashValue", "saltValue", "spinCount"}
-    patched = ("complexType:CT_Dir", "complexType:CT_Bdo", "complexType:CT_StylePaneFilter", old, renamed)
+    # and patch 10 gives CT_Cnf ISO's twelve
+    assert len([name for where, name in moved if where == "complexType:CT_Cnf"]) == 12
+    patched = ("complexType:CT_Dir", "complexType:CT_Bdo", "complexType:CT_StylePaneFilter", old, renamed, "complexType:CT_Cnf")
     assert all(key[0].startswith(patched) for key in moved), sorted(moved)
     differ = [
         f"{where} @{name}: copy {ours[(where, name)]!r}, docx4j {default!r}"

@@ -85,22 +85,6 @@ class CTAutoCaption(Child):
 
 
 @dataclass(slots=True, kw_only=True)
-class CTCnf(Child):
-    class Meta:
-        name = "CT_Cnf"
-
-    val: None | str = field(
-        default=None,
-        metadata={
-            "type": "Attribute",
-            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
-            "length": 12,
-            "pattern": r"[01]*",
-        },
-    )
-
-
-@dataclass(slots=True, kw_only=True)
 class CTColumn(Child):
     class Meta:
         name = "CT_Column"
@@ -4246,6 +4230,118 @@ class CTCharacterSpacing(Child):
     val: None | STCharacterSpacing = field(
         default=None,
         metadata={
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+
+
+@dataclass(slots=True, kw_only=True)
+class CTCnf(Child):
+    class Meta:
+        name = "CT_Cnf"
+
+    val: None | str = field(
+        default=None,
+        metadata={
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "length": 12,
+            "pattern": r"[01]*",
+        },
+    )
+    first_row: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "firstRow",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    last_row: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "lastRow",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    first_column: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "firstColumn",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    last_column: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "lastColumn",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    odd_vband: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "oddVBand",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    even_vband: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "evenVBand",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    odd_hband: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "oddHBand",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    even_hband: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "evenHBand",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    first_row_first_column: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "firstRowFirstColumn",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    first_row_last_column: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "firstRowLastColumn",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    last_row_first_column: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "lastRowFirstColumn",
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    last_row_last_column: None | SharedTypesStOnOff = field(
+        default=None,
+        metadata={
+            "name": "lastRowLastColumn",
             "type": "Attribute",
             "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         },

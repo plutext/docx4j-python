@@ -439,6 +439,30 @@ def _is_empty_tbl_look(value: Any) -> bool:
     )
 
 
+#: ISO/IEC 29500's twelve attributes on ``w:cnfStyle``, beside ``w:val``.
+_CNF_ATTRIBUTES: tuple[str, ...] = (
+    "first_row",
+    "last_row",
+    "first_column",
+    "last_column",
+    "odd_vband",
+    "even_vband",
+    "odd_hband",
+    "even_hband",
+    "first_row_first_column",
+    "first_row_last_column",
+    "last_row_first_column",
+    "last_row_last_column",
+)
+
+
+def _is_empty_cnf(value: Any) -> bool:
+    """docx4j ``isEmpty(CTCnf)``: neither ``w:val`` nor any of the twelve (docx4j CR-088 part 2)."""
+    return value is None or (
+        _empty_scalar(value.val) and all(getattr(value, name) is None for name in _CNF_ATTRIBUTES)
+    )
+
+
 def _is_empty_tblp_pr(value: Any) -> bool:
     return value is None or (
         value.left_from_text is None
@@ -931,6 +955,15 @@ def _merge_tbl_look(source: Any, destination: Any) -> Any:
     return out
 
 
+def _merge_cnf(source: Any, destination: Any) -> Any:
+    """docx4j ``apply(CTCnf, CTCnf)``: the source's whole, where it states anything.
+
+    ``w:val`` and the twelve attributes are two forms of one value, so neither
+    is merged with the destination's.
+    """
+    return destination if _is_empty_cnf(source) else copy_leaf(source)
+
+
 def _merge_tblp_pr(source: Any, destination: Any) -> Any:
     """``w:tblpPr``: the anchors and the ``*Spec`` enums only where the source states them."""
     from docx4j_py.wml import CTTblPPr
@@ -1198,7 +1231,7 @@ PARAGRAPH: tuple[Property, ...] = (
     _val("textbox_tight_wrap", "textboxTightWrap", "CTTextboxTightWrap"),
     _val("outline_lvl", "outlineLvl", "CtPprBaseOutlineLvl"),
     _prop("div_id", "divId", merge_replace, is_null, formatting=False),
-    _val("cnf_style", "cnfStyle", "CTCnf", formatting=False),
+    _prop("cnf_style", "cnfStyle", _merge_cnf, _is_empty_cnf, formatting=False),
     _bool("collapsed", "collapsed", formatting=False),
 )
 
@@ -1239,7 +1272,7 @@ TABLE_EXCLUDED: tuple[str, ...] = ("tbl_pr_change",)
 #: ``w:cellDel``, ``w:cellMerge`` and ``w:tcPrChange`` record revisions and are
 #: excluded.
 CELL: tuple[Property, ...] = (
-    _val("cnf_style", "cnfStyle", "CTCnf", formatting=False),
+    _prop("cnf_style", "cnfStyle", _merge_cnf, _is_empty_cnf, formatting=False),
     _prop("tc_w", "tcW", _merge_tbl_width, _is_empty_tbl_width),
     _val("grid_span", "gridSpan", "CtTcPrInnerGridSpan"),
     _val("h_merge", "hMerge", "CtTcPrInnerHMerge"),

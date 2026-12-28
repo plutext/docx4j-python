@@ -9,7 +9,7 @@ this package now reads its children as Word does (CR-039 section 9.13). **Phase 
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
 section 13). **Phase E closed, not built, 2026-11-12** (the user: "keep refuse; close Phase E"; section 4.7): D10's count found
-the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9). Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9); and section 16: `w:cnfStyle`'s twelve attributes are modelled (schema patch 10), so that a changed part holding them is no longer refused. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -815,7 +815,7 @@ model lacks, so a later patch that binds one takes it off.
 
 | Where ISO has it | The names |
 |---|---|
-| `w:cnfStyle` | `evenHBand`, `evenVBand`, `firstRowFirstColumn`, `firstRowLastColumn`, `lastRowFirstColumn`, `lastRowLastColumn`, `oddHBand`, `oddVBand` |
+| `w:cnfStyle` (off the list since section 16) | `evenHBand`, `evenVBand`, `firstRowFirstColumn`, `firstRowLastColumn`, `lastRowFirstColumn`, `lastRowLastColumn`, `oddHBand`, `oddVBand` |
 | `w:numFmt` | `format` |
 | `w:objectEmbed`, `w:objectLink` | `drawAspect`, `fieldCodes`, `lockedField`, `progId`, `shapeId`, `updateMode` |
 | `w:charset`, `w:document`, `w:optimizeForBrowser` | `characterSet`, `conformance` (kept by the root's wildcard), `target` |
@@ -828,12 +828,13 @@ cells and paragraphs (41,958 of the 3,242,806 documents, 1.3%; docx4j CR-088 sec
 Four of the twelve names are `w:tblLook`'s too, so the gate already called them lost, and since Phase B **a changed main
 part holding one is refused**: measured here on a one-row table with a paragraph added after it. 0.2.0 wrote it without
 them. The fix is docx4j CR-088's part 2 (`CT_Cnf` takes the twelve, `w:val` optional), with CR-008's `from_cnf` to read
-them. docx4j hasn't built it yet. It is the user's call, and should come before the next release.
+them. docx4j hasn't built it yet. It is the user's call, and should come before the next release. *Done the same day:
+section 16.*
 
 **The tests.** `tests/openpackaging/test_protection_passwords.py`, after docx4j's `IsoPasswordAttributesTest`: both
 elements, in ISO's form, the 1st edition's and both together, kept through a changed settings part, normalised or not,
 with nothing dropped or lost; the four typed; a strict load and a strict fragment taking them. `test_save_gate.py` gains
-two 1b rows (`w:cnfStyle/@w:oddHBand`, `w:numFmt/@w:format`) and the list's check. Each fails without its fix.
+two 1b rows (`w:cnfStyle/@w:oddHBand`, gone since section 16, and `w:numFmt/@w:format`) and the list's check. Each fails without its fix.
 
 **No Word check was run.** The settings part is saved with the source's attributes and values, which the tests compare.
 
@@ -844,3 +845,47 @@ CR-047 section 11.8's fix in place: 14,116 passed, 8 skipped, 6 xfailed, 2 faile
 under a load average above 5; run alone it passes three times of three, with this change and without it. Two tests that
 pin the schema copy's facts moved with patch 9: the canon's integer pairs in `w:` are 219, not 217 (`w:spinCount` on the
 two elements), and the defaults test knows the group's new name.
+
+## 16. `w:cnfStyle`'s twelve attributes (2026-12-29)
+
+Section 15's finding, fixed on the user's "yes to both" (to porting docx4j's change once committed, and to the push).
+docx4j CR-088 part 2 is `56c8370a4`, local there, handed off the same day by the portfolio.
+
+**What was wrong.** Word writes `w:cnfStyle` in two forms at once: `w:val`, a string of twelve bits, and ISO/IEC 29500's
+twelve on/off attributes. The model held the first. Since Phase B, saving a changed part that holds the second raised
+`SaveLossError`. That is 41,958 of the portfolio's 3,242,806 documents (1.3%), counted over the main part, headers,
+footers and notes. 0.2.0 saved them without the twelve. 178 of the documents have some with no `w:val`, which lost
+everything. Section 3.5's measurement missed it: none of the 373 Word saves in the fixtures holds a table with one.
+
+**What landed.**
+- **Schema patch 10** (`schemas/PATCHES.md`): `CT_Cnf` as docx4j has it. `CTCnf` gains the twelve, and the eight of them
+  on `ISO_W_ATTRIBUTES` leave it, which now holds ten names.
+- **The property merge** (`property_catalogue._merge_cnf` and `_is_empty_cnf`), docx4j's `StyleUtil.apply` and
+  `isEmpty`: an element stating either form is taken whole, neither form merged with the other's, and one stating
+  neither is empty. It had carried `w:val` alone. `w:cnfStyle` still isn't formatting (`has_direct_formatting_of`).
+
+**Nothing keeps the two forms in step**, as in docx4j: a save writes what the source had. Word doesn't mind. In docx4j's
+round `cr088-w1` it drew eleven tables by position, whichever form was wrong or missing, and its save rewrote both.
+
+**Not ported: the reading.** docx4j's `TableStyleConditions.fromCnf` has no counterpart here until CR-008, whose
+section 3.1 now has docx4j's rule and the corner bits' order.
+
+**The tests** are `tests/openpackaging/test_cnf_style.py`, after docx4j's `CnfStyleAttributesTest`, over its
+`attributes-only.docx` (`tests/fixtures/cnf-style/`): both forms on a row, a cell and a paragraph kept through an edit,
+normalised or not, under a strict load; each attribute alone kept with no `w:val` added; the merge. docx4j's Strict case
+isn't here, since this package reads no Strict document. Also run, and not kept as a test: an edit of each input and each
+Word save of round `cr088-w1` (`~/claude-scratch-archive/docx4j/cr088-w1-results/`) but the Strict input. Every
+`w:cnfStyle` was kept, Word's own 48, 80 and 48 in its saves of p03, p04 and p09 among them.
+
+**Found, and not done: a custom number format.** Word writes `w:numFmt w:val="custom"` inside an `mc:AlternateContent`
+in a `w:lvl` (2,098 documents, 0.06%; docx4j CR-088 section 2). The model has no place for the element there, so the
+load skips it and the gate calls it lost. A text edit saves, since the numbering part isn't changed. An edit that
+changes the numbering part, such as a Markdown list, is refused (measured on Word's save of p05). It is docx4j CR-088's
+part 3, being built there.
+
+**No Word check of this package's saves was run.** Each `w:cnfStyle` is written with the source's attributes, and Word
+opened docx4j's saves of the same shapes silently (round `cr088-w3`).
+
+**The gates.** `generate.sh --check` byte identical; the corpus round trip clean, 50 of 50 parts; the fast suite 12,013
+passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py::test_the_script_would_write_what_is_committed`;
+the slow suite 2,120 passed, 1 skipped.

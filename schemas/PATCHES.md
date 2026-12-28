@@ -65,7 +65,7 @@ with no patch.** The five files of docx4j's `xsd/vml/` that `vml-main.xsd`'s imp
   `o:gfxdata` (`xsd:base64Binary`), keep their source spelling through the fork's
   `ParserConfig(lexical_types=)` (stage 12, item 28), not by a patch: the types stay docx4j's.
 * `grep -ro 'docx4j-python' schemas --include='*.xsd'` still finds 26 matches: the VML files carry
-  none. (28 since patches 6 and 7, 30 since patch 8 and 33 since patch 9, none of which is in the VML files.)
+  none. (28 since patches 6 and 7, 30 since patch 8, 33 since patch 9 and 34 since patch 10, none of which is in the VML files.)
 
 ## `wml/wml.xsd` refreshed from docx4j `46c727bf8` (CR-018 Phase A)
 
@@ -194,17 +194,18 @@ and harmless, but it is the one patch that widens a type used outside a part roo
   `dml-stylesheet.xsd` was valid at `6b8048aab` and since docx4j's CR-021 phase 3 rewrote
   `odrawxml/oart14docprop.xsd` reports, patched or not, an import-order error about `a:AG_Locking`
   that only lxml's standalone parse of that one file sees — the generator starts from the root).
-* `grep -ro 'docx4j-python' schemas --include='*.xsd' | wc -l` = **33** matches: **32** marker
+* `grep -ro 'docx4j-python' schemas --include='*.xsd' | wc -l` = **34** matches: **33** marker
   comments --- 21 wildcards, one for `CT_Dir`/`CT_Bdo`, two for patch 3 (the new complexType and
   the element's `type=`), one each for patches 6 and 7, two for patch 8 (`w:start` and `w:end`),
-  three for patch 9 (the new group, and the two types that take it),
+  three for patch 9 (the new group, and the two types that take it), one for patch 10,
   and one in `docx4j_python__ROOT.xsd`,
   which is ours in its entirety and not a patch --- and one mention in docx4j's own comment in
   `odrawxml/office_drawing_2017_03_chart_.xsd` (since `c363a969f`, "Found by the docx4j-python
-  session's schema refresh"), which is not a marker. Thirty-one patch markers, then. (There were
+  session's schema refresh"), which is not a marker. Thirty-two patch markers, then. (There were
   27 matches between CR-003 Phase A and the 2026-09-20 refresh, when patch 5 was retired, 27
   again from `c363a969f`, with docx4j's mention, until patch 4 was retired on 2026-10-21, 26
-  until patches 6 and 7, 2026-10-22, 28 until patch 8, 2026-11-29, and 30 until patch 9, 2026-12-29.)
+  until patches 6 and 7, 2026-10-22, 28 until patch 8, 2026-11-29, 30 until patch 9 and 33 until patch 10, both
+  2026-12-29.)
 * Patches 6 and 7 leave lxml's report over the root, `wml/wml.xsd` and `odrawxml/inkml.xsd` as it
   was (the chartex QName for the first two; for `inkml.xsd` alone, its unimported `xml:id`), and
   each is checked for the language it accepts in its own section.
@@ -431,6 +432,26 @@ password (CR-033 section 15).
 no part of the model.
 
 **Retires** at the next refresh past docx4j's `6ba991b67`.
+
+## 10. `CT_Cnf`: ISO's twelve attributes, and `w:val` optional (CR-033 section 16)
+
+`wml/wml.xsd` line ~9992, `CT_Cnf` (`w:cnfStyle`), one marked place. ISO/IEC 29500 gives it twelve on/off attributes,
+`w:firstRow` to `w:lastRowLastColumn`, and makes `w:val` optional. docx4j's copy at `46c727bf8` has `w:val` alone,
+required. The type is now docx4j's at `56c8370a4` (its CR-088 part 2, 2026-12-29), exactly.
+
+**Why.** Word writes both forms. The twelve were skipped at load, and since CR-033 Phase B a changed part holding them
+was refused with `SaveLossError` (section 16).
+
+**Not a refresh**, for patch 8's reason.
+
+**The language.** The twelve are optional, and so now is `w:val`, so every document the old type accepted it still
+accepts. lxml's report over `wml/wml.xsd` is the one it was (the chartex QName).
+
+**Regeneration:** `docx4j_py.wml.CTCnf` gains twelve fields, `first_row` to `last_row_last_column`, each
+`None | SharedTypesStOnOff` as `CTTblLook`'s are, and moves within the module, since it now needs that enumeration. No
+other class, module or `el` entry changes.
+
+**Retires** at the next refresh past docx4j's `56c8370a4`.
 
 ## For the next refresh: keep `mc:AlternateContent` out of `EG_RPrBase` (CR-042 Q2)
 

@@ -159,11 +159,8 @@ LOST = {
     # 1b: a namespace Word understands that the model doesn't hold this name of
     "1b-w14-unknown": (package_of(document(f"<w:p><w14:madeUp/>{TARGET}</w:p>", more=f' xmlns:w14="{W14}"')
                                   .replace(b'mc:Ignorable="ext"', b'mc:Ignorable="ext w14"')), ("w14:madeUp",)),
-    # 1b in w: itself: ISO's names the model lacks, which 76j's made-up one isn't (section 15)
+    # 1b in w: itself: ISO's names the model lacks, w:numFmt's w:format here, which 76j's made-up one isn't (section 15)
     "1b-w-iso-attribute": (
-        package_of(document(f'<w:p><w:pPr><w:cnfStyle w:val="000000100000" w:oddHBand="1"/></w:pPr>{TARGET}</w:p>'
-                            f'<w:p>{TARGET}</w:p>')), ("@w:oddHBand",)),
-    "1b-w-iso-numfmt-format": (
         package_of(document(f'<w:p><w:pPr><w:sectPr><w:footnotePr><w:numFmt w:val="decimal" w:format="001, 002, 003, ..."/>'
                             f"</w:footnotePr></w:sectPr></w:pPr>{TARGET}</w:p>")), ("@w:format",)),
     # a second w:tblGrid: Word builds the grid again, so there's no reading to copy (ur-12)

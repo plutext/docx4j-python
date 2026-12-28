@@ -86,6 +86,14 @@ in ECMA-376-1 17.7.6 order, `PRECEDENCE`), `formats_text`, and `key`. The writer
 `has_tbl_header`) are ported with it although nothing here calls them yet: they are small, and
 CR-003's table views and a later layout consumer read rows and cells the same way.
 
+**`from_cnf` reads either form, and its corners are NE, NW, SE, SW** (added 2026-12-29; docx4j CR-088 part 2,
+`56c8370a4`, whose `TableStyleConditionsTest.cnfAttributes` is the test to port). The model holds ISO's twelve
+attributes since CR-033 section 16. The rule is docx4j's: the attributes where any is present, one that is absent being
+off; else `w:val`; and an element with neither is no cache, so the position decides. The four corner bits after
+`band2Horz` are NE, NW, SE, SW (ECMA-376 2nd edition, Part 4), where docx4j read NW, NE, SW, SE until then. Word itself
+reads neither form when it draws: it goes by position and rewrites both on save (round `cr088-w1`). So "a cache stays
+authoritative", below, is docx4j's choice and not Word's, to be looked at again when this CR is taken up.
+
 **A band size stated nowhere means no banding** (CR-030 D11, docx4j `0349796f9`, after the
 hand-off; Word's probes T9 `tables-banding-merged-row` and T10 `tables-banding-band-size`). Word
 bands no row of a table where neither the style chain nor the table's own `w:tblPr` states a
