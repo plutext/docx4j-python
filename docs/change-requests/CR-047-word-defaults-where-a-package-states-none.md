@@ -797,6 +797,10 @@ have the same word boxes. Results: `~/claude-scratch-archive/python/cr047-c-resu
 - **The styled text is drawn as this package reads it:** Heading 1 in Aptos Display 14 pt and Heading 2 in 13 pt, both bold,
   in the document that is `document.xml` alone too; the code in Consolas 10 pt. List Paragraph is numbered 1. and 2., and
   List Bullet has its bullet. `carried`, which lost its heading in round `cr047-b`, keeps it.
+- **Word's save drops each added style's `w:basedOn`, and its `w:link`,** where the part we add doesn't define the style
+  named. The part holds no Normal, so Heading 1 stops being based on it: it is drawn the same, but a later change to Normal
+  won't reach it. `read_results.py` compares formatting only and didn't report this; it was found the same day, answering a
+  question on CR-051's Q4, which now proposes the fix.
 - **Everything else is drawn as in the untouched document**, in the same face and at the same height. In `comment` the
   whole page is drawn smaller, to fit the comment beside it, so there only the faces were compared.
 - **Table Grid as this package adds it** has 108-twip margins in Word, as read here.

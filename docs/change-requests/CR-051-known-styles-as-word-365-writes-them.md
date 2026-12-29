@@ -1,8 +1,9 @@
 # CR-051: The built-in styles, a new document's styles and the list styles' lists as Word 365 writes them (docx4j CR-103)
 
 **Status:** Proposed 2026-12-29, on the user's "write a CR porting docx4j's CR-103". **Phase A done 2026-12-29** (section
-11), on the user's "build CR-051 Phase A", which decides Q3. Phases B and C are proposed; Q1, Q2 and Q4 to Q6 (section
-8) are the user's.
+11), on the user's "build CR-051 Phase A", which decides Q3. **Q6 decided 2026-12-29: as Word does**, which adds Phase 0,
+a Word round. Phases 0, B and C are proposed; Q1, Q2, Q4 (its recommendation revised 2026-12-29) and Q5 (section 8) are
+the user's.
 
 **Depends on:**
 - docx4j CR-103, done 2026-12-23 (`d517fc0d3`, on its origin at `edd8d90cd`): the three files and the list rule.
@@ -61,6 +62,8 @@ What an added style reads as in `samples/2010-sample1.docx` (Calibri 11 pt, the 
 | Quote | italic, no indent | italic, grey, indented 43.2 pt, centred |
 | Caption | 9 pt bold | 9 pt italic |
 
+The last column is the file's definition copied as it stands. Under Q6, Heading 3 would be 12 pt there, as in Word.
+
 ## 2. What docx4j did
 
 Its CR-103 has the Word rounds (ks1 to ks4, build 16.0.20326.20440). All three files come from one Word save.
@@ -101,6 +104,7 @@ A style the document already defines is still never touched, so a document saved
    `paragraph.style = "Grid Table 4 Accent 1"` works. The rows there today must come out unchanged.
 5. **A new document.** `create_package` uses the new `styles.xml`. `CUSTOM_STYLE_XML` (Code Char, Source Code) stays.
 6. **17.3.9's pair** is kept, chosen as Q2 decides.
+7. **A definition is fitted to the document's defaults** as it's added (Q6, decided): section 5.1.
 
 **A trial run** of the fast suite with the two style files swapped in, and nothing else changed (all then restored):
 
@@ -115,12 +119,37 @@ Each is a test of the old look. The slow suite and the acceptance documents were
 
 - **A table style's cell margins (Q5).** 17.3.9's Table Grid states 108 twips. Word 365's table styles state none and take
   them from Normal Table. In a document with no Normal Table, Word then gives them 0.
-- **Documents with other defaults (Q6).** Word adjusts a few definitions to the document's defaults when it writes them:
-  in an 11 pt document, Heading 3 states 12 pt and each TOC and Index level is indented 220 twips, not 240. docx4j copies
-  the 12 pt form everywhere. There Heading 3 reads 11 pt, as it does today.
+- **Documents with other defaults (Q6, decided: as Word does).** Section 5.1.
 - **CR-047 Phase C** holds either way. The part it adds takes only the definition, never the file's `docDefaults`.
 - **The language policy.** The new `styles.xml` states `en-US`, as today's does. `create_package(language=...)` is that
   policy's own work, not this CR's.
+
+### 5.1 Fitting a definition to the document's defaults (Q6)
+
+Word holds a built-in style by the look it gives, and writes what differs from the document's defaults. docx4j's rounds ks2
+(11 pt, 10 pt after, line 276) and ks4 (12 pt, 8 pt after, line 278) each made Word write all 413 built-ins. Comparing the
+two saves (2026-12-29), **32 definitions differ**. docx4j's CR-103 names only Heading 3 and the Index and TOC levels, and
+copies ks4's form into every document.
+
+| Styles | In the 11 pt save | In the 12 pt save | So Word holds |
+|---|---|---|---|
+| Heading 3 and its Char, Normal (Web), Envelope Address, Message Header and its Char, TOA Heading | 12 pt stated | no size | 12 pt |
+| Subtitle and its Char | no size | 11 pt stated | 11 pt |
+| Quote, Subtitle | 8 pt after stated | no spacing after | 8 pt after |
+| Caption | no spacing after | 10 pt after stated | 10 pt after |
+| Body Text First Indent and First Indent 2 | 10 pt after | 8 pt after | the default spacing after |
+| TOC 2 to 9, Index 1 to 9, Table of Authorities | 220 twips a level | 240 twips a level | the default size, a level |
+| Block Text, Subtitle and its Char | `minorEastAsia` stated | not stated | the `minorEastAsia` face |
+
+**The design.** A script writes these 32 as a committed table from the two saves. `ensure_style` states each value where the
+document's defaults differ from it, and leaves it out where they agree. The defaults are read through CR-047's
+`DocumentDefaults`, so a document that states none counts as 12 pt. This is a departure from docx4j, to be recorded in
+CR-002 section 12.3.
+
+**Not measured, so Phase 0's:**
+- defaults other than these two: 10 pt or 14 pt, and other spacing;
+- whether an indent follows the defaults' size or Normal's own, where Normal states one. One Word-made fixture, with 10 pt
+  defaults and a 12 pt Normal, has TOC 3 at 480, which suggests Normal's.
 
 ## 6. Not ported
 
@@ -129,9 +158,11 @@ Each is a test of the old look. The slow suite and the acceptance documents were
 
 ## 7. Phases
 
+- **Phase 0, a Word round** (`cr051-0`), on the user's word. ks2's method, Word writing every built-in, over documents with
+  10 pt and 14 pt defaults, other spacing, no defaults, and a Normal with a size of its own. It fixes section 5.1's rule.
 - **Phase A.** Section 3, with tests over a document that has its own lists 1 to 5. No Word check of its own: Phase B's
   covers it. It can go in the next release without Phase B.
-- **Phase B.** Section 4: the files, the lists, the style table and the old pair, then the tests, readme examples and user
+- **Phase B, after Phase 0.** Section 4: the files, the lists, the style table, the fitting and the old pair, then the tests, readme examples and user
   docs that hold the old look, and a CHANGELOG entry that says new documents look different and how to get the old look.
 - **Phase C, the Word check**, on the user's word. The rebuilt acceptance documents, and a round `cr051-c`: a new document
   using the headings, Title, Subtitle, Quote and Caption; each of the 13 list styles in a document with lists 1 to 5 of its
@@ -153,11 +184,18 @@ equivalent of.
 **Q3. Build Phase A on its own, ahead of the rest?** It is a defect in released versions, and it changes no style's look.
 **Recommended: yes, for the next release.** *Decided 2026-12-29: yes ("build CR-051 Phase A").*
 
-**Q4. Should an added style bring the styles it's based on?** docx4j adds the whole `basedOn` and `link` chain. This package
-adds only the style named. Seven definitions are based on another that a document may lack (TOC Heading on Heading 1, Body
-Text First Indent on Body Text, Comment Subject on Comment Text and so on), and they lose that formatting.
-**Recommended: add the `basedOn` chain, but never Normal, Normal Table, Default Paragraph Font or No List.** Adding Normal
-Table would change the cell margins of every table with no style. The linked style stays out, as now.
+**Q4. Should an added style bring the styles it's based on, and its linked style?** docx4j adds the whole `basedOn` and
+`link` chain. This package adds only the style named. What Word shows (checked 2026-12-29):
+- **Word's files hold both.** Of 2,318 Word-made documents among the ports' fixtures, all 79 with TOC Heading define Heading
+  1, and all 144 with Comment Subject define Comment Text. 23,002 of their 23,005 `w:link`s name a style that is defined.
+- **Where one is missing, Word's save drops the `basedOn` or the link** (round `cr047-c`). The style is drawn the same, but a
+  later change to Normal no longer reaches it. This happens to a heading added to a document with no styles part, which has
+  no Normal (CR-047 section 14.5).
+
+**Recommended: add both chains, with Normal and Default Paragraph Font where the document lacks them, but never Normal
+Table.** Normal and Default Paragraph Font state no formatting, so adding them should change nothing, which Phase C's round
+would check. Adding Normal Table changes the cell margins of every table with no style. *(Revised 2026-12-29: this had
+left out the linked style, Normal and Default Paragraph Font, which wasn't from Word's behaviour.)*
 
 **Q5. A table style where the document has no Normal Table.** None of Word 365's 246 table styles states cell margins; each
 takes them from Normal Table. Without one, Word gives the table margins of 0, with its text against the border (`grid365`,
@@ -170,8 +208,9 @@ CR-047 section 14.5). Today's Table Grid states 108 twips, and Word draws them (
 **Recommended: (b)**, which keeps what this package writes today. *(Revised 2026-12-29: before the round this recommended
 (a).)* Whichever is chosen, the resolver should read 0 there. It reads none today.
 
-**Q6. Adjust Heading 3 and the TOC and Index indents to the document's defaults, as Word does?** **Recommended: no, as
-docx4j.** Heading 3's size in an 11 pt document stays what it is today, and an indent differs by 1 pt a level.
+**Q6. Adjust Heading 3 and the TOC and Index indents to the document's defaults, as Word does?** Recommended: no, as
+docx4j. **Decided 2026-12-29: yes ("Q6 as Word does").** Section 5.1 has the rule, which covers 32 styles, more than the
+question named.
 
 ## 9. Risks
 
