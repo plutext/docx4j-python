@@ -1,0 +1,214 @@
+# CR-052: The original view reads the formatting Reject All leaves, joined text takes the style it joins, list labels are on by default, and struck text is marked (WD 0.111 and 0.112; docx4j `0a0b8e703`)
+
+**Status:** Proposed 2026-12-29, on the user's "yes" to "Shall I write that CR, covering the three fixes and the decided
+text-model changes". Nothing is built. Q1 to Q4 (section 7) are the user's.
+
+**Depends on:**
+- **docx4j `0a0b8e703`** (`origin/VERSION_17_3_10`, 2026-12-29; its CR-046 section 12), the reference for all three phases:
+  `ResolvedView.paragraphPropertiesOf` and `runPropertiesOf`, `Props.restoredPPr` and `restoredMark`,
+  `Extractor.isFontBullet`, `TextOptions.Struck`, `TextRun.isStruck`, `PlainText.struck`, `WmlToMarkdown`'s `InlineSink`;
+  `OriginalFormattingTest`, `ListLabelsAndStruckTest`, `ViewAgreementTest` and the recut goldens.
+- **The WD** (`../docx4j-portfolio/docs/text_extraction_specification_wd.md`):
+  - 0.111, committed at portfolio `f55bde0`: REQ-510, REQ-712, REQ-703. The user approved its wording on 2026-12-29.
+  - 0.112, a draft there, **not committed**: REQ-408 (new), REQ-510's rule for the original view, REQ-710 beside REQ-712.
+    Phase A follows it. If its wording changes, sections 3.1 and 3.2 are checked against it before the build.
+- **This repository:** CR-010's `model/revisions/props.py`, CR-011's `model/text/`. CR-029 is related, not required (Q4).
+
+## 0. Summary
+
+**Phase A: three faults, in 0.2.0 and today** (0.1.0 has no text model).
+1. The `original` view reads a paragraph's current list, style and indent, where Reject All puts back what `w:pPrChange`
+   recorded.
+2. It reads a run's current formatting, where Reject All puts back what `w:rPrChange` recorded. Text hidden with tracking on
+   is **missing** from it.
+3. In the `accepted` view, **the default**, and the `original` one, text whose paragraph mark is gone keeps its old
+   paragraph style, where it takes that of the paragraph it joins. A style that hides then drops or shows the wrong text.
+
+**Phase B:** list labels are in the text by default, and a bullet that is one only in its font is `•`.
+
+**Phase C:** struck text is between `~~` in plain text, and Markdown's `~~` follows the same rules.
+
+**Phase D:** the conformance suite re-pinned, and the records.
+
+No phase changes a saved file, so none needs a Word check.
+
+## 1. What this package does today (measured 2026-12-29 at `e28fb69`)
+
+The probes are in `out/wd-0111/`. Each compares a view with the same document after `accept_all` or `reject_all`.
+
+### 1.1 The original view
+
+**Paragraphs** (`original_view_labels.py`): of seven, the six from the first `w:pPrChange` on differ.
+
+| Paragraph | Original view | After Reject All |
+|---|---|---|
+| numbering added | `3.` | none |
+| numbering removed | none | `3.` |
+| level 0 changed to 1 | `a.` | `4.` |
+| list item made Heading 1 | Heading 1, no label | `5.` |
+| indent changed | `4.` | `6.` |
+| the next item, unchanged | `5.` | `7.` |
+
+**Runs** (`original_view_runs.py`): of 16 cases, 10 differ.
+- Hidden, in plain text and Markdown: a word hidden with tracking on is missing (`x  y` for `x word y`), and a word unhidden
+  is shown.
+- Strike, bold, italic and code, in Markdown: each is read as it stands now.
+- Caps, superscript and subscript agree only because nothing writes them yet (CR-029).
+
+**The content API's `get_text(view="original")`** (`get_text_original.py`) has the hidden-text fault too, for a run's
+`w:rPrChange` and for a paragraph moved into a style that hides.
+
+### 1.2 Joined text
+
+`joined_paragraphs.py`: a paragraph whose mark is gone, over a style that strikes, hides or bolds, on either side. Of 12
+cases, the four with the hiding style differ, in both views:
+
+| Case | View | Resolved |
+|---|---|---|
+| text in a hiding style joins a Normal paragraph | its text missing | shown |
+| Normal text joins a paragraph in a hiding style | shown | hidden |
+
+The strike cases agree only because a paragraph style's strike isn't read at all yet.
+
+### 1.3 Why no test showed it
+
+`tests/text/test_agreement.py` holds the views to the resolved copy (REQ-406), but in plain text and with labels off.
+The same comparison over its 165 files (`agreement_labels.py`), two scopes each:
+
+| The original view | Files that differ |
+|---|---|
+| plain text, labels off (what the test compares) | 0 |
+| plain text, labels on | 65 |
+| Markdown, labels off or on | 78 |
+
+The `accepted` view differs in none of them. No fixture has a joined paragraph in a style that hides.
+
+### 1.4 Labels and struck text (`today.py`)
+
+- `list_labels` is off by default, so plain text has no numbers, and Markdown's numbered headings have none. Turned on, a
+  Symbol bullet is written as U+F0B7, which nothing outside the font draws.
+- A struck `1.316` beside `1.335` reads `1.3161.335` in plain text.
+- Markdown marks run by run: `a~~ one ~~~~**two**~~`, which [GFM] doesn't read as struck, and `a~~  ~~b` for white space.
+  Text struck by `w:dstrike`, by a paragraph style, or in a code span isn't marked.
+
+### 1.5 The released version
+
+The first three probes give the same answers on 0.2.0's code (`v0.2.0`, run from a `git archive`).
+
+## 2. What docx4j did
+
+The same faults, found when labels went on by default: its agreement test then showed 134 differences. It fixed them with
+the two changes of 0.111, in one commit. Its inspector's part (`text.formatting_join` under plain text) has no
+counterpart, since the inspector isn't ported.
+
+## 3. Phase A: the views read the right formatting
+
+### 3.1 The original view (REQ-408; REQ-510's last sentence)
+
+- **`props.py` gives the restored properties without putting them in place.** `restore_p_pr` and `restore_mark_properties`
+  each split into a function that returns new properties and the caller that sets them, as docx4j's `restoredPPr` and
+  `restoredMark` do. So the view applies the same two list rules (CR-010, check 25) as the resolver, from the same code.
+- **A read must change nothing.** `restore_p_pr` hands the mark's own `w:rPr` and the `w:sectPr` to the new properties and
+  sets their parent. The view's copy must not touch the document's objects or their parent pointers. A test holds it: the
+  part is not marked changed, and every parent pointer is as before.
+- **`ResolvedView.paragraph_properties_of`** answers with the recorded properties for a paragraph with a `w:pPrChange`, or
+  whose mark has a `w:rPrChange`, once per paragraph. Everything that reads `_p_pr_of` follows: style, heading level,
+  indent, numbering, the count, whether the mark is hidden.
+- **`ResolvedView.run_properties_of`** answers with a run's recorded formatting, and every place `_run` reads `r.r_pr` asks
+  it, the run's character style included.
+- **A piece read with no package** (`extract(element, view="original")`, as for a table in no document) has no plan. It reads the
+  recorded properties too.
+
+### 3.2 Joined text (REQ-408's second half)
+
+A run takes its paragraph style's formatting from the block's style, which is already the last joined paragraph's, not from
+its own `w:p`. This is for both views.
+
+### 3.3 The content API
+
+`get_text(view="original")` takes 3.1's rule for hidden text (Q1). `text`, `search` and every Office JS reader stay as they
+are: they read the document as it stands, and what Word's API gives for a joined paragraph in a hiding style is unmeasured.
+
+### 3.4 Evidence that this is enough
+
+`out/wd-0111/prototype.py` applies 3.1 and 3.2 from outside the package. Under it all three probes agree, and of the 165
+files plain text agrees in every one, labels on or off, and Markdown in all but one. That one is `cr043-tracked.docx`'s
+table C23: Reject All merges the grid columns no cell needs, as Word does (CR-010), so the two tables have a different
+number of Markdown columns and the same text. The test names it.
+
+## 4. Phase B: list labels by default (REQ-510)
+
+- **`list_labels` is true by default**, in plain text and before a numbered heading in Markdown (`## 4.2 Payment`).
+  `list_labels: false` gives today's text.
+- **A font bullet is U+2022.** docx4j's `isFontBullet`: a private-use character; any character in Symbol, Webdings or
+  Wingdings (1 to 3); the letter `o` in Courier New; a picture bullet. A bullet that is ordinary text (`–`, `☐`) is kept,
+  as the user decided. Under `symbols: unicode` the mapped character is used where there is one.
+- **A level with no text and no picture has no label**, and no suffix either.
+- **`TextBlock.text` never holds the label**, which stays in `list_label`. What finds, replaces or addresses text is
+  unaffected.
+- **The `markup` view** has the label outside every mark, as today.
+- **`to_markdown`** follows, with a parameter to turn labels off (Q2).
+
+## 5. Phase C: struck text (REQ-712, REQ-703)
+
+- **`TextRun.struck`**: the effective `w:strike` or `w:dstrike`, whichever layer sets it, a paragraph style's included.
+  `strike` stays what the run adds to its style.
+- **Plain text** writes `~~` round struck text, in every view:
+  - neighbouring struck runs share one pair, and a pair never crosses a line;
+  - white space at either end stands outside it, and white space alone has none;
+  - a pair stands inside a revision's marks and never holds a label, an equation or text this package adds.
+- **The option `struck`**: `mark`, the default, or `asis`. `profile: word-text` sets `asis`.
+- **Markdown** writes one `~~` pair by the same rules, a code span inside it too.
+- **`w:dstrike`** comes with this, which is all of CR-029's Phase D (Q4).
+- **With CR-029's Phase C**, where superscript or subscript is the whole of a struck text its tag goes outside
+  (`C<sub>~~x~~</sub>`), and otherwise inside the one pair (`~~C<sub>x</sub>~~`; REQ-710, 0.112). Whichever is built second
+  brings that rule.
+
+## 6. Tests and phases
+
+- **A:**
+  - `test_agreement.py` also compares with labels on and in Markdown, C23 named;
+  - the probes' cases as tests, with a mark's own `w:rPrChange` and a `w:rPrChange` that recorded a character style;
+  - docx4j's `OriginalFormattingTest`; a read that changes nothing; `get_text`.
+- **B and C:** docx4j's `ListLabelsAndStruckTest` over its `text-labels-and-struck.docx`; each kind of bullet; the cases of
+  section 1.4; the Markdown read back with a [GFM] parser, as docx4j's was with cmark-gfm.
+- **D:** the suite's copy re-pinned. docx4j's goldens moved in the plain text of both probes, one `dpp/` file and the
+  broken-part rows; no Markdown golden moved.
+
+Each new test is run against the old code first, to show that it fails there.
+
+| Phase | What | Depends on |
+|---|---|---|
+| A | the original view and joined text (section 3) | nothing here; the WD's 0.112 wording |
+| B | list labels by default (section 4) | A, or the original view's labels are wrong by default |
+| C | struck text (section 5) | A |
+| D | the suite re-pinned, the readme, the changelog, the records | B, C, and docx4j's 17.3.10 tag |
+
+A can be built now: its oracle is this package's own Reject All, which is held to Word's.
+
+## 7. Questions for the user
+
+- **Q1. Should `get_text(view="original")` take the same fix?** Recommended: yes, in Phase A. It is this package's own
+  addition, not Office JS's, and it leaves out text that Reject All brings back.
+- **Q2. Should `to_markdown` have the numbers in numbered headings by default?** docx4j's does. The catch is a round trip:
+  Markdown exported with `## 4.2 Payment` and imported again gives a heading that is numbered by its style and holds "4.2" as
+  text. Recommended: yes, as docx4j, with a `list_labels=False` parameter for a caller that will import it again, said in
+  its documentation.
+- **Q3. Which release?** Recommended: all of it in 0.3.0. Phases B and C change the default text, which the changelog says at
+  the top, with the two settings that give 0.2.0's text back.
+- **Q4. May Phase C take over CR-029's Phase D?** It is the same line of code. Recommended: yes, with CR-029's Phases A to C
+  left as they are.
+
+## 8. Risks
+
+- **The default text changes** for every caller of `extract`, `plain_text` and `to_markdown`, an MCP server over this package
+  (CR-006) among them.
+- **Comparing two extractions line by line** shows more changes once labels are in, since one inserted clause renumbers the
+  rest. The documentation says to compare `TextBlock.text`, or set `list_labels: false`.
+- **A `~~` in the document itself** can't be told from a mark in plain text. The block model says which runs are struck.
+
+## 9. Sources
+
+- docx4j `0a0b8e703`; its CR-046 section 12; the docx4j-ce session's note of 2026-12-29.
+- The WD, 0.111 (portfolio `f55bde0`) and 0.112's draft, read 2026-12-29; the portfolio session's notes of the same day.
+- `out/wd-0111/` (git-ignored): the probes named above, and `agreement_labels.txt` and `agreement_prototype.txt`, their output.

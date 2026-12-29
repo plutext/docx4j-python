@@ -208,6 +208,9 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `link` and `next` at the document's own; two ids of one built-in name are one style to a list (`Emulator.is_same_style`, section 12.2). Q4 decided in part 2026-12-29 (section 13): `ensure_style` adds a linked style with
   its partner (Heading 1 with Heading 1 Char), Word-checked (round `cr051-q4`). 0 (a Word round for Q6's rule), B (docx4j's three files, 17.3.9's pair kept) and
   C (the Word check) are proposed.
+- **CR-052** (the text model's `original` view reads the formatting `w:pPrChange` and `w:rPrChange` recorded, joined text
+  takes the style it joins, WD REQ-408; then list labels by default and struck text as `~~`, WD 0.111, docx4j
+  `0a0b8e703`): proposed 2026-12-29, nothing built; Q1 to Q4 the user's.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.
