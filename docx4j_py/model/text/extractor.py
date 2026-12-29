@@ -38,8 +38,12 @@ page numbered from 2 (REQ-708); and the document properties in the metadata
 
 Equations are LaTeX (REQ-604), by docx4j's ``OmmlToLatex``, in the view.
 
-A plain-text control bound to a custom XML part or the document properties
-is its bound value (REQ-509, docx4j's ``BoundValues``).
+A control bound to a custom XML part or the document properties is what Word
+shows for its bound value (REQ-509, docx4j's ``BoundValues``; CR-014 phase 1d):
+a date in its format, a list's item by its display text, a check box's
+character, a rich-text or untyped control's value, and a rich-text one bound by
+``w15:dataBinding`` as the document its node holds. A repeating section has an
+item for each node (:meth:`Extractor._repeated_items`).
 
 A chart follows its anchoring paragraph as a ``CHART`` block, its description
 and table docx4j's ``ChartDescription`` and ``ChartTable`` (REQ-511, CR-047);
@@ -77,8 +81,11 @@ for REF's bookmarks), and a FORMTEXT is as Word's update leaves it.
 from __future__ import annotations
 
 import dataclasses
+import logging
 import re
 import unicodedata
+from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 from docx4j_py.child import (
@@ -121,6 +128,13 @@ from docx4j_py.openpackaging.content_types import ContentTypes
 from docx4j_py.traversal import emoji_text, symex_text
 
 __all__ = ["Extractor", "normalize"]
+
+logger = logging.getLogger(__name__)
+
+#: How many objects a reading reads again for items of repeating sections the document doesn't store (docx4j's number).
+REPEAT_BUDGET = 5_000_000
+#: How many characters it takes from those items, and from the documents bound to rich-text controls.
+CHARACTER_BUDGET = 50_000_000
 
 W_NS = rtrees.W_NS
 _W = f"{{{W_NS}}}"
@@ -658,6 +672,15 @@ class Extractor:
         #: The ``w:lastRenderedPageBreak``\ s of the main story so far (REQ-708).
         self.page_markers = 0
         self._bound_values: Any = None
+        #: What the one cell of a bound control being read shows in place of its content (REQ-509): a value, or a document's blocks.
+        self._bound_cell: str | list[TextBlock] | None = None
+        #: The items of repeating sections being read that the document doesn't store, the outermost first (REQ-509).
+        self._repeated: list[Any] = []
+        #: List members passed over for now, by ``id``: a repeating section's, a bound table's.
+        self._passed_over: set[int] = set()
+        #: What is left of the two, so that a small file with a large store can't make a text of any size.
+        self._repeat_budget = REPEAT_BUDGET
+        self._character_budget = CHARACTER_BUDGET
         self._field_values: Any = None
         #: The first reading under ``fields: update`` keeps its bookmarks' text for REF.
         self.collect_bookmarks = False
@@ -1156,14 +1179,9 @@ class Extractor:
             elif _local(item) in ("bookmarkStart", "bookmarkEnd"):
                 self._bookmark(item)
             elif _local(item) == "sdt":
-                bound = self._bound(item, address)
-                if bound is not None:
-                    # a plain-text control bound at block level: its bound value as one paragraph (REQ-509)
-                    block = paragraph_block(story.kind, address, bound)
-                    block.section = len(story.sections) if story.sections is not None else 0
-                    block.source = item
-                    sink.append(block)
-                    self._flush_outside_table(story, sink)
+                if self._bound_block(item, address, story, sink, state) or self._repeated_items(
+                    item, address, partial(self.blocks, prefix=address, story=story, sink=sink, state=state)
+                ):
                     i += 1
                     continue
                 placeholder = self._showing_placeholder(item)
@@ -1186,8 +1204,15 @@ class Extractor:
         return -1
 
     def _paragraph(
-        self, chain: list[Any], addresses: list[str], story: _Story, sink: list[TextBlock], state: _RunState
+        self,
+        chain: list[Any],
+        addresses: list[str],
+        story: _Story,
+        sink: list[TextBlock],
+        state: _RunState,
+        bound: str | None = None,
     ) -> None:
+        """One paragraph, or several joined, as a block; `bound`, where given, the value it shows in place of its content."""
         first, last = chain[0], chain[-1]
         block = TextBlock("PARAGRAPH", story.kind, addresses[0])  # type: ignore[arg-type]
         block.para_id = getattr(first, "para_id", None)
@@ -1205,7 +1230,10 @@ class Extractor:
             block.revisions += _mark_revisions(p)
             para = _Paragraph(block, p, address, story, self.view)
             starts_in_toc = _in_toc(story)
-            self.runs(p.content, para, state)
+            if bound is None:
+                self.runs(p.content, para, state)
+            else:
+                self._text(para, bound, False, state)
             if starts_in_toc or para.toc or _in_toc(story):
                 toc = True
             if para.monospace is not None:
@@ -1400,7 +1428,18 @@ class Extractor:
                 # branch Word reads, compared with the others; its rows are addressed under it
                 self._compare_branches(item, address, story)
                 self._rows(mce_branch_content(mce_branch(item)), address, story, table, state)
+            elif (
+                _local(item) == "sdt"
+                and not self.unwraps(item)
+                and self._repeated_items(
+                    item, address, partial(self._rows, prefix=address, story=story, table=table, state=state)
+                )
+            ):
+                continue
             else:
+                if _local(item) == "sdt" and not self.unwraps(item):
+                    # round a row, where Word repairs the file: the row as stored, with the warning (CR-049 section 7.1)
+                    self._bound(item, address, shown=False)
                 inner = rtrees.block_items(item)
                 if inner is not None and not isinstance(item, rtrees.cls("Tc")):
                     self._rows(inner, address, story, table, state)
@@ -1437,12 +1476,29 @@ class Extractor:
                             cell_state = state.with_revision(_revision(marker, "INSERTION"), False)
                         elif local == "cellDel":
                             cell_state = state.with_revision(_revision(marker, "DELETION"), False)
-                self.blocks(item.content, address, story, cell.blocks, cell_state)
+                bound, self._bound_cell = self._bound_cell, None  # its own, not a nested table's cells'
+                if bound is None:
+                    self.blocks(item.content, address, story, cell.blocks, cell_state)
+                elif isinstance(bound, str):
+                    self._bound_paragraph(item.content, bound, address, True, story, cell.blocks, cell_state)
+                else:
+                    cell.blocks.extend(bound)
                 row.cells.append(cell)
             elif is_alternate_content(item):
                 # a cell-level element kept whole: the branch Word reads, as in _rows
                 self._compare_branches(item, address, story)
                 self._cells(mce_branch_content(mce_branch(item)), address, story, row, state)
+            elif _local(item) == "sdt" and self._bound_cell is None and not self.unwraps(item):
+                inner = rtrees.block_items(item) or []
+                # its one cell's content; round several, where Word repairs the file, the cells as stored (CR-049 Q2)
+                one = len(self._members(inner, tc_class)) == 1
+                self._bound_cell = self._bound(item, address, shown=one)
+                if self._bound_cell is None and one:
+                    self._bound_cell = self._bound_document(item, address, story)
+                try:
+                    self._cells(inner, address, story, row, state)
+                finally:
+                    self._bound_cell = None
             else:
                 inner = rtrees.block_items(item)
                 if inner is not None:
@@ -1480,6 +1536,8 @@ class Extractor:
                 bound = self._bound(item, para.block.address)
                 if bound is not None:
                     self._text(para, bound, False, state)
+                    continue
+                if self._bound_runs(item, para, state):
                     continue
                 placeholder = self._showing_placeholder(item)
                 if placeholder and not self.options.placeholders:
@@ -1621,11 +1679,7 @@ class Extractor:
             self._text(para, constant, hidden, state, (r, item))
             return
         if name == "sym":
-            code = _attr(item, "char")
-            if isinstance(code, str) and re.fullmatch(r"[0-9A-Fa-f]{1,6}", code):
-                point = int(code, 16)
-                if point <= 0x10FFFF and not 0xD800 <= point <= 0xDFFF:
-                    self._text(para, chr(point), hidden, state, (r, item))
+            self._text(para, _symbol(item), hidden, state, (r, item))
             return
         if name == "symEx" or (not name and is_any_element(item)):
             # Word's emoji (REQ-601 since WD 0.104): the character its w16se:char names, the font not
@@ -1748,7 +1802,8 @@ class Extractor:
             run.display_math = para.display_math
             if source is not None:
                 run.source = TextRunSource(source[0], para.p)
-                span = para.office_span(source[1], self.resolver)
+                # an item read again for another node is in no Paragraph.text (core-ts CR-012 section 27.2)
+                span = para.office_span(source[1], self.resolver) if not self._repeated else None
                 if span is not None and span[1] == len(value):
                     run.office_offset = span[0]
         runs = para.block.runs
@@ -2465,8 +2520,11 @@ class Extractor:
     def removes(self, item: Any) -> bool:
         """Whether the view removes a list member (never in markup, nor on a resolved copy).
 
-        With no package, a run-level revision of the other view's kind.
+        With no package, a run-level revision of the other view's kind. And
+        what is passed over for now (:attr:`_passed_over`), in every view.
         """
+        if self._passed_over and id(item) in self._passed_over:
+            return True
         if self.plan is not None:
             return self.plan.removes(item)
         if self.planless and self.view != "markup":
@@ -2556,40 +2614,225 @@ class Extractor:
 
     # -- bound values (REQ-509) -----------------------------------------------------------
 
-    def _bound(self, sdt: Any, address: str) -> str | None:
-        """A plain-text control's bound value, where its binding resolves and is what Word shows.
-
-        docx4j ``Extractor.bound``: not where the value is empty and the control
-        shows its placeholder, nor under ``bindings: surface``. None to read
-        the surface. Raises ``sdt.binding_differs`` where the two differ.
-        """
-        from docx4j_py.wml.sdt import sdt_property
-
-        pr = getattr(sdt, "sdt_pr", None)
-        if self.trees.document is None or pr is None:
-            return None
-        try:
-            if sdt_property(pr, "text", W_NS) is None:
-                return None
-            binding = sdt_property(pr, "dataBinding", W_NS)
-        except Exception:  # noqa: BLE001 - properties that will not read bind nothing
-            return None
-        if binding is None:
-            return None
+    def _values(self) -> Any:
         if self._bound_values is None:
             from docx4j_py.model.text.bound_values import BoundValues
 
             self._bound_values = BoundValues(self.trees.package)
-        value = self._bound_values.value(binding)
+        return self._bound_values
+
+    def _bound(self, sdt: Any, address: str, *, shown: bool = True) -> str | None:
+        """What Word shows for a control's bound value, where its binding resolves and it shows one as text.
+
+        docx4j ``Extractor.bound``: not where the value is empty and the control
+        shows its placeholder, nor under ``bindings: surface``. None to read
+        the surface. Raises ``sdt.binding_differs`` where the two differ, and
+        does no more than that where `shown` is false.
+        """
+        from docx4j_py.model.text.bound_values import text_binding
+
+        pr = getattr(sdt, "sdt_pr", None)
+        if self.trees.document is None or pr is None:
+            return None
+        binding = text_binding(pr)
+        if binding is None:
+            return None
+        value = self._values().value(binding, self._repeated)
         if value is None:
             return None
+        value = self._values().shown(pr, value)
+        if self._repeated:
+            self._character_budget -= len(value)
         placeholder = self._showing_placeholder(sdt)
         if not value and placeholder:
             return None
         surface = None if placeholder else self._surface_text(sdt)
         if value != surface:
             self.warn(TextWarning(TextWarning.SDT_BINDING_DIFFERS, address))
-        return None if self.options.bindings == "surface" else value
+        return value if shown and self.options.bindings != "surface" else None
+
+    def _bound_block(self, sdt: Any, address: str, story: _Story, sink: list[TextBlock], state: _RunState) -> bool:
+        """What a bound block-level control shows, read in place of its content; False where that is its surface.
+
+        A value is one paragraph, the control's first, whose style and
+        numbering it keeps. Round a table alone it is the table's first cell,
+        which is what Word shows, and what its repair leaves of a table of more
+        (CR-049 section 7.3; docx4j reads a paragraph). A document is its blocks.
+        """
+        items = rtrees.block_items(sdt) or []
+        value = self._bound(sdt, address)
+        if value is None:
+            blocks = self._bound_document(sdt, address, story)
+            if blocks is None:
+                return False
+            section = len(story.sections) if story.sections is not None else 0
+            for block in blocks:
+                block.section = section
+            sink.extend(blocks)
+            self._flush_outside_table(story, sink)
+            return True
+        stood = [(i, item) for i, item in enumerate(items) if not isinstance(item, str) and not self.removes(item)]
+        table = next((found for found in stood if isinstance(found[1], rtrees.cls("Tbl"))), None)
+        if table is not None and not any(isinstance(item, rtrees.cls("P")) for _i, item in stood):
+            index, tbl = table
+            rows = self._members(tbl.content, rtrees.cls("Tr"))
+            cells = self._members(rows[0].content, rtrees.cls("Tc")) if rows else []
+            if cells:
+                others = {id(item) for item in (*rows[1:], *cells[1:])} - self._passed_over
+                self._passed_over |= others
+                self._bound_cell = value
+                try:
+                    self._table(tbl, f"{address}/{index}", story, sink, state)
+                finally:
+                    self._bound_cell = None
+                    self._passed_over -= others
+                return True
+        self._bound_paragraph(items, value, address, False, story, sink, state)
+        return True
+
+    def _bound_paragraph(
+        self, items: list, value: str, address: str, in_cell: bool, story: _Story, sink: list[TextBlock], state: _RunState
+    ) -> None:
+        """A block or cell control's bound value as one paragraph, with the properties of the content's first. docx4j ``boundParagraph``.
+
+        `address` is the control's, for a block-level one, and the paragraph's
+        too; a cell's, whose paragraph has its own under it.
+        """
+        for i, item in enumerate(items):
+            if isinstance(item, rtrees.cls("P")) and not self.removes(item):
+                self._paragraph([item], [f"{address}/{i}" if in_cell else address], story, sink, state, value)
+                return
+        block = paragraph_block(story.kind, address, value)
+        block.section = len(story.sections) if story.sections is not None else 0
+        sink.append(block)
+        self._flush_outside_table(story, sink)
+
+    def _bound_document(self, sdt: Any, address: str, story: _Story) -> list[TextBlock] | None:
+        """The blocks of the document a rich-text control bound by ``w15:dataBinding`` shows, or None to read its surface.
+
+        Its node holds a flat OPC package, whose content Word shows in place of
+        the control's (docx4j's round ``delcount-w2``, sm2). Read one level
+        down, as an ``altChunk`` is, at ``.../binding:0/...``; none in a
+        document that is itself one level down.
+        """
+        from docx4j_py.model.text.bound_values import FLAT_OPC_NS, document_binding
+
+        pr = getattr(sdt, "sdt_pr", None)
+        if self.trees.document is None or pr is None or self.nested:
+            return None
+        binding = document_binding(pr)
+        value = self._values().value(binding, self._repeated) if binding is not None else None
+        if not value or FLAT_OPC_NS not in value:
+            return None
+        if len(value) > self._character_budget:
+            logger.warning("Too much bound rich text to read: the control at %s is read as stored", address)
+            return None
+        self._character_budget -= len(value)
+        from docx4j_py.model.text.embedded import bound_blocks
+
+        blocks = bound_blocks(self, value, story.kind, f"{address}/binding:0", self._values().part_of(binding))
+        if blocks is None:
+            return None
+        surface = None if self._showing_placeholder(sdt) else self._surface_text(sdt)
+        if _text_of(blocks) != surface:
+            self.warn(TextWarning(TextWarning.SDT_BINDING_DIFFERS, address))
+        return None if self.options.bindings == "surface" else blocks
+
+    def _bound_runs(self, sdt: Any, para: _Paragraph, state: _RunState) -> bool:
+        """A run-level control's document read into its paragraph: Word stores it as one paragraph; False to read its surface."""
+        blocks = self._bound_document(sdt, para.block.address, para.story)
+        if blocks is None or len(blocks) != 1 or blocks[0].kind != "PARAGRAPH":
+            return False
+        saved = para.format, para.link
+        try:
+            for run in blocks[0].runs:
+                if run.kind == "TEXT":
+                    para.format = run
+                    para.link = run.link or saved[1]
+                    self._text(para, run.text, run.hidden, state.with_placeholder() if run.placeholder else state)
+        finally:
+            para.format, para.link = saved
+        return True
+
+    def _members(self, items: list | None, kind: type) -> list[Any]:
+        """The rows of a table, or the cells of a row, in order, those in a control or a branch too; not a nested table's."""
+        out: list[Any] = []
+        for item in items or ():
+            if isinstance(item, str) or self.removes(item):
+                continue
+            if isinstance(item, kind):
+                out.append(item)
+            elif not isinstance(item, (rtrees.cls("Tr"), rtrees.cls("Tc"), rtrees.cls("P"), rtrees.cls("Tbl"))):
+                out.extend(self._members(rtrees.block_items(item), kind))
+        return out
+
+    def _repeated_items(self, sdt: Any, address: str, read: Callable[[list], None]) -> bool:
+        """A repeating section's items as Word shows them, one for each node its binding selects (REQ-509).
+
+        docx4j ``Extractor.repeated``. An item the document stores is read as
+        it is, its bindings being for its node already; for a node it stores
+        none for, the first is read again, its bindings within that node, at
+        the first's address; an item past the last node isn't read (Word leaves
+        it out: docx4j's round ``delcount-w2``, sm1). False, and nothing read,
+        for any other control, a binding that doesn't resolve, one that selects
+        no node (Word leaves the items it has), as many items as nodes, and
+        ``bindings: surface``.
+        """
+        from docx4j_py.model.text.bound_values import RepeatedItem, repeat_base
+        from docx4j_py.wml.sdt import sdt_property
+
+        pr = getattr(sdt, "sdt_pr", None)
+        if self.trees.document is None or pr is None or sdt_property(pr, "repeatingSection") is None:
+            return False
+        binding = sdt_property(pr, "dataBinding")
+        content = rtrees.block_items(sdt)
+        if binding is None or not content or not getattr(binding, "xpath", None):
+            return False
+        base = repeat_base(binding.xpath)
+        nodes = self._values().nodes(binding, self._repeated, base)
+        if not nodes or isinstance(nodes[0], (str, bool, float)):
+            return False
+        items = [
+            item
+            for item in content
+            if _local(item) == "sdt"
+            and not self.removes(item)
+            and sdt_property(getattr(item, "sdt_pr", None), "repeatingSectionItem") is not None
+        ]
+        if not items or len(items) == len(nodes):
+            return False
+        self.warn(TextWarning(TextWarning.SDT_BINDING_DIFFERS, address))
+        if self.options.bindings == "surface":
+            return False
+        self._read_without(items[len(nodes) :], content, read)
+        if len(items) >= len(nodes):
+            return True
+        first = items[0]
+        others = [item for item in content if item is not first]
+        size = _size_of(first) + len(content)
+        characters = len(self._surface_text(first))
+        root = self._values().root(binding)
+        for n in range(len(items), len(nodes)):
+            self._repeat_budget -= size
+            self._character_budget -= characters
+            if self._repeat_budget < 0 or self._character_budget < 0:
+                logger.warning("Too many repeated items to read: those after node %d of %s are left out", n, base)
+                break
+            self._repeated.append(RepeatedItem(base, root, nodes[n]))
+            try:
+                self._read_without(others, content, read)
+            finally:
+                self._repeated.pop()
+        return True
+
+    def _read_without(self, members: list, content: list, read: Callable[[list], None]) -> None:
+        """Reads a list with these members passed over, each other one at the address it has there."""
+        added = {id(member) for member in members} - self._passed_over
+        self._passed_over |= added
+        try:
+            read(content)
+        finally:
+            self._passed_over -= added
 
     def _surface_text(self, sdt: Any) -> str:
         """A control's surface in the view: its ``w:t``, tabs and breaks, what the view removes left out."""
@@ -2609,6 +2852,10 @@ class Extractor:
                     out.append("\t")
                 elif name in ("br", "cr"):
                     out.append("\n")
+                elif name == "sym":
+                    out.append(_symbol(child))  # a check box's, in a symbol font
+                elif name == "symEx":
+                    out.append(symex_text(child) or "")
                 if name != "instrText":
                     visit(child)
 
@@ -2629,6 +2876,30 @@ class Extractor:
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
+
+
+def _symbol(item: Any) -> str:
+    """A ``w:sym``'s character, or nothing where it names none."""
+    code = _attr(item, "char")
+    if isinstance(code, str) and re.fullmatch(r"[0-9A-Fa-f]{1,6}", code):
+        point = int(code, 16)
+        if point <= 0x10FFFF and not 0xD800 <= point <= 0xDFFF:
+            return chr(point)
+    return ""
+
+
+def _text_of(blocks: list[TextBlock]) -> str:
+    """The text of these blocks, a table's cells' too, with nothing between: what :meth:`Extractor._surface_text` compares with."""
+    out: list[str] = []
+    for block in blocks:
+        out.extend(run.text for run in block.runs if run.kind == "TEXT")
+        out.extend(_text_of(cell.blocks) for row in block.rows for cell in row.cells)
+    return "".join(out)
+
+
+def _size_of(node: Any) -> int:
+    """How many objects a reading of `node` meets."""
+    return 1 + sum(1 if isinstance(child, str) else _size_of(child) for _qname, child in iter_children(node, mce="resolve", wildcards=True))
 
 
 def _part_name(part: Any) -> str | None:

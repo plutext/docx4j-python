@@ -60,7 +60,11 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   core-ts's committed `HEAD` (246 members).
 - **CR-014** (content control data binding; phases 1, 1b and 1c from docx4j CR-058): decided 2026-11-02 (every
   question as recommended); phases 1, 1b and 1c done 2026-11-05 (Word-checked), for the next release. Phase 1d (the text model reading
-  every kind of bound control as Word shows it, REQ-509, docx4j CR-072; section 14): proposed 2026-12-29. A bound block control Word reads as plain text holds one paragraph
+  every kind of bound control as Word shows it, REQ-509, docx4j CR-072; section 14) done 2026-12-30, for 0.3.0: `text/bound_values.py`
+  says which controls show a value or a document and what they show, dates and lists by the binder's own `date_text` and
+  `list_text`; a repeating section has an item for each node, one the document lacks read again within its node
+  (`RepeatedItem`); a control round a row or several cells keeps its stored text, with `sdt.binding_differs`; a rich-text one bound
+  by `w15:dataBinding` is its document, at `.../binding:0/`. A bound block control Word reads as plain text holds one paragraph
   (`controls.refuse_second_block` under every block writer, `binding.one_paragraph`; `insert_paragraph` joins a
   single-line one; `set_mapping` refuses more; `apply_bindings` writes one, `BindingEntry.notes` saying so; such a control
   reads `PlainText`, and a `w:richText` one is bound as text); a bound date is formatted through the field code's

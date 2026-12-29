@@ -73,7 +73,7 @@ from docx4j_py.model.content.controls import (
     is_bound_to_one_cell,
     other_blocks_of,
 )
-from docx4j_py.model.customxml.kinds import format_date
+from docx4j_py.model.customxml.kinds import _value_of, format_date
 from docx4j_py.model.customxml.store_items import resolved_store_item_id
 from docx4j_py.model.dates import bound_date_zone, wall_clock
 from docx4j_py.model.fields.date_names import date_names
@@ -98,8 +98,10 @@ __all__ = [
     "bound_bodies",
     "bound_value_of",
     "controls_of",
-    "every_control_of",
+    "date_text",
     "document_language",
+    "every_control_of",
+    "list_text",
     "runs_for_value",
     "update_from_content_controls",
     "write_control_to_node",
@@ -520,35 +522,76 @@ def document_language(package: Any) -> str | None:
     return value.strip() or None if value else None
 
 
-def _date_display(control: ContentControl, value: str, notes: list[BindingNote], language: Callable[[], str | None]) -> str:
-    """What a date control shows for a stored value, as Word shows it; ``w:fullDate`` set where it is a date.
+def date_text(
+    date: Any,
+    value: str,
+    zone: datetime.tzinfo | None,
+    language: Callable[[], str | None],
+    notes: list[BindingNote] | None = None,
+) -> str:
+    """What a ``w:date`` control shows for a stored value, as Word shows it. Nothing is written.
 
-    docx4j's ``xpathDateRun`` (CR-058 phase 1, ``d8d8bfb71``, and its amendment,
-    ``c3e9920e5``). A value that is no date is shown as stored (D3); so is a date
-    under a picture this can't write, where docx4j's gives ``[missing!]``, with a
-    note. The language is ``w:lid``, else the document default's (`language`), else
-    English (D2 revised); one this has no names for is shown in English, with a
-    note, where the picture writes a name (Q10).
+    docx4j's ``BindingTraverserXSLT.dateText`` (CR-058 phase 1, ``d8d8bfb71``,
+    its amendment, ``c3e9920e5``, and CR-072), which the text model reads a
+    bound date by too (CR-014 phase 1d). A value that is no date is shown as
+    stored (D3); so is a date under a picture this can't write, where docx4j's
+    gives ``[missing!]``, with a note, and one under no picture. The language is
+    ``w:lid``, else the document default's (`language`), else English (D2
+    revised); one this has no names for is shown in English, with a note, where
+    the picture writes a name (Q10).
+
+    Args:
+        date: the ``w:date`` element.
+        value: what the node holds.
+        zone: :func:`~docx4j_py.model.dates.bound_date_zone`'s, or None.
+        language: the document default's, asked for where it is needed.
+        notes: the notes are added to this, where given.
     """
-    date_view = control.date_picker_content_control
-    parsed = date_of(value, bound_date_zone(getattr(control.parent_body, "package", None)))
-    if date_view is None or parsed is None:
+    parsed = date_of(value, zone)
+    picture = str(_value_of(getattr(date, "date_format", None), "") or "")
+    if parsed is None or not picture:
         return value
-    date_view.full_date = parsed
-    picture = date_view.date_display_format
-    if not picture:
-        return value
-    lang = date_view.date_display_locale.strip() or language() or DEFAULT_DATE_LANGUAGE
+    lang = str(_value_of(getattr(date, "lid", None), "") or "").strip() or language() or DEFAULT_DATE_LANGUAGE
     try:
         display = format_date(picture, parsed, lang)
     except UnsupportedFormat as error:
-        notes.append(
-            BindingNote("binding.date_picture_unsupported", f"w:dateFormat {picture!r} can't be written ({error}): shown as stored")
-        )
+        if notes is not None:
+            text = f"w:dateFormat {picture!r} can't be written ({error}): shown as stored"
+            notes.append(BindingNote("binding.date_picture_unsupported", text))
         return value
-    if date_names(lang) is None and uses_date_names(picture):
+    if notes is not None and date_names(lang) is None and uses_date_names(picture):
         notes.append(BindingNote("binding.date_language_missing", f"no month or weekday names for {lang!r}: shown in English"))
     return display
+
+
+def list_text(items: Any, value: str) -> str:
+    """What a drop-down list or a combo box shows for a stored value. docx4j ``ListControls.displayTextFor``.
+
+    The display text of the item whose value it is, or that value where the
+    item has none; the value itself where no item has it, or it is empty.
+
+    Args:
+        items: the ``w:listItem`` elements.
+        value: what the node holds.
+    """
+    if value:
+        for item in items or ():
+            if getattr(item, "value", None) == value:
+                text = getattr(item, "display_text", None)
+                return value if text is None else str(text)
+    return value
+
+
+def _date_display(control: ContentControl, value: str, notes: list[BindingNote], language: Callable[[], str | None]) -> str:
+    """What a date control shows for a stored value (:func:`date_text`); ``w:fullDate`` set where it is a date."""
+    date_view = control.date_picker_content_control
+    if date_view is None:
+        return value
+    zone = bound_date_zone(getattr(control.parent_body, "package", None))
+    parsed = date_of(value, zone)
+    if parsed is not None:
+        date_view.full_date = parsed
+    return date_text(date_view.element, value, zone, language, notes)
 
 
 def apply_binding_to(
@@ -605,9 +648,7 @@ def apply_binding_to(
     if control.type in ("DropDownList", "ComboBox"):
         listing = control.drop_down_list_content_control or control.combo_box_content_control
         if listing is not None:
-            match = next((item for item in listing.list_items if item.value == value), None)
-            if match is not None:
-                display = match.display_text
+            display = list_text([item.element for item in listing.list_items], value)
             listing.last_value = value
     elif control.type == "DatePicker":
         display = _date_display(control, value, notes, language)

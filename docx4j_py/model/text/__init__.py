@@ -48,8 +48,11 @@ text from it::
   equations as LaTeX
   (REQ-604, docx4j's ``OmmlToLatex``, :mod:`docx4j_py.model.math`); REQ-605's
   table forms; ``[page n]`` under ``page_markers``; ``layout: indent``; a
-  bound plain-text control's bound value, through the custom XML parts or the
-  document properties (REQ-509, ``sdt.binding_differs``).
+  bound control as Word shows it, from the custom XML parts or the document
+  properties: a value, a date in its format, a list's item, a check box, a
+  repeating section with an item for each node (REQ-509,
+  ``sdt.binding_differs``; CR-014 phase 1d), ``bindings: surface`` for what
+  the document stores.
 
 **The package is never changed** (REQ-204): every part is read with
 ``read_contents``, so a save afterwards is byte for byte where it was.

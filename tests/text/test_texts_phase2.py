@@ -535,7 +535,7 @@ def test_bound_values(probe):
         control("<w:text/>", binding("/t:d/t:a", STORE), False, "Bound A")  # agrees: no warning
         + control("<w:text/>", binding("/t:d/t:empty", STORE), True, "Click here")  # empty, a placeholder shown
         + control("<w:text/>", binding("/t:d/t:missing", STORE), False, "Surface C")  # doesn't resolve
-        + control("", binding("/t:d/t:a", STORE), False, "Rich D")  # rich text: the surface
+        + control("", binding("/t:d/t:a", STORE), False, "Rich D")  # no type: plain text to Word (CR-014 phase 1d)
         + control(
             "<w:text/>",
             binding("/ns0:coreProperties[1]/ns1:title[1]", "{6C3C8BC8-F283-45AE-878A-BAB7291924A1}", core),
@@ -545,8 +545,8 @@ def test_bound_values(probe):
     )
     before = pkg.save()
     b = extract(pkg)
-    assert plain_text(b) == "Bound A\nClick here\nSurface C\nRich D\nCore title\n"
-    assert b.warnings == [TextWarning(TextWarning.SDT_BINDING_DIFFERS, "body/4")]
+    assert plain_text(b) == "Bound A\nClick here\nSurface C\nBound A\nCore title\n"
+    assert b.warnings == [TextWarning(TextWarning.SDT_BINDING_DIFFERS, f"body/{i}") for i in (3, 4)]
     assert pkg.save() == before  # REQ-204
 
 

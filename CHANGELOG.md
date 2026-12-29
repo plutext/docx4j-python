@@ -166,6 +166,17 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **Extracted text and Markdown show every bound content control as Word shows it** ([CR-014](docs/change-requests/CR-014-content-control-data-binding.md) section
+  14; WD REQ-509, docx4j CR-072). Word fills these controls from the document's XML when it opens the file. The text model did
+  that for plain-text controls alone, and gave the old text stored in the document for any other:
+  - a date is in its format and language, a drop-down list or combo box gives its item's text, a check box ☒ or ☐, and a rich-text
+    control or one of no type the value;
+  - a repeating section gives an item for each node of the XML, however many the document stores;
+  - a rich-text control bound to a whole document (`w15:dataBinding`) gives that document's text.
+
+  `to_markdown()` and the outline change with it. The `sdt.binding_differs` warning is raised for all of these, and for a control
+  round a table row or several cells, whose stored text is still given. **`bindings="surface"` gives the stored text.**
+  `Paragraph.text`, `get_text()` and `ContentControl.text` still read what the document holds, until `apply_bindings()`.
 - **`apply_bindings()` cuts a bound content control round a whole table to one cell showing the value** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md)
   section 12), as docx4j does. It used to skip one. Word reports a file with more than one cell in such a control as damaged, and
   its repair drops the other cells' text too. The result's entry has a note, `binding.cell_text_removed` where text was dropped, and
@@ -483,6 +494,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **`apply_bindings()` shows a list item that has no display text by its value** ([CR-014](docs/change-requests/CR-014-content-control-data-binding.md) section 14.6), as docx4j does. It
+  showed the control's placeholder. Word writes "Choose an item." as such an item. 0.1.0 and 0.2.0 have the defect.
 - **A content control bound round a table cell or row no longer stops `apply_bindings()`** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md)
   section 10). It raised `MisplacedContentError`, and the controls after it weren't filled in. 0.1.0 and 0.2.0 have the defect.
   - A cell shows the value in its first paragraph. Its other paragraphs go, with a note in the result, since Word repairs a file

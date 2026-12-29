@@ -39,7 +39,7 @@ from typing import Any
 
 from docx4j_py.model.text.ole import Names, package_names
 
-__all__ = ["chunk_blocks", "content_type", "decode", "ole10_names", "package_blocks"]
+__all__ = ["bound_blocks", "chunk_blocks", "content_type", "decode", "ole10_names", "package_blocks"]
 
 _XML_PACKAGE = b"http://schemas.microsoft.com/office/2006/xmlPackage"
 _HTML_TYPES = ("text/html", "application/xhtml+xml", "message/rfc822")
@@ -126,6 +126,16 @@ def _document(x: Any, data: bytes, story: str, prefix: str, part: Any) -> list[A
     if getattr(package, "main_document_part", None) is None:
         return None
     return x.read_nested(package, prefix, story, part)
+
+
+def bound_blocks(x: Any, value: str, story: str, prefix: str, part: Any) -> list[Any] | None:
+    """The document a rich-text binding's node holds as flat OPC, read one level down; None where it is none (CR-014 phase 1d).
+
+    `part` is the custom XML part, which a warning that names a part names.
+    """
+    # its characters are decoded already, whatever encoding its declaration names (.NET writes utf-16 in a string)
+    xml = re.sub(r"\A\s*<\?xml\b[^>]*\?>", "", value.lstrip("\ufeff")).strip()
+    return _document(x, xml.encode("utf-8"), story, prefix, part)
 
 
 def ole10_names(part: Any) -> Names | None:

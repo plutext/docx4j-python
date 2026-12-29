@@ -1,0 +1,142 @@
+{
+ "opendope-cr058/bind-plain": [
+  "Bound content controls probe 1: plain-text controls bound to a custom XML part (22 October 2026).",
+  "Each control stores one text (STALE or SURFACE) and its XML holds another (XML).",
+  "B1 inline, stale surface: B1 typed something (end)",
+  "B2 block-level control, stale surface, next paragraph:",
+  "B2_XML_VALUE",
+  "B3 multi-line, value holds a newline: B3_XML_LINE_ONE",
+  "B3_XML_LINE_TWO (end)",
+  "B4 XPath selects nothing: B4_SURFACE_UNRESOLVED (end)",
+  "B5 empty value, showing placeholder: B5_PLACEHOLDER_SURFACE (end)",
+  "B6 value equals surface: B6_SAME (end)",
+  "B7 storeItemID names no part: B7_XML_VALUE (end)",
+  "B8 rich-text control bound to a plain value: B10_XML_VALUE (end)",
+  "B9 is in the header.",
+  "END_OF_BODY"
+ ],
+ "opendope-cr058/bind-plain-no-part": [
+  "Bound content controls probe 6: a storeItemID that names no part, and no custom XML part the XPath fits (23 October 2026, docx4j CR-058 phase 0).",
+  "One part (item1.xml, ...0001), root in urn:probe:bind with b1 and b7. B7 and B12 name the store item ...00FF, which no part has.",
+  "B1 bound to the part by its real ID: B1_XML_VALUE (end)",
+  "B7 storeItemID names no part, and its XPath is in another namespace (urn:probe:other): B7_STALE_SURFACE (end)",
+  "B12 storeItemID names no part, and its XPath starts at an element no part has as root (p:nothing): B12_STALE_SURFACE (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr058/bind-plain-two-parts": [
+  "Bound content controls probe 5: a storeItemID that names no part, two custom XML parts whose root the XPath fits (23 October 2026, docx4j CR-058 phase 0).",
+  "Part 1 (item1.xml, ...0001) holds b1 and b7; part 2 (item2.xml, ...0002) holds b7 and b11. B7 and B11 name the store item ...00FF, which no part has.",
+  "B1 bound to part 1 by its real ID: B1_XML_VALUE (end)",
+  "B7 storeItemID names no part; both parts have b7 (part 1 B7_XML_VALUE_PART1, part 2 B7_XML_VALUE_PART2): B7_XML_VALUE_PART1 (end)",
+  "B11 storeItemID names no part; only part 2 has b11 (B11_XML_VALUE_PART2): B11_XML_VALUE_PART2 (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr058/typed-controls-dates": [
+  "Bound content controls probe 4: date controls, one format each (23 October 2026, docx4j CR-058 phase 0).",
+  "Each control stores DFn_STALE; its XML holds 2026-10-22T00:00:00Z (d), 2026-10-22T15:05:00Z (t), 2026-10-22T12:05:00Z (noon), not-a-date (bad), 2026-13-45 (impossible), nothing (empty) or 2026-10-22 (dateonly). The label gives the format and w:lid.",
+  "DF1 format ddd d MMM yyyy, en-AU, XML d: Thu 22 Oct 2026 (end)",
+  "DF2 format h:mm am/pm, en-AU, XML t (15:05): 2:05 AM (end)",
+  "DF3 format h:mm AM/PM, en-AU, XML noon (12:05): 11:05 PM (end)",
+  "DF4 format HH:mm, en-AU, XML t: 02:05 (end)",
+  "DF5 format d MMMM yyyy, de-DE, XML d: 22 Oktober 2026 (end)",
+  "DF6 format dddd, d MMMM yyyy, en-AU, XML d: Thursday, 22 October 2026 (end)",
+  "DF7 format d MMMM yyyy, NO w:lid, run language fr-FR, XML d: 22 October 2026 (end)",
+  "DF8 format d MMMM yyyy, en-AU, XML bad (not-a-date): not-a-date (end)",
+  "DF9 format d MMMM yyyy, en-AU, XML impossible (2026-13-45): 2026-13-45 (end)",
+  "DF10 format d MMMM yyyy, en-AU, XML empty:       (end)",
+  "DF11 format yyyy-MM-dd, en-AU, XML dateonly (2026-10-22), stored as date: 2026-10-22 (end)",
+  "DF12 format 'Day' d 'of' MMMM, en-AU, XML d: Day 22 of October (end)",
+  "DF13 format MMM. yyyy, de-DE, XML d: Okt. 2026 (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr058/typed-controls-twelve": [
+  "Bound content controls probe 7: the twelve-hour clock at 12, and stored offsets (23 October 2026, docx4j CR-058 phase 2).",
+  "On a machine at UTC+11 (Sydney, daylight time): noon_z is 01:05Z = 12:05 PM local; midnight_z is 13:05Z = 12:05 AM local the next day; noon_offset is 12:05+11:00 = 12:05 PM local if Word honours the offset; noon_plain has no offset; noon_utc_minus is 12:05-05:00 = 04:05 AM local the next day.",
+  "TW1 format h:mm AM/PM, XML noon_z (01:05Z): expected 12:05 PM, not 0:05 PM: 12:05 PM (end)",
+  "TW2 format hh:mm am/pm, XML midnight_z (13:05Z): expected 12:05 AM: 12:05 AM (end)",
+  "TW3 format h:mm AM/PM d MMM, XML noon_offset (12:05+11:00): 12:05 PM 22 Oct if the offset is honoured: 12:05 PM 22 Oct (end)",
+  "TW4 format h:mm AM/PM d MMM, XML noon_plain (12:05, no offset): local 12:05 PM, or UTC-read 11:05 PM?: 12:05 PM 22 Oct (end)",
+  "TW5 format h:mm AM/PM d MMM, XML noon_utc_minus (12:05-05:00): 4:05 AM 23 Oct if honoured: 4:05 AM 23 Oct (end)",
+  "TW6 format HH:mm, XML noon_z: 12:05: 12:05 (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/typed-controls-p-prefix": [
+  "Bound content controls probe 3: typed controls, stale surfaces (22 October 2026).",
+  "DT1 date, XML 2026-10-22, surface 1 January 2001: 22 October 2026 (end)",
+  "DD2 drop-down, XML v2: DD2_SECOND_ITEM (end)",
+  "CB3 combo box, XML free text: CB3_XML_FREE_TEXT (end)",
+  "CK4 check box, XML true, surface unchecked: ☒ (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/bind-rich-explicit": [
+  "Bound content controls probe 7: an explicit w:richText with a w:dataBinding, and combo boxes bound to an item's value or its display text (2 November 2026; docx4j CR-072 phase 0).",
+  "Each control stores one text (STALE or FIRST_ITEM) and its XML holds another.",
+  "RX1 inline, explicit w:richText, XML RX1_XML_VALUE: RX1_XML_VALUE (end)",
+  "RX2 block-level, explicit w:richText, XML RX2_XML_VALUE, next paragraph:",
+  "RX2_XML_VALUE",
+  "RX3 inline, no type element (bind-plain B8's shape), XML RX3_XML_VALUE: RX3_XML_VALUE (end)",
+  "CB4 combo box, XML c2 = the value of the item shown as CB4_SECOND_ITEM: CB4_SECOND_ITEM (end)",
+  "CB5 combo box, XML CB5_SECOND_ITEM = an item's display text (its value c2): CB5_SECOND_ITEM (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/bind-rich-flatopc": [
+  "Bound content controls probe 5: a rich-text control bound to escaped Flat OPC (22 October 2026).",
+  "RT1 block-level rich-text control, next paragraph:",
+  "<?xml version=\"1.0\" standalone=\"yes\"?><?mso-application progid=\"Word.Document\"?><pkg:package xmlns:pkg=\"http://schemas.microsoft.com/office/2006/xmlPackage\"><pkg:part pkg:name=\"/_rels/.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name=\"/word/document.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"><pkg:xmlData><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>RT1_FLATOPC_VALUE</w:t></w:r></w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/bind-repeating": [
+  "Bound content controls probe 4: a repeating section with one item; the XML has three (22 October 2026).",
+  "Item: RS_ITEM_STALE",
+  "Item:      ",
+  "Item:      ",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/w15-repeating-section-three-items": [
+  "Bound content controls probe 4b: a repeating section with one item, the XML three, prefixes as Word writes them (ns0) (22 October 2026).",
+  "Item: RS_ITEM_A",
+  "Item: RS_ITEM_B",
+  "Item: RS_ITEM_C",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/w15-repeating-section-zero-items": [
+  "Bound content controls probe 4c: a repeating section with one item, the XML none (22 October 2026).",
+  "Item: RS0_ITEM_STALE",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/bind-props": [
+  "Bound content controls probe 2: document-property controls, the properties changed after the last save (22 October 2026).",
+  "PR1 Title: PR1_CORE_TITLE (end)",
+  "PR2 Author: PR2_CORE_AUTHOR (end)",
+  "PR3 Company: PR3_APP_COMPANY (end)",
+  "PR4 Abstract: PR4_COVER_ABSTRACT (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/opendope-template": [
+  "Bound content controls probe 6: an OpenDoPE template, not yet processed (22 October 2026).",
+  "OD1 od:xpath and w:dataBinding: OD1_XML_NAME (end)",
+  "OD2 od:xpath only, no w:dataBinding: OD2_SURFACE_TAG_ONLY (end)",
+  "OD3 a condition that is false (gold), next paragraph:",
+  "OD3_CONDITION_FALSE_CONTENT",
+  "OD4 a condition that is true (silver), next paragraph:",
+  "OD4_CONDITION_TRUE_CONTENT",
+  "OD5 a repeat over three items, one in the template, next paragraph:",
+  "Item: OD5_ITEM_A",
+  "OD6 XHTML bound through od:xpath, next paragraph:",
+  "OD6_STALE_RICH",
+  "OD7 an extended bind, count of items: OD7_STALE_COUNT (end)",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/sm1-more-items-than-nodes": [
+  "Bound content controls probe 4b: a repeating section with one item, the XML three, prefixes as Word writes them (ns0) (22 October 2026).",
+  "OWN1 RS_ITEM_A",
+  "OWN2 RS_ITEM_B",
+  "END_OF_BODY"
+ ],
+ "opendope-cr072/sm2-w15-rich-binding": [
+  "Bound content controls probe 5: a rich-text control bound to escaped Flat OPC (22 October 2026).",
+  "RT1 block-level rich-text control, next paragraph:",
+  "RT1_FLATOPC_VALUE",
+  "END_OF_BODY"
+ ]
+}

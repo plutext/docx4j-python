@@ -199,8 +199,8 @@ LISTED: dict[str, str] = {
     # revisions and the text model
     "model/revisions/trees.py::item_text::int(code, 16)": HEX,
     "model/text/drawings.py::smart_art::int(c.src_ord or 0)": OUTSIDE,
-    "model/text/extractor.py::Extractor._run_item::int(code, 16)": HEX,
     "model/text/extractor.py::_at_address::int(rest.rstrip(']'))": TEXT,
+    "model/text/extractor.py::_symbol::int(code, 16)": HEX,
     "model/text/link_targets.py::_reference::int(digits, 16 if hexadecimal else 10)": TEXT,
     # the reader itself
     "model/values.py::integer::int(digits)": OWN,
