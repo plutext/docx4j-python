@@ -82,10 +82,20 @@ Measured on docx4j's `numPicBullet-word2019-pict.docx`, a German Word document, 
 there has its margins today, because 17.3.9's definition states them. Word 365's states none, so Phase B without this fix
 would leave a table with no margins in every such document.
 
-**A second style of the same name.** `paragraph.style = "Heading 2"`, a list and a Markdown import find the document's own
-style by its name. `paragraph.style_built_in = "Heading2"` looks for the English id only, and in the same document adds a
-second "heading 2" beside `berschrift2`. docx4j's `activateStyle` does this too, and adds a second default Normal and Normal
-Table with it (measured by the docx4j session, 2026-12-29).
+**A second style of the same name, which redraws the document's own text.** Some routes look for the English id only, find
+nothing, and add the definition beside the document's own style of that name. In Word, the later of the two in
+`styles.xml` applies to both (round `styleids-w1`, t1 to t3, 2026-12-29), and ours is added last. So text the edit never
+touched changes its look. On the same German document, given German-id styles for comments, a table grid and a bullet:
+
+| Route | Adds a second |
+|---|---|
+| `insert_comment` | annotation text, annotation reference |
+| `start_new_list` | List Paragraph |
+| `paragraph.style_built_in = ...`, and `paragraph.style = "Heading2"`, by id | the style named; for Normal, the document's whole body text |
+| `ensure_style(package, id)` | the style named |
+| `paragraph.style = "Heading 2"`, by name; a Markdown import; the facade; a control's placeholder | none |
+
+0.1.0 and 0.2.0 have this too. docx4j's `activateStyle` had it, with a second default Normal added by the chain (d1).
 
 ## 2. What docx4j did
 
@@ -113,20 +123,34 @@ means the document's own list:
 
 A style the document already defines is still never touched, so a document saved with the defect keeps it.
 
-### 3.1 Phase A2: an added style is based on the document's own styles
+### 3.1 Phase A2: an added style is based on the document's own styles, and never added twice
 
-The ids in an added definition's `w:basedOn`, `w:link` and `w:next` are replaced by the document's id for the style of that
-name, matched as Word matches a built-in: by its stored name, a custom style not counting. Where the document has no such
-style, the id is left as it is, which is what happens today, until Q4 is decided. A built-in style asked for by its English
-id is looked for by name first too, so that no route adds a second one.
+**One rule, shared with docx4j** (agreed with its session, 2026-12-29): the document's own version of a built-in style is
+the one with the built-in's stored `w:name` and `w:type` that isn't `w:customStyle` on. Its id is never evidence.
 
-**What Word has been measured on** (docx4j's rounds `normal-default` and `style-fallbacks`): the name decides and the id does
-not (wnd04, wnd05), a custom style of the name isn't the built-in (wcs02, wcs03, wnd02), and where the English id is another
-style's, Word's save uses a new one, `TableNormal1`.
+- Every route that takes a built-in's English id looks for the document's style by that rule first, and uses its id.
+- The ids in an added definition's `w:basedOn`, `w:link` and `w:next` become the document's ids for those styles. Where the
+  document has no such style, the id is left as it is, as today, until Q4 is decided.
+- A linked Char style is found through its paragraph style's own `w:link`: German Word names it `Überschrift 2 Zchn`.
+- Where the English id belongs to another style, the added one takes a new id, as Word's save does (`TableNormal1`).
 
-**Not measured:** a name in another case (Pandoc writes "Caption"), a name with a comma or `w:aliases`, two styles with one
-built-in name, and a built-in name on a style of another type. docx4j is considering the same fix, and asked for one rule. A
-shared Word round could settle these; it needs the user's word.
+**What Word does**, read from round `styleids-w1` (the docx4j session's, run on the user's word there; results in
+`~/claude-scratch-archive/docx4j/styleids-w1-results/`) and docx4j's rounds `normal-default` and `style-fallbacks`:
+
+| Question | Word | Case |
+|---|---|---|
+| Name or id? | the name | wnd04, wnd05, q4 |
+| The name in another case ("Heading 2", "Caption", "normal") | the built-in | p1, p2 |
+| A custom style of the name | not the built-in | wcs02, wcs03, wnd02 |
+| The name on another `w:type` | not the built-in: renamed "Heading 21", custom | p4 |
+| Two of one name | the later one applies to both | t1, t2, t3 |
+| `basedOn` naming nothing | drawn from the document defaults, and dropped on save | q1 |
+| `basedOn` the document's own id | followed, and kept | q2 |
+| Word 365's Table Grid based on nothing, and on `NormaleTabelle` | margins of 0, and of 108 | q3, t5 |
+
+So the name is matched ignoring case. `is_built_in_normal_table` and the default paragraph style's rule (CR-047) match
+exactly, and should follow. For a name with a comma ("heading 2,h2", p3) Word's save splits off the alias, but marks the
+style custom, so what it is isn't settled. None was found in the ports' fixtures, and A2 leaves it alone.
 
 ## 4. Phase B: the files
 
@@ -203,7 +227,8 @@ CR-002 section 12.3.
 - **Phase A.** Section 3, with tests over a document that has its own lists 1 to 5. No Word check of its own: Phase C
   covers it. It can go in the next release without Phase B.
 - **Phase A2.** Section 3.1, with tests over a German Word document. Like Phase A it changes no style's look in an English
-  document, and can go in the next release without Phase B.
+  document, and can go in the next release without Phase B. Of the phases left it matters most: today a comment or a list
+  added to a German document can change how its other comments and lists look.
 - **Phase 0, a Word round** (`cr051-0`), on the user's word. ks2's method, Word writing every built-in, over documents with
   10 pt and 14 pt defaults, other spacing, no defaults, and a Normal with a size of its own. It fixes section 5.1's rule.
 - **Phase B, after Phase 0.** Section 4: the files, the lists, the style table, the fitting and the old pair, then the
