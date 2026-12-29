@@ -1,11 +1,11 @@
 # CR-047: Word's defaults where a package states none (no styles part, or no `w:rPrDefault` / `w:pPrDefault`), the port of docx4j CR-085
 
-**Status:** Proposed 2026-12-13, on the user's "yes" to writing it, after docx4j CR-085's phase 2 hand-off (relayed by
-the portfolio). Nothing is built. Section 9 holds the user's questions, each with a recommendation. Amended the same
+**Status:** **Complete 2026-12-29**, Phases A, B and C, Word-checked. Proposed 2026-12-13, on the user's "yes" to writing
+it, after docx4j CR-085's phase 2 hand-off (relayed by the portfolio). Section 9 holds the user's questions, each with a recommendation. Amended the same
 day for docx4j CR-085's phase 1b, three style rules (section 5.5, Q2 and Q7). **Decided 2026-12-22** (the user:
 "CR-046, CR-047: as recommended"; section 9): the rule as docx4j built it (Q1); the 10 twips and the built-in Normal
 Table as phase 1b has them (Q2); the python-docx facade as python-docx reads (Q3); `ensure_style` adding no styles
-part, a departure recorded in CR-002 section 12.3 (Q4); Word's 12 pt a stated size for CR-008 (Q5); Phase B's Word
+part, a departure recorded in CR-002 section 12.3 (Q4, superseded by Q8); Word's 12 pt a stated size for CR-008 (Q5); Phase B's Word
 check (Q6); phase 1b's default paragraph style and `w:pStyle` rule, the save keeping the `w:pStyle` (Q7).
 **Phase A done 2026-12-23** (`71331fd`, `b4ac5b4` and the records' commit; section 11), on the user's "build: - CR-046,
 xsi:nil read as Word reads it; - CR-047, Word's defaults where a package states none; - the equation fix docx4j already
@@ -722,7 +722,7 @@ That's Q8, below. Nothing is changed until the user decides it.
   the same day ("decisions L1–L8 as recommended"). Its L4 (rule 4) says a part an engine adds to an existing document
   states no language. (b) meets that as it stands; (c) would meet it only with its `w:lang` taken out, and would still
   give every table with no style Normal Table's 108-twip cell margins, where Word reads 10. The user then chose (b) when
-  Q8 was put to them. Phase C (section 7) builds it. Nothing is built yet.
+  Q8 was put to them. Phase C (section 7) builds it, and did on 2026-12-29 (section 14).
 
 ## 14. Phase C: implementation notes (2026-12-29)
 
