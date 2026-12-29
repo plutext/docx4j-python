@@ -1,0 +1,31 @@
+shape	opened	cells	paragraphs	text
+d4j-tr-pair	repaired	1	1	NEWVALUE
+same-tc-cells	repaired			
+same-tc-nested	repaired	2	2	NEWVALUE|
+same-tc-two	silent	1	1	NEWVALUE
+same-tr-pair	repaired	2	2	NEWVALUE|
+same-tr-rows	repaired	4	4	NEWVALUE|||
+tc-cells	repaired	0	1	NEWVALUE
+tc-check	silent	1	1	☒
+tc-date	silent	1	1	29 December 2026
+tc-empty	silent	1	1	     
+tc-empty-plc	silent	1	1	OLD1
+tc-multi	silent	1	1	NEWVALUE/SECONDLINE
+tc-nested	repaired	1	1	NEWVALUE
+tc-one	silent	1	1	NEWVALUE
+tc-one-none	silent	1	1	NEWVALUE
+tc-one-rich	silent	1	1	NEWVALUE
+tc-runs	silent	1	1	NEWVALUE
+tc-span	silent	1	1	NEWVALUE
+tc-two	repaired	1	1	NEWVALUE
+tc-two-none	repaired	1	1	NEWVALUE
+tc-two-rich	repaired	1	1	NEWVALUE
+tc-vmerge	silent	1	1	NEWVALUE
+tr-empty	repaired	1	1	     
+tr-empty-plc	repaired	2	2	OLD1|OLD2
+tr-pair	repaired	1	1	NEWVALUE
+tr-pair-none	repaired	1	1	NEWVALUE
+tr-pair-rich	repaired	1	1	NEWVALUE
+tr-pair-two	repaired	1	1	NEWVALUE
+tr-rows	repaired	0	1	NEWVALUE
+tr-single	repaired	1	1	NEWVALUE

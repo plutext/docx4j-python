@@ -83,12 +83,14 @@ __all__ = [
     "ContentControl",
     "ContentControlForm",
     "block_control_of",
+    "cells_of_control",
     "control_view_of",
     "controls_in",
     "controls_in_paragraph",
     "controls_of_types",
     "holds_one_paragraph",
     "is_bound_block_control",
+    "is_bound_cell_control",
     "one_paragraph_error",
     "other_blocks_of",
     "paragraph_lines_of",
@@ -1758,18 +1760,19 @@ class ContentControl:
         docx4j's ``BindingTraverser.applyBoundContent``, with the departure
         CR-003 section 4 records: the runs go into the **first paragraph** of a
         block, row or cell control, keeping its ``w:pPr`` and everything around
-        it, rather than reducing a ``w:tr`` or a ``w:tbl`` to one cell.
+        it, rather than reducing a ``w:tr`` or a ``w:tbl`` to one cell. A row or
+        cell control's is its first cell's, one with none being given it there.
 
-        **But a bound block control Word reads as plain text**
-        (:func:`is_bound_block_control`) keeps that one paragraph alone: every
-        other block it holds goes, as docx4j's ``bind.xslt`` replaces its
+        **But a bound block or cell control Word reads as plain text**
+        (:func:`is_bound_block_control`, :func:`is_bound_cell_control`) keeps
+        that one paragraph alone: every other block it holds goes, as docx4j's ``bind.xslt`` replaces its
         content and as Word's repair left it (CR-014 section 3.4, Q5; core-ts
         section 61.6), what those blocks took with them going when the pass
         ends (:func:`~.span_edits.queue_removed`). A marker beside the paragraph
         stays (:func:`holds_one_paragraph`).
         """
-        items = self.content
         extra = other_blocks_of(self)
+        items = self.content if self.form in ("run", "block") else _first_cell_items(self)
         if self.form == "run":
             items[:] = list(runs)
         else:
@@ -2118,11 +2121,60 @@ def is_bound_block_control(control: ContentControl) -> bool:
     return not is_container(control) and not _node_holds_flat_opc(control)
 
 
+def is_bound_cell_control(control: ContentControl) -> bool:
+    """Whether a control round one cell is what :func:`is_bound_block_control` is at block level. Extension.
+
+    Word round ``cr049-w0`` (CR-049 section 7.1): Word opens a cell control with
+    a ``w:dataBinding`` silently while its cell holds one paragraph, and repairs
+    one holding more, whatever the control's type: untyped, ``w:text`` or
+    ``w:richText``, its save makes it ``w:text``. The binding pass reads this;
+    the block writers and :attr:`ContentControl.type` don't.
+    """
+    from docx4j_py.model.customxml.bindings import is_container
+
+    if control.form != "cell" or len(cells_of_control(control)) != 1:
+        return False
+    if sdt_property(control.sdt_pr, "dataBinding", W_NS) is None:
+        return False
+    if sdt_kind_of(control.sdt_pr) not in ("RichText", "PlainText"):
+        return False
+    return not is_container(control) and not _node_holds_flat_opc(control)
+
+
+def cells_of_control(control: ContentControl) -> list[Any]:
+    """The cells a row or cell control holds itself, its rows' in order; none for another control. Extension."""
+    form = control.form
+    if form == "cell":
+        return [item for item in control.content if element_name(item) == W_TC]
+    if form == "row":
+        rows = [item for item in control.content if element_name(item) == W_TR]
+        return [item for row in rows for item in row.content if element_name(item) == W_TC]
+    return []
+
+
+def _first_cell_items(control: ContentControl) -> list[Any]:
+    """The live content of a row or cell control's first cell, which a value goes into."""
+    cells = cells_of_control(control)
+    if not cells:
+        raise ContentError(
+            "this content control holds no table cell to write in",
+            code="control.no_cell",
+            hint="write into the table's own cells",
+        )
+    return cells[0].content
+
+
 def other_blocks_of(control: ContentControl) -> list[Any]:
-    """What a bound block control holds besides its first paragraph, which the binding pass takes away (CR-014 section 3.4)."""
-    if not is_bound_block_control(control):
+    """What a bound block or cell control holds besides its first paragraph, which the binding pass takes away.
+
+    CR-014 section 3.4; a cell's since CR-049.
+    """
+    if is_bound_cell_control(control):
+        items = _first_cell_items(control)
+    elif is_bound_block_control(control):
+        items = control.content
+    else:
         return []
-    items = control.content
     first = next((item for item in items if isinstance(item, P)), None)
     return [item for item in items if item is not first and _is_block_item(item)]
 

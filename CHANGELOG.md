@@ -468,6 +468,13 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A content control bound round a table cell or row no longer stops `apply_bindings()`** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md)
+  section 10). It raised `MisplacedContentError`, and the controls after it weren't filled in. 0.1.0 and 0.2.0 have the defect.
+  - A cell shows the value in its first paragraph. Its other paragraphs go, with a note in the result, since Word repairs a file
+    with more than one there.
+  - **A row is left as it is**, as is a control round several cells, and the result lists it as skipped (`bound_row`,
+    `bound_cells`) with a warning. Word repairs any file with one, whatever it holds. Bind a control in each cell instead.
+  - `update_from_content_controls()` no longer writes such a row's text into the data.
 - **A list item whose paragraph mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). In
   `list_item.list_string` and `sibling_index`, deleting the second of three items now gives 1, 1, 2, as Word's own `ListString`
   does. It gave 1, 2, 3. 0.2.0 has the defect. `extract(view="markup")` still counts it.

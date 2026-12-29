@@ -698,7 +698,7 @@ def test_a_block_control_holding_a_table_stays_a_container():
 
 
 def test_a_row_or_cell_control_keeps_the_first_paragraph_rule():
-    """Section 3.4: CR-003 section 4's departure stays for a row or cell control."""
+    """Section 3.4: the block writers and ``type`` leave a cell control as it was."""
     package = create_package()
     package.body.insert_xml(
         f'<w:tbl xmlns:w="{W}"><w:tblPr/><w:tblGrid><w:gridCol w:w="100"/></w:tblGrid><w:tr><w:sdt><w:sdtPr><w:id w:val="3"/>'
@@ -712,6 +712,9 @@ def test_a_row_or_cell_control_keeps_the_first_paragraph_rule():
     assert not is_bound_block_control(control)
     assert control.type == "RichText"
     assert value_control_of(control.element, package.body) is None
+    # but the binder holds it to one, since Word does (CR-049)
+    [entry] = package.custom_xml_parts.apply_bindings().applied
+    assert [note.code for note in entry.notes] == ["binding.blocks_removed"] and control.docx4j_text == "v"
 
 
 # ---------------------------------------------------------------------------

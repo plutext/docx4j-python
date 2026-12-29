@@ -198,6 +198,11 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   part states no language): a styles part holding only the styles `ensure_style` adds, with no defaults and no language
   (`_add_styles_part`; CR-002 section 12.3 item 14). Phase C done 2026-12-29 (section 14), Word-checked (round
   `cr047-c`): complete.
+- **CR-049** (every bound content control bound, as docx4j's binders do; `apply_bindings` raised on one round a cell or a row):
+  decided 2026-12-29 (Q1 to Q4 as recommended); Phase A's row and cell part done 2026-12-29 (section 10). A bound cell
+  (`controls.is_bound_cell_control`) is cut to its first paragraph, holding the value; a control bound round a row, or round
+  several cells, is left alone both ways (`bound_row`, `bound_cells`) with a warning, since Word repairs any file with one (round
+  `cr049-w0`). Branches of a kept `mc:AlternateContent` and text boxes wait for Word round `cr049-w1`.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new

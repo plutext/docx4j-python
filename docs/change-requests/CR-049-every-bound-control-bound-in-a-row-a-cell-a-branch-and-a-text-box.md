@@ -2,10 +2,12 @@
 
 **Status:** Proposed 2026-12-22, on the user's "write CR-049 for the binder bugs". The bugs were found on 2026-12-18
 while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) against this package, and the third
-(section 3.3) on 2026-12-22 while writing this. Q1 to Q4 (section 7) are the user's. **Q2 is measured**
+(section 3.3) on 2026-12-22 while writing this. **Q2 is measured**
 (2026-12-29, the user: "clarify with the docx4j agent whether there is a difference between its behaviour and Word's. Order
 any measurements required"): Word round `cr049-w0`, run and read the same day (section 7.1). Word opens a bound cell of one
-paragraph, and repairs a bound cell of more and every bound row. Q2's choice is still the user's. Nothing is built.
+paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 decided 2026-12-29 as recommended** (the user:
+"CR-049 decisions as recommended"). **Phase A's row and cell part done 2026-12-29** (section 10). Its branches and text boxes (Q3,
+Q4) wait for the rest of Phase 0, Word round `cr049-w1`, built and not run.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -182,7 +184,7 @@ The `ChangeReport` names the part.
 
 ### 4.2 Row and cell
 
-Rewritten 2026-12-29 after the measurement (section 7.1), on Q2 as recommended. The user hasn't decided it.
+Rewritten 2026-12-29 after the measurement (section 7.1), as Q2 was then decided. Built (section 10).
 
 - **A control round one cell:** the value goes into the cell's first `w:p`, whose `w:pPr` stays, as does the cell's `w:tcPr`. The
   cell keeps that one paragraph, by CR-014 section 3.4's rule and note (`binding.blocks_removed`), since Word repairs a bound
@@ -248,7 +250,7 @@ Under 4.1:
 - **B, the Word check** (½ day; the user's go). Round `cr049-b`: this package's `apply_bindings` output on Phase 0's
   inputs. Each should open silently and show what Word's own refresh showed in Phase 0.
 
-## 7. Questions for the user
+## 7. Questions (decided 2026-12-29, each as recommended)
 
 - **Q1. Measure first?** (Done for rows and cells, on the user's word of 2026-12-29. Open for branches and text boxes.)
   - (a) Phase 0 before Phase A.
@@ -370,3 +372,35 @@ the result anyway, and docx4j's session proposes leaving the row alone.
   - CR-016 Phase A;
   - `model/content/controls.py` (`set_bound_content`, `other_blocks_of`, `value_control_of`);
   - `model/customxml/bindings.py` (`apply_bindings`, `apply_binding_to`, `bound_bodies`, `is_container`).
+
+## 10. Phase A, the row and cell part: implementation notes (2026-12-29)
+
+**A cell.** `is_bound_cell_control` (`model/content/controls.py`) is `is_bound_block_control` for a control round one cell: a
+`w:dataBinding`, a text kind or none, no container, no flat OPC package. Such a cell is cut to its first paragraph, with the note
+`binding.blocks_removed`. A date, a check box or a list in a cell is written too, and its cell isn't cut, as at block level.
+- `set_bound_content` now writes in the control's first cell. So `show_placeholder()` on a cell control works, where it raised as
+  the binder did.
+- A bound `w:richText` cell is bound as text. It was skipped as `rich_text`. Word shows the value there, whatever the type, and
+  its save makes the control `w:text`.
+
+**A row, or a control round several cells.** The pass leaves it, with an entry skipped under `bound_row` or `bound_cells`, a
+warning on the change report and one WARNING logged for the pass, on `docx4j_py.model.customxml.bindings`.
+- **The reverse skips it too.** `update_from_content_controls` wrote the cells' joined text into the node. With the row now left
+  showing its old text, that would have put the old text over the data.
+- **An edit in such a row** no longer writes the node, and the change report says so. Word will show the node's value.
+
+**Not changed, and open** (each was unmeasured when CR-014 was written, and the round now has the evidence):
+- `ContentControl.type` still reads `RichText` for a bound untyped cell control, where Word's save makes it `w:text`.
+- The block writers still let a second paragraph into a bound cell, which Word then repairs. CR-014 refuses it at block level
+  (`refuse_second_block`).
+
+**Tests.** `tests/content/test_bound_cells.py`, 59, over the round's 30 cell and row inputs: each cell holds what Word showed, in
+one paragraph; each row is unchanged. On the old code 55 fail. An empty node differs from Word's save by decision: the control's
+placeholder, by CR-019.
+
+**The whole suite:** 14,695 passed, 8 skipped, 6 xfailed, 2 failed: the known `test_office_js_subset.py`, and
+`test_performance.py`'s ten-percent timing check, which passes when run on its own.
+
+**Word round `cr049-w1`** (`out/cr049-w1/build.py`, 26 files, each run twice; the user's go): the control in each branch of a
+block-, cell- and run-level `mc:AlternateContent`; in a VML text box, a DrawingML one and Word's pair; `cr049-w0`'s row with no
+binding, which that round lacked; and this package's output for the 17 bound cells, which is Phase B's check of this part.
