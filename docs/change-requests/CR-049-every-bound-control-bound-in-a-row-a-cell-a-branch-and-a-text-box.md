@@ -10,8 +10,9 @@ paragraph, and repairs a bound cell of more and every bound row. Q2's choice is 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
   `origin/VERSION_17_3_10`) are the reference for where a control is bound.
-- **Phase 0:** a Word round through the bridge, which needs the user's go.
-- **Phase A's shape for a row and a cell (Q2):** what Phase 0 finds.
+- **Phase 0:** a Word round through the bridge. Run for rows and cells (`cr049-w0`, section 7.1). Branches and text boxes still
+  need one, and the user's go.
+- **Phase A's shape for a row and a cell:** the user's answer to Q2, now measured.
 
 ## 0. Summary
 
@@ -30,7 +31,8 @@ docx4j's binders, the default and `bind.xslt`, bind every bound control wherever
 either branch, and in a text box.
 
 The change:
-- the value goes into the first paragraph inside a row or cell control, in the shape Phase 0 finds Word opens (Q2);
+- the value goes into a cell control's one paragraph, and a bound row is left alone with a warning (Q2 as recommended since the
+  measurement);
 - every bound control in every kept branch is bound, as docx4j binds them (Q3);
 - the binder's walk takes in text boxes (Q4).
 
@@ -40,7 +42,10 @@ this package's saves in Word.
 ## 1. What Word does
 
 **Measured:**
-- **A bound block control holding a second block** (core-ts check 56; CR-014 section 2.7). Word can't open one,
+- **A bound cell or row** (round `cr049-w0`, 2026-12-29; section 7.1). Word opens a bound cell of one paragraph silently, and
+  repairs a bound cell of more and every bound row.
+- **A bound block control holding a second block** (core-ts check 56; CR-014 section 2.7; amended in section 7.1: this Word
+  offers a repair). Word can't open one,
   whether the second block is a paragraph or a table. It reads each bound block control as plain text.
 - **On open, Word refreshes a bound control from its node** (CR-003 section 4's reason for writing through; CR-013
   section 11.2 measured a `w:richText` one shown as its node's text).
@@ -48,8 +53,6 @@ this package's saves in Word.
   item 3). So a stale `mc:Fallback` doesn't survive a Word save. It is seen by any reader that takes the Fallback.
 
 **Not measured** (CR-014 section 2.8 named the first two):
-- a bound row- or cell-level control: whether Word opens it, refreshes it, and what its save writes;
-- such a control holding more than one paragraph;
 - a bound control in a text box: whether Word refreshes it on open, in a VML text box, a DrawingML one and Word's pair.
 
 ## 2. What docx4j does (`origin/VERSION_17_3_10`)
@@ -88,8 +91,7 @@ docx4j has two binders. `BindingTraverserNonXSLT` has been the default since 17.
   - Every copy took every source's properties, so a cell of two paragraphs gave one `w:p` holding two `w:pPr`. docx4j's
     load then kept the last, and the value took the last paragraph's properties.
 
-  Which cell's and paragraph's properties Word keeps is unmeasured. docx4j takes the first, the one the value replaces.
-  Phase 0 can measure it for a cell of two paragraphs.
+  docx4j takes the first paragraph's, the one the value replaces. Word's repair keeps the last's (section 7.1).
 - **The default binder now writes as `bind.xslt` does** (`6a52e7820`, 2026-12-22, docx4j-76).
   `BindingTraverserCommonImpl.applyBoundContent`, shared by the default binder and the StAX one, cuts a bound
   control's content to its first block: one paragraph, cell, row or table. Only a placeholder entry's further
@@ -98,7 +100,7 @@ docx4j has two binders. `BindingTraverserNonXSLT` has been the default since 17.
     kept the rest.
   - **Why it changed:** Word can't open a file holding such a control (check 56; CR-013 section 10.10; CR-014
     section 2.2). This package already writes one paragraph there, by CR-014 Q5.
-  - **Row and cell levels** follow `bind.xslt` in both binders. Word is unmeasured there, so Phase 0 is news to docx4j
+  - **Row and cell levels** follow `bind.xslt` in both binders. Word was unmeasured there until 2026-12-29 (section 7.1), which was news to docx4j
     too.
 
 ## 3. What this package does today (measured 2026-12-22, main `ad59fe2`)
@@ -180,18 +182,17 @@ The `ChangeReport` names the part.
 
 ### 4.2 Row and cell
 
-The value goes into the first paragraph inside the control: a cell control's first `w:tc`'s first `w:p`, or a row
-control's first cell's. Its `w:pPr`, its cell's `w:tcPr` and the row's `w:trPr` stay. That is CR-003 section 4's
-departure from docx4j's one cell, as CR-014 section 3.4 kept it.
+Rewritten 2026-12-29 after the measurement (section 7.1), on Q2 as recommended. The user hasn't decided it.
 
-**What else the control holds** depends on Q2:
-- **(a):** where Phase 0 finds that Word opens a bound cell control holding more than one paragraph, the rest stays.
-  Where Word refuses it, as it refuses a block control (check 56), the cell keeps the one paragraph, by CR-014
-  section 3.4's rule and note (`binding.blocks_removed`).
-- **The other cells of a row control** stay either way. docx4j's single cell would leave the row shorter than the grid.
-
-**A cell with no paragraph,** which Word doesn't write, is given one inside the `w:tc`, never in the `w:sdtContent`. So
-the cell ends with a paragraph (CR-016 Phase A), and `save(check=True)` passes.
+- **A control round one cell:** the value goes into the cell's first `w:p`, whose `w:pPr` stays, as does the cell's `w:tcPr`. The
+  cell keeps that one paragraph, by CR-014 section 3.4's rule and note (`binding.blocks_removed`), since Word repairs a bound
+  cell holding more, a nested table included.
+- **A control round a row, or round more than one cell:** left as it is. The result has an entry for it, skipped with a reason
+  (`bound_row`, `bound_cells`), one WARNING is logged, and the pass goes on. Word repairs every such file, whatever a binder
+  writes into it, and shows the value once it has. Other readers show the old text. A repeating section is a container, never
+  bound itself, so it isn't affected.
+- **A cell with no paragraph,** which Word doesn't write, is given one inside the `w:tc`, never in the `w:sdtContent`. So the cell
+  ends with a paragraph (CR-016 Phase A), and `save(check=True)` passes.
 
 ### 4.3 Branches and text boxes
 
@@ -209,7 +210,7 @@ Under 4.1:
   - a block control in both branches;
   - a VML text box, a DrawingML one, Word's pair and a text box in a header.
 - **What each test checks:**
-  - every control shows `NEW`;
+  - every control shows `NEW`, but a bound row, or one round several cells, which is unchanged with its entry and warning (Q2);
   - the `w:tcPr`, `w:trPr` and `w:pPr` are kept;
   - each cell ends with a paragraph;
   - `save(check=True)` passes;
@@ -240,26 +241,33 @@ Under 4.1:
   - what its save writes.
 
   Section 1's open points are then measured, and Q2 is decided on them.
+
+  **The row and cell part is done** (2026-12-29, section 7.1). The block control in both branches, the text box and Word's pair
+  are still to run.
 - **A, the binder** (1½ days): section 4 and the tests.
 - **B, the Word check** (½ day; the user's go). Round `cr049-b`: this package's `apply_bindings` output on Phase 0's
   inputs. Each should open silently and show what Word's own refresh showed in Phase 0.
 
 ## 7. Questions for the user
 
-- **Q1. Measure first?**
+- **Q1. Measure first?** (Done for rows and cells, on the user's word of 2026-12-29. Open for branches and text boxes.)
   - (a) Phase 0 before Phase A.
   - (b) No Phase 0: build 4.2's first-paragraph form as CR-003 recorded it, and check only the output in Phase B.
 
   **Recommended: (a).** A bound block control with a second paragraph is a file Word can't open (check 56), and
   nothing has measured a cell. Building first could make the binder write such files on purpose.
-- **Q2. A row or cell control's shape.**
-  - (a) CR-003's first paragraph, the rest kept, except where Phase 0 finds Word refuses more than one paragraph in a
-    bound cell, then one paragraph (4.2).
-  - (b) docx4j's: one cell of one paragraph, a row cut to that cell.
-  - (c) CR-003's in every case.
+- **Q2. A row or cell control's shape.** Measured 2026-12-29, its options rewritten since (section 7.1). For a cell of one
+  paragraph there is nothing to choose: the value goes into it, and Word opens it.
+  - (a) A cell of more keeps one paragraph. A row, or a control round several cells, is left alone with a warning.
+  - (b) docx4j's today: a cell as (a); a row cut to one cell of one paragraph, which Word repairs all the same.
+  - (c) A cell as (a); the value in a row's first cell, the other cells kept, with a note. Word repairs it too.
 
-  **Recommended: (a).** It keeps the grid and what the template author put around the value, and it holds to Word
-  where Word draws a line. docx4j's own two forms differ for a block of several paragraphs (section 2).
+  **Recommended: (a).** Nothing written into a bound row opens silently, so (b) and (c) change the file and leave the fault.
+  docx4j's session proposes (a) for docx4j, after 17.3.10, which is the user's to decide there. It costs this: a program other
+  than Word shows the row's old text.
+
+  *The options until then:* (a) CR-003's first paragraph, the rest kept, but one paragraph in a cell if Word refuses more;
+  (b) docx4j's; (c) CR-003's in every case. (a) was recommended.
 - **Q3. A bound control in a kept branch.**
   - (a) Every branch bound, as docx4j.
   - (b) Word's branch only, with an entry for each control in the others, skipped with a reason (`other_branch`).
@@ -333,14 +341,9 @@ silently. 23 were repaired ("Word found unreadable content", answered Yes). None
 - **Check 56 is amended.** It had Word unable to open a bound block of two paragraphs. This Word offers a repair, which
   succeeds. It is silent where the first paragraph already holds the value and the rest are empty.
 
-**So Q2, for this package:**
-- **A cell** keeps one paragraph, as (a) already says for this result, with the note `binding.blocks_removed`.
-- **A row:** recommended, the value in the first cell's first paragraph, that cell cut to it, the other cells kept, and a note
-  that Word repairs a bound row (a new one, `binding.row_repaired`). The file needed the repair before the binding too, and
-  other readers then lose nothing. Cutting the row to one cell, as docx4j does, loses the other cells and Word still repairs it.
-- **docx4j may change** (its session, 2026-12-29, for the user to decide): leave a bound row alone and warn, repeating sections
-  excepted, after 17.3.10. If the user decides that there, the same is recommended here, so that the two agree. The row then
-  keeps its old text in readers other than Word.
+**What it means for Q2** is in Q2 above and section 4.2: a cell keeps one paragraph, and a bound row is left alone with a warning.
+This section first recommended filling the row's first cell and keeping the others. That was changed the same day: Word repairs
+the result anyway, and docx4j's session proposes leaving the row alone.
 
 ## 8. Risks
 
