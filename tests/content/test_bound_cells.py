@@ -14,12 +14,14 @@ from typing import Any
 import pytest
 
 from docx4j_py import create_package, load
+from docx4j_py.fragments import to_xml
 from docx4j_py.model.content.controls import is_bound_cell_control
-from docx4j_py.model.content.errors import BindingError
+from docx4j_py.model.content.errors import BindingError, BuilderError
 from docx4j_py.model.customxml.bindings import runs_for_value
 from docx4j_py.w15 import el as w15_el
 from docx4j_py.wml import P
-from docx4j_py.wml.sdt import W_NS
+from docx4j_py.wml.builders import p, tc, tr
+from docx4j_py.wml.sdt import W_NS, sdt, sdt_property
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "binding-cr049"
 WORD = {
@@ -313,3 +315,92 @@ def test_a_repeating_section_round_a_row_is_still_a_container() -> None:
     control.put_property(w15_el.repeatingSection())
     result = package.custom_xml_parts.apply_bindings()
     assert [entry.code for entry in result.skipped] == ["container"]
+
+
+# -- making one: CR-049 section 10, "Open", closed ---------------------------------------------------
+
+
+def _is_text(control: Any) -> bool:
+    return sdt_property(control.sdt_pr, "text", W_NS) is not None
+
+
+@pytest.mark.parametrize(("name", "code"), [("tr-pair", "binding.bound_row"), ("tc-cells", "binding.bound_cells")])
+@pytest.mark.parametrize("by_node", [False, True])
+def test_a_control_round_a_row_or_several_cells_takes_no_mapping(name: str, code: str, by_node: bool) -> None:
+    """Word repairs the file, whatever the row holds, so nothing is written."""
+    package, control = _load(name)
+    mapping = control.xml_mapping
+    xpath, prefixes, part, node = mapping.xpath, mapping.prefix_mappings, mapping.resolved_part, mapping.resolved_node
+    mapping.delete()
+    before = to_xml(control.element)
+    with pytest.raises(BindingError) as refused:
+        if by_node:
+            control.xml_mapping.set_mapping_by_node(node)
+        else:
+            control.xml_mapping.set_mapping(xpath, prefixes, part)
+    assert refused.value.code == code and "in each cell" in str(refused.value)
+    assert to_xml(control.element) == before and not control.xml_mapping.is_mapped
+
+
+def test_a_bound_row_is_not_bound_to_another_node() -> None:
+    """A mapping there already is refused a new XPath too, and kept as it was."""
+    _package, control = _load("tr-pair")
+    before = to_xml(control.element)
+    with pytest.raises(BindingError):
+        control.xml_mapping.set_mapping(control.xml_mapping.xpath, control.xml_mapping.prefix_mappings)
+    assert to_xml(control.element) == before
+
+
+def test_a_cell_in_that_row_takes_the_mapping() -> None:
+    """What the refusal's hint says to do."""
+    package, control = _load("tr-pair")
+    mapping = control.xml_mapping
+    xpath, prefixes, part = mapping.xpath, mapping.prefix_mappings, mapping.resolved_part
+    mapping.delete()
+    content = control.element.sdt_content.content[0].content
+    content[0] = sdt([content[0]], kind="PlainText", tag="cell")
+    [cell] = [c for c in package.body.content_controls if c.tag == "cell"]
+    assert cell.xml_mapping.set_mapping(xpath, prefixes, part)
+    result = package.custom_xml_parts.apply_bindings()
+    assert [entry.tag for entry in result.applied] == ["cell"] and result.skipped == ()
+    assert _text(cell) == "NEWVALUE"
+    package.save(io.BytesIO(), check=True)
+
+
+@pytest.mark.parametrize("name", ["tr-pair", "tc-cells"])
+def test_deleting_the_mapping_leaves_no_plain_text_control_there(name: str) -> None:
+    """Word repaired ``unbound-row`` (round ``cr049-w1``), which is what this left: ``w:text`` round a row, unbound."""
+    package, control = _load(name)
+    text = _text(control)
+    assert _is_text(control)
+    control.xml_mapping.delete()
+    assert not control.xml_mapping.is_mapped and not _is_text(control)
+    assert control.type == "RichText" and _text(control) == text and control.tag == "bound"
+    assert any("plain-text type" in warning for warning in package.last_change.warnings)
+
+
+def test_deleting_a_cells_mapping_keeps_its_type() -> None:
+    package, control = _load("tc-one")
+    control.xml_mapping.delete()
+    assert _is_text(control) and control.type == "PlainText" and package.last_change.warnings == ()
+
+
+def test_the_builder_makes_no_plain_text_control_round_a_row() -> None:
+    row = tr([tc([p("a")]), tc([p("b")])])
+    for options in ({}, {"form": "row"}):
+        with pytest.raises(BuilderError) as refused:
+            sdt([row], kind="PlainText", **options)
+        assert refused.value.code == "sdt.form_mismatch"
+    assert sdt([row]).sdt_content.content == [row]
+    assert sdt([tc([p("a")])], kind="PlainText") is not None
+
+
+def test_a_repeating_section_round_rows_is_still_bound() -> None:
+    package = create_package()
+    part = package.custom_xml_parts.add("<d><i/><i/></d>")
+    package.body.insert_table(1, 2)
+    rows = package.body.tables[0].element.content
+    rows[0] = sdt([sdt([rows[0]], kind="RepeatingSectionItem")], kind="RepeatingSection", form="row", tag="repeat")
+    [control] = [c for c in package.body.content_controls if c.tag == "repeat"]
+    assert control.form == "row"
+    assert control.xml_mapping.set_mapping("/d/i", "", part)

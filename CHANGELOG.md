@@ -166,6 +166,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **A content control round a table row can't be made plain text or bound** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 10), since Word reports the
+  file as damaged. `set_mapping()` raises `BindingError` (`binding.bound_row`; `binding.bound_cells` for one round several cells),
+  and `sdt([row], kind="PlainText")` raises `BuilderError`. Put a control in each cell instead. A repeating section round rows is
+  bound as before. `xml_mapping.delete()` on such a control removes its plain-text type too, with a warning.
 - **A table cell with a bound content control round it holds one paragraph** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 10), as a bound
   block control does, since Word repairs a file with more. An insert that would add a paragraph, a table or a control there is
   refused with `BindingError` (`binding.one_paragraph`), a line feed in text makes no paragraph, and `ContentControl.type` is

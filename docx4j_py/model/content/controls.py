@@ -92,6 +92,7 @@ __all__ = [
     "controls_in_paragraph",
     "controls_of_types",
     "holds_one_paragraph",
+    "holds_rows_or_cells",
     "is_bound_block_control",
     "is_bound_cell_control",
     "is_value_control",
@@ -2160,6 +2161,15 @@ def cells_of_control(control: ContentControl) -> list[Any]:
         rows = [item for item in control.content if element_name(item) == W_TR]
         return [item for row in rows for item in row.content if element_name(item) == W_TC]
     return []
+
+
+def holds_rows_or_cells(control: ContentControl) -> bool:
+    """Whether a control is round a table row, or round several cells: where Word repairs a bound one. Extension.
+
+    CR-049 sections 7.1 and 7.2: Word reads a bound control as plain text, and
+    a plain-text control can't hold either.
+    """
+    return control.form == "row" or len(cells_of_control(control)) > 1
 
 
 def _first_cell_items(control: ContentControl) -> list[Any]:

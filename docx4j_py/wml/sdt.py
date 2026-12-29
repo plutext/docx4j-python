@@ -331,8 +331,9 @@ def sdt(
         form: override the inferred form.
 
     Raises:
-        BuilderError: for an unknown form, or for a repeating section asked for
-            at run level, which Word does not have.
+        BuilderError: for an unknown form, for a repeating section asked for
+            at run level, which Word does not have, or for a plain-text control
+            round a table row, which Word repairs.
     """
     resolved = form or _form_of(list(content))
     if resolved not in SDT_FORMS:
@@ -346,6 +347,13 @@ def sdt(
             "a repeating section is a block-level control, not a run-level one",
             code="sdt.form_mismatch",
             hint="wrap paragraphs, a table or rows, or pass form='block'",
+        )
+    if kind == "PlainText" and resolved == "row":
+        # Word repairs a file with one, bound or not (CR-049 section 7.2)
+        raise BuilderError(
+            "a plain-text control can't hold a table row: Word finds the file damaged",
+            code="sdt.form_mismatch",
+            hint="leave kind out for a rich-text control round the row, or put a plain-text control in each cell",
         )
     sdt_class, content_class = SDT_FORMS[resolved]
     control = sdt_class(

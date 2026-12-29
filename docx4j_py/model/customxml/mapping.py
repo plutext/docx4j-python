@@ -153,8 +153,12 @@ class XmlMapping:
             Whether a binding was written.
 
         Raises:
-            BindingError: ``binding.one_paragraph``, a block control of a value
-                kind holding more than one paragraph (CR-014 section 3.3).
+            BindingError: ``binding.one_paragraph``, a block or cell control of
+                a value kind holding more than one paragraph (CR-014 section
+                3.3); ``binding.bound_row`` or ``binding.bound_cells``, a
+                control round a table row or several cells, which Word repairs
+                once bound (CR-049 section 7.1). A repeating section and the
+                other containers are bound there as before.
         """
         with self._recording("xml_mapping.set_mapping") as change:
             for candidate in [part] if part is not None else self._candidates():
@@ -176,7 +180,7 @@ class XmlMapping:
         its own path resolves.
 
         Raises:
-            BindingError: ``binding.one_paragraph``, as :meth:`set_mapping`.
+            BindingError: as :meth:`set_mapping`.
         """
         with self._recording("xml_mapping.set_mapping_by_node") as change:
             if node.attribute is not None:
@@ -189,10 +193,19 @@ class XmlMapping:
             return True
 
     def delete(self) -> None:
-        """Remove the binding, keeping the content the control shows. Office JS ``delete``."""
+        """Remove the binding, keeping the content the control shows. Office JS ``delete``.
+
+        A plain-text control round a table row or several cells loses its
+        ``w:text`` too: Word repairs a plain-text control round a row whether
+        or not it is bound (CR-049 section 7.2), and opens a rich-text one.
+        """
+        from docx4j_py.model.content.controls import holds_rows_or_cells
+
         with self._recording("xml_mapping.delete") as change:
             change.text(before=self.xpath)
             self.control.remove_property("dataBinding", (W_NS, W15_NS))
+            if holds_rows_or_cells(self.control) and self.control.remove_property("text", W_NS):
+                change.warn("the control is round a table row or several cells, so its plain-text type went too: Word repairs one")
             change.touched(self.control.address)
 
     def _recording(self, operation: str) -> Any:
@@ -243,10 +256,12 @@ class XmlMapping:
         holds it to one paragraph, so a control of a value kind (no type,
         ``w:text`` or ``w:richText``) holding anything else is refused, before
         anything changes (CR-014 section 3.3, Q4; core-ts section 61.6): Word
-        could not open the file.
+        could not open the file. So is a control round a table row or several
+        cells, whatever it holds (CR-049 Q2).
 
         Raises:
-            BindingError: ``binding.one_paragraph``.
+            BindingError: ``binding.one_paragraph``, ``binding.bound_row`` or
+                ``binding.bound_cells``.
         """
         existing = self.data_binding
         namespace = W_NS
@@ -257,6 +272,7 @@ class XmlMapping:
             if name.startswith(f"{{{W15_NS}}}"):
                 namespace = W15_NS
         if namespace == W_NS:
+            self._refuse_rows_and_cells()
             self._refuse_second_block()
         self.control.remove_property("dataBinding", (W_NS, W15_NS))
         if namespace == W15_NS:
@@ -279,6 +295,22 @@ class XmlMapping:
             binding.prefix_mappings = prefix_mappings
         self.control.put_property(binding)
 
+    def _refuse_rows_and_cells(self) -> None:
+        """A control round a table row or several cells takes no ``w:dataBinding``: Word repairs the file (CR-049 Q2)."""
+        from docx4j_py.model.content.controls import holds_rows_or_cells
+        from docx4j_py.model.content.errors import BindingError
+        from docx4j_py.model.customxml.bindings import CONTAINER_KINDS
+
+        control = self.control
+        if sdt_kind_of(control.sdt_pr) in CONTAINER_KINDS or not holds_rows_or_cells(control):
+            return
+        row = control.form == "row"
+        raise BindingError(
+            f"xml_mapping.set_mapping refused: the control is round {'a table row' if row else 'several table cells'}, "
+            "and Word finds a file with such a control bound damaged",
+            code="binding.bound_row" if row else "binding.bound_cells",
+            hint="put a content control in each cell, or round one cell, and bind that",
+        )
 
     def _refuse_second_block(self) -> None:
         """A block or cell control of a value kind holding more than one paragraph takes no ``w:dataBinding`` (CR-014 section 3.3; CR-049)."""
@@ -293,7 +325,7 @@ class XmlMapping:
             return
         one_cell = control.form == "cell" and len(cells_of_control(control)) == 1
         if control.form != "block" and not one_cell:
-            return  # a run's holds no block; a row, or several cells, is another fault (CR-049 Q2)
+            return  # a run's holds no block; a row, or several cells, was refused already
         if not holds_one_paragraph(control):
             raise one_paragraph_error(
                 "xml_mapping.set_mapping",

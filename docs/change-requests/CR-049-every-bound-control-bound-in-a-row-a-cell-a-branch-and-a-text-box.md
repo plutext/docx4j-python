@@ -431,14 +431,24 @@ file, so each of these was lost there:
 - **A replace or delete across a bound control's two paragraphs** wrote a line feed to the node, at block level too: the node was
   written after each cut and not after the whole edit (`delete_span`, `Range._replace`).
 
-**Open:** this package can still make a control Word repairs round a row:
-- `set_mapping` binds one round a row or several cells;
-- the `sdt` builder makes a plain-text one (`kind="PlainText"`) round rows;
-- `xml_mapping.delete()` on a bound `w:text` row leaves `w:text`, which Word repairs as well (section 7.2).
+**No new control of that kind** (the user's "yes", 2026-12-29, to "make those row control changes"). This package could still make
+one Word repairs, in three ways, now closed:
+- **`set_mapping` and `set_mapping_by_node`** refuse a control round a row (`binding.bound_row`) or several cells
+  (`binding.bound_cells`), before anything changes. A repeating section and the other containers are bound there as before.
+- **The `sdt` builder** refuses `kind="PlainText"` round rows (`sdt.form_mismatch`), which Word repairs without a binding too
+  (section 7.2). Round several cells it is unmeasured, and allowed.
+- **`xml_mapping.delete()`** on a control round a row or several cells takes its `w:text` too, with a warning on the change report.
+  docx4j takes the two together only where a bound value becomes a hyperlink (`postBindSdtPrHygiene`).
 
-**Tests.** `tests/content/test_bound_cells.py`, 109, over the round's 30 cell and row inputs: each cell holds what Word showed, in
+**Open: a bound control round a whole table.** Word repairs one round a table of more than one cell (section 7.1). `apply_bindings`
+leaves it, skipped as `container` or `rich_text`, and doesn't say that Word will repair the file. docx4j (`0e2af61d4`, its
+CR-106) cuts the table to one cell holding the value, which Word opens silently, and leaves a row or several cells alone as here.
+`set_mapping` already refuses one (`binding.one_paragraph`).
+
+**Tests.** `tests/content/test_bound_cells.py`, 120, over the round's 30 cell and row inputs: each cell holds what Word showed, in
 one paragraph; each row is unchanged. Sixteen edits are each made in a bound cell and in a bound block control, tracked and
-untracked, and must come out the same. On `0.2.0`'s code 55 of the binder's 59 fail, and 47 of the 50 added with the editing calls. An empty node differs from Word's save by decision: the control's
+untracked, and must come out the same. On `0.2.0`'s code 55 of the binder's 59 fail, and 47 of the 50 added with the editing calls. The last 11 are the row control's; 8 of
+them fail on the code before, and 3 hold what doesn't change. An empty node differs from Word's save by decision: the control's
 placeholder, by CR-019.
 
 **The whole suite,** the editing calls included: 14,759 passed, 8 skipped, 6 xfailed, 2 failed: the known `test_office_js_subset.py`, and

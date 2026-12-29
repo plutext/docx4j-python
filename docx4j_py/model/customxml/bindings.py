@@ -66,7 +66,7 @@ from typing import TYPE_CHECKING, Any
 
 from docx4j_py.child import ChildList
 from docx4j_py.model.content.controls import (
-    cells_of_control,
+    holds_rows_or_cells,
     is_bound_cell_control,
     other_blocks_of,
 )
@@ -443,7 +443,7 @@ def _skip_reason(control: ContentControl) -> tuple[str, str] | None:
     """Why this bound control is not written, or None."""
     if control.type == "Picture":
         return "a picture binding replaces the image, which this phase does not do", "picture"
-    if (control.form == "row" or len(cells_of_control(control)) > 1) and not is_container(control):
+    if holds_rows_or_cells(control) and not is_container(control):
         # Word repairs every bound row, and every bound control round several cells, whatever is written into it, and
         # shows the value once it has: so it is left alone, both ways, its old text never put in the data (CR-049 Q2)
         if control.form == "row":
