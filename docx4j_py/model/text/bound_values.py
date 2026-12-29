@@ -237,8 +237,8 @@ class BoundValues:
         """What a control shows for a bound value. docx4j ``BoundValues.shown``, by the rules ``apply_bindings`` writes by.
 
         A check box's character, its own for the state where it declares one
-        (Word reads ``true`` and ``1`` as checked and anything else as not); a
-        date in its format and language, its time as stored unless
+        (``true`` and ``1`` checked and anything else not, docx4j's rule, not
+        measured in Word); a date in its format and language, its time as stored unless
         ``pkg.bound_dates_converted_as_word``; a list's item by its display
         text; else the value.
         """

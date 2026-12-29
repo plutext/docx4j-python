@@ -610,13 +610,17 @@ therefore stands before each. Its runs have no `office_offset`, since `Paragraph
 heading in Markdown.
 
 **Found, and left:**
-- `apply_bindings` reads `on` and `yes`, in any case, as a ticked box, as docx4j-core-ts does. docx4j says Word reads only `true`
-  and `1` so, and the text model follows docx4j. Nobody has recorded a Word measurement.
+- `apply_bindings` reads `on` and `yes`, in any case, as a ticked box, as docx4j-core-ts does. The text model takes only `true` and
+  `1`, as docx4j does. Neither is measured in Word: docx4j's session finds only an old comment behind its rule (2026-12-30). A
+  round with `on`, `yes`, `TRUE`, ` true ` and an empty value would settle it, and nothing changes before that.
+- A bound control that holds other bound controls is read as its value alone, their text lost, as docx4j's code reads it. But
+  `apply_bindings` leaves such a control alone and fills the ones in it. The user is to decide, with the portfolio's proposed rule
+  for a control round a table of several cells.
 - REQ-801's `part.not_read` for a custom XML store that can't be read (WD 0.85) isn't raised here. docx4j raises it.
 
 **Tests.** `tests/text/test_bound_controls.py`: the probes and round `delcount-w2`'s two files against Word's text
 (`tests/fixtures/opendope-cr072/word.json`), CR-049's files, docx4j's `BoundControlTextTest` and `XPathEnhancerTest`, and the points
-above. 91 tests; 72 fail on the code before, its missing names stubbed. `test_texts_phase2.py`'s untyped control now expects its value.
+above. 93 tests; 72 of the first 91 fail on the code before, its missing names stubbed. `test_texts_phase2.py`'s untyped control now expects its value.
 
 **The whole suite:** 14,970 passed, 8 skipped, 6 xfailed and 2 failed: the known `test_office_js_subset.py`, and the census of integer
 reads, which wanted the new name of a moved line. It passes since.

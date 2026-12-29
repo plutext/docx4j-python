@@ -365,9 +365,11 @@ def test_an_item_is_bound_within_its_node():
     assert text(section("/a/g/i", item), grouped) == "1\n2\n3\n"
     item = p(control(TEXT, "/a/i[1]/n", r("old")) + r(" ") + control(TEXT, "/a/i[1]/n", r("old"), store=OTHER_STORE))
     assert text(section("/a/i", item), THREE, "<a><i><n>same</n></i></a>") == "one same\ntwo same\nthree same\n"
-    # a name that only starts as the section's ends
-    item = p(control(TEXT, "/a/i[1]/n", r("old")) + r(" ") + control(TEXT, "/a/in", r("old")))
-    assert text(section("/a/i", item), THREE.replace("</a>", "<in>all</in></a>")) == "one all\ntwo all\nthree all\n"
+    # a name that only starts as the section's ends: docx4j's generator writes "NaN" for the second (a subtraction)
+    for name in ("in", "i-total", "i.x", "i_y"):
+        item = p(control(TEXT, "/a/i[1]/n", r("old")) + r(" ") + control(TEXT, f"/a/{name}[1]", r("old")))
+        store = THREE.replace("</a>", f"<{name}>all</{name}></a>")
+        assert text(section("/a/i", item), store) == "one all\ntwo all\nthree all\n"
 
 
 def test_an_item_read_again_is_in_no_paragraphs_text():
@@ -404,6 +406,8 @@ def test_a_small_file_with_a_large_store_stays_bounded(monkeypatch, caplog):
         ("/prefix", "/", None),
         ("/prefix", "/prefi/x", None),
         ("/prefix", "/prefixed/x", None),
+        ("/prefix", "/prefix-total[1]", None),
+        ("/prefix", "/prefix.x", None),
         ("/prefix", "/prefix[last()]/further", None),
         ("/prefix", "/prefix[position()=last()]/further", None),
         ("/prefix", "/prefix[@type='a]'][last()]/further", None),
