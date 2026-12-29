@@ -11,8 +11,8 @@ four CR-052 questions; build CR-052 Phase A"). **Phase A done 2026-12-29** (sect
   `OriginalFormattingTest`, `ListLabelsAndStruckTest`, `ViewAgreementTest` and the recut goldens.
 - **The WD** (`../docx4j-portfolio/docs/text_extraction_specification_wd.md`):
   - 0.111, committed at portfolio `f55bde0`: REQ-510, REQ-712, REQ-703. The user approved its wording on 2026-12-29.
-  - 0.112, a draft there, **not committed**: REQ-408 (new), REQ-510's rule for the original view, REQ-710 beside REQ-712.
-    Phase A was built to its wording of 2026-12-29. If that changes, sections 3.1 and 3.2 are checked against it.
+  - 0.112, committed at portfolio `f090573` on the user's approval, 2026-12-29: REQ-408 (new), REQ-510's rule for the
+    original view, REQ-710 beside REQ-712. Phase A was built to its draft, whose wording for REQ-408 and REQ-510 it keeps.
 - **This repository:** CR-010's `model/revisions/props.py`, CR-011's `model/text/`. CR-029 is related, not required (Q4).
 
 ## 0. Summary
@@ -180,12 +180,12 @@ Each new test is run against the old code first, to show that it fails there.
 
 | Phase | What | Depends on |
 |---|---|---|
-| A | the original view and joined text (section 3) | nothing here; the WD's 0.112 wording |
+| A | the original view and joined text (section 3), done | nothing here |
 | B | list labels by default (section 4) | A, or the original view's labels are wrong by default |
 | C | struck text (section 5) | A |
 | D | the suite re-pinned, the readme, the changelog, the records | B, C, and docx4j's 17.3.10 tag |
 
-A can be built now: its oracle is this package's own Reject All, which is held to Word's.
+A's oracle is this package's own Reject All, which is held to Word's.
 
 ## 7. Questions (decided 2026-12-29, each as recommended)
 
@@ -211,7 +211,7 @@ A can be built now: its oracle is this package's own Reject All, which is held t
 ## 9. Sources
 
 - docx4j `0a0b8e703`; its CR-046 section 12; the docx4j-ce session's note of 2026-12-29.
-- The WD, 0.111 (portfolio `f55bde0`) and 0.112's draft, read 2026-12-29; the portfolio session's notes of the same day.
+- The WD, 0.111 (portfolio `f55bde0`) and 0.112 (`f090573`), read 2026-12-29; the portfolio session's notes of the same day.
 - `out/wd-0111/` (git-ignored): the probes named above, and `agreement_labels.txt` and `agreement_prototype.txt`, their output.
 
 ## 10. Phase A: implementation notes (2026-12-29)
