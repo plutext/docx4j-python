@@ -201,8 +201,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new
   list, a heading none, Subtitle's level and TOC Heading's numId 0 kept). Q6 decided 2026-12-29: a definition
   is fitted to the document's defaults as Word does (section 5.1). Q5 decided 2026-12-29: with no Normal Table,
-  the cell margins go into the added table style, without its `basedOn`. Phase A2 done 2026-12-29 (section 12), its Word
-  check prepared, not run: a built-in style is the document's own by its `w:name` (any case, up to a comma) and type,
+  the cell margins go into the added table style, without its `basedOn`. Phase A2 done 2026-12-29 (section 12),
+  Word-checked (round `cr051-a2`): a built-in style is the document's own by its `w:name` (any case, up to a comma) and type,
   never by its id (a German Normal is `Standard`), so a route that needs one takes the id `own_style_id`, `ensure_style` or
   `define_built_in` returns and never writes the English id itself; `fit_definition` points an added style's `basedOn`,
   `link` and `next` at the document's own. 0 (a Word round for Q6's rule), B (docx4j's three files, 17.3.9's pair kept) and

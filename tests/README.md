@@ -889,6 +889,12 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > style this package added, its PDF draws each in the face and at the size read, and the rest is drawn as in the untouched
 > document (`out/cr047-c/read_results.py`). Measured for CR-051: Word 365's Table Grid over no Normal Table has cell margins
 > of 0.
+>
+> **2026-12-29, CR-051 Phase A2 (11 cases in `out/cr051-a2/`, built with `cf1e853`'s code, staged as
+> `bridge/staging/cr051-a2/`): passed** (CR-051 section 12.1; Word 16.0.20326.20440, through the bridge, run twice, 22 jobs
+> and two controls, all silent). Edits to a document with German Word's style ids: Word's save has each style once, every
+> reference names the same style on the same text, text no edit named keeps its look, and what was set or added is drawn as
+> this package reads it (`out/cr051-a2/read_results.py`). An English Word gives every built-in its English id on save.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

@@ -3,8 +3,8 @@
 **Status:** Proposed 2026-12-29, on the user's "write a CR porting docx4j's CR-103". **Phase A done 2026-12-29** (section
 11), on the user's "build CR-051 Phase A", which decides Q3. **Q6 decided 2026-12-29: as Word does**, which adds Phase 0,
 a Word round. **Q5 decided 2026-12-29: as recommended**, after a second opinion the user asked for. **Phase A2 done
-2026-12-29** (section 12; section 3.1, a second defect in released versions), on the user's "yes"; its Word check, round
-`cr051-a2`, is prepared and not yet run. Phases 0, B and C are proposed; Q1, Q2 and Q4 (its recommendation revised
+2026-12-29** (section 12; section 3.1, a second defect in released versions), on the user's "yes", and Word-checked
+the same day (round `cr051-a2`, section 12.1). Phases 0, B and C are proposed; Q1, Q2 and Q4 (its recommendation revised
 2026-12-29) are the user's.
 
 **Depends on:**
@@ -380,6 +380,27 @@ the old code (run with the new lookup's name answering the English id, as the ol
 alone, with and without the change. The acceptance documents are canonically the same before and after (17 artefacts, 0
 differ). An edit costs up to 0.5 ms more, over a 44 KB `styles.xml`.
 
-**The Word check** is built and not staged: `out/cr051-a2/` (`build.py`, `read_results.py`), 11 cases run twice. Each is an
-edit to a German document whose styles each have a look of their own. It asks whether Word opens it silently, keeps every
-style and reference written, renames none, and draws each paragraph as this package reads it. It waits for the user's word.
+### 12.1 The Word check, round `cr051-a2` (2026-12-29): passed
+
+On the user's "yes". Word 16.0.20326.20440, through the bridge, 11 cases run twice and two controls, built with
+`cf1e853`'s code: **24 of 24 opened silently, no repair and no dialog**, each a and b pair the same. Results in
+`~/claude-scratch-archive/python/cr051-a2-results/`, read by `out/cr051-a2/read_results.py`. One case is the document untouched and
+ten are one edit each, nine of them to a document with German Word's ids, its styles each with a look of their own.
+
+- **No style is doubled or lost**, and none is taken for a custom one. Word's save has each style once, with every defined `basedOn`, `link` and
+  `next` naming the same style, and every reference on the same text.
+- **Text no edit named is drawn as before**, in face, size and colour. A comment added beside one that was there leaves both
+  in the document's own Georgia.
+- **An added style takes the document's Normal.** List Bullet and Body Text are drawn in its green Courier New 14 pt, and
+  Caption in Courier New at its own 9 pt.
+- **A taken id does no harm.** Heading 2 added as `Heading21`, beside "My Heading" of id `Heading2`, is drawn as heading 2,
+  and "My Heading" keeps its look.
+- **Every style set is drawn as this package reads it**, by face and size.
+
+What else it showed:
+
+- **This Word, in English, gives every built-in its English id on save**, and names `Überschrift 2 Zchn` "Heading 2 Char". So
+  the ids in a file are those of the Word that saved it last. The reader first compared ids and failed every German case; it
+  now compares names, and a linked character style by its partner.
+- **Word drops a `w:link` that names nothing**: heading 3's, Body Text's and the added heading 2's, whose Char styles aren't
+  added. That is Q4.
