@@ -278,6 +278,9 @@ paragraphs of that probe, its Symbol bullet as `•`. `Emulator.standing_number`
 nothing, and `is_mark_deleted` says where to use it: a deleted mark, or a move's source. Before the list has a count it gives the
 list's first number, which isn't measured in Word.
 
+**One caution** (docx4j-core-ts's session, 2026-12-29): the deleted paragraph's own number rests on one case, T2's `1.`, which a
+separate count of deleted paragraphs would also give. The number of the paragraphs after it is well supported.
+
 So `list_string` and the `markup` view differ on purpose after a deleted item, each to its own oracle: `ListString`, and what Word
 prints. The view's labels are otherwise `ListString`'s in the same probe, cells included: all but T2 and T4.
 

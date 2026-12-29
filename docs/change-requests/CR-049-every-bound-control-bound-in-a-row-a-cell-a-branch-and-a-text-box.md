@@ -338,6 +338,9 @@ silently. 23 were repaired ("Word found unreadable content", answered Yes). None
 - **A row:** recommended, the value in the first cell's first paragraph, that cell cut to it, the other cells kept, and a note
   that Word repairs a bound row (a new one, `binding.row_repaired`). The file needed the repair before the binding too, and
   other readers then lose nothing. Cutting the row to one cell, as docx4j does, loses the other cells and Word still repairs it.
+- **docx4j may change** (its session, 2026-12-29, for the user to decide): leave a bound row alone and warn, repeating sections
+  excepted, after 17.3.10. If the user decides that there, the same is recommended here, so that the two agree. The row then
+  keeps its old text in readers other than Word.
 
 ## 8. Risks
 
