@@ -11,7 +11,8 @@
   being there. With the original shown Word gives T2 `2.` and T4 `1.`, which the WD reads as not recomputed.
 
 - **`dc1-one-level.docx`, `dc2-levels-moves.docx`, `dc3-*.docx` and `dc4-headings.docx`** are docx4j-core-ts's, the inputs of its
-  Office JS round `core-ts-delcount-labels` (2026-12-29), as given to Word: lists with items deleted, inserted and moved.
+  Office JS round `core-ts-delcount-labels` (2026-12-29), as given to Word: lists with items deleted, inserted and moved. docx4j's
+  round `delcount-w1` printed the same files, and its `TrackedNumberTest` has the numbers Word printed.
 - **`dc-office-js.tsv`** is what Word 16.0.20326 answered there, all markup shown: each paragraph's `listItem.listString`, `level`
   and `siblingIndex`, empty where it is no list item, and `yes` where its text is deleted.
 

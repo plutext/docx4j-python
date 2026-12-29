@@ -150,7 +150,7 @@ number of Markdown columns and the same text. The test names it.
   unaffected.
 - **The `markup` view** has the label outside every mark, as today.
 - **Its count was to change** (REQ-510, since WD 0.64): a numbered paragraph whose mark is tracked as deleted would not advance
-  the count. **Withdrawn 2026-12-29** by the portfolio, after docx4j compared Word's printed labels (section 11.2).
+  the count. **Replaced 2026-12-29** by two counts, after docx4j compared Word's printed labels (section 11.2).
 - **`to_markdown`** follows, with a parameter to turn labels off (Q2).
 
 ## 5. Phase C: struck text (REQ-712, REQ-703)
@@ -261,15 +261,22 @@ with and without this change.
 
 ### 11.2 The count where changes are shown
 
-**The `markup` view counts as before.** A paragraph whose mark is tracked as deleted advances the count there. REQ-510 says it
-shouldn't, and `4aa10fd` built that. The portfolio withdrew the rule the same day, and it was taken out before any push:
-- docx4j compared the labels Word printed in 135 documents that print markup inline. Live and inserted paragraphs have the
-  accepted view's number, as the rule says.
-- Deleted paragraphs are numbered on from the one before (807 lines in 64 documents), and not held at the number the list stands
-  at (6 lines in 2).
-- So Word seems to keep two counts, and what the second one counts isn't known. A Word round is being proposed to the user. Until
-  then the view is known to be wrong after a deleted item: three items with the second deleted give 1, 2, 3, where Word prints
-  the third as 2.
+**The `markup` view keeps two counts, as Word prints them** (REQ-510 as WD 0.113 has it, portfolio `dcc85cb`; docx4j
+`b07c6ff2e`; built here on the user's "yes to all", 2026-12-29). A paragraph whose mark is tracked as deleted, or is a move's
+source, has its number in the original. Any other has the number it will have once the changes are accepted. Three items with
+the second deleted give 1, 2, 2.
+- **`Emulator.shown_number`** is docx4j's `getShownNumber`, and `NumberingState.original` holds the original's count, made at a
+  story's first tracked change.
+- **The original's count** takes a paragraph's list from what its `w:pPrChange` recorded, and leaves out inserted ones. A deleted
+  paragraph with no number there shows none, unless it was given a bullet since. One inserted and then deleted is in neither
+  count, which isn't measured.
+- **Held to Word's printed page:** docx4j's round `delcount-w1`, four files of 86 numbered paragraphs, 83 of them the same. The
+  other three (Q2, Q3, S3) are deleted items in a list with a `w:startOverride`, which Word prints 1, 1, 1. That isn't followed,
+  as in docx4j.
+- **Word also prints the old number,** struck, beside a live one that changed. This view doesn't.
+
+*Before this* REQ-510 (WD 0.64 to 0.112) had a deleted paragraph shown at the number its list stands at. `4aa10fd` built that and
+`9f6933a` took it out, after docx4j compared Word's prints of 135 redlines.
 
 **Office JS's list items don't count such a paragraph**: `list_item.list_string` and `sibling_index` give it its level's first
 number, wherever its list stands (`Emulator.uncounted_number`, `is_mark_deleted`: a deleted mark, or a move's source), and the
@@ -283,7 +290,7 @@ paragraphs after it the numbers they will have once the change is accepted.
 - **Not measured:** a deleted item of a level that doesn't start at 1.
 
 So `list_string` and the `markup` view differ on purpose after a deleted item, each to its own oracle: Office JS, and what Word
-prints. The view's labels are otherwise `ListString`'s in the clause-numbers probe, cells included: all but T2 and T4.
+prints. In the clause-numbers probe the view's labels are `ListString`'s, cells included, all but T2's (`2.`, its number in the original).
 
 ### 11.3 Markdown
 
@@ -297,8 +304,9 @@ prints. The view's labels are otherwise `ListString`'s in the clause-numbers pro
 
 ### 11.4 Tests
 
-`tests/text/test_list_labels.py`, 21: docx4j's `ListLabelsAndStruckTest` as far as it is Phase B's, over its document; Word's
-79 numbers; a deleted mark and a move in `list_string`; a deleted item's number counting nothing; Office JS's `listItem` of 114 paragraphs; every exporter; `get_text`. On the old code 14 of the first 16 fail; the
+`tests/text/test_list_labels.py`, 31: docx4j's `ListLabelsAndStruckTest` as far as it is Phase B's, over its document; Word's
+79 numbers; a deleted mark and a move in `list_string`; a deleted item's number counting nothing; Office JS's `listItem` of 114 paragraphs; the numbers Word
+prints in the same four documents, with docx4j's `TrackedNumberTest`; every exporter; `get_text`. On the old code 14 of the first 16 fail; the
 other two hold what `list_labels=False` and `get_text` already gave.
 
 **The conformance suite here is docx4j 17.3.5's**, whose labels are off by default. Its adapter sets `list_labels: false` for a

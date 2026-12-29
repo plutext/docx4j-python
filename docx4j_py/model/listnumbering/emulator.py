@@ -723,6 +723,42 @@ class Emulator:
             level=level,
         )
 
+    def shown_number(self, p_pr: Any, state: NumberingState) -> NumberingResult | None:
+        """The number a paragraph shows where tracked changes are shown, as Word prints them. docx4j ``getShownNumber``.
+
+        Two counts run side by side (docx4j's round ``delcount-w1``; WD REQ-510
+        since 0.113). A paragraph whose mark is tracked as deleted, or is a
+        move's source, has the number it has in the original; any other, the
+        number it has once the changes are accepted. With no tracked change to a
+        numbered paragraph this is :meth:`number`.
+
+        Word departs from it for deleted items standing together in a list with
+        a ``w:startOverride``, which it prints 1, 1, 1; not followed, as in
+        docx4j.
+        """
+        mark = getattr(p_pr, "r_pr", None)
+        deleted = is_mark_deleted(p_pr)
+        inserted = mark is not None and (mark.ins is not None or mark.move_to is not None)
+        change = getattr(p_pr, "p_pr_change", None)
+        recorded = None if change is None else change.p_pr
+        if state.original is None:
+            if not deleted and not inserted and recorded is None:
+                return self.number(p_pr, state)  # the two counts are one so far
+            state.original = state.copy()
+        if deleted and inserted:
+            return self.number(p_pr, state.original.copy())  # in neither; not measured
+        original = None
+        if not inserted:
+            original = self.number(p_pr if recorded is None else recorded, state.original)
+        if not deleted:
+            return self.number(p_pr, state)
+        if original is None:
+            # not numbered in the original: Word prints no number, but a bullet it was given since, it does
+            now = self.number(p_pr, state.original.copy())
+            if now is not None and now.is_bullet:
+                return now
+        return original
+
     def uncounted_number(self, p_pr: Any) -> NumberingResult | None:
         """What Word's ``listString`` is for a paragraph that isn't counted (:func:`is_mark_deleted`). Extension.
 
@@ -1156,8 +1192,8 @@ def is_mark_deleted(p_pr: Any) -> bool:
     Office JS's ``listItem.listString`` doesn't count such a paragraph: it has
     its level's first number (:meth:`Emulator.uncounted_number`), and the
     paragraphs after it the numbers they will have once the change is accepted.
-    What Word prints beside a deleted paragraph is another number, so the text
-    model's ``markup`` view doesn't use this (CR-052 section 11.2).
+    What Word prints beside a deleted paragraph is another number, which the text
+    model's ``markup`` view gives (:meth:`Emulator.shown_number`).
     """
     r_pr = getattr(p_pr, "r_pr", None)
     return r_pr is not None and (r_pr.del_value is not None or r_pr.move_from is not None)

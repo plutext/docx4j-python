@@ -1343,9 +1343,11 @@ class Extractor:
 
     def _count(self, p: Any, story: _Story) -> Any:
         try:
-            # markup counts a paragraph whose mark is deleted as any other, until Word's printed count is known
-            # (CR-052 section 11.2)
-            return self._counting_emulator().number(self._p_pr_of(p), story.state)
+            emulator = self._counting_emulator()
+            if self.view == "markup" and not self.resolved:
+                # a deleted paragraph has its number in the original, any other the accepted one (REQ-510, WD 0.113)
+                return emulator.shown_number(self._p_pr_of(p), story.state)
+            return emulator.number(self._p_pr_of(p), story.state)
         except Exception:  # noqa: BLE001 - not counted
             return None
 

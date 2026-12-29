@@ -478,7 +478,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 - **A list item whose paragraph mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). `list_item`
   now gives what Word's `listItem` does: the deleted item has its level's first number, and the items after it the numbers they
   will have once the change is accepted. Deleting the third of four gives 1, 2, 1, 3, where it gave 1, 2, 3, 4. 0.2.0 has the
-  defect. `extract(view="markup")` still counts it.
+  defect.
+- **The `markup` view numbers list items as Word prints them with tracked changes shown** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) section 11.2; WD REQ-510,
+  docx4j `b07c6ff2e`). A deleted or moved-away item has its number in the original, and any other the number it will have once the
+  changes are accepted. Deleting the second of three gives 1, 2, 2, where it gave 1, 2, 3. 0.2.0 has the defect.
 - **A list that overrides a level has that level's bullet font and suffix in its label** (the same Phase B). They were taken from
   the level it replaces.
 - **A document protection password in ISO's form is kept when the settings part is saved**

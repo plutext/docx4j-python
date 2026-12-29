@@ -228,12 +228,15 @@ class NumberingState:
     continue the body's.
     """
 
-    __slots__ = ("_counters", "_start_overrides")
+    __slots__ = ("_counters", "_start_overrides", "original")
 
     def __init__(self) -> None:
         """An empty state: every list starts again."""
         self._counters: dict[str, Counter] = {}
         self._start_overrides: set[str] = set()
+        #: The count of the original's paragraphs, once a tracked change makes it another
+        #: (:meth:`~.emulator.Emulator.shown_number`); else None.
+        self.original: NumberingState | None = None
 
     def counter(self, abstract_num_id: str, ilvl: str, initial: int | None) -> Counter:
         """The counter of a level of an abstract list, created at `initial`."""
@@ -277,6 +280,7 @@ class NumberingState:
         """Every list starts again, as at the head of a story."""
         self._counters.clear()
         self._start_overrides.clear()
+        self.original = None
 
     @property
     def is_empty(self) -> bool:
@@ -288,6 +292,7 @@ class NumberingState:
         other = NumberingState()
         other._counters = {key: counter.copy() for key, counter in self._counters.items()}
         other._start_overrides = set(self._start_overrides)
+        other.original = None if self.original is None else self.original.copy()
         return other
 
     def __repr__(self) -> str:

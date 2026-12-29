@@ -6,6 +6,7 @@ docx4j's ``ListLabelsAndStruckTest`` where Phase B's (its document, ``fixtures/l
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -119,9 +120,9 @@ def test_every_number_of_the_probe_is_words() -> None:
     assert {name: ours[name].list_string for name in word} == {**word, "N1": "\u2022"}
 
 
-def test_the_markup_view_has_words_numbers_but_after_a_deleted_mark() -> None:
-    """The text model's labels in the view that shows the changes, cells included. List T has a deleted mark, T2, which
-    is still counted there: what Word prints isn't settled (CR-052 section 11.2)."""
+def test_the_markup_view_has_words_numbers() -> None:
+    """The text model's labels in the view that shows the changes, cells included; T2's mark is deleted, and it has its
+    number in the original, as Word prints it, where its ``ListString`` is ``1.``."""
     found: dict[str, str] = {}
 
     def collect(blocks: list) -> None:
@@ -134,7 +135,99 @@ def test_the_markup_view_has_words_numbers_but_after_a_deleted_mark() -> None:
 
     collect(extract(load(FIXTURES / "cn-1-labels.docx"), view="markup").blocks)
     # Word's ListString is empty for N5, whose w:numFmt is none: no label
-    assert found == {name: label for name, label in {**_word_labels(), "N1": "\u2022", "T2": "2.", "T4": "3."}.items() if label}
+    assert found == {name: label for name, label in {**_word_labels(), "N1": "\u2022", "T2": "2."}.items() if label}
+
+
+#: The numbers Word prints with markup inline, list by list (docx4j's ``TrackedNumberTest``, round ``delcount-w1``); of the
+#: two it prints for a live paragraph whose number changed, the new one. In dc3 Word prints Q 1. 1. 1. and S3 2., a
+#: ``w:startOverride`` applying again after a deleted item no live one has preceded: not followed, as in docx4j.
+PRINTED = {
+    "dc1-one-level": "A 1. 2. 2. 4. 3.; B 1. 1. 3. 2.; C 1. 2. 3. 4. 5. 3.; E 1. 2. 2. 4. 5. 3.; F 1. 2. 2. 3. 4. 4.; "
+    "G 1. 2. 1. 2. 3.; H 1. 2. 3.",
+    "dc2-levels-moves": "J 1. (a) 2. (b) (c) (c) (d) 2. (a); K 1. (a) (b) (a) 2. (a) 2.; N 1. 2. 2. 3. 4.; P 1. 2. 3. 4. 4. 5.",
+    "dc3-start-override": "Q 1. 2. 3.; R 1. 2. 2. 4. 5. 3.; S 1. 1. 3. 2.",
+    "dc4-headings": "U 1 1.1 1.2 1.2 2 2.1 2 2.1 3 4 4",
+}
+
+
+def _numbers(text: str) -> str:
+    """Each item's number, by its marker ("A2 deleted"), list by list."""
+    lists: dict[str, list[str]] = {}
+    marker = r"(\(?[0-9a-z.]+\)?)\s+(?:\{\+\+|\{--)?([A-Z])\d+ (?:live|deleted|inserted|move|text|mark)"
+    for number, name in re.findall(marker, text):
+        lists.setdefault(name, []).append(number)
+    return "; ".join(f"{name} {' '.join(numbers)}" for name, numbers in lists.items())
+
+
+@pytest.mark.parametrize("name", PRINTED)
+def test_the_markup_view_has_the_numbers_word_prints(name: str) -> None:
+    """A deleted or moved-away paragraph its number in the original, any other its accepted one (WD 0.113 REQ-510)."""
+    assert _numbers(plain_text(extract(load(FIXTURES / f"{name}.docx"), view="markup"))) == PRINTED[name]
+
+
+def test_the_accepted_view_counts_as_before() -> None:
+    accepted = "A 1. 2. 3.; B 1. 2.; C 1. 2. 3.; E 1. 2. 3.; F 1. 2. 3. 4.; G 1. 2. 3."
+    assert _numbers(plain_text(extract(load(FIXTURES / "dc1-one-level.docx")))) == accepted
+
+
+def _markup(numbering: str, *paragraphs: str) -> str:
+    return plain_text(extract(_package(numbering, *paragraphs), view="markup")).replace("\t", " ")
+
+
+def test_a_paragraph_inserted_and_deleted_is_in_neither_count() -> None:
+    both = '<w:ins w:id="8" w:author="A" w:date="2026-01-01T00:00:00Z"/>' + DELETED
+    assert _markup(NUMBERED, _item("a"), _item("b", mark=both), _item("c")) == "1. a\n2. b\n2. c\n"
+
+
+def _changed(recorded: str, num_id: int | None, text: str, mark: str = "") -> str:
+    """A paragraph whose list was changed with tracking on: in the list `num_id` now, `recorded` before."""
+    now = f'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="{num_id}"/></w:numPr>' if num_id is not None else ""
+    r_pr = f"<w:rPr>{mark}</w:rPr>" if mark else ""
+    return (
+        f'<w:pPr>{now}{r_pr}<w:pPrChange w:id="7" {AUTHOR}><w:pPr>{recorded}</w:pPr></w:pPrChange></w:pPr>'
+        f"<w:r><w:t>{text}</w:t></w:r>"
+    )
+
+
+LIST_1 = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+
+
+def test_a_paragraph_taken_out_of_a_list_still_counts_in_the_original() -> None:
+    """docx4j's ``aNumberTakenAway``."""
+    text = _markup(NUMBERED, _item("a"), _changed(LIST_1, None, "b"), _item("c", mark=DELETED), _item("d"))
+    assert text == "1. a\nb\n3. c\n2. d\n"
+
+
+def test_a_deleted_paragraph_with_no_number_in_the_original_shows_none_but_a_bullet() -> None:
+    bullet = _level("bullet", "\uf0b7", r_pr='<w:rFonts w:ascii="Symbol" w:hAnsi="Symbol"/>')
+    numbering = NUMBERED.replace("<w:num ", f'<w:abstractNum w:abstractNumId="1">{bullet}</w:abstractNum><w:num ', 1)
+    numbering += '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>'
+    text = _markup(numbering, _item("a"), _changed("", 1, "b", DELETED), _changed("", 2, "c", DELETED), _item("d"))
+    assert text == "1. a\nb\n\u2022 c\n2. d\n"
+
+
+def test_the_two_counts_run_in_a_table() -> None:
+    package, table = _table([["one"], ["gone"], ["two"]], "")
+    for row, mark in zip(table.rows, ("", DELETED, ""), strict=True):
+        [paragraph] = row.cells[0].body.paragraphs
+        paragraph.element.p_pr = wml(f"<w:p {W}>{_item('x', mark=mark)}</w:p>").p_pr
+    assert plain_text(extract(package, view="markup")).endswith("3.\tone\n4.\tgone\n4.\ttwo\n")
+
+
+def test_a_copied_state_has_a_copy_of_both_counts() -> None:
+    package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED))
+    first, second = (p.element.p_pr for p in package.body.paragraphs)
+    emulator, state = emulator_of(package), NumberingState()
+    emulator.shown_number(first, state)
+    assert state.original is None, "one count until a tracked change"
+    copy = state.copy()
+    assert emulator.shown_number(second, state).num_string == "2." and state.original is not None
+    assert emulator.shown_number(second, state).num_string == "3." and copy.original is None
+    again = state.copy()
+    assert emulator.shown_number(second, again).num_string == "4."
+    assert emulator.shown_number(second, state).num_string == "4.", "the copy's count is its own"
+    state.reset()
+    assert state.original is None and state.is_empty
 
 
 OFFICE_JS = [
@@ -158,7 +251,7 @@ def test_every_list_item_is_office_jss(name: str) -> None:
 def test_a_list_item_whose_mark_is_deleted_is_not_counted() -> None:
     """``list_string`` as Word's: its level's first number, and the next the number it will have."""
     package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED), _item("three"))
-    assert plain_text(extract(package, view="markup")) == "1.\tone\n2.\ttwo\n3.\tthree\n"
+    assert plain_text(extract(package, view="markup")) == "1.\tone\n2.\ttwo\n2.\tthree\n"
     assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\ttwothree\n"
     assert plain_text(extract(package, view="original")) == "1.\tone\n2.\ttwo\n3.\tthree\n"
     items = [p.list_item for p in package.body.paragraphs]
@@ -183,6 +276,7 @@ def test_a_moved_paragraph_is_counted_where_it_goes() -> None:
     package = _package(
         NUMBERED, _item("one"), moved("moveFrom", 1), ending("moveFrom", 1, "three"), moved("moveTo", 2), ending("moveTo", 2, "four")
     )
+    assert plain_text(extract(package, view="markup")) == "1.\tone\n2.\t{--two--}\n2.\tthree\n3.\t{++two++}\n4.\tfour\n"
     assert [p.list_item.list_string for p in package.body.paragraphs] == ["1.", "1.", "2.", "3.", "4."]
     assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\tthree\n3.\ttwo\n4.\tfour\n"
 
