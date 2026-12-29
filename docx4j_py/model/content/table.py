@@ -45,7 +45,7 @@ from docx4j_py.model.content.enums import (
 from docx4j_py.model.content.errors import ContentError, InvalidTargetError
 from docx4j_py.model.content.reports import recording, refuse_read_only
 from docx4j_py.model.content.styles import (
-    built_in_of,
+    built_in_name_of,
     define_built_in,
     id_of_built_in,
     style_id_of,
@@ -546,9 +546,9 @@ class Table:
 
         The style the table resolves to (:attr:`effective_style_id`), so a table
         naming none reports Word's *Normal Table* rather than nothing; the name
-        is read from the styles part's ``w:name`` when that part is already
-        unmarshalled and derived from the id otherwise, and **a read never
-        unmarshals it** (CR-003 section 4), exactly as ``Paragraph.style``.
+        is read from the style's ``w:name``, whatever its id, and derived from
+        the id where nothing defines it, and **a read never unmarshals the
+        styles part** (CR-003 section 4), exactly as ``Paragraph.style``.
         Setting a built-in style the document does not define **adds** the
         definition, as on a paragraph (CR-003 section 14.9): a dangling
         ``w:tblStyle`` renders as Table Normal.
@@ -567,7 +567,7 @@ class Table:
     @property
     def style_built_in(self) -> str:
         """The **effective** style's ``Word.Style`` value (``"TableGrid"``), or ``"Other"``."""
-        return built_in_of(self.effective_style_id)
+        return built_in_name_of(self.parent_body.package, self.effective_style_id)
 
     @style_built_in.setter
     def style_built_in(self, value: str) -> None:

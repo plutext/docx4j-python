@@ -491,7 +491,8 @@ def test_the_rule_over_facts() -> None:
     # docx4j's unmeasured fallbacks, for OpenOffice's conversions: named Default, else id style0
     assert among([("style0", "paragraph", False, False, "x"), ("D", "paragraph", False, True, "Default")]) == "D"
     assert among([("style0", "paragraph", False, False, "x")]) == "style0"
-    assert among([("N", "paragraph", False, False, "normal")]) is None, "the name is exact"
+    # in any case, as Word reads a built-in's name (round styleids-w1, p1 and p2; CR-051 section 3.1)
+    assert among([("N", "paragraph", False, False, "normal")]) == "N"
 
 
 def test_the_emulator_s_lxml_reading_takes_the_rule() -> None:

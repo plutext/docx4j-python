@@ -357,14 +357,18 @@ class GlossaryEntries:
         if document.doc_parts is None:
             document.doc_parts = CTDocParts(doc_part=ChildList([]))
             link_parents(document)
+        added.extend(ensure_glossary_styles(glossary))
+        from docx4j_py.model.content.styles import _facts_of, _own_id
+
+        # the glossary's own Placeholder Text, whose id is Word's language's (CR-051 section 3.1)
+        style = _own_id(_facts_of(glossary.style_definitions_part), PLACEHOLDER_STYLE) or PLACEHOLDER_STYLE
         present = entries_of(document)
         for name, text in self._pending.items():
             if name in present:
                 continue
-            document.doc_parts.doc_part.append(doc_part_of(name, text, package))
+            document.doc_parts.doc_part.append(doc_part_of(name, text, package, style=style))
         self._pending.clear()
         self._source = glossary
-        added.extend(ensure_glossary_styles(glossary))
         return added
 
 
@@ -458,13 +462,14 @@ def entry_content_of(body: tuple[Any, ...] | list[Any]) -> list[list[Any]]:
 _W_DECLARATION = f'xmlns:w="{W_NS}"'
 
 
-def doc_part_of(name: str, text: str, package: Any = None) -> Any:
+def doc_part_of(name: str, text: str, package: Any = None, *, style: str = PLACEHOLDER_STYLE) -> Any:
     """A placeholder entry as Word writes one (core-ts check 65; ``docPartOf``).
 
     The default entry's ``w:docPartPr`` (category General, gallery
     placeholder, type ``bbPlcHdr``, behaviour content) with a ``w:guid`` of its
     own, drawn from `package`'s seeded generator (:func:`_new_uuid`), and a
-    body of one paragraph, one run of the text in the Placeholder Text style.
+    body of one paragraph, one run of the text in the Placeholder Text style,
+    whose id in the glossary's own styles is `style`.
     """
     from docx4j_py.fragments import wml
 
@@ -475,7 +480,7 @@ def doc_part_of(name: str, text: str, package: Any = None) -> Any:
         '<w:category><w:name w:val="General"/><w:gallery w:val="placeholder"/></w:category>'
         '<w:types><w:type w:val="bbPlcHdr"/></w:types><w:behaviors><w:behavior w:val="content"/></w:behaviors>'
         f'<w:guid w:val="{guid}"/></w:docPartPr><w:docPartBody><w:p><w:r><w:rPr>'
-        f'<w:rStyle w:val="{PLACEHOLDER_STYLE}"/></w:rPr><w:t{space}>{escape(text)}</w:t></w:r></w:p>'
+        f'<w:rStyle w:val="{escape(style, {chr(34): "&quot;"})}"/></w:rPr><w:t{space}>{escape(text)}</w:t></w:r></w:p>'
         "</w:docPartBody></w:docPart>"
     )
     part = wml(xml)
@@ -504,8 +509,11 @@ def placeholder_style() -> Any:
     )
 
 
-def require_placeholder_style(package: Any) -> None:
+def require_placeholder_style(package: Any) -> str:
     """The main document's styles define Placeholder Text, which a placeholder's runs name; added where they lack it.
+
+    The id to write is returned: the document's own (``Platzhaltertext`` from
+    German Word), whatever it is, else the added definition's (CR-051 section 3.1).
 
     core-ts's ``requireStyles([PLACEHOLDER_STYLE])`` in ``setBoundContent`` (its
     CR-002 section 40, check 35: Word 2010 drops a ``w:rStyle`` naming a style
@@ -518,19 +526,22 @@ def require_placeholder_style(package: Any) -> None:
     """
     part = getattr(package, "style_definitions_part", None) if package is not None else None
     if part is None:
-        return
+        return PLACEHOLDER_STYLE
+    from docx4j_py.model.content.styles import _facts_of, _own_id, fit_definition
+
+    facts = _facts_of(part)
+    own = _own_id(facts, PLACEHOLDER_STYLE)
+    if own is not None:
+        return own
     try:
         resolver = package.get_property_resolver()
-    except Exception:  # noqa: BLE001 - a package that cannot resolve styles is asked the part instead
+    except Exception:  # noqa: BLE001 - a package that cannot resolve styles still takes the definition
         resolver = None
-    if resolver is not None and resolver.get_style(PLACEHOLDER_STYLE) is not None:
-        return
     styles = part.contents
     if styles.style is None:
         styles.style = ChildList([], owner=styles, field="style")
-    if any(getattr(style, "style_id", None) == PLACEHOLDER_STYLE for style in styles.style):
-        return
     style = placeholder_style()
+    fit_definition(style, facts)
     styles.style.append(style)
     link_parents(style)
     style.parent = styles
@@ -539,16 +550,15 @@ def require_placeholder_style(package: Any) -> None:
     from docx4j_py.model.content.reports import current_recorder
 
     current_recorder(package).part(part)
+    return style.style_id
 
 
 def has_placeholder_styles(part: Any) -> bool:
-    """Whether a styles part defines Default Paragraph Font and Placeholder Text, read privately."""
-    try:
-        styles = part.read_contents()
-    except Exception:  # noqa: BLE001 - a styles part that will not parse is completed by its live tree, or fails the save
-        return False
-    ids = {getattr(style, "style_id", None) for style in (getattr(styles, "style", None) or ())}
-    return "DefaultParagraphFont" in ids and PLACEHOLDER_STYLE in ids
+    """Whether a styles part defines Default Paragraph Font and Placeholder Text, under whatever ids, read privately."""
+    from docx4j_py.model.content.styles import _facts_of, _own_id
+
+    facts = _facts_of(part)  # none where it will not parse: completed by its live tree, or it fails the save
+    return all(_own_id(facts, style_id) is not None for style_id in ("DefaultParagraphFont", PLACEHOLDER_STYLE))
 
 
 def ensure_glossary_styles(glossary: Any) -> list[str]:
@@ -573,10 +583,13 @@ def ensure_glossary_styles(glossary: Any) -> list[str]:
     styles = part.contents
     if styles.style is None:
         styles.style = ChildList([], owner=styles, field="style")
-    present = {getattr(style, "style_id", None) for style in styles.style}
+    from docx4j_py.model.content.styles import _facts_of, _own_id, fit_definition
+
     for style in (default_paragraph_font(), placeholder_style()):
-        if style.style_id in present:
+        facts = _facts_of(part)
+        if _own_id(facts, style.style_id) is not None:
             continue
+        fit_definition(style, facts)
         styles.style.append(style)
     link_parents(styles)
     return added

@@ -657,15 +657,17 @@ def test_a_styles_part_touch_is_reported(new_package):
 
 
 def test_a_style_the_template_defines_is_never_replaced(new_package):
+    """Nor taken for the built-in where its name isn't the built-in's: Word goes by the name (CR-051 section 3.1)."""
     part = new_package.style_definitions_part
     before = len(part.contents.style)
     existing = next(s for s in part.contents.style if s.style_id == "Heading1")
     existing.name.val = "My Heading One"
 
-    ensure_style(new_package, "Heading1")
+    written = ensure_style(new_package, "Heading1")
 
-    assert len(part.contents.style) == before
     assert existing.name.val == "My Heading One"
+    assert [s.style_id for s in part.contents.style][before:] == [written] == ["Heading11"]
+    assert part.contents.style[-1].name.val == "heading 1"
 
 
 def test_ensure_style_refuses_a_style_it_can_neither_find_nor_create(new_package):

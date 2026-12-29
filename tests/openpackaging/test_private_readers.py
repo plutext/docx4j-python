@@ -44,9 +44,8 @@ reached over the documents.
   ``_decimal_symbol``: the settings (both ``fields: update``). The text
   model.
 - ``model/content/placeholders.py``, ``GlossaryEntries.load``: the glossary
-  document, read when a body is first read; ``has_placeholder_styles``: a
-  styles part, the glossary's before a save completes it (CR-019 Phase B).
-  The placeholders, and every reader that reads a body.
+  document, read when a body is first read (CR-019 Phase B). The
+  placeholders, and every reader that reads a body.
 - ``validator.py``, ``_tree_of``: every typed part a package has, where it is
   not unmarshalled (CR-020 Phase B). ``package.misplaced()``.
 - ``model/listnumbering/emulator.py``, ``_root_of``: the numbering or the
@@ -100,8 +99,6 @@ sys.path.insert(0, str(ROOT))
 
 import docx4j_py
 from docx4j_py import load
-from docx4j_py.openpackaging.exceptions import Docx4JException
-from docx4j_py.openpackaging.parts.xml_part import syntax_error_of
 from docx4j_py.child import Child, ChildList
 from docx4j_py.model import style_util
 from docx4j_py.model.document_defaults import DocumentDefaults
@@ -117,6 +114,8 @@ from docx4j_py.model.text import (
     plain_text,
 )
 from docx4j_py.openpackaging import XmlPart
+from docx4j_py.openpackaging.exceptions import Docx4JException
+from docx4j_py.openpackaging.parts.xml_part import syntax_error_of
 from docx4j_py.traversal import iter_nodes, text_of
 from docx4j_py.wml import P, PPr, R, RPr, Style, Tbl, TblPr
 
@@ -636,7 +635,6 @@ CALLERS: frozenset[str] = frozenset(
         "model/fields/formatting.py::_decimal_symbol",
         "model/content/addresses.py::_main_uses_ids",
         "model/content/placeholders.py::GlossaryEntries.load",
-        "model/content/placeholders.py::has_placeholder_styles",
         "validator.py::_tree_of",
         "model/listnumbering/emulator.py::_root_of",
         "model/revisions/removals.py::Removals._refuse_if_unreadable",

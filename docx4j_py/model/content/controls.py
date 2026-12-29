@@ -1795,7 +1795,12 @@ class ContentControl:
             # document's styles, as core-ts's setBoundContent requires it (CR-019 section 12)
             from docx4j_py.model.content.placeholders import require_placeholder_style
 
-            require_placeholder_style(getattr(self.parent_body, "package", None))
+            style = require_placeholder_style(getattr(self.parent_body, "package", None))
+            if style != PLACEHOLDER_STYLE:  # the document's own, under its own id (CR-051 section 3.1)
+                for run in runs:
+                    r_style = getattr(getattr(run, "r_pr", None), "r_style", None)
+                    if r_style is not None and r_style.val == PLACEHOLDER_STYLE:
+                        r_style.val = style
         else:
             self.remove_property("showingPlcHdr", W_NS)
 

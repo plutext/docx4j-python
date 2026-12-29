@@ -44,7 +44,7 @@ from docx4j_py.model.content.reports import (
     recording,
 )
 from docx4j_py.model.content.styles import (
-    built_in_of,
+    built_in_name_of,
     define_built_in,
     id_of_built_in,
     style_id_of,
@@ -633,13 +633,15 @@ class Paragraph:
     def style(self) -> str:
         """The style's display name (``"Heading 1"``), as Office JS reports it.
 
-        Read from the styles part's ``w:name`` when that part is already
-        unmarshalled, and derived from the id otherwise; **a read never
-        unmarshals it** (CR-003 section 4). Setting accepts a display name, the
+        Read from the style's ``w:name``, whatever its id (``berschrift2`` in a
+        document from German Word reads ``"Heading 2"``), and derived from the
+        id where nothing defines it; **a read never unmarshals the styles part**
+        (CR-003 section 4). Setting accepts a display name, the
         name Word stores, or an id, and refuses a name the document does not
         define unless it is a built-in style, whose definition it **adds** to
         ``/word/styles.xml`` (CR-003 section 14.9): Word renders a dangling id
-        as Normal, so writing one would lose the style silently.
+        as Normal, so writing one would lose the style silently. A built-in
+        style the document has under another id is the one written (CR-051).
         """
         return style_name_of(self.parent_body.package, self.style_id)
 
@@ -653,7 +655,7 @@ class Paragraph:
     @property
     def style_built_in(self) -> str:
         """The ``Word.Style`` value (``"Heading1"``), or ``"Other"``, as Office JS."""
-        return built_in_of(self.style_id)
+        return built_in_name_of(self.parent_body.package, self.style_id)
 
     @style_built_in.setter
     def style_built_in(self, value: str) -> None:

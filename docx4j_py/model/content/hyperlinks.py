@@ -259,6 +259,8 @@ def _check_wrappable(paragraph: Paragraph, start: int, end: int, unwrapped: list
 
 def _unwrap(paragraph: Paragraph, link: Any) -> None:
     """Take a ``w:hyperlink`` away, its runs staying where they were, unstyled."""
+    from docx4j_py.model.content.styles import own_style_id
+
     parent = getattr(link, "parent", None)
     owner = run_items_of(parent) if parent is not None else None
     if owner is None:  # pragma: no cover - a link always sits in a run-level list
@@ -266,7 +268,8 @@ def _unwrap(paragraph: Paragraph, link: Any) -> None:
     at = _index_of(owner, link)
     if at < 0:  # pragma: no cover - the link was found through this tree
         return
-    _restyle(paragraph, link, linked=False)
+    style = own_style_id(paragraph.parent_body.package, HYPERLINK_STYLE)
+    _restyle(paragraph, link, style, linked=False)
     items = list(link.content or ())
     owner[at : at + 1] = items
     for item in items:
@@ -312,9 +315,8 @@ def _wrap(span: Range, start: int, end: int, value: str, change: Any) -> None:
         link_parents(link)
         link.parent = parent
 
-    _restyle(paragraph, link, linked=True)
+    _restyle(paragraph, link, define_built_in(body.package, HYPERLINK_STYLE), linked=True)
     _merge_text_runs(link.content, getattr(body.package, "_split_runs", None))
-    define_built_in(body.package, HYPERLINK_STYLE)
 
 
 def _wrap_in_revision(
@@ -422,8 +424,8 @@ def _relate(body: Any, address: str, change: Any) -> str:
     return str(rel.id)
 
 
-def _restyle(paragraph: Paragraph, link: Any, *, linked: bool) -> None:
-    """The ``Hyperlink`` style on a link's runs and their direct colour off, or the style off.
+def _restyle(paragraph: Paragraph, link: Any, style: str, *, linked: bool) -> None:
+    """The document's ``Hyperlink`` style, of id `style`, on a link's runs and their direct colour off, or the style off.
 
     What Word does (docx4j-core-ts CR-002 section 25, check 15): a run's own
     character style is replaced, its ``w:color`` removed and the rest of its
@@ -443,7 +445,7 @@ def _restyle(paragraph: Paragraph, link: Any, *, linked: bool) -> None:
             runs.append(run)
     for run in runs:
         r_pr = getattr(run, "r_pr", None)
-        if not linked and _style_of(r_pr) != HYPERLINK_STYLE:
+        if not linked and _style_of(r_pr) != style:
             continue
         if r_pr is None:
             r_pr = RPr()
@@ -452,7 +454,7 @@ def _restyle(paragraph: Paragraph, link: Any, *, linked: bool) -> None:
         if tracking is not None and tracking.records(run):
             tracking.tracker.record_r_pr_change(r_pr)
         if linked:
-            apply_run_options(r_pr, style=HYPERLINK_STYLE, color="")
+            apply_run_options(r_pr, style=style, color="")
         else:
             apply_run_options(r_pr, style="")
         if _is_empty(r_pr):

@@ -2,8 +2,9 @@
 
 **Status:** Proposed 2026-12-29, on the user's "write a CR porting docx4j's CR-103". **Phase A done 2026-12-29** (section
 11), on the user's "build CR-051 Phase A", which decides Q3. **Q6 decided 2026-12-29: as Word does**, which adds Phase 0,
-a Word round. **Q5 decided 2026-12-29: as recommended**, after a second opinion the user asked for. Phases A2 (section
-3.1, a second defect in released versions), 0, B and C are proposed; Q1, Q2 and Q4 (its recommendation revised
+a Word round. **Q5 decided 2026-12-29: as recommended**, after a second opinion the user asked for. **Phase A2 done
+2026-12-29** (section 12; section 3.1, a second defect in released versions), on the user's "yes"; its Word check, round
+`cr051-a2`, is prepared and not yet run. Phases 0, B and C are proposed; Q1, Q2 and Q4 (its recommendation revised
 2026-12-29) are the user's.
 
 **Depends on:**
@@ -65,7 +66,7 @@ What an added style reads as in `samples/2010-sample1.docx` (Calibri 11 pt, the 
 
 The last column is the file's definition copied as it stands. Under Q6, Heading 3 would be 12 pt there, as in Word.
 
-### 1.3 An added style is based on nothing where the document has ids of its own (found 2026-12-29)
+### 1.3 An added style is based on nothing where the document has ids of its own (found 2026-12-29; fixed by Phase A2)
 
 A definition is added with the style ids `KnownStyles.xml` uses. Word in other languages writes other ids: a German document's
 Normal has the id `Standard`, and its Normal Table `NormaleTabelle`. There `w:basedOn w:val="Normal"` names nothing.
@@ -232,9 +233,9 @@ CR-002 section 12.3.
 
 - **Phase A.** Section 3, with tests over a document that has its own lists 1 to 5. No Word check of its own: Phase C
   covers it. It can go in the next release without Phase B.
-- **Phase A2.** Section 3.1, with tests over a German Word document. Like Phase A it changes no style's look in an English
-  document, and can go in the next release without Phase B. Of the phases left it matters most: today a comment or a list
-  added to a German document can change how its other comments and lists look.
+- **Phase A2, done 2026-12-29** (section 12). Section 3.1, with tests over a German Word document. Like Phase A it changes no style's look in an English
+  document, and can go in the next release without Phase B. It mattered most of the phases then left: a comment or a list
+  added to a German document could change how its other comments and lists looked.
 - **Phase 0, a Word round** (`cr051-0`), on the user's word. ks2's method, Word writing every built-in, over documents with
   10 pt and 14 pt defaults, other spacing, no defaults, and a Normal with a size of its own. It fixes section 5.1's rule.
 - **Phase B, after Phase 0.** Section 4: the files, the lists, the style table, the fitting and the old pair, then the
@@ -339,3 +340,46 @@ acceptance documents 5, 6 and 11 hold, which passed in Word (CR-003 section 20.9
 **The other engines.** docx4j fixed this in CR-103. docx4j-core-ts never had it, because it drops every known style's
 `w:numPr`, so a List Bullet it adds has no bullet. The user calls that an issue. core-ts has confirmed it, and
 that an added TOC Heading is numbered where the document's Heading 1 is (2026-12-29).
+
+## 12. Phase A2: implementation notes (2026-12-29)
+
+**One lookup, used by every writer** (`model/content/styles.py`). `find_own_style_id(package, "Heading2")` answers
+`berschrift2` in a German document, by section 3.1's rule, and `own_style_id` answers the English id where the document has
+no such style. Neither unmarshals the styles part. `ensure_style` and `define_built_in` ask it first and **return the id to
+write**, which every caller now writes. `fit_definition` points an added definition's `basedOn`, `link` and `next` at the
+document's styles.
+
+- **The routes:** `style` and `style_built_in` on a paragraph, range and table; `insert_paragraph` and `insert_table`;
+  comments, replies and an edited comment; lists; hyperlinks, set and removed; placeholders, in the document and in its
+  glossary; Markdown; `docx4j_py.docx`.
+- **Two routes section 1.3 hadn't found.** `Table.style` and `insert_table(style=)` added a second Table Grid where the
+  styles part hadn't been read yet. A Markdown link, and a control's placeholder, wrote the English id beside the document's
+  own Hyperlink and Placeholder Text.
+- **The getters go by the name too.** `style` reads "Heading 2" and `style_built_in` "Heading2" for `berschrift2`; they read
+  "berschrift2" and "Other". So what was set reads back, and `to_api_script` names a built-in in a form any document takes.
+- **An id is no longer evidence.** A style of id `Heading1` named "My Heading One" isn't heading 1 to Word, so asking for
+  Heading 1 now adds one, as `Heading11`. It was used as Heading 1 before (`test_markdown.py` pinned that, and is changed).
+- **A list on a paragraph in `Standard`** now takes List Paragraph, as one in `Normal` does.
+- **Choices the section didn't settle.** Of two styles of one name, the last is used, being the definition Word keeps. A
+  reference whose id is another style's here is dropped, since the added style would follow that one. An added definition
+  isn't marked default where the document has a default of its type. A linked Char style is added with a comment only where
+  the text style's `w:link` would name nothing.
+- **Normal and Normal Table are found in any case** (CR-047's rules in `property_resolver.py`).
+
+**Not changed.** The text model's Markdown writer knows a quote and a list's follow-on paragraph by the ids `Quote`,
+`IntenseQuote` and `ListParagraph`, as docx4j's does, so it doesn't see a German document's `Zitat`. A document that already
+holds two styles of one name keeps both.
+
+**Tests:** `tests/content/test_own_styles.py`, 36, over eight inputs of round `styleids-w1` (`tests/fixtures/style-ids/`):
+fourteen routes on a German document, each adding no style and, where the route doesn't read the part, leaving `styles.xml`
+byte for byte; all 171 built-ins found under made-up ids, with the names, types and custom flags held to
+`KnownStyles.xml`; the whole of `KnownStyles.xml` added to a German document; p1 to p4, q1, q2 and q4; the glossary; a trial. 28 fail on
+the old code (run with the new lookup's name answering the English id, as the old code did).
+
+**The whole suite:** 14,215 passed, 8 skipped, 6 xfailed, 2 failed, the same two as section 11's. The timing passes when run
+alone, with and without the change. The acceptance documents are canonically the same before and after (17 artefacts, 0
+differ). An edit costs up to 0.5 ms more, over a 44 KB `styles.xml`.
+
+**The Word check** is built and not staged: `out/cr051-a2/` (`build.py`, `read_results.py`), 11 cases run twice. Each is an
+edit to a German document whose styles each have a look of their own. It asks whether Word opens it silently, keeps every
+style and reference written, renames none, and draws each paragraph as this package reads it. It waits for the user's word.

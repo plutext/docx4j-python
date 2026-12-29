@@ -55,7 +55,7 @@ from typing import TYPE_CHECKING, Any
 from docx4j_py.child import ChildList, link_parents
 from docx4j_py.model.content.errors import ContentError
 from docx4j_py.model.content.reports import recording
-from docx4j_py.model.content.styles import ensure_style, style_ids_of
+from docx4j_py.model.content.styles import ensure_style, own_style_id
 from docx4j_py.model.content.text_model import (
     _REVISIONS,
     block_children_of,
@@ -110,6 +110,7 @@ COMMENT_REFERENCE_STYLE = "CommentReference"
 #: ``CommentTextChar`` is there because docx4j's ``KnownStyles.xml`` gives
 #: ``CommentText`` a ``w:link`` to it, and a definition should not dangle.
 COMMENT_STYLES: tuple[str, ...] = (COMMENT_TEXT_STYLE, "CommentTextChar", COMMENT_REFERENCE_STYLE)
+_COMMENT_TEXT_CHAR = COMMENT_STYLES[1]
 
 #: How much of the comment's text a ``repr`` shows.
 _PREVIEW = 30
@@ -466,27 +467,38 @@ def ensure_comment_styles(package: Any) -> tuple[str, ...]:
     so a style that is referred to has to be defined.
 
     **The styles part is unmarshalled only when it lacks one of them**
-    (CR-003 section 4): the ids are read from the part's bytes with lxml first,
-    so a document that already has the styles keeps ``/word/styles.xml`` byte
-    for byte. A document with no styles part is given one holding the three
-    (CR-047 Phase C).
+    (CR-003 section 4): it is read from its bytes with lxml first, so a document
+    that already has the styles keeps ``/word/styles.xml`` byte for byte. It has
+    them under whatever id: a German document's *annotation text* is
+    ``Kommentartext``, and a second one would redraw its comments (CR-051
+    section 3.1). The linked character style is added where the paragraph
+    style's ``w:link`` would dangle. A document with no styles part is given
+    one holding the three (CR-047 Phase C).
     """
     from docx4j_py.model.content.errors import StyleError
 
     if package is None:
         return ()
-    part = getattr(package, "style_definitions_part", None)
-    defined = style_ids_of(part) if part is not None else set()
-    if all(style_id in defined for style_id in COMMENT_STYLES):
-        return ()
     touched: set[str] = set()
     for style_id in COMMENT_STYLES:
+        if style_id == _COMMENT_TEXT_CHAR and not _link_dangles(package):
+            continue
         try:
-            ensure_style(package, style_id, touched=touched, defined=defined)
+            ensure_style(package, style_id, touched=touched)
         except StyleError as error:  # pragma: no cover - KnownStyles.xml has all three
             if error.code != "style.not_creatable":
                 raise
     return tuple(sorted(touched))
+
+
+def _link_dangles(package: Any) -> bool:
+    """Whether the document's comment text style links to ``CommentTextChar``, which nothing defines."""
+    from docx4j_py.model.content.styles import _facts_of
+
+    facts = _facts_of(package.style_definitions_part)
+    text = own_style_id(package, COMMENT_TEXT_STYLE)
+    link = next((fact.link for fact in facts if fact.style_id == text), "")
+    return link == _COMMENT_TEXT_CHAR and all(fact.style_id != link for fact in facts)
 
 
 # ---------------------------------------------------------------------------
@@ -494,27 +506,28 @@ def ensure_comment_styles(package: Any) -> tuple[str, ...]:
 # ---------------------------------------------------------------------------
 
 
-def _reference_style_run(content: list) -> R:
-    """A run in the ``CommentReference`` character style."""
+def _reference_style_run(content: list, package: Any) -> R:
+    """A run in the document's *annotation reference* character style (``CommentReference``)."""
     from docx4j_py.wml import el
 
-    run = R(r_pr=el.rPr(r_style=el.rStyle(val=COMMENT_REFERENCE_STYLE)), content=ChildList(content))
+    style = own_style_id(package, COMMENT_REFERENCE_STYLE)
+    run = R(r_pr=el.rPr(r_style=el.rStyle(val=style)), content=ChildList(content))
     link_parents(run)
     return run
 
 
-def _reference_run(identifier: int) -> R:
+def _reference_run(identifier: int, package: Any) -> R:
     """The run that anchors a comment in the body: ``w:commentReference``."""
     from docx4j_py.wml import el
 
-    return _reference_style_run([el.commentReference(id=identifier)])
+    return _reference_style_run([el.commentReference(id=identifier)], package)
 
 
-def _annotation_ref_run() -> R:
+def _annotation_ref_run(package: Any) -> R:
     """The run Word puts first in a comment: ``w:annotationRef``."""
     from docx4j_py.wml import el
 
-    return _reference_style_run([el.annotationRef()])
+    return _reference_style_run([el.annotationRef()], package)
 
 
 def _resolver_of(body: Any) -> Any:
@@ -525,8 +538,8 @@ def _resolver_of(body: Any) -> Any:
     return resolver_of(package) if package is not None else None
 
 
-def _comment_paragraph(text: str, first: bool) -> P:
-    """A paragraph of a comment: ``CommentText``, opened by the annotation reference.
+def _comment_paragraph(text: str, first: bool, package: Any) -> P:
+    """A paragraph of a comment: the document's *annotation text* (``CommentText``), opened by the annotation reference.
 
     The text through the writers' map (CR-013 Q2): a line break U+000B a
     ``w:br``, and the rest of Office JS's characters their elements.
@@ -535,10 +548,11 @@ def _comment_paragraph(text: str, first: bool) -> P:
 
     content: list[Any] = []
     if first:
-        content.append(_annotation_ref_run())
+        content.append(_annotation_ref_run(package))
     if text:
         content.append(text_run(text))
-    paragraph = P(p_pr=el.pPr(p_style=el.pStyle(val=COMMENT_TEXT_STYLE)), content=ChildList(content))
+    style = own_style_id(package, COMMENT_TEXT_STYLE)
+    paragraph = P(p_pr=el.pPr(p_style=el.pStyle(val=style)), content=ChildList(content))
     link_parents(paragraph)
     return paragraph
 
@@ -548,7 +562,7 @@ def _comment_paragraph(text: str, first: bool) -> P:
 _COMMENT_MARKS = re.compile("\r\n|\r|\n")
 
 
-def _comment_paragraphs(text: str, *, marks: Any = None) -> list[P]:
+def _comment_paragraphs(text: str, package: Any, *, marks: Any = None) -> list[P]:
     """One paragraph per line, the first opened by the annotation reference run.
 
     Both ``\\r`` and ``\\n`` are paragraph marks, so that ``Comment.content``
@@ -556,7 +570,7 @@ def _comment_paragraphs(text: str, *, marks: Any = None) -> list[P]:
     compiled pattern, splits otherwise (the python-docx facade's ``\\n``).
     """
     lines = (marks or _COMMENT_MARKS).split(text)
-    return [_comment_paragraph(line, index == 0) for index, line in enumerate(lines)]
+    return [_comment_paragraph(line, index == 0, package) for index, line in enumerate(lines)]
 
 
 def _append(owner: Any, field: str, item: Any) -> None:
@@ -678,7 +692,7 @@ def _place_around(span: Range, identifier: int) -> None:
 
     from docx4j_py.wml import el
 
-    reference = _reference_run(identifier)
+    reference = _reference_run(identifier, paragraph.parent_body.package)
     if not covered:
         # an empty span or an empty paragraph: the reference run only, which is
         # all Word requires (docx4j's CommentsSample says the same)
@@ -735,7 +749,10 @@ def _place_across(span: Range, identifier: int) -> None:
     first = span.paragraph
     last = span.end_paragraph
     opening = el.commentRangeStart(id=identifier)
-    closing = [el.commentRangeEnd(id=identifier), _reference_run(identifier)]
+    closing = [
+        el.commentRangeEnd(id=identifier),
+        _reference_run(identifier, first.parent_body.package),
+    ]
     # the end first; the two are in different paragraphs, so neither's offsets move with the other's markers
     end = span.end
     if end > 0:
@@ -790,12 +807,11 @@ def _place_after(body: Body, parent_id: int, identifier: int) -> None:
     reference = next((m for m in reversed(markers) if m.kind == "reference"), None)
     if reference is not None and reference.run_owner is not None:
         index = _index_of(reference.run_owner, reference.run) + 1
-        _insert_at(
-            reference.run_owner, index, [_reference_run(identifier)], _parent_of(reference.run)
-        )
+        run = _reference_run(identifier, body.package)
+        _insert_at(reference.run_owner, index, [run], _parent_of(reference.run))
     elif end is not None:
         index = _index_of(end.owner, end.item) + 1
-        _insert_at(end.owner, index, [_reference_run(identifier)], _parent_of(end.item))
+        _insert_at(end.owner, index, [_reference_run(identifier, body.package)], _parent_of(end.item))
     else:
         raise ContentError(
             f"comment {parent_id} has no markers in this body, so a reply cannot be anchored",
@@ -980,7 +996,7 @@ class Comment:
         with recording(self.body, "set_comment_content") as change:
             change.text(before=self.content, after=text)
             para_id = self.para_id
-            paragraphs = _comment_paragraphs(text)
+            paragraphs = _comment_paragraphs(text, self.body.package)
             if para_id:
                 paragraphs[0].para_id = para_id
                 _give_further_ids(paragraphs, self.parts, self.body)
@@ -1326,7 +1342,7 @@ class Comment:
             self.element.content = content
         first = next((item for item in content if isinstance(item, P)), None)
         if first is None:
-            first = _comment_paragraph("", True)
+            first = _comment_paragraph("", True, self.body.package)
             content.insert(0, first)
             link_parents(first)
             first.parent = self.element
@@ -1423,7 +1439,7 @@ def _add_comment(
     # package's zone else the process's: CR-025) and w16cex:dateUtc (UTC), to
     # the minute as Word stamps it (CR-010 section 12.9)
     now = now_to_the_minute()
-    paragraphs = _comment_paragraphs(text, marks=marks)
+    paragraphs = _comment_paragraphs(text, body.package, marks=marks)
     taken = _para_ids_taken(parts, body)
     para_id = _hex_id(body.package, taken)
     paragraphs[0].para_id = para_id

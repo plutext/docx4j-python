@@ -136,7 +136,9 @@ class Comment(BlockItemContainer):
         """A paragraph at the end of the comment; ``CommentText`` unless `style` says."""
         paragraph = super().add_paragraph(text, style)
         if style is None:
-            paragraph.view.style_id = "CommentText"
+            from docx4j_py.model.content.styles import own_style_id
+
+            paragraph.view.style_id = own_style_id(paragraph.view.parent_body.package, "CommentText")
         return paragraph
 
 

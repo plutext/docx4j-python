@@ -57,7 +57,7 @@ from docx4j_py.model.content.story import (
     story_of,
     top_index,
 )
-from docx4j_py.model.content.styles import built_in_of, style_name_of
+from docx4j_py.model.content.styles import built_in_name_of, style_name_of
 from docx4j_py.model.content.text_model import (
     PARAGRAPH_BREAKS,
     RUN_HOLDER_NAMES,
@@ -586,7 +586,7 @@ class Range:
             return paragraphs(lambda p: p.style_built_in)
         if char == "":
             return "Other"
-        return built_in_of(char)
+        return built_in_name_of(self.paragraph.parent_body.package, char)
 
     @style_built_in.setter
     def style_built_in(self, value: str) -> None:

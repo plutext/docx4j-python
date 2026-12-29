@@ -467,6 +467,18 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   list, and List Bullet or List Number took a later one. A heading added now has no numbering, and each List Bullet or List
   Number style gets a list of its own. This covers a Markdown import and `docx4j_py.docx` too. 0.1.0 and 0.2.0 have the
   defect. A document they saved keeps it: remove the `w:numPr` from its heading styles.
+- **An edit to a document from non-English Word no longer changes the look of its other text**
+  ([CR-051](docs/change-requests/CR-051-known-styles-as-word-365-writes-them.md) Phase A2). Word gives its built-in styles
+  other ids in other languages: a German document's Normal is `Standard`. Adding a comment, a list, a link, a table style
+  or `style_built_in` there added a second style of the same name, and Word merges the two and keeps the added one, so the
+  document's own comments or lists were redrawn in it. The document's own style is now found by its name and used, and a
+  style that has to be added is based on the document's own Normal, where it was based on nothing. This covers a Markdown
+  import and `docx4j_py.docx` too. 0.1.0 and 0.2.0 have the defect.
+  - `style` and `style_built_in` read such a style by its built-in name (`"Heading 2"`, `"Heading2"`), where they gave
+    the id and `"Other"`.
+  - `ensure_style` returns the id to write, which may not be the one asked for.
+  - A style whose id is a built-in's but whose name isn't, such as `Heading1` named "My Heading One", is no longer taken
+    for the built-in, as Word doesn't take it.
 - **A style set in a document with no styles part is no longer lost**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md) Phase C, section
   [14](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#14-phase-c-implementation-notes-2026-12-29)).

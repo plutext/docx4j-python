@@ -5,13 +5,13 @@ CR-003 section 4, the rule the TypeScript engine had to correct itself into
 
 ``style``
     the style's **display name** --- ``"Heading 1"``, ``"Table Grid"``, and in
-    Word localised. Read from the styles part's ``w:name`` when that part is
-    unmarshalled (**nothing is unmarshalled for a read**), with Word's stored
-    lower-case built-in names (``heading 1``, ``toc 1``, ``annotation text``)
-    mapped to their display names through :data:`BUILT_IN_STYLES`, which is
-    docx4j's ``KnownStyles.xml``; otherwise derived from the id by inserting
-    spaces, which is exact for the built-ins because Word derives the id from
-    the English display name by removing them.
+    Word localised. Read from the style's ``w:name`` (**nothing is
+    unmarshalled for a read**), with Word's stored lower-case built-in names
+    (``heading 1``, ``toc 1``, ``annotation text``) mapped to their display
+    names through :data:`BUILT_IN_STYLES`, which is docx4j's
+    ``KnownStyles.xml``; where nothing defines the id, derived from it by
+    inserting spaces, which is exact for the built-ins because Word derives the
+    id from the English display name by removing them.
 ``style_built_in``
     the ``Word.Style`` value --- ``"Heading1"``, ``"Toc1"`` for Word's id
     ``TOC1`` --- or ``"Other"`` for a style that is not built in, which cannot
@@ -35,6 +35,13 @@ writes the id as it stands, because there is nothing to add: the seven modern
 table styles (``PlainTable1`` ... ``ListTable1Light``) that Office JS's
 ``Word.Style`` has and docx4j's ``KnownStyles.xml``, which predates them, does
 not.
+
+**A built-in style is the document's own, whatever its id** (CR-051 Phase A2).
+Word names its built-ins in English in every language and gives them ids in its
+own: a German document's Normal is ``Standard``, its heading 2 ``berschrift2``.
+So a built-in is found by its name and type (:func:`own_style_id`), a definition
+is added only where the document has none, and what is added is based on the
+document's own styles (:func:`fit_definition`).
 
 A document with **no styles part at all** is given one, holding only the styles
 that are added: no ``w:docDefaults``, no ``w:latentStyles`` and no language, so
@@ -61,11 +68,14 @@ __all__ = [
     "CUSTOM_STYLE_XML",
     "WORD_STYLE_VALUES",
     "BuiltInStyle",
+    "built_in_name_of",
     "built_in_of",
     "define_built_in",
     "display_name_of",
     "ensure_style",
+    "find_own_style_id",
     "id_of_built_in",
+    "own_style_id",
     "style_id_of",
     "style_ids_of",
     "style_name_of",
@@ -331,17 +341,202 @@ def id_of_built_in(value: str) -> str:
 def display_name_of(style_id: str, stored_name: str | None = None) -> str:
     """The display name of a style id, given the ``w:name`` the document stores.
 
-    The three cases of section 4, in order: a built-in id answers from
-    :data:`BUILT_IN_STYLES`; a custom style answers with its own stored name;
-    and with no stored name at all the id gets its spaces back
-    (``"MyOwnStyle"`` to ``"My Own Style"``).
+    A built-in style is known by its stored name, whatever its id
+    (``berschrift2``, ``heading 2``: ``"Heading 2"``; CR-051 section 3.1), and
+    any other style answers with that name. With no stored name to go by, a
+    built-in id answers from :data:`BUILT_IN_STYLES`, and any other gets its
+    spaces back (``"MyOwnStyle"`` to ``"My Own Style"``).
     """
+    if stored_name:
+        entry = _BY_STORED.get(_first_name(stored_name))
+        return entry.name if entry is not None else stored_name
     entry = _BY_ID.get(style_id.lower())
     if entry is not None:
         return entry.name
-    if stored_name:
-        return stored_name
     return _SPACED.sub(" ", style_id)
+
+
+# ---------------------------------------------------------------------------
+# the document's own version of a built-in style (CR-051 Phase A2)
+# ---------------------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _Fact:
+    """What finding a style takes: a ``w:style``'s id, type, name, two flags and link."""
+
+    style_id: str
+    kind: str
+    name: str
+    custom: bool
+    default: bool
+    link: str
+
+
+def _first_name(stored: str) -> str:
+    """A stored name to compare: lower case, and up to its first comma.
+
+    Word reads a built-in's name in any case (round ``styleids-w1``, p1 and p2).
+    It does **not** read ``heading 2,h2`` as its heading 2 (p3); taking the name
+    before the comma is this package's choice, and docx4j's, so that no second
+    "heading 2" is added beside one.
+    """
+    return stored.partition(",")[0].strip().lower()
+
+
+def _facts_of(part: Any) -> list[_Fact]:
+    """The styles a styles part defines, in its order, **without unmarshalling it**.
+
+    From the tree where the part is unmarshalled, else from its bytes with lxml,
+    as :func:`style_ids_of` reads them. A part that will not parse defines none.
+    """
+    from docx4j_py.model.values import effective, on_off
+
+    if part is None:
+        return []
+    out: list[_Fact] = []
+    if part.is_unmarshalled:
+        for style in getattr(part.contents, "style", None) or ():
+            if getattr(style, "style_id", None):
+                out.append(
+                    _Fact(
+                        str(style.style_id),
+                        _kind_of(style),
+                        _stored_name(style) or "",
+                        on_off(effective(style, "custom_style")),
+                        on_off(effective(style, "default")),
+                        getattr(getattr(style, "link", None), "val", None) or "",
+                    )
+                )
+        return out
+    from lxml import etree
+
+    w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    try:
+        root = etree.fromstring(part.read_xml())
+    except Exception:  # noqa: BLE001 - a styles part that will not parse defines none
+        return []
+
+    def value_of(style: Any, name: str) -> str:
+        found = style.find(f"{w}{name}")
+        return "" if found is None else found.get(f"{w}val") or ""
+
+    for style in root.findall(f"{w}style"):
+        if style.get(f"{w}styleId"):
+            out.append(
+                _Fact(
+                    style.get(f"{w}styleId"),
+                    style.get(f"{w}type") or "paragraph",
+                    value_of(style, "name"),
+                    on_off(style.get(f"{w}customStyle"), default=False),
+                    on_off(style.get(f"{w}default"), default=False),
+                    value_of(style, "link"),
+                )
+            )
+    return out
+
+
+def _kind_of(style: Any) -> str:
+    value = getattr(style, "type_value", None)
+    return "paragraph" if value is None else str(getattr(value, "value", value))
+
+
+def _is_linked_char(entry: BuiltInStyle) -> bool:
+    """One of the built-ins' linked character styles, which Word itself writes ``w:customStyle="1"``."""
+    return entry.type == "character" and entry.name.endswith(" Char")
+
+
+def _is_entry(entry: BuiltInStyle, kind: str, name: str, custom: bool) -> bool:
+    """Whether a style with these facts is the document's version of this built-in."""
+    return (
+        kind == entry.type
+        and _first_name(name) == (entry.stored_name or entry.name).lower()
+        and (not custom or _is_linked_char(entry))
+    )
+
+
+def _own_id(facts: list[_Fact], style_id: str) -> str | None:
+    """The document's id for the built-in style whose English id is `style_id`, or None where it has none.
+
+    One rule, shared with docx4j (CR-051 section 3.1): the style with the
+    built-in's stored name and type, a custom one only where the built-in is
+    custom itself. **The id is never evidence**, as it isn't for Word: a German
+    document's Normal is ``Standard``, and a style of id ``Normal`` with another
+    name is not Normal. Of two with one name the last, which is the definition
+    Word keeps. A linked character style is found through its paragraph
+    style's ``w:link``, its name being in the document's language
+    (``Überschrift 2 Zchn``). A style with no ``w:name`` has only its id to go by.
+    """
+    entry = _BY_ID.get(style_id.lower())
+    if entry is None:
+        return None
+    for fact in reversed(facts):
+        if _is_entry(entry, fact.kind, fact.name, fact.custom):
+            return fact.style_id
+    if _is_linked_char(entry):
+        partner = _own_id(facts, entry.style_id[: -len("Char")])
+        link = next((fact.link for fact in facts if fact.style_id == partner), "")
+        if link and any(fact.style_id == link for fact in facts):
+            return link
+    if any(fact.style_id == entry.style_id and not fact.name for fact in facts):
+        return entry.style_id
+    return None
+
+
+def find_own_style_id(package: Any, style_id: str) -> str | None:
+    """The id this document gives a built-in style, or None where it defines no such style.
+
+    ``find_own_style_id(package, "Heading2")`` is ``"berschrift2"`` in a
+    document from German Word. Extension; a read, which unmarshals nothing.
+    """
+    part = getattr(package, "style_definitions_part", None) if package is not None else None
+    return _own_id(_facts_of(part), style_id)
+
+
+def own_style_id(package: Any, style_id: str) -> str:
+    """:func:`find_own_style_id`, or `style_id` itself where the document defines no such style."""
+    return find_own_style_id(package, style_id) or style_id
+
+
+def _style_read(package: Any, style_id: str) -> Any:
+    """The document's typed ``w:style`` for an id, for a getter: from the resolver's reading, which is kept.
+
+    None where there is none, or where the styles part will not parse.
+    """
+    part = getattr(package, "style_definitions_part", None) if package is not None else None
+    if part is None:
+        return None
+    if part.is_unmarshalled:
+        return next(
+            (s for s in styles_of(package) if getattr(s, "style_id", None) == style_id), None
+        )
+    from docx4j_py.model.property_resolver import resolver_of
+
+    try:
+        resolver = resolver_of(package)
+        return None if resolver is None else resolver.get_style(style_id)
+    except Exception:  # noqa: BLE001 - a getter answers from the id where the styles cannot be read
+        return None
+
+
+def built_in_name_of(package: Any, style_id: str) -> str:
+    """Office JS's ``style_built_in`` for a style id **in this document**: a ``Word.Style`` value or ``"Other"``.
+
+    By the name the document stores, as the setter finds the style, so
+    ``berschrift2`` is ``"Heading2"``. An id the document doesn't define answers
+    as :func:`built_in_of` does.
+    """
+    style = _style_read(package, style_id)
+    stored = _stored_name(style) if style is not None else None
+    if not stored:
+        return built_in_of(style_id)
+    from docx4j_py.model.values import effective, on_off
+
+    entry = _BY_STORED.get(_first_name(stored))
+    if entry is None or entry.built_in is None:
+        return "Other"
+    custom = on_off(effective(style, "custom_style"))
+    return entry.built_in if _is_entry(entry, _kind_of(style), stored, custom) else "Other"
 
 
 def styles_of(package: Any, *, unmarshal: bool = False) -> list[Any]:
@@ -370,18 +565,16 @@ def _stored_name(style: Any) -> str | None:
 
 def style_name_of(package: Any, style_id: str) -> str:
     """Office JS's ``style``: the display name of a style id, in this package."""
-    for style in styles_of(package):
-        if getattr(style, "style_id", None) == style_id:
-            return display_name_of(style_id, _stored_name(style))
-    return display_name_of(style_id)
+    style = _style_read(package, style_id)
+    return display_name_of(style_id, _stored_name(style) if style is not None else None)
 
 
 def style_id_of(package: Any, name: str, *, validate: bool = False, define: bool = False) -> str:
     """The style id for what ``style`` accepts: a display name, a stored name or an id.
 
-    Resolved against the styles part when it is unmarshalled (or when
-    `validate` is on, which unmarshals it), and otherwise against
-    :data:`BUILT_IN_STYLES` and by removing spaces.
+    Resolved against the styles part, by name and then by id, and otherwise
+    against :data:`BUILT_IN_STYLES` and by removing spaces. The part is read
+    without unmarshalling it, unless `validate` is on, which unmarshals it.
 
     Args:
         package: the package whose styles part to resolve against; None for
@@ -401,17 +594,21 @@ def style_id_of(package: Any, name: str, *, validate: bool = False, define: bool
     lower = name.lower()
     compact = name.replace(" ", "")
     styles = styles_of(package, unmarshal=validate)
-    for style in styles:
-        style_id = getattr(style, "style_id", None)
-        if not style_id:
-            continue
-        stored = _stored_name(style)
-        if (
-            style_id.lower() == lower
-            or (stored or "").lower() == lower
-            or display_name_of(style_id, stored).lower() == lower
-        ):
-            return style_id
+    part = getattr(package, "style_definitions_part", None) if package is not None else None
+    facts = _facts_of(part)
+    named = [
+        fact
+        for fact in facts
+        if fact.name
+        and lower
+        in (fact.name.lower(), _first_name(fact.name), display_name_of(fact.style_id, fact.name).lower())
+    ]
+    if named:  # the built-in before a custom style of the same name
+        return next((fact.style_id for fact in named if not fact.custom), named[0].style_id)
+    for fact in facts:
+        by_id = {fact.style_id.lower(), "" if fact.name else display_name_of(fact.style_id).lower()}
+        if lower in by_id:
+            return fact.style_id
 
     entry = (
         _BY_NAME.get(lower)
@@ -420,7 +617,9 @@ def style_id_of(package: Any, name: str, *, validate: bool = False, define: bool
         or _BY_BUILT_IN.get(compact.lower())
     )
     if entry is not None:
-        return define_built_in(package, entry.style_id) if define else entry.style_id
+        if define:
+            return define_built_in(package, entry.style_id)
+        return _own_id(facts, entry.style_id) or entry.style_id
     if not validate:
         return compact
 
@@ -570,6 +769,12 @@ def ensure_style(
     (``KnownStyles.xml``, 164 of them) is activated on demand; the two code
     styles Word has no equivalent of come from :data:`CUSTOM_STYLE_XML`.
 
+    **A built-in style the document has under another id is used, never added
+    again** (CR-051 Phase A2; :func:`_own_id`). Word merges two styles of one
+    built-in name and keeps the last definition, so a second one redraws the
+    document's own text. What is added is based on the document's own styles,
+    and takes a new id where another style has the English one.
+
     **This unmarshals ``/word/styles.xml``** when it has to add anything, which
     marks that part for re-marshalling on the next save. It reads without
     unmarshalling, so a style that is already there costs nothing. A package
@@ -580,12 +785,13 @@ def ensure_style(
         package: the ``WordprocessingMLPackage``.
         style_id: ``"Heading1"``, ``"ListParagraph"``, ``"CodeChar"``, ...
         touched: a set the part name is added to when the part was changed.
-        defined: the ids the part already has, if the caller is keeping them;
-            a style added here is added to it. Computed from the part when not
-            given, which costs one lxml parse.
+        defined: a set of the part's ids the caller is keeping, which the id of
+            a style added here is added to. It isn't read: whether the document
+            has the style is read from the part, by name.
 
     Returns:
-        The style id, which is `style_id`.
+        The id to write: the document's own for a built-in style it defines,
+        else the added definition's, which is `style_id` unless it was taken.
 
     Raises:
         StyleError: the id is neither defined, nor known to docx4j, nor one of
@@ -596,10 +802,13 @@ def ensure_style(
     if package is None:
         return style_id  # a body with no package: nowhere to put a definition
     part = getattr(package, "style_definitions_part", None)
-    if defined is None:
-        defined = style_ids_of(part) if part is not None else set()
-    if style_id in defined:
-        return style_id
+    facts = _facts_of(part)
+    own = _own_id(facts, style_id)
+    if own is not None:
+        return own
+    ids = {fact.style_id for fact in facts}
+    if style_id in ids and style_id.lower() not in _BY_ID:
+        return style_id  # one of the document's own, by its own id
 
     definition = _known_styles().get(style_id)
     if definition is not None:
@@ -615,6 +824,7 @@ def ensure_style(
             code="style.not_creatable",
             hint="add the style to the document, or pass a style docx4j's KnownStyles.xml has",
         )
+    fit_definition(new, facts)
     if part is None:
         part = _add_styles_part(package)
     styles = part.contents
@@ -623,7 +833,8 @@ def ensure_style(
     styles.style.append(new)
     link_parents(new)
     new.parent = styles
-    defined.add(style_id)
+    if defined is not None:
+        defined.add(new.style_id)
     if touched is not None:
         touched.add(str(part.part_name))
     # a style may carry a w:numPr, so the numbering emulator's map of what each
@@ -631,7 +842,38 @@ def ensure_style(
     from docx4j_py.model.listnumbering import invalidate_styles
 
     invalidate_styles(package)
-    return style_id
+    return new.style_id
+
+
+def fit_definition(style: Any, facts: list[_Fact]) -> None:
+    """Point a definition being added at the document's own styles, in place. CR-051 section 3.1.
+
+    ``w:basedOn``, ``w:link`` and ``w:next`` name styles by their English ids:
+    each becomes the document's id for that style. One the document doesn't
+    define is left as it is, unless another style has that id, which the added
+    style would then follow: it is dropped. The definition takes a new id where
+    its own is another style's, as Word's save does (``TableNormal1``), and
+    isn't a second ``w:default`` of its type.
+    """
+    ids = {fact.style_id for fact in facts}
+    for field in ("based_on", "link", "next"):
+        reference = getattr(style, field, None)
+        named = getattr(reference, "val", None)
+        if not named:
+            continue
+        own = _own_id(facts, named)
+        if own is not None:
+            reference.val = own
+        elif named in ids:
+            setattr(style, field, None)
+    taken = {style_id.lower() for style_id in ids}
+    base, number = style.style_id, 0
+    while style.style_id.lower() in taken or (number and style.style_id.lower() in _BY_ID):
+        number += 1
+        style.style_id = f"{base}{number}"
+    kind = _kind_of(style)
+    if any(fact.default and fact.kind == kind for fact in facts):
+        style.default = None
 
 
 #: The known styles whose numbering is made real when their definition is added:
@@ -685,11 +927,13 @@ def define_built_in(package: Any, style_id: str) -> str:
 
     Leaves everything else alone --- a custom id (the ``style_id`` escape
     hatch) and the seven modern table styles ``KnownStyles.xml`` predates ---
-    and never unmarshals the styles part, or adds one, unless it adds a style. When it does add, ``/word/styles.xml`` goes into the
+    and never unmarshals the styles part, or adds one, unless it adds a style.
+    When it does add, ``/word/styles.xml`` goes into the
     :class:`~docx4j_py.model.content.reports.ChangeReport` being collected.
 
     Returns:
-        `style_id`, unchanged; the side effect is the definition.
+        The id to write, as :func:`ensure_style` returns it: the document's own
+        for a style it defines under another id.
     """
     from docx4j_py.model.content.errors import StyleError
 
@@ -697,7 +941,7 @@ def define_built_in(package: Any, style_id: str) -> str:
         return style_id
     touched: set[str] = set()
     try:
-        ensure_style(package, style_id, touched=touched)
+        written = ensure_style(package, style_id, touched=touched)
     except StyleError as error:
         if error.code != "style.not_creatable":
             raise
@@ -712,4 +956,4 @@ def define_built_in(package: Any, style_id: str) -> str:
             for name in sorted(touched):
                 if name not in parts:
                     parts.append(name)
-    return style_id
+    return written

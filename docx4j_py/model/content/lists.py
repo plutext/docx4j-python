@@ -1194,15 +1194,15 @@ def _apply_list_style(paragraph: Paragraph, touched: set[str]) -> None:
     a heading, a quote --- keeps it, which is also what Word does when numbering
     is applied to one (CR-003 section 18).
     """
-    from docx4j_py.model.content.styles import ensure_style
+    from docx4j_py.model.content.styles import ensure_style, own_style_id
 
-    if paragraph.style_id not in ("", "Normal"):
-        return
     package = paragraph.parent_body.package
+    if paragraph.style_id not in ("", "Normal", own_style_id(package, "Normal")):
+        return
     if package is None:
         return
-    ensure_style(package, LIST_PARAGRAPH_STYLE, touched=touched)
-    paragraph.element.p_pr.p_style = el.pStyle(val=LIST_PARAGRAPH_STYLE)
+    style = ensure_style(package, LIST_PARAGRAPH_STYLE, touched=touched)
+    paragraph.element.p_pr.p_style = el.pStyle(val=style)
     paragraph.element.p_pr.p_style.parent = paragraph.element.p_pr
 
 

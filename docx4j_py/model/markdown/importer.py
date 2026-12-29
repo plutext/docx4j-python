@@ -203,6 +203,7 @@ class _Importer:
         self.touched: set[str] = set()
         self._defined_cache: set[str] | None = None
         self._styles_cache: list[Any] | None = None
+        self._chosen: dict[str, str] = {}
         self.numbering: _Numbering | None = None
         self.current_p: P | None = None
         self.current_hyperlink: Any = None
@@ -234,8 +235,19 @@ class _Importer:
         13).
         """
         wanted = STYLE_IDS[role] + (str(level) if level is not None else "")
-        defined = self._defined()
-        if wanted in defined:
+        if wanted not in self._chosen:
+            self._chosen[wanted] = self._choose(wanted)
+        return self._chosen[wanted]
+
+    def _choose(self, wanted: str) -> str:
+        """The document's own style for a built-in's English id, else one it shows by that name, else one added."""
+        from docx4j_py.model.content.styles import find_own_style_id
+
+        # a built-in by the name it stores, never by the id (CR-051 section 3.1); the two code styles by their id
+        own = find_own_style_id(self.package, wanted)
+        if own is not None:
+            return own
+        if wanted in CUSTOM_STYLE_XML and wanted in self._defined():
             return wanted
         # a document whose styles part spells the id differently: match on the
         # display name, which is the vocabulary ``describe()`` reports in
@@ -564,7 +576,7 @@ class _Importer:
             return
         rel = rels.add_external_relationship(_HYPERLINK_REL, destination)
         hyperlink = el.hyperlink(id=rel.id)
-        self.style(STYLE_IDS["hyperlink"])
+        self.chosen("hyperlink")
         self.ensure_paragraph()
         self.current_p.content.append(hyperlink)
         hyperlink.parent = self.current_p
@@ -598,7 +610,7 @@ class _Importer:
             return None
         r_pr = RPr()
         if self.current_hyperlink is not None:
-            r_pr.r_style = el.rStyle(val=STYLE_IDS["hyperlink"])
+            r_pr.r_style = el.rStyle(val=self.chosen("hyperlink") or STYLE_IDS["hyperlink"])
         if self.bold:
             r_pr.b = el.b()
         if self.italic:

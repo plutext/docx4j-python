@@ -570,7 +570,7 @@ class _Emitter:
 
         style = _value(getattr(p_pr, "p_style", None))
         if style is not None and style != "Normal":
-            out.append(_style_assignment(str(style)))
+            out.append(_style_assignment(str(style), view.parent_body.package))
 
         jc = _value(getattr(p_pr, "jc", None))
         if jc is not None:
@@ -748,7 +748,7 @@ class _Emitter:
         arguments = [str(grid["rows"]), str(grid["columns"]), f"values=[{values}]"]
         lines = [f"{name} = {self.variable}.insert_table({', '.join(arguments)}{self.at()})"]
         if grid["style"] is not None:
-            member, value = _style_assignment(grid["style"])
+            member, value = _style_assignment(grid["style"], body.package)
             lines.append(f"{name}.{member} = {value}")
         if grid["header_rows"]:
             lines.append(f"{name}.header_row_count = {grid['header_rows']}")
@@ -811,17 +811,18 @@ _ALIGNMENT: dict[str, str] = {
 }
 
 
-def _style_assignment(style_id: str) -> tuple[str, str]:
+def _style_assignment(style_id: str, package: Any) -> tuple[str, str]:
     """``style_built_in`` for a built-in style, ``style_id`` for anything else.
 
     Office JS's ``style`` takes the *display name*, which only resolves against
     a document that defines the style; a script run against a fresh body would
     raise on a name the target has never heard of, so a style that is not
-    built in is written by its id (CR-003 section 19.3).
+    built in is written by its id (CR-003 section 19.3). A built-in one is known
+    by its name in this document, not by its id, which is its language's.
     """
-    from docx4j_py.model.content.styles import built_in_of
+    from docx4j_py.model.content.styles import built_in_name_of
 
-    built_in = built_in_of(style_id)
+    built_in = built_in_name_of(package, style_id)
     if built_in == "Other":
         return ("style_id", _quote(style_id))
     return ("style_built_in", _quote(built_in))

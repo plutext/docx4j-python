@@ -139,7 +139,7 @@ def default_paragraph_style_id_among(
             continue
         if marked:
             return style_id
-        if named is None and not custom and name == "Normal":
+        if named is None and not custom and (name or "").lower() == "normal":
             named = style_id
         if fallback_default is None and name == "Default":
             fallback_default = style_id
@@ -155,7 +155,7 @@ def default_paragraph_style_id_of(styles: Iterable[Any]) -> str | None:
     its ``getDefaultParagraphStyle`` (CR-047 section 5.5 (A), docx4j CR-085
     phase 1b). The paragraph style marked ``w:default`` (on/off: ``"0"`` is not
     marked); else, as Word decides it, the first paragraph style whose
-    ``w:name`` is exactly ``Normal``, whatever its id, unless it is
+    ``w:name`` is ``Normal``, in any case and whatever its id, unless it is
     ``w:customStyle`` on (measured, docx4j's round ``normal-default``, wnd01 to
     wnd10: a style whose id is Normal under another name is not it); else, as
     docx4j has it and unmeasured, one named ``Default``, else one of id
@@ -178,7 +178,8 @@ def default_paragraph_style_id_of(styles: Iterable[Any]) -> str | None:
 def is_built_in_normal_table(style: Any) -> bool:
     """Whether Word reads this style as its built-in Normal Table. docx4j ``PropertyResolver.isBuiltInNormalTable``.
 
-    Named exactly ``Normal Table`` and not ``w:customStyle`` on (absent or
+    Named ``Normal Table``, in any case (Word reads ``normal table`` so, round
+    ``styleids-w1``, p2), and not ``w:customStyle`` on (absent or
     ``"0"``); a style with no ``w:name`` (Google Docs writes table styles
     without one) is not it. The built-in stands in for whatever such a style
     states: cell margins of 108 twips left and right, 0 top and bottom,
@@ -189,7 +190,7 @@ def is_built_in_normal_table(style: Any) -> bool:
     """
     return (
         style is not None
-        and _name_of(style) == "Normal Table"
+        and (_name_of(style) or "").lower() == "normal table"
         and not on_off(effective(style, "custom_style"))
     )
 
