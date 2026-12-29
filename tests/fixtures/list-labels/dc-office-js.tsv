@@ -1,0 +1,115 @@
+document	paragraph	deleted	listString	level	siblingIndex
+dc1-one-level.docx	List A				
+dc1-one-level.docx	A1 live		1.	0	0
+dc1-one-level.docx	A2 deleted	yes	1.	0	0
+dc1-one-level.docx	A3 live		2.	0	1
+dc1-one-level.docx	A4 deleted	yes	1.	0	0
+dc1-one-level.docx	A5 live		3.	0	2
+dc1-one-level.docx	List B				
+dc1-one-level.docx	B1 deleted	yes	1.	0	0
+dc1-one-level.docx	B2 live		1.	0	0
+dc1-one-level.docx	B3 deleted	yes	1.	0	0
+dc1-one-level.docx	B4 live		2.	0	1
+dc1-one-level.docx	List C				
+dc1-one-level.docx	C1 live		1.	0	0
+dc1-one-level.docx	C2 live		2.	0	1
+dc1-one-level.docx	C3 deleted	yes	1.	0	0
+dc1-one-level.docx	C4 deleted	yes	1.	0	0
+dc1-one-level.docx	C5 deleted	yes	1.	0	0
+dc1-one-level.docx	C6 live		3.	0	2
+dc1-one-level.docx	List E				
+dc1-one-level.docx	E1 live		1.	0	0
+dc1-one-level.docx	E2 deleted	yes	1.	0	0
+dc1-one-level.docx	E3 live		2.	0	1
+dc1-one-level.docx	E4 deleted	yes	1.	0	0
+dc1-one-level.docx	E5 deleted	yes	1.	0	0
+dc1-one-level.docx	E6 live		3.	0	2
+dc1-one-level.docx	List F				
+dc1-one-level.docx	F1 live		1.	0	0
+dc1-one-level.docx	F2 inserted		2.	0	1
+dc1-one-level.docx	F3 deleted	yes	1.	0	0
+dc1-one-level.docx	F4 live		3.	0	2
+dc1-one-level.docx	F5 deleted	yes	1.	0	0
+dc1-one-level.docx	F6 live		4.	0	3
+dc1-one-level.docx	List G				
+dc1-one-level.docx	G1 inserted		1.	0	0
+dc1-one-level.docx	G2 inserted		2.	0	1
+dc1-one-level.docx	G3 deleted	yes	1.	0	0
+dc1-one-level.docx	G4 deleted	yes	1.	0	0
+dc1-one-level.docx	G5 live		3.	0	2
+dc1-one-level.docx	List H				
+dc1-one-level.docx	H1 deleted	yes	1.	0	0
+dc1-one-level.docx	H2 deleted	yes	1.	0	0
+dc1-one-level.docx	H3 deleted	yes	1.	0	0
+dc1-one-level.docx	End				
+dc2-levels-moves.docx	List J				
+dc2-levels-moves.docx	J1 live		1.	0	0
+dc2-levels-moves.docx	J2 live		(a)	1	0
+dc2-levels-moves.docx	J3 deleted	yes	1.	0	0
+dc2-levels-moves.docx	J4 live		(b)	1	1
+dc2-levels-moves.docx	J5 live		(c)	1	2
+dc2-levels-moves.docx	J6 deleted	yes	(a)	1	0
+dc2-levels-moves.docx	J7 live		(d)	1	3
+dc2-levels-moves.docx	J8 live		2.	0	1
+dc2-levels-moves.docx	J9 live		(a)	1	0
+dc2-levels-moves.docx	List K				
+dc2-levels-moves.docx	K1 live		1.	0	0
+dc2-levels-moves.docx	K2 deleted	yes	(a)	1	0
+dc2-levels-moves.docx	K3 deleted	yes	(a)	1	0
+dc2-levels-moves.docx	K4 live		(a)	1	0
+dc2-levels-moves.docx	K5 deleted	yes	1.	0	0
+dc2-levels-moves.docx	K6 deleted	yes	(a)	1	0
+dc2-levels-moves.docx	K7 live		2.	0	1
+dc2-levels-moves.docx	List N				
+dc2-levels-moves.docx	N1 live		1.	0	0
+dc2-levels-moves.docx	N2 movesource		1.	0	0
+dc2-levels-moves.docx	N3 live		2.	0	1
+dc2-levels-moves.docx	N4 movedest		3.	0	2
+dc2-levels-moves.docx	N5 live		4.	0	3
+dc2-levels-moves.docx	List P				
+dc2-levels-moves.docx	P1 live		1.	0	0
+dc2-levels-moves.docx	P2 textdeleted		2.	0	1
+dc2-levels-moves.docx	P3 live		3.	0	2
+dc2-levels-moves.docx	P4 markdeleted		1.	0	0
+dc2-levels-moves.docx	P5 live		4.	0	3
+dc2-levels-moves.docx	P6 live		5.	0	4
+dc2-levels-moves.docx	End				
+dc3-start-override.docx	List Q				
+dc3-start-override.docx	Q1 deleted	yes	1.	0	0
+dc3-start-override.docx	Q2 deleted	yes	1.	0	0
+dc3-start-override.docx	Q3 deleted	yes	1.	0	0
+dc3-start-override.docx	List R				
+dc3-start-override.docx	R1 live		1.	0	0
+dc3-start-override.docx	R2 deleted	yes	1.	0	0
+dc3-start-override.docx	R3 live		2.	0	1
+dc3-start-override.docx	R4 deleted	yes	1.	0	0
+dc3-start-override.docx	R5 deleted	yes	1.	0	0
+dc3-start-override.docx	R6 live		3.	0	2
+dc3-start-override.docx	List S				
+dc3-start-override.docx	S1 deleted	yes	1.	0	0
+dc3-start-override.docx	S2 live		1.	0	0
+dc3-start-override.docx	S3 deleted	yes	1.	0	0
+dc3-start-override.docx	S4 live		2.	0	1
+dc3-start-override.docx	End				
+dc4-headings.docx	U1 live		1	0	0
+dc4-headings.docx	text under U1				
+dc4-headings.docx	U2 live		1.1	1	0
+dc4-headings.docx	text under U2				
+dc4-headings.docx	U3 deleted	yes	1.1	1	0
+dc4-headings.docx	text under U3				
+dc4-headings.docx	U4 live		1.2	1	1
+dc4-headings.docx	text under U4				
+dc4-headings.docx	U5 deleted	yes	1	0	0
+dc4-headings.docx	text under U5				
+dc4-headings.docx	U6 deleted	yes	1.1	1	0
+dc4-headings.docx	text under U6				
+dc4-headings.docx	U7 live		2	0	1
+dc4-headings.docx	text under U7				
+dc4-headings.docx	U8 live		2.1	1	0
+dc4-headings.docx	text under U8				
+dc4-headings.docx	U9 inserted		3	0	2
+dc4-headings.docx	text under U9				
+dc4-headings.docx	U10 deleted	yes	1	0	0
+dc4-headings.docx	text under U10				
+dc4-headings.docx	U11 live		4	0	3
+dc4-headings.docx	text under U11				

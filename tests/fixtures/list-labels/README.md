@@ -10,4 +10,9 @@
   Word 16.0.20326 with all markup shown, the user's run of 2026-11-03. With no markup shown the log has the same 78, T2 not
   being there. With the original shown Word gives T2 `2.` and T4 `1.`, which the WD reads as not recomputed.
 
-`SHA1SUMS` holds the two documents' digests as copied. Apache-2.0, as docx4j's.
+- **`dc1-one-level.docx`, `dc2-levels-moves.docx`, `dc3-*.docx` and `dc4-headings.docx`** are docx4j-core-ts's, the inputs of its
+  Office JS round `core-ts-delcount-labels` (2026-12-29), as given to Word: lists with items deleted, inserted and moved.
+- **`dc-office-js.tsv`** is what Word 16.0.20326 answered there, all markup shown: each paragraph's `listItem.listString`, `level`
+  and `siblingIndex`, empty where it is no list item, and `yes` where its text is deleted.
+
+`SHA1SUMS` holds the documents' digests as copied. Apache-2.0, as docx4j's.

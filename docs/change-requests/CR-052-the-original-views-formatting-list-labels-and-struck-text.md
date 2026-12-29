@@ -271,18 +271,19 @@ shouldn't, and `4aa10fd` built that. The portfolio withdrew the rule the same da
   then the view is known to be wrong after a deleted item: three items with the second deleted give 1, 2, 3, where Word prints
   the third as 2.
 
-**Office JS's list items don't count such a paragraph**: `list_item.list_string` and `sibling_index`. They mirror Word's own
-`ListFormat.ListString`, which was measured and is not in question. In docx4j's clause-numbers probe Word 16.0.20326, with all
-markup shown, gives `1.` for T2, whose mark is deleted, and `2.` for T4 after it. `list_string` now equals Word's in all 79
-paragraphs of that probe, its Symbol bullet as `•`. `Emulator.standing_number` gives the number a list stands at and counts
-nothing, and `is_mark_deleted` says where to use it: a deleted mark, or a move's source. Before the list has a count it gives the
-list's first number, which isn't measured in Word.
+**Office JS's list items don't count such a paragraph**: `list_item.list_string` and `sibling_index` give it its level's first
+number, wherever its list stands (`Emulator.uncounted_number`, `is_mark_deleted`: a deleted mark, or a move's source), and the
+paragraphs after it the numbers they will have once the change is accepted.
+- **Measured** by docx4j-core-ts's Office JS round `core-ts-delcount-labels` (Word 16.0.20326, all markup shown, 2026-12-29).
+  `listString`, `level` and `siblingIndex` here are Word's for all 114 paragraphs of its four documents, 35 of them deleted.
+- **First built otherwise,** and pushed at `b4ce0d4`: the number the list stands at. That rested on one case, T2 of docx4j's
+  clause-numbers probe, whose `1.` fits both rules. It gave 16 of the 114 another number. No release has it.
+- `list_string` also equals Word's `ListFormat.ListString` in all 79 paragraphs of the clause-numbers probe, its Symbol bullet as
+  `•`.
+- **Not measured:** a deleted item of a level that doesn't start at 1.
 
-**One caution** (docx4j-core-ts's session, 2026-12-29): the deleted paragraph's own number rests on one case, T2's `1.`, which a
-separate count of deleted paragraphs would also give. The number of the paragraphs after it is well supported.
-
-So `list_string` and the `markup` view differ on purpose after a deleted item, each to its own oracle: `ListString`, and what Word
-prints. The view's labels are otherwise `ListString`'s in the same probe, cells included: all but T2 and T4.
+So `list_string` and the `markup` view differ on purpose after a deleted item, each to its own oracle: Office JS, and what Word
+prints. The view's labels are otherwise `ListString`'s in the clause-numbers probe, cells included: all but T2 and T4.
 
 ### 11.3 Markdown
 
@@ -296,8 +297,8 @@ prints. The view's labels are otherwise `ListString`'s in the same probe, cells 
 
 ### 11.4 Tests
 
-`tests/text/test_list_labels.py`, 17: docx4j's `ListLabelsAndStruckTest` as far as it is Phase B's, over its document; Word's
-79 numbers; a deleted mark and a move in `list_string`; the standing number counting nothing; every exporter; `get_text`. On the old code 14 of the first 16 fail; the
+`tests/text/test_list_labels.py`, 21: docx4j's `ListLabelsAndStruckTest` as far as it is Phase B's, over its document; Word's
+79 numbers; a deleted mark and a move in `list_string`; a deleted item's number counting nothing; Office JS's `listItem` of 114 paragraphs; every exporter; `get_text`. On the old code 14 of the first 16 fail; the
 other two hold what `list_labels=False` and `get_text` already gave.
 
 **The conformance suite here is docx4j 17.3.5's**, whose labels are off by default. Its adapter sets `list_labels: false` for a

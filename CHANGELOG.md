@@ -475,9 +475,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - **A row is left as it is**, as is a control round several cells, and the result lists it as skipped (`bound_row`,
     `bound_cells`) with a warning. Word repairs any file with one, whatever it holds. Bind a control in each cell instead.
   - `update_from_content_controls()` no longer writes such a row's text into the data.
-- **A list item whose paragraph mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). In
-  `list_item.list_string` and `sibling_index`, deleting the second of three items now gives 1, 1, 2, as Word's own `ListString`
-  does. It gave 1, 2, 3. 0.2.0 has the defect. `extract(view="markup")` still counts it.
+- **A list item whose paragraph mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). `list_item`
+  now gives what Word's `listItem` does: the deleted item has its level's first number, and the items after it the numbers they
+  will have once the change is accepted. Deleting the third of four gives 1, 2, 1, 3, where it gave 1, 2, 3, 4. 0.2.0 has the
+  defect. `extract(view="markup")` still counts it.
 - **A list that overrides a level has that level's bullet font and suffix in its label** (the same Phase B). They were taken from
   the level it replaces.
 - **A document protection password in ISO's form is kept when the settings part is saved**

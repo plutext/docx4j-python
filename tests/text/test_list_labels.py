@@ -9,6 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from docx4j_py import create_package, load
 from docx4j_py.model.content.lists import numbering_part_of
 from docx4j_py.model.listnumbering import NumberingState, emulator_of, is_mark_deleted
@@ -135,8 +137,26 @@ def test_the_markup_view_has_words_numbers_but_after_a_deleted_mark() -> None:
     assert found == {name: label for name, label in {**_word_labels(), "N1": "\u2022", "T2": "2.", "T4": "3."}.items() if label}
 
 
+OFFICE_JS = [
+    line.split("\t") for line in (FIXTURES / "dc-office-js.tsv").read_text(encoding="utf-8").splitlines()[1:]
+]
+
+
+@pytest.mark.parametrize("name", sorted({row[0] for row in OFFICE_JS}))
+def test_every_list_item_is_office_jss(name: str) -> None:
+    """``listItem`` of every paragraph as Word answered it, tracked changes shown: 114 in four documents, 35 deleted."""
+    expected = [(row[1], *((row[3], int(row[4]), int(row[5])) if row[3] else ())) for row in OFFICE_JS if row[0] == name]
+    paragraphs = load(FIXTURES / name).body.paragraphs
+    items = [p.list_item for p in paragraphs]
+    ours = [
+        (row[0], *(() if item is None else (item.list_string, item.level, item.sibling_index)))
+        for row, item in zip(expected, items, strict=True)
+    ]
+    assert ours == expected
+
+
 def test_a_list_item_whose_mark_is_deleted_is_not_counted() -> None:
-    """``list_string`` as Word's ``ListString``: the number the list stands at, and the next the number it will have."""
+    """``list_string`` as Word's: its level's first number, and the next the number it will have."""
     package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED), _item("three"))
     assert plain_text(extract(package, view="markup")) == "1.\tone\n2.\ttwo\n3.\tthree\n"
     assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\ttwothree\n"
@@ -167,21 +187,19 @@ def test_a_moved_paragraph_is_counted_where_it_goes() -> None:
     assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\tthree\n3.\ttwo\n4.\tfour\n"
 
 
-def test_a_deleted_first_item_shows_the_lists_first_number() -> None:
-    """Before the list has a count, its first; unmeasured in Word, as docx4j."""
-    package = _package(NUMBERED, _item("gone", mark=DELETED), _item("one"))
-    assert [p.list_item.list_string for p in package.body.paragraphs] == ["1.", "1."]
+def test_a_deleted_item_has_its_levels_first_number() -> None:
+    """Wherever its list stands (Office JS)."""
+    package = _package(NUMBERED, _item("gone", mark=DELETED), _item("one"), _item("two"), _item("three"), _item("gone too", mark=DELETED))
+    assert [p.list_item.list_string for p in package.body.paragraphs] == ["1.", "1.", "2.", "3.", "1."]
 
 
-def test_asking_for_the_standing_number_counts_nothing() -> None:
+def test_asking_for_an_uncounted_number_counts_nothing() -> None:
     package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED))
     first, second = (p.element.p_pr for p in package.body.paragraphs)
     emulator, state = emulator_of(package), NumberingState()
     assert not is_mark_deleted(first) and is_mark_deleted(second)
     assert emulator.number(first, state).num_string == "1."
-    before = {key: counter.value for key, counter in state.counters.items()}
-    assert emulator.standing_number(second, state).num_string == "1."
-    assert {key: counter.value for key, counter in state.counters.items()} == before
+    assert emulator.uncounted_number(second).num_string == "1."
     assert emulator.number(second, state).num_string == "2."
 
 
