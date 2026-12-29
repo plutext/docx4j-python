@@ -83,8 +83,8 @@ there has its margins today, because 17.3.9's definition states them. Word 365's
 would leave a table with no margins in every such document.
 
 **A second style of the same name, which redraws the document's own text.** Some routes look for the English id only, find
-nothing, and add the definition beside the document's own style of that name. In Word, the later of the two in
-`styles.xml` applies to both (round `styleids-w1`, t1 to t3, 2026-12-29), and ours is added last. So text the edit never
+nothing, and add the definition beside the document's own style of that name. Word merges the two, and the
+later in `styles.xml` is the definition kept (round `styleids-w1`, t1 to t3, 2026-12-29). Ours is added last. So text the edit never
 touched changes its look. On the same German document, given German-id styles for comments, a table grid and a bullet:
 
 | Route | Adds a second |
@@ -126,7 +126,13 @@ A style the document already defines is still never touched, so a document saved
 ### 3.1 Phase A2: an added style is based on the document's own styles, and never added twice
 
 **One rule, shared with docx4j** (agreed with its session, 2026-12-29): the document's own version of a built-in style is
-the one with the built-in's stored `w:name` and `w:type` that isn't `w:customStyle` on. Its id is never evidence.
+the one with the built-in's stored `w:name`, in any case, and its `w:type`. Its id is never evidence.
+- **A custom style doesn't match, unless the built-in's own definition is custom.** The 40 Char styles in `KnownStyles.xml`
+  are: "Heading 1 Char" is `w:customStyle="1"` in Word's own files.
+- **A name is taken up to its first comma**, so "heading 2,h2" is the document's heading 2. This is a choice, not Word's
+  reading (below): it keeps a second "heading 2" out of the document.
+
+What follows from it:
 
 - Every route that takes a built-in's English id looks for the document's style by that rule first, and uses its id.
 - The ids in an added definition's `w:basedOn`, `w:link` and `w:next` become the document's ids for those styles. Where the
@@ -143,14 +149,14 @@ the one with the built-in's stored `w:name` and `w:type` that isn't `w:customSty
 | The name in another case ("Heading 2", "Caption", "normal") | the built-in | p1, p2 |
 | A custom style of the name | not the built-in | wcs02, wcs03, wnd02 |
 | The name on another `w:type` | not the built-in: renamed "Heading 21", custom | p4 |
-| Two of one name | the later one applies to both | t1, t2, t3 |
+| Two of one name | merged: paragraphs on either id take the last definition, and the save has one style | t1, t2, t3 |
+| A name with a comma, "heading 2,h2" | not the built-in: custom, named "heading 2" with the alias h2, and given no outline level, where "heading 3" with a `w:aliases` is given one | p3 |
 | `basedOn` naming nothing | drawn from the document defaults, and dropped on save | q1 |
 | `basedOn` the document's own id | followed, and kept | q2 |
 | Word 365's Table Grid based on nothing, and on `NormaleTabelle` | margins of 0, and of 108 | q3, t5 |
 
-So the name is matched ignoring case. `is_built_in_normal_table` and the default paragraph style's rule (CR-047) match
-exactly, and should follow. For a name with a comma ("heading 2,h2", p3) Word's save splits off the alias, but marks the
-style custom, so what it is isn't settled. None was found in the ports' fixtures, and A2 leaves it alone.
+`is_built_in_normal_table` and the default paragraph style's rule (CR-047) match the name exactly, and should ignore case
+too. No name with a comma was found in the ports' fixtures.
 
 ## 4. Phase B: the files
 
