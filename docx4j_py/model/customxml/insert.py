@@ -57,7 +57,7 @@ from docx4j_py.model.content.errors import BindingError, ContentError
 from docx4j_py.model.content.placeholders import shows_placeholder_when_made
 from docx4j_py.model.content.reports import recording
 from docx4j_py.traversal import element_name
-from docx4j_py.wml import SdtBlock
+from docx4j_py.wml import SdtBlock, SdtRun
 from docx4j_py.wml.sdt import next_sdt_id, sdt
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -197,6 +197,7 @@ def insert_content_control_in_range(span: Any, kind: str = "RichText") -> Conten
     # no control goes in between Word's emoji's units (core-ts CR-040 section 6.2)
     span._refuse_emoji_point("insert_content_control")
     span.require_one_holder("insert_content_control")
+    span.paragraph.refuse_controls_at([SdtRun()], span.start, "insert_content_control", end=span.end)
     _require_no_revision_between(span)
 
     paragraph = span.paragraph

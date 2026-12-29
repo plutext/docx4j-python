@@ -43,6 +43,7 @@ __all__ = [
     "BoundValues",
     "RepeatedItem",
     "document_binding",
+    "holds_rich_content",
     "repeat_base",
     "text_binding",
 ]
@@ -94,13 +95,15 @@ def _binding_of(sdt_pr: Any) -> tuple[Any, bool]:
             binding, w15 = child, uri[1:] == W15_NS
         elif name == "tag":
             tag = getattr(child, "val", None)
-    if binding is None or (tag and "od:" in tag and (_holds_rich_content(tag) or is_position_condition(sdt_pr))):
+    if binding is None or (tag and "od:" in tag and (holds_rich_content(tag) or is_position_condition(sdt_pr))):
         return None, False
     return binding, w15 and not typed
 
 
-def _holds_rich_content(tag: str) -> bool:
+def holds_rich_content(tag: str | None) -> bool:
     """Whether an OpenDoPE tag (``od:xpath=x1&od:progid=Word.Document``) says its control holds XHTML or flat OPC."""
+    if not tag or "od:" not in tag:
+        return False
     said = dict(pair.partition("=")[::2] for pair in tag.split("&"))
     return said.get("od:ContentType") == "application/xhtml+xml" or said.get("od:progid") == "Word.Document"
 

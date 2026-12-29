@@ -277,20 +277,22 @@ class LoadOptions:
             and none of those parts (under ``"refuse"``, refused as CR-031 D5
             has it); ``_rels/.rels`` cut before its ``officeDocument``
             relationship is refused at every value, with its parse error.
-            A content control with a ``w:dataBinding`` round a table row,
-            several cells, a table of several or a table and a paragraph is cut
-            to one cell or paragraph holding the value, and so is a ``w:text``
-            one with a ``w15:dataBinding`` (CR-049 sections 13 and 14; under
-            ``"refuse"`` they are read as stored);
-            this reads the part that holds one, at the load, and records a
+            A content control bound to one value round a table row, several
+            cells, a table and a paragraph, a cell that holds a table, several
+            paragraphs or other content controls is cut to one cell or
+            paragraph holding the value (CR-049 sections 13 to 15; under
+            ``"refuse"`` they are read as stored): at the load, reading only a
+            part that may hold one, and again before each ``apply_bindings()``
+            and each save, each recorded as a
             :class:`~docx4j_py.model.customxml.repairs.BoundControlRepaired`.
             ``strict`` refuses none of these: the option is
             the caller's choice (CR-032 Q4). ``"all"``: as ``"word"``, and this
             package's own repairs of a shape Word won't open, each recorded on
             ``package.warnings`` and read by the text model as ``repaired:
             own``. There are two so far. In place of Word's repair of such a
-            bound control, which deletes the other cells' text, the binding is
-            dropped and every cell kept. And an ``External`` ``officeDocument``
+            bound control, which deletes the rest of what it holds, the binding
+            is dropped and everything kept, but for several paragraphs, which
+            become one under both. And an ``External`` ``officeDocument``
             relationship beside an internal one, which every other setting
             refuses (:class:`~docx4j_py.openpackaging.exceptions.ExternalMainPartException`),
             read as the internal target with the ``External`` relationship
@@ -434,10 +436,10 @@ def load_package(
     loader.register_custom_xml_data_storage_parts()
     if any(isinstance(record, RelationshipsCut) for record in records):
         _drop_unreached_overrides(package)
-    if options.repair != "refuse" and hasattr(package, "main_document_part"):
+    if options.repair != "refuse":
         from docx4j_py.model.customxml.repairs import repair_bound_controls
 
-        records.extend(repair_bound_controls(package))  # CR-049 section 13; reads only a part that holds one
+        repair_bound_controls(package)  # CR-049 section 13; reads only a part that may hold one
     return package
 
 

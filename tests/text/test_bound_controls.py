@@ -337,12 +337,14 @@ def test_a_cells_value_is_its_text():
         assert cell.blocks[0].address == "body/0/0/0/0/0"
 
 
-def test_a_cells_value_is_not_given_to_a_table_in_it():
+def test_a_cell_that_holds_a_table_is_read_as_stored():
+    """Word keeps the value alone, repairing the file (CR-049 section 15)."""
     nested = tbl(tr(tc(p(r("n1"))), tc(p(r("n2")))))
     row = tr(control("", "/a/v", tc(nested, p(r("old")))), tc(p(r("beside")), nested, p("")))
     out = extract(document(tbl(row) + p(""), VALUE))
     cells = out.blocks[0].rows[0].cells
-    assert [b.text for b in cells[0].blocks] == ["VALUE"]
+    assert [b.kind for b in cells[0].blocks] == ["TABLE", "PARAGRAPH"] and [w.kind for w in out.warnings] == [DIFFERS]
+    assert "VALUE" not in plain_text(out)
     assert [b.kind for b in cells[1].blocks] == ["PARAGRAPH", "TABLE", "PARAGRAPH"]
 
 
@@ -552,9 +554,13 @@ def test_a_document_in_a_paragraph_and_in_a_cell():
 def test_a_documents_declaration_and_what_is_no_document():
     declared = '<?xml version="1.0" encoding="utf-16"?>'  # what .NET writes in a string
     assert text(rich(p(r("old"))), f"<a><v>{flat_opc(p(r('New')), declared)}</v></a>") == "New\n"
-    for value in ("VALUE", "", escape("<pkg:package xmlns:pkg='http://schemas.microsoft.com/office/2006/xmlPackage'>")):
+    unreadable = escape("<pkg:package xmlns:pkg='http://schemas.microsoft.com/office/2006/xmlPackage'>")
+    result = extract(document(rich(p(r("old"))), f"<a><v>{unreadable}</v></a>"))
+    assert plain_text(result) == "old\n" and result.warnings == []
+    # no document at all is text, which Word shows (``cr014-nc``, ``w15-alone``; CR-049 section 15)
+    for value in ("VALUE", ""):
         result = extract(document(rich(p(r("old"))), f"<a><v>{value}</v></a>"))
-        assert plain_text(result) == "old\n" and result.warnings == []
+        assert plain_text(result) == f"{value}\n" and [w.kind for w in result.warnings] == [DIFFERS]
     assert text(rich(p(r("old")), "<w:text/>"), VALUE) == "VALUE\n"  # typed, it is text
     # w:dataBinding shows the markup itself (the probe's RT1)
     shown = text(control("", "/a/v", p(r("old"))), f"<a><v>{flat_opc(p(r('New')))}</v></a>")

@@ -25,15 +25,20 @@ departures CR-003 section 4 makes rules:
   ``false``, the entry's ``w:value`` and the stored ``w:fullDate``, where docx4j
   writes the rendered glyph and skips dates altogether;
 * the value goes into the control's **first paragraph** for a block or cell
-  control, and ``w:placeholder`` is kept; a bound one Word reads as plain text
-  keeps that paragraph alone, as docx4j does (CR-014 section 3.4; a cell's,
-  CR-049);
-* a bound control **round a table row, round several cells**, a table's
-  included, or round a table with a paragraph beside it, is left alone both ways, with a reason and a warning: Word repairs a
-  file holding one, whatever is written into it, and its repair deletes the
-  cells' text (CR-049 Q2 and section 13). ``LoadOptions(repair="word")`` follows
-  that repair, and ``"all"`` drops the binding
-  (:mod:`~docx4j_py.model.customxml.repairs`);
+  control, and ``w:placeholder`` is kept; that paragraph is all it then holds,
+  whatever its kind (CR-014 section 3.4; a cell's, CR-049; a list's, a date's, a
+  check box's and a ``w15:dataBinding``'s, its section 15);
+* a bound control **round more than one value's place** --- a table row, several
+  cells, a table with a paragraph beside it, a cell that holds a table, other
+  content controls (:mod:`~docx4j_py.model.customxml.places`) --- is left alone
+  both ways, with a reason and a warning, and the controls inside it are bound:
+  Word repairs a file holding one, whatever is written into it, and its repair
+  deletes the rest (CR-049 Q2 and sections 13 and 15).
+  ``LoadOptions(repair="word")`` follows that repair, and ``"all"`` drops the
+  binding (:mod:`~docx4j_py.model.customxml.repairs`), at the load and again
+  here;
+* a control whose node holds **a whole document**, Word's own rich-text binding,
+  is left alone both ways;
 * a control whose **XPath can't be evaluated** is skipped with the reason, and
   the rest is bound; so is OpenDoPE's ``od:RptPosCon``, whose binding is a
   condition on a repeated item's position and not a value.
@@ -67,26 +72,36 @@ import json
 import logging
 import re
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache, partial
 from typing import TYPE_CHECKING, Any
 
 from docx4j_py.child import ChildList
 from docx4j_py.model.content.controls import (
     cells_of_control,
-    holds_more_than_a_value,
     is_bound_cell_control,
-    is_bound_table,
     is_bound_to_one_cell,
+    node_holds_flat_opc,
     other_blocks_of,
 )
 from docx4j_py.model.content.errors import BindingError
 from docx4j_py.model.customxml.kinds import _value_of, checked_by, format_date
+from docx4j_py.model.customxml.places import (
+    CELLS,
+    CONTROLS,
+    NESTED_TABLE,
+    ROW,
+    TABLE,
+    is_document_link,
+    shape_of,
+    value_link,
+)
 from docx4j_py.model.customxml.store_items import resolved_store_item_id
 from docx4j_py.model.dates import bound_date_zone, wall_clock
 from docx4j_py.model.fields.date_names import date_names
 from docx4j_py.model.fields.formatting import uses_date_names
 from docx4j_py.model.java_text import UnsupportedFormat
+from docx4j_py.model.text.bound_values import holds_rich_content
 from docx4j_py.wml import R, el, t
 from docx4j_py.wml.sdt import W_NS, is_position_condition, sdt_kind_of, sdt_property
 
@@ -127,10 +142,15 @@ CONTAINER_KINDS: frozenset[str] = frozenset(
     {"RepeatingSection", "RepeatingSectionItem", "Group", "BuildingBlockGallery"}
 )
 
-#: The codes of a bound control left alone, both ways, since Word repairs a file holding it (CR-049 Q2): round a table
-#: row, and round several cells.
+#: The codes of a bound control left alone, both ways, since Word repairs a file holding it (CR-049 Q2 and section 15):
+#: round a table row; several cells, or a table and a paragraph; a cell that holds a table; and other content controls.
 BOUND_ROW = "bound_row"
 BOUND_CELLS = "bound_cells"
+BOUND_NESTED_TABLE = "bound_nested_table"
+BOUND_CONTROLS = "bound_controls"
+_LEFT_ALONE = frozenset({BOUND_ROW, BOUND_CELLS, BOUND_NESTED_TABLE, BOUND_CONTROLS})
+#: The code of a binding ``LoadOptions(repair="all")`` dropped as the data was being bound.
+BINDING_DROPPED = "binding_dropped"
 #: The code of OpenDoPE's ``od:RptPosCon``, which is no value's place: it is what its author meant, and no warning.
 POSITION_CONDITION = "position_condition"
 #: The note of a bound table cut to one cell where a cell or a block that went held text; ``binding.cells_removed`` where none did.
@@ -462,26 +482,47 @@ def _skip_reason(control: ContentControl) -> tuple[str, str] | None:
     """Why this bound control is not written, or None."""
     if control.type == "Picture":
         return "a picture binding replaces the image, which this phase does not do", "picture"
-    if holds_more_than_a_value(control) and (is_bound_table(control) or not is_container(control)):
-        # Word repairs every bound row, and every bound control round several cells, a table's included, or round a table
-        # and a paragraph, whatever is written into it, and shows the value alone once it has: so it is left alone, both ways, its text kept and never
-        # put in the data (CR-049 Q2, section 13); LoadOptions(repair="word") cuts it to one cell as Word does
-        if control.form == "row":
-            return "Word finds a file with a bound control round a table row damaged: bind a control in a cell instead", BOUND_ROW
-        if len(cells_of_control(control)) == 1:
-            return "Word finds a file with a bound control round a table and a paragraph damaged: bind one in the cell instead", BOUND_CELLS
-        return "Word finds a file with a bound control round several cells damaged: bind one in each cell instead", BOUND_CELLS
+    if sdt_kind_of(control.sdt_pr) in CONTAINER_KINDS:
+        return "a container is never bound; its items are", "container"
+    if holds_rich_content(getattr(sdt_property(control.sdt_pr, "tag", W_NS), "val", None)):
+        return "its tag says its value is XHTML or a Word document, which this doesn't write", "rich_text"
+    if is_document_link(control.sdt_pr) and node_holds_flat_opc(control):
+        # its raw XML was written as the control's text until CR-049 section 15, and the text back over the document
+        return "its node holds a whole document, which Word shows and this doesn't write", "rich_text"
+    if value_link(control.sdt_pr) is not None:
+        # Word repairs every one, whatever is written into it, and shows the value alone once it has: so it is left
+        # alone, both ways, its text kept and never put in the data (CR-049 Q2, sections 13 and 15), and what is linked
+        # inside it is bound; LoadOptions(repair="word") cuts it to one place as Word does
+        left = _left_alone(control)
+        if left is not None:
+            return left
     if (
         sdt_property(control.sdt_pr, "richText", W_NS) is not None
         and control.type == "RichText"
         and not is_bound_cell_control(control)
     ):
         # a block or cell control bound by w:dataBinding is plain text to Word, w:richText or not, and is bound as text,
-        # both ways (CR-014 Q9; core-ts's H4; CR-049 section 7.1): what stays is one at run level, one by
-        # w15:dataBinding, or over flat OPC
+        # both ways (CR-014 Q9; core-ts's H4; CR-049 section 7.1): what stays is one at run level, or by w15:dataBinding
         return "an explicitly rich-text binding carries a package, not a value", "rich_text"
     if is_container(control):
         return "a container is never bound; its items are", "container"
+    return None
+
+
+def _left_alone(control: ContentControl) -> tuple[str, str] | None:
+    """Why a control linked to one value is not filled, by what it is round (:func:`~.places.shape_of`); None where it is one place."""
+    shape = shape_of(control.element, structure_counts=True)
+    damaged = "Word finds a file with a bound control round"
+    if shape == ROW:
+        return f"{damaged} a table row damaged: bind a control in a cell instead", BOUND_ROW
+    if shape in (CELLS, TABLE):
+        if len(cells_of_control(control)) == 1:
+            return f"{damaged} a table and a paragraph damaged: bind one in the cell instead", BOUND_CELLS
+        return f"{damaged} several cells damaged: bind one in each cell instead", BOUND_CELLS
+    if shape == NESTED_TABLE:
+        return f"{damaged} a cell that holds a table damaged: bind one round a paragraph instead", BOUND_NESTED_TABLE
+    if shape == CONTROLS:
+        return f"{damaged} other content controls damaged: bind those, and not the one round them", BOUND_CONTROLS
     return None
 
 
@@ -647,6 +688,7 @@ def apply_binding_to(
         checked = checked_by(node.text)
         if checked is None:
             return False, node.text, "Word leaves a box alone where true has line feeds beside it", "checkbox_line_feeds"
+        _note_other_blocks(control, notes)
         checkbox.is_checked = checked
         return True, node.text, "", ""
 
@@ -659,17 +701,7 @@ def apply_binding_to(
     elif control.type == "DatePicker":
         display = _date_display(control, value, notes, language)
 
-    others = len(other_blocks_of(control))
-    if others:
-        # a file made elsewhere, as Word itself would not open: one paragraph, as docx4j's bind.xslt writes it and as
-        # Word's repair left it (CR-014 section 3.4, Q5; core-ts section 61.6; a cell's, CR-049 section 7.1)
-        notes.append(
-            BindingNote(
-                "binding.blocks_removed",
-                f"the control held {others} other block{'' if others == 1 else 's'} besides its first paragraph, "
-                f"removed: Word holds a bound {'cell' if control.form == 'cell' else 'block'} control to one paragraph",
-            )
-        )
+    _note_other_blocks(control, notes)
     if display == "" and control.shows_words_form_placeholder:
         # an empty value shows the control's placeholder in Word's form: the entry its w:placeholder names, else the
         # kind's default entry, written into the glossary on save (CR-019 section 4.8, Q3; core-ts aefc41f and b12e0c5,
@@ -682,6 +714,22 @@ def apply_binding_to(
         display == "",
     )
     return True, display, "", ""
+
+
+def _note_other_blocks(control: ContentControl, notes: list[BindingNote]) -> None:
+    """Says what the write is about to take away besides the control's first paragraph.
+
+    A file made elsewhere, as Word itself would not open: one paragraph, as
+    docx4j's bind.xslt writes it and as Word's repair left it (CR-014 section
+    3.4, Q5; core-ts section 61.6; a cell's, CR-049 section 7.1; every kind's,
+    its section 15).
+    """
+    others = len(other_blocks_of(control))
+    if others:
+        s = "" if others == 1 else "s"
+        where = "cell" if control.form == "cell" else "block"
+        text = f"the control held {others} other block{s} besides its first paragraph, removed: Word holds a bound {where} control to one paragraph"
+        notes.append(BindingNote("binding.blocks_removed", text))
 
 
 def _node_of(control: ContentControl) -> tuple[Any, tuple[bool, str, str, str]]:
@@ -740,24 +788,28 @@ def apply_bindings(package: Any) -> BindingResult:
     controls whose content changed, and the parts are the body parts written.
     """
     from docx4j_py.model.content.reports import recording_on
-    from docx4j_py.model.customxml.repairs import cut_as_word, word_repairs
+    from docx4j_py.model.customxml.repairs import repair_bound_controls
 
     language = cache(partial(document_language, package))
-    as_word = getattr(getattr(package, "load_options", None), "repair", None) == "word"
     with recording_on(package, "apply_bindings") as change:
         applied: list[BindingEntry] = []
         skipped: list[BindingEntry] = []
+        # one whose value came after the load, or changed since (the policy's rule 5a; CR-049 section 15)
+        repaired = {id(record.element): record for record in repair_bound_controls(package)}
         found = [(control, place, _top_of(control.element)) for control, place in every_control_of(package)]
         for control, place, top in found:
-            if not control.xml_mapping.is_mapped:
-                continue
             if _top_of(control.element) is not top:
                 continue  # it went with what a value replaced: one in a text box of a bound control's old content
-            notes: list[BindingNote] = []
-            if as_word and word_repairs(control) == "cut" and control.xml_mapping.resolved_node is not None:
-                # bound to a node that wasn't there at the load, or whose value changed since (CR-049 section 13)
-                control, note, _count = cut_as_word(control)
-                notes += [note] if note is not None else []
+            record = repaired.get(id(control.element))
+            if not control.xml_mapping.is_mapped:
+                if record is not None:
+                    reason = "the binding was dropped, and what the control holds kept, as LoadOptions(repair='all') says"
+                    entry = _entry(control, "", reason, BINDING_DROPPED, () if place is None else (place,), listed=place is None)
+                    skipped.append(replace(entry, xpath=record.xpath))
+                    change.touched(entry.address)
+                    change.part(getattr(control.parent_body, "part", None))
+                continue
+            notes: list[BindingNote] = [] if record is None else record.notes()
             done, value, reason, code = apply_binding_to(control, notes, language)
             where = () if place is None else (place,)
             entry = _entry(control, value, reason, code, (*where, *notes), listed=place is None)
@@ -772,20 +824,11 @@ def apply_bindings(package: Any) -> BindingResult:
             if entry.code == POSITION_CONDITION:
                 continue
             change.warn(f"{entry.xpath or entry.kind}: {entry.reason}")
-        cut = [entry for entry in applied if any(note.code == CELL_TEXT_REMOVED for note in entry.notes)]
-        if cut:
-            logger.warning(
-                "%d bound content control%s cut to one cell holding the value, the text of the others gone, as Word's "
-                "repair leaves one (the first is at %s)",
-                len(cut),
-                "" if len(cut) == 1 else "s",
-                cut[0].address or "no address: in a text box or a branch",
-            )
-        left = [entry for entry in skipped if entry.code in (BOUND_ROW, BOUND_CELLS)]
+        left = [entry for entry in skipped if entry.code in _LEFT_ALONE]
         if left:
             logger.warning(
-                "%d bound content control%s round a table row or several cells left as found: Word repairs such a file "
-                "on opening it, and keeps the value alone (the first is at %s)",
+                "%d bound content control%s round more than one value's place, a table row, several cells or other controls, "
+                "left as found: Word repairs such a file on opening it, and keeps the value alone (the first is at %s)",
                 len(left),
                 "" if len(left) == 1 else "s",
                 left[0].address or "no address: in a text box or a branch",
@@ -909,7 +952,7 @@ def write_control_to_node(control: ContentControl) -> bool:
         done, _value, reason, code = update_from_control(control)
     except Exception:  # noqa: BLE001 - an unusable binding must not fail a text edit
         return False
-    if code in (BOUND_ROW, BOUND_CELLS):
+    if code in _LEFT_ALONE:
         # the text is written, and Word will show the node's instead
         from docx4j_py.model.content.reports import current_recorder
 

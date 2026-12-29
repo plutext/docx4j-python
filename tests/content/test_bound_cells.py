@@ -35,7 +35,8 @@ WORD = {
 SEVERAL_CELLS = ("tc-cells", "same-tc-cells")
 #: An empty node: the control's placeholder, by CR-019, where Word writes five spaces or keeps what is shown.
 EMPTY = ("tc-empty", "tc-empty-plc")
-CELLS = [name for name in WORD if "tc-" in name and name not in SEVERAL_CELLS]
+CELLS = [name for name in WORD if "tc-" in name and name not in SEVERAL_CELLS and "nested" not in name]
+#: A cell that holds a table is left alone since section 15 (test_linked_places.py)
 ROWS = [name for name in WORD if "tr-" in name]
 
 
@@ -51,7 +52,7 @@ def _text(control: Any) -> str:
 
 
 def test_the_round_is_all_here() -> None:
-    assert (len(CELLS), len(ROWS), len(WORD)) == (17, 11, 30)
+    assert (len(CELLS), len(ROWS), len(WORD)) == (15, 11, 30)
     assert {WORD[name]["opened"] for name in ROWS + list(SEVERAL_CELLS)} == {"repaired"}
 
 
@@ -68,7 +69,7 @@ def test_a_bound_cell_holds_the_value_in_one_paragraph(name: str) -> None:
     [cell] = control.element.sdt_content.content
     assert [type(item) for item in cell.content] == [P]
     if name not in EMPTY:
-        assert _text(control) == ("NEWVALUE" if name == "same-tc-nested" else WORD[name]["text"])
+        assert _text(control) == (WORD[name]["text"])
     assert cell.tc_pr.shd.fill == bytes.fromhex("FFFF00")
     notes = [note.code for note in result.applied[0].notes]
     assert notes == (["binding.blocks_removed"] if kept else [])

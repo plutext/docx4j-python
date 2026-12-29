@@ -221,6 +221,15 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   (`holds_more_than_a_value`); `word` takes a `w:text` one bound by `w15:dataBinding` too (`shows_one_value`), `all` not yet; a check box is
   ticked for exactly `true` or `1` (`kinds.checked_by`); a binding that can't be evaluated is skipped, never raised, and an OpenDoPE
   `od:RptPosCon` is never a value (`wml.sdt.is_position_condition`).
+  Section 15 (the same day: the portfolio's settled policy, `docs/bound_controls_round_more_than_one_value.md` there): what a control
+  linked to a value is round is `customxml/places.py`'s to say (`value_link`, `shape_of`: a row, cells, a table, a nested table, other
+  controls), and filling, reading, the repairs and the refusals all go by it. Round any of those it is never filled (codes `bound_row`,
+  `bound_cells`, `bound_nested_table`, `bound_controls`), what is linked inside is, and it is read as stored, flagged; every other kind
+  keeps one paragraph when filled. The repairs run at the load, before each `apply_bindings()` and before each save
+  (`repair_bound_controls`), and where Word keeps everything cut only empty cells. `set_mapping` and every insert refuse a control inside a
+  linked one (`binding.nested_control`). A node holding a whole document is never written over (0.2.0 did, both ways). The user's
+  exception: one whose only inner controls state OpenDoPE's structure is read by its value, and never filled or repaired. **Rule 6 is the
+  test for any change here**: the text read before a fill is the text after it. Word round `cr049-e` prepared, not run.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new

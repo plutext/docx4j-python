@@ -483,11 +483,18 @@ def insert_ooxml_into_paragraph(
             # added (CR-011 Phase F)
             paragraph.refuse_whole_text("insert_ooxml")
         part = getattr(body, "part", None)
+
+        def check(items: list[Any]) -> None:
+            paragraph.refuse_beside(items, location, "GeneralException")
+            if location in ("Start", "End") and len(items) == 1 and isinstance(items[0], P):
+                at = 0 if location == "Start" else len(paragraph.text)
+                paragraph.refuse_controls_at(items[0].content, at, "insert_ooxml")
+
         elements = content_of(
             ooxml,
             target=getattr(part, "_wrapped", part),
             package=body.package,
-            check=lambda items: paragraph.refuse_beside(items, location, "GeneralException"),
+            check=check,
         )
         if not elements:
             return []
@@ -568,6 +575,9 @@ def insert_ooxml_into_range(
             (span.end_paragraph if location == "After" else paragraph).refuse_beside(
                 items, "After" if location == "After" else "Before", "GeneralException"
             )
+        else:
+            into, at = (span.end_paragraph, span.end) if location == "After" else (paragraph, span.start)
+            into.refuse_controls_at(items[0].content, at, "insert_ooxml")
 
     with recording(body, "insert_ooxml") as change:
         part = getattr(body, "part", None)

@@ -1446,7 +1446,7 @@ class Extractor:
             else:
                 if _local(item) == "sdt" and not self.unwraps(item):
                     # round a row, where Word repairs the file: the row as stored, with the warning (CR-049 section 7.1)
-                    self._bound(item, address, shown=False)
+                    self._bound(item, address)
                 inner = rtrees.block_items(item)
                 if inner is not None and not isinstance(item, rtrees.cls("Tc")):
                     self._rows(inner, address, story, table, state)
@@ -1499,7 +1499,7 @@ class Extractor:
                 inner = rtrees.block_items(item) or []
                 # its one cell's content; round several, where Word repairs the file, the cells as stored (CR-049 Q2)
                 one = not _holds_several(inner, tc_class)
-                self._bound_cell = self._bound(item, address, shown=one)
+                self._bound_cell = self._bound(item, address)
                 if self._bound_cell is None and one:
                     self._bound_cell = self._bound_document(item, address, story)
                 try:
@@ -2628,15 +2628,28 @@ class Extractor:
             self._bound_values = BoundValues(self.trees.package)
         return self._bound_values
 
-    def _bound(self, sdt: Any, address: str, *, shown: bool = True) -> str | None:
+    def _bound(self, sdt: Any, address: str) -> str | None:
         """What Word shows for a control's bound value, where its binding resolves and it shows one as text.
 
         docx4j ``Extractor.bound``: not where the value is empty and the control
         shows its placeholder, nor under ``bindings: surface``. None to read
         the surface. Raises ``sdt.binding_differs`` where the two differ, and
-        does no more than that where `shown` is false.
+        does no more than that where the control is round more than one value's
+        place, a row, several cells, a nested table or other controls: Word
+        repairs the file and keeps the value alone, which
+        ``LoadOptions(repair="word")`` reads (CR-049 sections 13 and 15). The
+        controls in it are read by their own values.
+
+        A ``w15:dataBinding``'s value, in a control of no type, is a document
+        (:meth:`_bound_document`) or plain text, which Word shows
+        (``cr014-nc``, ``w15-alone``).
         """
-        from docx4j_py.model.text.bound_values import text_binding
+        from docx4j_py.model.customxml.places import shape_of
+        from docx4j_py.model.text.bound_values import (
+            FLAT_OPC_NS,
+            document_binding,
+            text_binding,
+        )
 
         pr = getattr(sdt, "sdt_pr", None)
         if self.trees.document is None or pr is None:
@@ -2644,11 +2657,11 @@ class Extractor:
         repaired = self._repaired_controls.get(id(sdt))
         if repaired is not None and repaired.differs:
             self.warn(TextWarning(TextWarning.SDT_BINDING_DIFFERS, address))
-        binding = text_binding(pr)
+        binding = text_binding(pr) or document_binding(pr)
         if binding is None:
             return None
         value = self._values().value(binding, self._repeated)
-        if value is None:
+        if value is None or FLAT_OPC_NS in value and text_binding(pr) is None:
             return None
         value = self._values().shown(pr, value)
         if value is None:
@@ -2661,24 +2674,18 @@ class Extractor:
         surface = None if placeholder else self._surface_text(sdt)
         if value != surface and (repaired is None or not repaired.differs):
             self.warn(TextWarning(TextWarning.SDT_BINDING_DIFFERS, address))
-        return value if shown and self.options.bindings != "surface" else None
+        return value if self.options.bindings != "surface" and shape_of(sdt) is None else None
 
     def _bound_block(self, sdt: Any, address: str, story: _Story, sink: list[TextBlock], state: _RunState) -> bool:
         """What a bound block-level control shows, read in place of its content; False where that is its surface.
 
         A value is one paragraph, the control's first, whose style and
         numbering it keeps. Round a table of one cell it is that cell, which is
-        what Word shows (CR-049 section 7.3; docx4j reads a paragraph). Round a
-        table of more, or a table with a paragraph beside it, it is the stored
-        text, with the warning: Word's repair keeps the value alone, which
-        ``LoadOptions(repair="word")`` reads (sections 13 and 14). A document is
-        its blocks.
+        what Word shows (CR-049 section 7.3; docx4j reads a paragraph). A
+        document is its blocks.
         """
         items = rtrees.block_items(sdt) or []
-        tables = [item for item in items if isinstance(item, rtrees.cls("Tbl"))]
-        beside = len(tables) > 1 or any(isinstance(item, rtrees.cls("P")) for item in items)
-        several = bool(tables) and (beside or _holds_several(tables, rtrees.cls("Tc")))
-        value = self._bound(sdt, address, shown=not several)
+        value = self._bound(sdt, address)
         if value is None:
             blocks = self._bound_document(sdt, address, story)
             if blocks is None:

@@ -254,14 +254,15 @@ class XmlMapping:
 
         **``w:dataBinding`` makes a block control plain text to Word**, which
         holds it to one paragraph, so a control of a value kind (no type,
-        ``w:text`` or ``w:richText``) holding anything else is refused, before
+        ``w:text``, ``w:richText``, a list, a date or a check box) holding anything else is refused, before
         anything changes (CR-014 section 3.3, Q4; core-ts section 61.6): Word
         could not open the file. So is a control round a table row or several
         cells, whatever it holds (CR-049 Q2).
 
         Raises:
-            BindingError: ``binding.one_paragraph``, ``binding.bound_row`` or
-                ``binding.bound_cells``.
+            BindingError: ``binding.one_paragraph``, ``binding.bound_row``,
+                ``binding.bound_cells``, or ``binding.nested_control`` for one
+                that holds another control.
         """
         existing = self.data_binding
         namespace = W_NS
@@ -274,6 +275,7 @@ class XmlMapping:
         if namespace == W_NS:
             self._refuse_rows_and_cells()
             self._refuse_second_block()
+        self._refuse_inner_controls(namespace)
         self.control.remove_property("dataBinding", (W_NS, W15_NS))
         if namespace == W15_NS:
             from docx4j_py.model.content.compatibility import warn_below
@@ -313,15 +315,19 @@ class XmlMapping:
         )
 
     def _refuse_second_block(self) -> None:
-        """A block or cell control of a value kind holding more than one paragraph takes no ``w:dataBinding`` (CR-014 section 3.3; CR-049)."""
+        """A block or cell control of a value kind holding more than one paragraph takes no ``w:dataBinding``.
+
+        CR-014 section 3.3; CR-049. A list, a date and a check box too, since its section 15.
+        """
         from docx4j_py.model.content.controls import (
             cells_of_control,
             holds_one_paragraph,
             one_paragraph_error,
         )
+        from docx4j_py.model.customxml.places import VALUE_KINDS
 
         control = self.control
-        if sdt_kind_of(control.sdt_pr) not in ("RichText", "PlainText"):
+        if sdt_kind_of(control.sdt_pr) not in VALUE_KINDS:
             return
         one_cell = control.form == "cell" and len(cells_of_control(control)) == 1
         if control.form != "block" and not one_cell:
@@ -331,6 +337,27 @@ class XmlMapping:
                 "xml_mapping.set_mapping",
                 hint="reduce the control to one paragraph first, or leave it unbound",
             )
+
+    def _refuse_inner_controls(self, namespace: str) -> None:
+        """A control of a value kind that holds another takes no binding: Word repairs the file, and deletes the inner one.
+
+        The policy's rule 8 (CR-049 section 15; round ``cr014-nc``). Word
+        2013's rich-text binding, a ``w15:dataBinding`` with no type, takes one:
+        its node may hold a whole document.
+        """
+        from docx4j_py.model.content.errors import BindingError
+        from docx4j_py.model.customxml.places import VALUE_KINDS, holds_a_control
+
+        control = self.control
+        kind = sdt_kind_of(control.sdt_pr)
+        if kind not in VALUE_KINDS or (namespace == W15_NS and kind == "RichText") or not holds_a_control(control.element):
+            return
+        raise BindingError(
+            "xml_mapping.set_mapping refused: the control holds another content control. Word reads a bound control as "
+            "plain text, so it finds such a file damaged, and deletes the inner one",
+            code="binding.nested_control",
+            hint="bind the controls inside it instead",
+        )
 
 
 def mappings_string(mappings: dict[str, str]) -> str:

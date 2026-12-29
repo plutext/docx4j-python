@@ -1,4 +1,4 @@
-"""A bound content control round more than one value, under each ``LoadOptions(repair=...)``. CR-049 sections 13 and 14.
+"""A bound content control round more than one value, under each ``LoadOptions(repair=...)``. CR-049 sections 13 to 15.
 
 Round a row, several cells, a table of several, or a table and a paragraph. What Word 365 did with each file is rounds
 ``cr049-w0``'s, ``cr049-w2``'s and ``cr049-d``'s (``word.tsv``): it repairs every one, and keeps the value alone unless the
@@ -45,12 +45,20 @@ CUT = [
     *("tbl-first", "tbl-first-one", "tbl-last", "tbl-merged", "tbl-para", "tc-cells-first", "tr-first", "tr-rows-first"),
     *("tbl-one-para", "para-tbl-one"),
 ]
-#: And these, a ``w:text`` bound by ``w15:dataBinding``: ``word`` follows it, ``all`` leaves them.
+#: And these, a ``w:text`` bound by ``w15:dataBinding``.
 W15 = ["w15-row", "w15-cells", "w15-tbl"]
 #: And repairs these too, every cell kept: their text together is the value.
 KEPT = ["d4j-tr-pair", "same-tc-cells", "same-tr-pair", "same-tr-rows", "tr-empty-plc"]
-#: Neither round a row nor several cells: nothing to repair here, a second paragraph the bind's to take.
-OTHERS = [name for name in WORD if name not in (*CUT, *KEPT, *W15) and not name.startswith("unbound-")]
+#: These lose nothing but empty paragraphs, so that the file saved is one Word opens (section 15).
+EMPTIED = {"same-tc-cells": 1, "same-tr-pair": 1, "same-tr-rows": 3}
+#: A cell holding a second paragraph, or a table: one paragraph of the value (section 15).
+IN_A_CELL = {"tc-two": "paragraphs", "tc-two-none": "paragraphs", "tc-two-rich": "paragraphs", "tc-nested": "nested_table"}
+#: Read, and left as it is: Word opens one silently; its repair of the other would leave the value's table where it is.
+LOOKED_AT = ["same-tc-two", "same-tc-nested"]
+#: Nothing to repair.
+OTHERS = [
+    name for name in WORD if name not in (*CUT, *KEPT, *W15, *IN_A_CELL, *LOOKED_AT) and not name.startswith("unbound-")
+]
 
 
 def _load(name: str, repair: str) -> Any:
@@ -73,7 +81,8 @@ def _document(data: bytes) -> bytes:
 
 
 def test_every_shape_is_in_one_list() -> None:
-    assert len(WORD) == 47 and set(CUT) | set(KEPT) | set(W15) | set(OTHERS) | {n for n in WORD if n.startswith("unbound-")} == set(WORD)
+    unbound = {name for name in WORD if name.startswith("unbound-")}
+    assert len(WORD) == 47 and {*CUT, *KEPT, *W15, *IN_A_CELL, *LOOKED_AT, *OTHERS, *unbound} == set(WORD)
     assert {WORD[name]["opened"] for name in (*CUT, *KEPT, *W15)} == {"repaired"}
 
 
@@ -133,8 +142,38 @@ def test_a_rows_columns_are_skipped_and_its_look_kept() -> None:
 def test_cells_whose_text_is_the_value_are_kept(name: str, repair: str) -> None:
     plain, package = _load(name, "refuse"), _load(name, repair)
     [record] = package.warnings
-    assert not record.differs and record.cells_removed == 0
-    assert _read(package) == (_read(plain)[0], [], "word" if repair == "word" else "own")
+    gone = EMPTIED.get(name, 0) if repair == "word" else 0
+    assert not record.differs and record.cells_removed == gone and not record.text_removed
+    text, warned, repaired = _read(package)
+    assert text.split() == _read(plain)[0].split() or gone  # a row of one cell reads as a list of its headed cells
+    assert text.count("NEWVALUE") == _read(plain)[0].count("NEWVALUE") and warned == []
+    assert repaired == ("word" if repair == "word" else "own")
+    [control] = package.body.content_controls
+    assert control.xml_mapping.is_mapped is (repair == "word")
+    # looked at again before a fill and a save, and recorded once
+    package.custom_xml_parts.apply_bindings()
+    _bytes(package)
+    assert package.warnings == [record] and _read(package)[0] == text
+
+
+@pytest.mark.parametrize("name", IN_A_CELL)
+@pytest.mark.parametrize("repair", ["word", "all"])
+def test_a_cell_of_more_than_one_paragraph(name: str, repair: str) -> None:
+    """Several paragraphs are one value's lines, and both modes leave one; a table in the cell ``all`` keeps."""
+    plain, package = _load(name, "refuse"), _load(name, repair)
+    [record] = package.warnings
+    keeps = repair == "all" and name == "tc-nested"
+    assert (record.shape, record.repair, record.differs) == (IN_A_CELL[name], "own" if keeps else "word", True)
+    [control] = package.body.content_controls
+    assert control.xml_mapping.is_mapped is not keeps
+    out, warned, repaired = _read(package)
+    assert warned == [TextWarning.SDT_BINDING_DIFFERS] and repaired == record.repair
+    if keeps:
+        assert out == _read(plain)[0] and "OLD1" in out
+    else:
+        assert "OLD" not in out and [paragraph.text for paragraph in control.paragraphs] == ["NEWVALUE"]
+        assert record.cells_removed == 1 and record.text_removed
+    assert load(io.BytesIO(_bytes(package)), options=LoadOptions(repair=repair)).warnings == []
 
 
 def test_a_node_that_comes_later_is_repaired_by_the_pass() -> None:
@@ -158,7 +197,7 @@ def test_a_node_that_comes_later_is_repaired_by_the_pass() -> None:
 # -- all ----------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", CUT)
+@pytest.mark.parametrize("name", [*CUT, *W15])
 def test_all_mode_drops_the_binding_and_keeps_every_cell(name: str) -> None:
     plain, package = _load(name, "refuse"), _load(name, "all")
     [record] = package.warnings
@@ -199,11 +238,21 @@ def test_nothing_else_is_read_or_changed(name: str, repair: str) -> None:
     assert _document(_bytes(package)) == _document(WORD[name]["file"].read_bytes())
 
 
-@pytest.mark.parametrize("name", W15)
-def test_all_mode_leaves_a_w15_binding(name: str) -> None:
-    package = _load(name, "all")
-    assert package.warnings == [] and package.main_document_part._contents is None
-    assert _read(package)[1:] == ([TextWarning.SDT_BINDING_DIFFERS], "none")
+@pytest.mark.parametrize("name", LOOKED_AT)
+def test_one_word_keeps_as_it_is(name: str) -> None:
+    plain, package = _load(name, "refuse"), _load(name, "word")
+    assert [record.is_left for record in package.warnings] == ([] if name == "same-tc-two" else [True])
+    controls = plain.body.content_controls[0], package.body.content_controls[0]
+    assert to_xml(controls[0].element) == to_xml(controls[1].element) and _read(plain)[:2] == _read(package)[:2]
+
+
+def test_a_rich_text_w15_binding_round_cells_is_left() -> None:
+    """Word 2013's rich-text binding, which it opens silently; nobody has measured one round rows or cells."""
+    for repair in ("word", "all"):
+        package = _load("w15-tbl", "refuse")
+        package.body.content_controls[0].remove_property("text", W_NS)
+        repaired = load(io.BytesIO(_bytes(package)), options=LoadOptions(repair=repair))
+        assert repaired.warnings == [] and repaired.body.content_controls[0].xml_mapping.is_mapped
 
 
 def test_a_w15_cells_other_blocks_go() -> None:
@@ -402,6 +451,8 @@ def test_the_record_is_json_ready() -> None:
         "differs": True,
         "cells_removed": 3,
         "text_removed": True,
+        "shape": "table",
+        "breaks_signature": False,
         "message": record.message,
     }
-    assert "the text of the others gone, as Word's repair does" in str(record) and "element" not in repr(record)
+    assert "3 other cells or blocks removed, with the text in them, as Word's repair does" in str(record) and "element" not in repr(record)

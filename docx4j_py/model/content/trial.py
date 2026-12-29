@@ -225,6 +225,7 @@ class TrialPackage:
         "_id_rng",
         "_id_seed",
         "_inserted_paragraphs",
+        "_load_warnings",
         "_numbering_emulator",
         "_package",
         "_para_ids_taken",
@@ -245,6 +246,8 @@ class TrialPackage:
         #: package's waiting ones copied in, those the trial names thrown away
         #: with it, the glossary read as the real package's.
         self._glossary_entries: Any = None
+        #: The real package's, and what a trial's ``apply_bindings()`` repairs, which goes with it (CR-049 section 15).
+        self._load_warnings: list[Any] = list(package._load_warnings)
         self._added: list[tuple[Any, Any, Any, bool]] = []
         self._added_relationships: list[tuple[Any, Any, bool, int | None]] = []
         self._changes: list[Any] = []
@@ -536,6 +539,11 @@ class TrialPackage:
     def changes(self) -> list[Any]:
         """The reports of what the trial did. The real package's are untouched."""
         return self._changes
+
+    @property
+    def warnings(self) -> list[Any]:
+        """The real package's, with what the trial's own repairs added."""
+        return [*self._load_warnings, *self._package.warnings[len(self._package._load_warnings) :]]
 
     @property
     def last_change(self) -> Any:

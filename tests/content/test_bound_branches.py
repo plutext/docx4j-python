@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from docx4j_py import load
+from docx4j_py import LoadOptions, load
 from docx4j_py.child import deep_copy
 from docx4j_py.docx import Document
 from docx4j_py.fragments import to_xml
@@ -187,8 +187,8 @@ def test_a_dry_run_writes_the_trials_text_box_alone() -> None:
     assert _document_xml(package) == before and "OLDC" in before
 
 
-def test_a_control_replaced_with_its_text_box_has_no_entry() -> None:
-    """A bound control's value replaces what it held, a text box with a bound control in it too."""
+def test_a_control_holding_a_text_box_with_another_in_it_is_left() -> None:
+    """It holds another control, in the text box, and its value would replace both (section 15): the inner one is bound."""
     package = load(FIXTURES / "box-vml.docx")
     [(inner, place)] = every_control_of(package)
     assert place is not None
@@ -198,8 +198,13 @@ def test_a_control_replaced_with_its_text_box_has_no_entry() -> None:
     outer.sdt_content.content[:] = [blocks[at]]
     blocks[at] = outer
     result = package.custom_xml_parts.apply_bindings()
-    assert [(entry.address, entry.value) for entry in result.applied] == [(f"body/{at}", "NEWVALUE")]
-    assert _shown_in(_document_xml(package)) == ["NEWVALUE"]
+    assert [(entry.address, entry.code) for entry in result.skipped] == [(f"body/{at}", "bound_controls")]
+    assert [(entry.address, entry.value) for entry in result.applied] == [(None, "NEWVALUE")]
+    # Word's repair keeps the outer value, and the text box goes
+    package.load_options = LoadOptions(repair="word")
+    [entry] = package.custom_xml_parts.apply_bindings().applied
+    assert entry.address == f"body/{at}" and _shown_in(_document_xml(package)) == ["NEWVALUE"]
+    assert "txbxContent" not in _document_xml(package)
 
 
 def test_the_walk_holds_the_content_apis_listing_in_its_order() -> None:

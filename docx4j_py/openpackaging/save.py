@@ -134,12 +134,22 @@ def check_before_save(package: OpcPackage, check: bool | None = None) -> SaveChe
     (:mod:`~docx4j_py.openpackaging.save_gate`). The save logs one WARNING line
     for each kind of thing it wrote, once it has written them.
 
+    Before either, under ``LoadOptions(repair="word")`` or ``"all"``, a content
+    control bound round more than one value's place is repaired as the load
+    repairs one (:mod:`docx4j_py.model.customxml.repairs`).
+
     Raises:
         SaveCheckError: what this session introduced, where the check refuses.
         SaveLossError: what a save would lose, where the gate refuses.
     """
     from docx4j_py.openpackaging.save_gate import SaveLossError, gate
     from docx4j_py.validator import check_for_save, save_findings
+
+    if getattr(getattr(package, "load_options", None), "repair", "refuse") != "refuse":
+        # by the data the package holds now, which may have come after the load (CR-049 section 15)
+        from docx4j_py.model.customxml.repairs import repair_bound_controls
+
+        repair_bound_controls(package)
 
     if check is not None and not check:
         checked, carried, introduced = False, [], []

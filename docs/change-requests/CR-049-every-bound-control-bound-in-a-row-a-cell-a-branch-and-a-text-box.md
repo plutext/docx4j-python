@@ -12,7 +12,9 @@ B, the Word check, passed the same day** (round `cr049-b`). **A bound control ro
 writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 and 12), Word-checked the same day (round
 `cr049-c`). **Complete, 2026-12-29. Amended 2026-12-30** (section 13): what a control round a row, several cells or a larger table
 gives goes by the load's repair mode, and by default nothing is cut. Word-checked the same day (round `cr049-d`), and **five fixes
-that followed from it done the same day** (section 14).
+that followed from it done the same day** (section 14). **The portfolio's settled policy built the same day** (section 15): controls
+inside a linked one, nested tables, several paragraphs, the repairs before each fill and save, and the calls that made such a file
+refused. Its Word check, round `cr049-e`, is prepared and not run.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -677,8 +679,8 @@ value alone for one in a paragraph or a cell, so the two disagree, and shows the
 control bound by `w15:dataBinding` to plain text reads as stored, where Word shows its value. This package also still makes the
 nested shape: `set_mapping` on a control holding another, and `insert_content_control` inside a bound one.
 
-**Open, the user's:** the portfolio's draft policy (`../docx4j-portfolio/docs/bound_controls_round_more_than_one_value.md`, P3 and
-rule 8) has the contents read, flagged, and both of those calls refused. Nothing is built.
+**Decided 2026-12-30** by the portfolio's settled policy (`../docx4j-portfolio/docs/bound_controls_round_more_than_one_value.md`, P3 and
+rule 8): the contents are read, flagged, and both of those calls refused. Built, section 15.
 
 ### 13.2 A check box's value: round `cr014-cb` (2026-12-30)
 
@@ -725,3 +727,92 @@ condition stays. They aren't copied here, the first naming its author.
 **No new Word round.** The 55 files of `cr049-d` are byte for byte what they were. `word` now also saves two kinds of shape that round
 only measured as inputs (2 and 3); what it writes for them is one paragraph or one cell with the control round it, the forms Word
 opened silently there, but a file with a `w15:dataBinding` in that form hasn't been opened in Word.
+
+## 15. The settled policy: implementation notes (2026-12-30)
+
+**The policy** is `../docx4j-portfolio/docs/bound_controls_round_more_than_one_value.md`, settled by the user in the portfolio's session
+on 2026-12-30 ("decisions as recommended"), for docx4j, docx4j-core-ts and this package. Its rows for this package were built on
+the user's "yes" the same day, with one exception (15.2). Section 13.1's open questions are answered by it.
+
+### 15.1 What a linked control stands round
+
+`model/customxml/places.py`, after docx4j's `LinkedPlace`: `value_link` says whether a control is linked to a value, and by which
+binding; `shape_of` says what it is round that is more than one value's place: a **row**, several **cells**, a **table** (of several cells,
+or with anything beside it), a cell that holds a table (**nested_table**), or other content **controls**. None is one paragraph, several,
+one cell or a table of one cell. Everything below reads these two.
+
+1. **Filling.** `apply_bindings` leaves each of those alone, with a reason, the change report's warning and one log line, and fills what is
+   linked inside. The codes are `bound_row`, `bound_cells` (a table's too), `bound_nested_table` and `bound_controls`, where the last two were
+   `container` or were filled. `update_from_content_controls` skips the same. A repeating section and the other container kinds stay
+   `container`. **One paragraph is left in every other control**, a list's, a date's, a check box's and a `w15:dataBinding`'s to plain
+   text too, with the note `binding.blocks_removed` (core-ts's round `core-ts-bound-kinds`).
+2. **Reading.** A control round any of those is read as stored, flagged `sdt.binding_differs` where its value differs, and the controls
+   inside by their own values. A `w15:dataBinding` whose node holds plain text gives that text, as Word shows it (`w15-alone`), and an
+   empty node nothing.
+3. **`repair="word"`** gives the outer value alone for all of them. The outer control goes where it holds nothing but other controls
+   (`block-none`). A list, a date or a check box is repaired round several paragraphs only, the rest being unmeasured, and so is an
+   untyped `w15:dataBinding` round other controls only. **Where Word keeps everything** (the text is the value already, an empty
+   value under a prompt, or the binding is to the element holding the inner ones' nodes), the control is cut to one place only if nothing
+   but empty paragraphs goes, and otherwise left, binding and all: `same-tr-pair`, `same-tr-rows` and `same-tc-cells` are cut,
+   `tr-empty-plc`, with labels in it, isn't.
+4. **`repair="all"`** drops the outer binding and its type for each, a `w15:dataBinding` on a value type included. A `w15:dataBinding`
+   with no type is Word's own rich-text binding, and stays.
+5. **Several paragraphs by `w:dataBinding`** become one holding the value, in both modes, recorded as `repaired: word`. A cell of
+   two whose text is the value already is left, since Word opens it silently (`same-tc-two`).
+6. **When.** `repair_bound_controls` runs at the load, before each `apply_bindings()`, and before each save's check. Before a fill or a save
+   it goes by the data the package holds then. A part never read is looked at as XML first (`_may_hold_one`), so that one with nothing to
+   repair is still saved byte for byte. A body is looked at until a look repairs nothing, since an inner repair changes what the outer
+   control is round; one left because Word keeps it stays left until its own value changes, since filling the inner ones changes its
+   text. A dry run's repairs are the trial's. Each record goes on `package.warnings` once, with two new fields, `shape` and `breaks_signature`;
+   the message says so where the package is signed. A binding `all` drops as the data is bound is in the result as `binding_dropped`.
+7. **No call makes one.** `set_mapping` refuses a control that holds another (`binding.nested_control`), and one of a list, a date or a
+   check box holding two paragraphs, which only a text control's was refused for. A new content control inside a linked one is refused on
+   every route: `insert_content_control` on a range, a point or a paragraph, `insert_xml` and `insert_ooxml`. A repeating section takes
+   one as before, and so does a control whose node holds a whole document.
+
+### 15.2 The exception, the user's
+
+**A linked control whose only inner controls state OpenDoPE's structure** (`od:condition` and the rest, with nothing linked in them) is left
+alone when filled, and by both repairs, where the policy's P3 fills it. This package decides no condition, so a fill would delete one
+nobody has decided; docx4j, whose OpenDoPE processing leaves such controls behind, fills it. core-ts takes the same exception (its
+`00020fc`). It is still **read** by its value (WD REQ-509), so for this one shape the text before a fill isn't the text after it.
+
+### 15.3 A linked document was written over, both ways: fixed
+
+**0.2.0 has this.** Where a control's `w15:dataBinding` selects a node that holds a whole document, Word's own rich-text binding,
+`apply_bindings()` wrote the document's raw XML as the control's text, and `update_from_content_controls()` wrote the control's plain text over
+the document in the data. `sm2-w15-rich-binding.docx`, which Word made, shows both. Each now skips it (`rich_text`), and so does a control
+whose OpenDoPE tag says its value is XHTML or a Word document, which was filled with the markup.
+
+### 15.4 Left as they are
+
+- **A `w:richText` control at run level,** or bound by `w15:dataBinding`, is read by its value and not filled (CR-014 section 13.3, O6). docx4j
+  and core-ts skip it too. Under `repair="word"` one round other controls is given the value, as Word gives it (`run-rich`).
+- **A cell control's prompt** is text to the text model under `placeholders=False` too, where a paragraph's or a run's isn't. docx4j is the same.
+- **Bookmarks and comment ranges** in the paragraph a fill writes still go (308bcca's finding); Word hasn't been run on it.
+- **A file saved with a control left because Word keeps it,** its inner values changed by the fill, is a new file to Word, which goes by the
+  text in it: the text is no longer the value, and its repair would cut it. The same holds of any control this package leaves alone.
+- **In `block-two-w15` and `block-same-w15`** Word runs the next paragraph into the control. This package doesn't.
+
+### 15.5 Tests
+
+`tests/content/test_linked_places.py`, over the 24 inputs of `cr014-nc` and the 21 of `core-ts-bound-kinds`, now
+`tests/fixtures/binding-cr014-nc/` and `binding-kinds/` with the text of Word's saves. In `word` mode every file reads, and is saved, as
+Word's own save reads, but for the two of 15.4. **The policy's rule 6 is a test**: for all 101 measured files and each mode, the text
+before a fill is the text after it. Section 13's and 14's tests are changed where the policy changes them.
+
+5,600 generated documents of controls, tables and links, three deep, were run by hand in each mode: none raised, the text before a fill was the text
+after it (15.2's and 15.4's apart), and a file saved after a repair needed no other. Three defects of the first draft were found so.
+
+250 of the new and changed tests fail on the code before. **The whole suite:** 15,887 passed, 8 skipped, 6 xfailed, 1 failed, the known
+`test_office_js_subset.py`. Regeneration is byte identical.
+
+### 15.6 The Word check, round `cr049-e`: prepared, not run
+
+`out/cr049-e/build.py`, 70 files, each run twice, and the control set. **51 are this package's own saves**, which Word should open
+silently with the text of `out/cr049-e/expected.tsv`: what `word`, `all` and a fill now save for the shapes above. `all`'s are new to Word,
+a control no longer bound with bound ones left inside it, round a cell, a row or a table.
+
+**19 are shapes nobody has run,** unrepaired: a date, a list or a check box round a row, a table or another control; an untyped
+`w15:dataBinding` round a row, cells, tables and controls, and over an empty node; a row whose first cell holds the value, or a prompt, with a picture or
+a label beside it; and a bookmark or a comment inside a control whose value is stale (15.4). It needs the user's approval.

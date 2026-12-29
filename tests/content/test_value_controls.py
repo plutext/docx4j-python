@@ -610,10 +610,12 @@ def test_a_mapping_refreshed_on_a_w15_binding_is_no_w_data_binding():
     assert [p.text for p in control.paragraphs] == ["first", "second"]
 
 
-def test_a_date_control_holding_two_is_no_value_kind():
-    """The date and list kinds are unmeasured (section 2.8): the rule leaves them."""
+def test_a_date_control_holding_two_takes_no_mapping():
+    """Word repairs a date, a list or a check box round two paragraphs too (round ``core-ts-bound-kinds``; CR-049 section 15)."""
     package, control = holding_two('<w:date><w:dateFormat w:val="d MMMM yyyy"/></w:date>', binding=False)
-    assert control.xml_mapping.set_mapping(XPATH, MAPPINGS, package.custom_xml_parts.items[0])
+    with pytest.raises(BindingError) as caught:
+        control.xml_mapping.set_mapping(XPATH, MAPPINGS, package.custom_xml_parts.items[0])
+    assert caught.value.code == "binding.one_paragraph" and not control.xml_mapping.is_mapped
     assert not is_bound_block_control(control)
     assert control.type == "DatePicker"
 

@@ -178,17 +178,25 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   round a table row, several cells or a table of several, whose stored text is still given: see `LoadOptions(repair=...)` below.
   **`bindings="surface"` gives the stored text.**
   `Paragraph.text`, `get_text()` and `ContentControl.text` still read what the document holds, until `apply_bindings()`.
-- **A bound content control round a table row, several cells, a table of several, or a table and a paragraph keeps all its text**, unless
-  you ask for Word's repair ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) sections 13 and 14). Such a control is bound to one value. Word reports the file as damaged, and
-  its repair keeps the value alone and deletes the other cells' text.
-  - **By default** extraction gives every cell's stored text, with `sdt.binding_differs`, and `apply_bindings()` leaves the control
-    alone, with a warning.
-  - **`LoadOptions(repair="word")`** follows Word's repair: one cell holding the value, or one paragraph where a paragraph came last.
-    It repairs a plain-text control bound by `w15:dataBinding` too.
-  - **`LoadOptions(repair="all")`** drops the binding and keeps every cell, so that Word has nothing to repair.
+- **A bound content control round more than one value's place keeps all its text**, unless you ask for Word's repair
+  ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) sections 13 to 15). That is one round a table row, several cells, a table of several, a table and a paragraph, a cell that holds a
+  table, or other content controls. Such a control is bound to one value. Word reports the file as damaged, and its repair keeps the
+  value alone and deletes the rest.
+  - **By default** extraction gives the stored text, with `sdt.binding_differs`, and the value of each bound control inside.
+    `apply_bindings()` leaves the outer control alone, with a warning, and fills in those inside it.
+  - **`LoadOptions(repair="word")`** follows Word's repair: one cell or paragraph holding the value. Where the value is what the
+    control holds already, which Word keeps, only empty cells and paragraphs go.
+  - **`LoadOptions(repair="all")`** drops the binding and keeps everything, so that Word has nothing to repair. Several paragraphs in
+    one bound control become one holding the value, as under `"word"`.
 
-  The two repairs are made when the package is loaded, and recorded as `BoundControlRepaired` (`binding.repaired`) on
-  `package.warnings`. A control round a table of one cell is filled in, which Word shows too.
+  The two repairs are made when the package is loaded, and again before each `apply_bindings()` and each save, by the data it holds
+  then. Each is recorded as `BoundControlRepaired` (`binding.repaired`) on `package.warnings`, and says so where the package is signed,
+  since a save then breaks the signature. A control round a table of one cell is filled in, which Word shows too.
+- **A content control bound to a value can't be given another one inside it** (the same CR, section 15), since Word reports the file as
+  damaged and deletes the inner one. `insert_content_control()`, `insert_xml()` and `insert_ooxml()` raise `BindingError`
+  (`binding.nested_control`) there, and so does `set_mapping()` on a control that holds another. Bind the inner ones instead.
+- **A bound list, date or check box holds one paragraph** (the same section), as a bound text control does: `apply_bindings()` leaves one,
+  with a note, a write that would add a second is refused, and so is `set_mapping()` on one that holds two.
 - **A plain-text content control can't be made round several table cells** (the same CR, section 12): `sdt(..., kind="PlainText")` and
   `body.insert_content_control("PlainText")` raise `BuilderError` where the content has a table of more than one cell.
   `xml_mapping.delete()` on such a control removes its plain-text type too, with a warning.
@@ -502,6 +510,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A document linked to a content control is no longer written over** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 15.3). Word can bind a rich-text control to a whole
+  document kept in the custom XML. `apply_bindings()` put that document's raw XML in the control as text, and
+  `update_from_content_controls()` replaced the document in the data with the control's plain text. Both now skip such a control
+  (`rich_text`). 0.2.0 has the defect.
+- **A content control bound by `w15:dataBinding` to plain text is read by its value** (the same section), as Word shows it.
 - **One content control whose XPath can't be evaluated no longer stops `apply_bindings()`, `update_from_content_controls()` or `fill()`**
   ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 14). It raised `BindingError`, and nothing in the document was filled in. It is now
   skipped with the reason (`bad_xpath`). An OpenDoPE `od:RptPosCon` control, whose XPath is a condition such as `position()=last()`, is

@@ -2571,6 +2571,39 @@ class Paragraph:
             explode_mapped(self.segments(), start, start + len(text))
         return Range(self, start, start + len(text))
 
+    def refuse_controls_at(self, items: list, offset: int, operation: str, *, end: int | None = None) -> None:
+        """Refuse run content that holds a content control where it would go inside one bound to a value. Extension.
+
+        CR-049 section 15; :func:`~.controls.refuse_control_in_linked_one` says
+        why. Asked before anything changes: where the content goes is the
+        holder of the run at `offset`, or of the one that ends there.
+
+        Args:
+            items: what goes in.
+            offset: where, on the paragraph's text.
+            operation: the call, for the message.
+            end: the end of the text it goes round, where it goes round any.
+        """
+        from docx4j_py.model.content.controls import (
+            ancestors_of,
+            has_a_control,
+            refuse_control_in_linked_one,
+        )
+
+        if not any(has_a_control(item) for item in items):
+            return
+        node: Any = self.element
+        segments = self.segments()
+        at = next((segment for segment in segments if segment.end > offset), segments[-1] if segments else None)
+        if at is not None:
+            node = getattr(at.site()[0], "parent", None) or node
+            last = next((segment for segment in segments if end is not None and segment.end >= end > segment.start), at)
+            if last is not at:
+                # round several runs: it goes where the whole of them is held
+                holders = {id(holder) for holder in ancestors_of(last.site()[0])}
+                node = next((holder for holder in ancestors_of(at.site()[0]) if id(holder) in holders), self.element)
+        refuse_control_in_linked_one(node, self.parent_body, operation)
+
     def insert_items_at(self, offset: int, items: list) -> None:
         """Insert run-level items at a text offset, splitting the run there.
 
@@ -2580,6 +2613,7 @@ class Paragraph:
         if not items:
             return
         self.refuse_branch_text(offset, offset, "this insertion")
+        self.refuse_controls_at(items, offset, "this insertion")
         segments = self.segments()
         # nothing goes in between Word's emoji's units (core-ts CR-040 section 6.2's insertItemsAt)
         refuse_emoji_point(segments, offset, offset, "this insertion")

@@ -80,7 +80,7 @@ def test_under_word_a_bound_table_is_cut_to_one_cell_showing_the_value(name: str
     row = table.content[0]
     cell = row.content[0]
     kept = to_xml(table.tbl_pr), to_xml(row.tr_pr), to_xml(cell.tc_pr), to_xml(cell.content[0].p_pr)
-    with caplog.at_level(logging.WARNING, logger="docx4j_py.model.customxml.bindings"):
+    with caplog.at_level(logging.WARNING, logger="docx4j_py.model.customxml.repairs"):
         result = package.custom_xml_parts.apply_bindings()
     assert result.skipped == ()
     [entry] = result.applied
@@ -110,14 +110,21 @@ def test_a_table_of_one_cell_is_bound_with_no_note() -> None:
     assert control.type == "PlainText" and not is_container(control)
 
 
-def test_empty_cells_stay_where_the_text_is_the_value() -> None:
-    """Word repairs the file and keeps them (``same-tbl``), and so does this under its repair."""
-    package, control = _load("tbl-first-one")
-    control.tables[0].rows[1].cells[1].value = ""
-    for repair in ("refuse", "word"):
-        package.load_options = LoadOptions(repair=repair)
+def test_empty_cells_go_where_the_text_is_the_value_and_nothing_else_does() -> None:
+    """Word repairs the file and keeps them (``same-tbl``); cut, the file saved is one it opens (section 15)."""
+    for label in ("", "a label"):
+        package, control = _load("tbl-first-one")
+        control.tables[0].rows[1].cells[1].value = label
+        if label:
+            control.xml_mapping.resolved_node.text = "NEWVALUEa label"  # as Word compares them, all the cells' text together
         [entry] = package.custom_xml_parts.apply_bindings().skipped
         assert entry.code == "bound_cells" and len(control.tables[0].rows) == 2
+        package.load_options = LoadOptions(repair="word")
+        result = package.custom_xml_parts.apply_bindings()
+        if label:  # Word's repair of the file would delete a label Word itself keeps
+            assert [entry.code for entry in result.skipped] == ["bound_cells"] and control.tables[0].rows[1].cells[1].value == label
+        else:
+            assert result.applied and [len(row.cells) for row in control.tables[0].rows] == [1]
 
 
 @pytest.mark.parametrize("last", ["table", "paragraph"])
@@ -160,14 +167,14 @@ def test_a_comment_in_a_cell_that_goes_goes_too() -> None:
     _saved(package)
 
 
-def test_a_table_holding_other_controls_is_still_a_container() -> None:
-    """Its items are bound, as a template has them."""
+def test_a_table_holding_other_controls_is_left_alone() -> None:
+    """Its items are bound, as a template has them; it is named, since Word repairs the file (section 15)."""
     package, control = _load("tbl-first")
     cell = control.tables[0].rows[0].cells[0].element
     cell.content[:] = [sdt([cell.content[0]], kind="PlainText", tag="inner"), p("")]
     before = to_xml(control.element)
     result = package.custom_xml_parts.apply_bindings()
-    assert [entry.code for entry in result.skipped] == ["container"] and result.applied == ()
+    assert [entry.code for entry in result.skipped] == ["bound_cells"] and result.applied == ()
     assert to_xml(control.element) == before
 
 
@@ -285,8 +292,8 @@ def test_a_mapping_is_set_round_a_table_of_one_cell_alone() -> None:
 
 
 def test_a_date_control_round_a_table_is_left_alone() -> None:
-    """Not measured, so it is a container as before."""
+    """As a text control is; Word's repair of it isn't measured (section 15)."""
     package, control = _load("tbl-first")
     control.remove_property("text", W_NS)
     control.put_property(el.date())
-    assert [entry.code for entry in package.custom_xml_parts.apply_bindings().skipped] == ["container"]
+    assert [entry.code for entry in package.custom_xml_parts.apply_bindings().skipped] == ["bound_cells"]
