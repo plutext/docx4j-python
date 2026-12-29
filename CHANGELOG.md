@@ -461,6 +461,12 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `w:` attribute missing from the model for one Word doesn't know, wrote the part without it and listed it on
   `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:numFmt`'s `w:format`, now counts as lost: a
   changed part holding one raises `SaveLossError`, unless `pkg.check_loss_on_save = False`.
+- **A heading or list style added to a document no longer joins one of its lists**
+  ([CR-051](docs/change-requests/CR-051-known-styles-as-word-365-writes-them.md) Phase A). In a document with three or more
+  lists of its own and no Heading 1, `paragraph.style = "Heading 1"` made the heading the next item of the document's third
+  list, and List Bullet or List Number took a later one. A heading added now has no numbering, and each List Bullet or List
+  Number style gets a list of its own. This covers a Markdown import and `docx4j_py.docx` too. 0.1.0 and 0.2.0 have the
+  defect. A document they saved keeps it: remove the `w:numPr` from its heading styles.
 - **A style set in a document with no styles part is no longer lost**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md) Phase C, section
   [14](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#14-phase-c-implementation-notes-2026-12-29)).

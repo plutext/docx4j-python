@@ -1,7 +1,8 @@
 # CR-051: The built-in styles, a new document's styles and the list styles' lists as Word 365 writes them (docx4j CR-103)
 
-**Status:** Proposed 2026-12-29, on the user's "write a CR porting docx4j's CR-103". Nothing is built. Q1 to Q6
-(section 8) are the user's.
+**Status:** Proposed 2026-12-29, on the user's "write a CR porting docx4j's CR-103". **Phase A done 2026-12-29** (section
+11), on the user's "build CR-051 Phase A", which decides Q3. Phases B and C are proposed; Q1, Q2 and Q4 to Q6 (section
+8) are the user's.
 
 **Depends on:**
 - docx4j CR-103, done 2026-12-23 (`d517fc0d3`, on its origin at `edd8d90cd`): the three files and the list rule.
@@ -20,7 +21,7 @@ styles. This CR brings the three files here.
 - **Phase B switches the files.** Every new document looks different: body text at 12 pt instead of 11, headings no longer
   bold. 17.3.9's pair stays available.
 
-## 1. What this package does today (measured 2026-12-29 at `26b0380`)
+## 1. What this package did (measured 2026-12-29 at `26b0380`; section 1.1 is fixed by Phase A)
 
 ### 1.1 An added style takes the document's own lists
 
@@ -81,7 +82,8 @@ Its CR-103 has the Word rounds (ks1 to ks4, build 16.0.20326.20440). All three f
 means the document's own list:
 
 - a List Bullet or List Number style always gets a new list, as it does today where the numId is undefined;
-- any other style's `w:numPr` that names a numId is dropped. Subtitle's, which has a level and no numId, is kept.
+- any other style's `w:numPr` that names a list is dropped. Two name none and are kept: Subtitle's, which has a level and
+  no numId, and TOC Heading's numId 0, which turns off the numbering it would inherit from a numbered Heading 1.
 
 A style the document already defines is still never touched, so a document saved with the defect keeps it.
 
@@ -149,7 +151,7 @@ equivalent of.
 **Recommended: (a).** A template built on the old look needs a way to keep it.
 
 **Q3. Build Phase A on its own, ahead of the rest?** It is a defect in released versions, and it changes no style's look.
-**Recommended: yes, for the next release.**
+**Recommended: yes, for the next release.** *Decided 2026-12-29: yes ("build CR-051 Phase A").*
 
 **Q4. Should an added style bring the styles it's based on?** docx4j adds the whole `basedOn` and `link` chain. This package
 adds only the style named. Seven definitions are based on another that a document may lack (TOC Heading on Heading 1, Body
@@ -174,3 +176,31 @@ docx4j.** Heading 3's size in an 11 pt document stays what it is today, and an i
 - docx4j `docs/developer/change-requests/CR-103-known-styles-as-word-365-writes-them.md`, and `d517fc0d3`.
 - This repository: `model/content/styles.py`; CR-003 sections 14.9 and 20.9; CR-047 sections 13 and 14.
 - `docs/language_policy_across_ports.md` in docx4j-portfolio.
+
+## 11. Phase A: implementation notes (2026-12-29)
+
+`_reconcile_style_numbering` (`model/content/styles.py`) no longer looks for the numId in the document. A List Bullet or
+List Number style always gets a new list, any other named list is dropped, and Subtitle's and TOC Heading's `w:numPr` are
+kept. Every route that adds a style goes through it: `Paragraph.style`, a Markdown import and the python-docx facade.
+
+- **In section 1.1's document** the two headings now read with no number, and List Bullet with a bullet from a fifth list.
+- **The three list styles** (1 / 1.1 / 1.1.1, 1 / a / i, Article / Section) lose their list in every document, where they
+  had taken the document's lists 1 to 3. Phase B gives them Word's.
+- **A document that already holds the defect keeps it.** Its style is defined, so nothing is added.
+
+**Tests:** `tests/content/test_known_style_lists.py`, 24 over a document with 14 lists of its own, one more than the
+highest numId `KnownStyles.xml` names. They hold all nine headings, the ten list paragraph styles, every known style with a
+`w:numPr` in one document, the document's own lists going on as before, Markdown, the facade and a trial. 22 fail on the
+old code; the other two hold what was already right (a heading the document defines and numbers itself; the trial).
+
+The whole suite: 14,179 passed, 8 skipped, 6 xfailed, 2 failed. One is the known
+`test_office_js_subset.py::test_the_script_would_write_what_is_committed`. The other is a timing,
+`test_performance.py::test_the_list_check_leaves_the_parse_within_ten_percent`, on a machine under load (load average near
+20): it failed the same way without the change, which doesn't touch the parse. The acceptance documents are canonically the
+same before and after (17 artefacts, 0 differ).
+
+**No Word check of its own.** What it writes, a heading with no `w:numPr` and a list style over a list of its own, is what
+acceptance documents 5, 6 and 11 hold, which passed in Word (CR-003 section 20.9). Phase C covers a document with lists.
+
+**The other engines.** docx4j fixed this in CR-103. docx4j-core-ts never had it, because it drops every known style's
+`w:numPr`, so a List Bullet it adds has no bullet. The user calls that an issue, and core-ts has been told (2026-12-29).

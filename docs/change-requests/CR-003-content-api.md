@@ -4434,6 +4434,10 @@ and the entry is in the portfolio's `word-hangs.md`. The regenerated artefact 11
 **passed** the same day: a bullet on the first paragraph, `1.` on the second. With it
 all eleven acceptance artefacts have passed in Word, and CR-003 is closed.
 
+*Corrected 2026-12-29 by CR-051 Phase A:* the check for the id was itself wrong. Where the document does define the
+`w:numId` a known style names, it is one of the document's own lists, and the added heading joined it. An added style is
+now given a new list or none, whatever the document defines.
+
 *Later on 2026-09-19:* the `w:numId` 0 finding went to docx4j and was fixed there the same day
 (`VERSION_17_1_1` `01d661547`, `numIdZeroTurnsNumberingOff` in `ParityAccessorsTest`):
 `numRefFor` now answers `notNumbered` with the reason "the paragraph's w:numId 0 turns numbering
