@@ -242,6 +242,39 @@ def test_a_part_that_cant_be_read_is_refused_where_it_is_read() -> None:
         _ = package.main_document_part.contents
 
 
+def _rebound(name: str, xpath: str, tag: str) -> bytes:
+    """A round's file with its control's XPath and tag changed."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(WORD[name]["file"]) as zin, zipfile.ZipFile(out, "w") as zout:
+        for part in zin.namelist():
+            content = zin.read(part)
+            if part == "word/document.xml":
+                assert content.count(b"/ns0:check56[1]/ns0:value1[1]") == content.count(b'w:tag w:val="bound"') == 1
+                content = content.replace(b"/ns0:check56[1]/ns0:value1[1]", xpath.encode())
+                content = content.replace(b'w:tag w:val="bound"', f'w:tag w:val="{tag}"'.encode())
+            zout.writestr(part, content)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("repair", ["refuse", "word", "all"])
+@pytest.mark.parametrize("xpath", ["position()=last()", "position()&lt;last()-1"])
+@pytest.mark.parametrize("name", ["tr-pair", "tr-pair-none", "tr-rows", "tc-cells", "tbl-first"])
+def test_an_opendope_position_condition_is_never_touched(name: str, xpath: str, repair: str) -> None:
+    """Its binding is a condition on a repeated item's position, which a later OpenDoPE run needs, and it wraps rows by design."""
+    data = _rebound(name, xpath, "od:RptPosCon=R1")
+    package = load(io.BytesIO(data), options=LoadOptions(repair=repair))
+    assert package.warnings == []
+    out, warned, repaired = _read(package)
+    assert out == _read(_load(name, "refuse"))[0] and warned == [] and repaired == "none"
+    assert _document(_bytes(package)) == _document(data)
+
+
+@pytest.mark.parametrize("xpath", ["position()=last()", "local-name(/*)", "/a[", "no-such-function()"])
+def test_an_xpath_that_gives_no_node_never_fails_the_load(xpath: str) -> None:
+    package = load(io.BytesIO(_rebound("tr-pair", xpath, "bound")), options=LoadOptions(repair="word"))
+    assert package.warnings == [] and package.body.tables[0].values[1] == ["OLD1", "OLD2"]
+
+
 def test_a_strict_load_is_as_lazy_as_before() -> None:
     """A part strict refuses is refused where it is read, as without the option."""
     out = io.BytesIO()

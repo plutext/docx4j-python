@@ -617,6 +617,14 @@ silently (`unbound-tbl-rich`). The title, the tag and the content stay.
 **The specification.** REQ-207 has `all` follow every repair of Word's that `word` does. Here it follows its own instead, because
 Word's deletes content. The portfolio is to draft that.
 
+**OpenDoPE's `od:RptPosCon`** is left alone in every mode. Its `w:dataBinding` is a condition on a repeated item's position
+(`position()=last()`), not a value, and it stands round rows and cells by design. As first built (`1586b05`), `word` failed the load of a
+document with one round a row, cells or a table, and `all` dropped its binding; the portfolio asked, and it was put right the same day.
+No other XPath that can't be evaluated fails the load either. Extraction reads such a control as stored, with no warning.
+
+**Found, and left:** `apply_bindings` and `update_from_content_controls` raise `BindingError` on any document with an `od:RptPosCon`, or with
+any XPath that can't be evaluated, so nothing in it is bound. 0.2.0 does so too. docx4j's own `RptPosCon-issue690.docx` is one.
+
 **Unchanged:** several paragraphs in one block or cell are still read as the value, and cut to one by `apply_bindings`, in every mode;
 so is a table of one cell with a paragraph beside it.
 
@@ -625,12 +633,13 @@ back; and checks that no other shape of the two rounds is read or changed at the
 `tests/text/test_bound_controls.py` are changed to the new rule. Every one of the 21 reads in `word` mode as Word's own save does, but for
 `tr-empty`'s five spaces.
 
-127 tests in the new file; 7 of the changed tests in each of the other two fail on the code before.
+161 tests in the new file; 7 of the changed tests in each of the other two fail on the code before.
 
 **The whole suite:** 15,117 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
 
-**The Word check** of what `word` and `all` save is round `cr049-d` (`out/cr049-d/build.py`): built 2026-12-30, 40 files of these and
-10 of section 13.2's, 100 jobs and the control set. **Not run: it waits for the user's word.**
+**The Word check** of what `word` and `all` save is round `cr049-d` (`out/cr049-d/build.py`): built 2026-12-30, 40 files of these,
+10 of section 13.2's and 5 of shapes nobody has run in Word (a table of one cell with a paragraph after it, and before it; and a
+plain-text control bound by `w15:dataBinding` round a row, two cells and a table), 110 jobs and the control set. **Not run: it waits for the user's word.**
 
 ### 13.1 A control round other controls: round `cr014-nc` (2026-12-30)
 

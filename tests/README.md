@@ -923,8 +923,9 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > control set). A bound control round a whole table, cut to one cell by `apply_bindings`, and one whose mapping was deleted. Every
 > file opened silently and showed the expected text (`out/cr049-c/read_results.py`).
 >
-> **CR-049 section 13 (50 files in `out/cr049-d/`): built 2026-12-30, not run.** What `LoadOptions(repair="word")` and `"all"` save of
-> the shapes Word repairs, which should open silently, and ten check box values with a line feed or a tab in them.
+> **CR-049 section 13 (55 files in `out/cr049-d/`): built 2026-12-30, not run.** What `LoadOptions(repair="word")` and `"all"` save of
+> the shapes Word repairs, which should open silently; ten check box values with a line feed or a tab
+> in them; and five shapes nobody has run in Word.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

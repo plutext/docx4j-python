@@ -24,6 +24,10 @@ Under ``"word"`` a control whose node the package lacks is left as it is, until
 ``apply_bindings()`` finds the node there; so is one whose cells' text together
 is the value already (Word keeps every cell: ``same-tbl``, ``same-tr-pair``,
 ``tr-empty-plc``), which is recorded all the same.
+
+OpenDoPE's ``od:RptPosCon`` is never touched: its ``w:dataBinding`` is a
+condition on a repeated item's position (``position()=last()``), not a value,
+and it stands round rows and cells by design (docx4j CR-106's correction).
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ from docx4j_py.model.content.controls import (
     is_bound_table,
     node_holds_flat_opc,
 )
+from docx4j_py.model.content.errors import BindingError
 from docx4j_py.openpackaging.exceptions import Docx4JException
 from docx4j_py.wml.sdt import W14_NS, W_NS, sdt_property
 
@@ -56,6 +61,8 @@ __all__ = [
     "word_repairs",
 ]
 
+#: The OpenDoPE tag key of a control kept by its item's position in the repeat.
+_POSITION_CONDITION = "od:RptPosCon"
 #: The types a control loses with its binding: each is one value, which rows and cells are not.
 _VALUE_KINDS = (("text", W_NS), ("date", W_NS), ("dropDownList", W_NS), ("comboBox", W_NS), ("checkbox", W14_NS))
 
@@ -131,14 +138,24 @@ def word_repairs(control: ContentControl) -> str | None:
     """
     from docx4j_py.model.customxml.bindings import is_container
 
-    if not holds_rows_or_cells(control) or not is_bound_as_text(control) or node_holds_flat_opc(control):
+    if not holds_rows_or_cells(control) or not is_bound_as_text(control) or _is_position_condition(control):
+        return None
+    if node_holds_flat_opc(control):
         return None
     if not is_bound_table(control) and is_container(control):
         return None
-    node = control.xml_mapping.resolved_node
+    try:
+        node = control.xml_mapping.resolved_node
+    except BindingError:  # an XPath that can't be evaluated: no value, and no reason to fail the load
+        return None
     if node is None:
         return None
     return "keep" if _stored_text(control) == _one_line(node.text) else "cut"
+
+
+def _is_position_condition(control: ContentControl) -> bool:
+    """Whether a control is OpenDoPE's ``od:RptPosCon``, whose binding is a condition. docx4j ``BINDING_ROLE_RPT_POS_CON``."""
+    return _POSITION_CONDITION in (control.tag or "")
 
 
 def _one_line(text: str) -> str:
@@ -238,7 +255,9 @@ def _repair_our_way(control: ContentControl, part_name: str, listed: bool) -> Bo
     from docx4j_py.model.text.bound_values import BoundValues, text_binding
 
     pr = control.sdt_pr
-    if pr is None or sdt_property(pr, "dataBinding", W_NS) is None or node_holds_flat_opc(control):
+    if pr is None or sdt_property(pr, "dataBinding", W_NS) is None or _is_position_condition(control):
+        return None
+    if node_holds_flat_opc(control):
         return None
     binding = text_binding(pr)
     if binding is None:
@@ -269,6 +288,9 @@ def _may_hold_one(part: Any) -> bool:
     for sdt in root.iter(f"{w}sdt"):
         content = sdt.find(f"{w}sdtContent")
         if content is None or sdt.find(f"{w}sdtPr/{w}dataBinding") is None:
+            continue
+        tag = sdt.find(f"{w}sdtPr/{w}tag")
+        if tag is not None and _POSITION_CONDITION in (tag.get(f"{w}val") or ""):
             continue
         if content.find(f"{w}tr") is not None:
             return True
