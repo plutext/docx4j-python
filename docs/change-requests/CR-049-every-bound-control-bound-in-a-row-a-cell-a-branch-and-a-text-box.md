@@ -7,14 +7,15 @@ while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) agains
 any measurements required"): Word round `cr049-w0`, run and read the same day (section 7.1). Word opens a bound cell of one
 paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 decided 2026-12-29 as recommended** (the user:
 "CR-049 decisions as recommended"). **Phase 0 and Phase A done 2026-12-29:** rows and cells
-(section 10), then branches and text boxes (Q3, Q4; section 11) once Word round `cr049-w1` had measured them (section 7.2). Phase
-B, the Word check of the branches, the text boxes and the cell edits, is built as round `cr049-b` and not run.
+(section 10), then branches and text boxes (Q3, Q4; section 11) once Word round `cr049-w1` had measured them (section 7.2). **Phase
+B, the Word check, passed the same day** (round `cr049-b`). Open: a bound control round a whole table (section 10), which waits for
+round `cr049-w2`, built and not run.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
   `origin/VERSION_17_3_10`) are the reference for where a control is bound.
 - **Phase 0:** Word rounds through the bridge, both run: `cr049-w0` (section 7.1) and `cr049-w1` (section 7.2).
-- **Phase B:** round `cr049-b`, and the user's go.
+- **Phase B:** round `cr049-b`, run and passed.
 - **Phase A's shape for a row and a cell:** the user's answer to Q2, now measured.
 
 ## 0. Summary
@@ -461,7 +462,7 @@ placeholder, by CR-019.
 `test_performance.py`'s ten-percent timing check, which passes when run on its own.
 
 **Word round `cr049-w1`** opened this package's output for the 17 bound cells silently, and showed the value in each (section
-7.2). That is Phase B's check of this part. The editing calls' output is in round `cr049-b`.
+7.2). That is Phase B's check of this part. The editing calls' output is in round `cr049-b`, which passed (section 11).
 
 ## 11. Phase A, branches and text boxes: implementation notes (2026-12-29)
 
@@ -497,6 +498,9 @@ doesn't change.
 
 **The whole suite:** 14,833 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
 
-**Phase B, round `cr049-b`** (`out/cr049-b/build.py`, 27 files, each run twice; built, not run): the 8 files bound by this
-package; a check box, a date, a list and an empty node in four of them; and three edits of a bound cell. Each should open
-silently and show what `out/cr049-b/expected.tsv` says.
+**Phase B, round `cr049-b`: passed** (2026-12-29, the user's "yes"; Word 16.0.20326.20440; `out/cr049-b/build.py` at
+`cbd51af`, 27 files, each run twice, and the control set). The files are the 8 of `cr049-w1` bound by this package; a check box, a
+date, a list and an empty node in four of them; and three edits of a bound cell. Every one opened silently. In Word's save every
+control holds the expected text, with this package's paragraph count, alignment, shading, character style and placeholder flag
+(`out/cr049-b/read_results.py`). As in `cr049-w1`, Word keeps one branch of the `mc-` shapes and adds a VML copy to a DrawingML box
+alone.

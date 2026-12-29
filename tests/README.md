@@ -909,6 +909,11 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > them, and Word's save keeps each pair and its link, which it drops where the partner is missing
 > (`out/cr051-q4/read_results.py`, `char_formatting.py`).
 
+> **2026-12-29, CR-049 Phase B (27 files in `out/cr049-b/`, built with `cbd51af`'s code, staged as `bridge/staging/cr049-b/`):
+> passed** (CR-049 section 11; Word 16.0.20326.20440, through the bridge, run twice, 54 jobs and the control set). Bound controls
+> in the branches of an `mc:AlternateContent` and in text boxes, filled in by `apply_bindings`, and three edits of a bound cell.
+> Every file opened silently and showed the value in every control, formatted as here (`out/cr049-b/read_results.py`).
+
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown
 importer, the content API's inserts or the python-docx facade, regenerate the artefacts and
