@@ -1087,7 +1087,7 @@ class TableCell:
             else:
                 # its own paragraph ends the cell, so the cell's last one goes too (CR-016 Phase A)
                 body._clear_content(keep_cell_end=False)
-                body.insert_paragraph(text)
+                body.insert_paragraph(text).write_bound_nodes()  # a control round the cell, the row or the table
             change.touched(self.address)
             change.text(after=text)
 

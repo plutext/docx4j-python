@@ -1,0 +1,13 @@
+shape	opened	cells	paragraphs	text
+tbl-first	repaired	1	1	NEWVALUE
+tbl-first-one	repaired	1	1	NEWVALUE
+tbl-last	repaired	1	1	NEWVALUE
+tbl-merged	repaired	1	1	NEWVALUE
+tbl-one-old	silent	1	1	NEWVALUE
+tbl-para	repaired	0	1	NEWVALUE
+tc-cells-first	repaired	1	1	NEWVALUE
+tr-first	repaired	1	1	NEWVALUE
+tr-rows-first	repaired	1	1	NEWVALUE
+unbound-cells	repaired	2	2	OLD1|OLD2
+unbound-tbl	repaired	4	4	OLD1|OLD2|OLD3|OLD4
+unbound-tbl-rich	silent	4	4	OLD1|OLD2|OLD3|OLD4

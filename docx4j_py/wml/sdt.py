@@ -54,6 +54,7 @@ from docx4j_py.wml import (
     SdtContentBlock,
     SdtPr,
     SdtRun,
+    Tbl,
     Tc,
     Tr,
     el,
@@ -306,6 +307,13 @@ def _form_of(content: list[Any]) -> str:
     return "block"
 
 
+def _cell_count(content: list[Any]) -> int:
+    """The table cells in a control's content: its own, and its tables'."""
+    tables = [item for item in content if isinstance(item, Tbl)]
+    rows = [row for table in tables for row in table.content if isinstance(row, Tr)]
+    return sum(isinstance(cell, Tc) for cell in (*content, *(cell for row in rows for cell in row.content)))
+
+
 def sdt(
     content: list[Any],
     *,
@@ -333,7 +341,8 @@ def sdt(
     Raises:
         BuilderError: for an unknown form, for a repeating section asked for
             at run level, which Word does not have, or for a plain-text control
-            round a table row, which Word repairs.
+            round a table row or several cells, a table's included, which
+            Word repairs.
     """
     resolved = form or _form_of(list(content))
     if resolved not in SDT_FORMS:
@@ -348,12 +357,13 @@ def sdt(
             code="sdt.form_mismatch",
             hint="wrap paragraphs, a table or rows, or pass form='block'",
         )
-    if kind == "PlainText" and resolved == "row":
-        # Word repairs a file with one, bound or not (CR-049 section 7.2)
+    if kind == "PlainText" and (resolved == "row" or _cell_count(content) > 1):
+        # Word repairs a file with one, bound or not (CR-049 sections 7.2 and 7.3)
         raise BuilderError(
-            "a plain-text control can't hold a table row: Word finds the file damaged",
+            f"a plain-text control can't hold {'a table row' if resolved == 'row' else 'several table cells'}: "
+            "Word finds the file damaged",
             code="sdt.form_mismatch",
-            hint="leave kind out for a rich-text control round the row, or put a plain-text control in each cell",
+            hint="leave kind out for a rich-text control, or put a plain-text control in each cell",
         )
     sdt_class, content_class = SDT_FORMS[resolved]
     control = sdt_class(

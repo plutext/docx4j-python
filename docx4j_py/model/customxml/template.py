@@ -88,6 +88,7 @@ OPENDOPE_XPATHS_NS = "http://opendope.org/xpaths"
 MAX_VALUE_CHARS = 200
 
 _W = f"{{{W_NS}}}"
+_MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 _W15 = f"{{{W15_NS}}}"
 
 #: A ``fill()`` entry key that is a plain child element name rather than a
@@ -524,7 +525,11 @@ def _reads_as_plain_text(pr: Any, binding: Any, value: str | None) -> bool:
     if any(child.tag in (f"{_W}r", f"{_W}tr") for child in content):
         return False  # a run-level control held at block level, or a row one
     if content.find(f"{_W}tbl") is not None:
-        return False  # a container
+        # a table of one cell alone holds a value (CR-049 section 7.3); any other is a container
+        names = (f"{_W}p", f"{_W}tbl", f"{_W}customXml", f"{_W}altChunk", f"{_MC}AlternateContent")
+        blocks = [child for child in content if child.tag in names]
+        if len(blocks) != 1 or len(content.findall(f"{_W}tbl/{_W}tr/{_W}tc")) != 1:
+            return False
     return _holds_no_package(value)
 
 

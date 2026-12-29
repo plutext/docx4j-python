@@ -66,8 +66,11 @@ from typing import TYPE_CHECKING, Any
 
 from docx4j_py.child import ChildList
 from docx4j_py.model.content.controls import (
+    cut_bound_table,
     holds_rows_or_cells,
     is_bound_cell_control,
+    is_bound_table,
+    is_bound_to_one_cell,
     other_blocks_of,
 )
 from docx4j_py.model.customxml.kinds import format_date
@@ -118,6 +121,8 @@ CONTAINER_KINDS: frozenset[str] = frozenset(
 #: row, and round several cells.
 BOUND_ROW = "bound_row"
 BOUND_CELLS = "bound_cells"
+#: The note of a bound table cut to one cell where a cell or a block that went held text; ``binding.cells_removed`` where none did.
+CELL_TEXT_REMOVED = "binding.cell_text_removed"
 
 logger = logging.getLogger(__name__)
 
@@ -367,7 +372,7 @@ def is_container(control: ContentControl) -> bool:
         return True
     if control.content_controls:
         return True
-    return bool(control.form == "block" and control.tables)
+    return bool(control.form == "block" and control.tables) and not is_bound_to_one_cell(control)
 
 
 # ---------------------------------------------------------------------------
@@ -443,9 +448,10 @@ def _skip_reason(control: ContentControl) -> tuple[str, str] | None:
     """Why this bound control is not written, or None."""
     if control.type == "Picture":
         return "a picture binding replaces the image, which this phase does not do", "picture"
-    if holds_rows_or_cells(control) and not is_container(control):
+    if holds_rows_or_cells(control) and (is_bound_table(control) or not is_container(control)):
         # Word repairs every bound row, and every bound control round several cells, whatever is written into it, and
-        # shows the value once it has: so it is left alone, both ways, its old text never put in the data (CR-049 Q2)
+        # shows the value once it has: so it is left alone, both ways, its old text never put in the data (CR-049 Q2).
+        # One round a table reaches here on the way back alone: the pass has cut it to one cell (section 7.3)
         if control.form == "row":
             return "Word finds a file with a bound control round a table row damaged: bind a control in a cell instead", BOUND_ROW
         return "Word finds a file with a bound control round several cells damaged: bind one in each cell instead", BOUND_CELLS
@@ -570,6 +576,17 @@ def apply_binding_to(
     if node is None:
         return _no_node(mapping)
 
+    cut = cut_bound_table(control)
+    if cut is not None:
+        # as docx4j writes it, and as Word's repair leaves it, whatever the other cells held (CR-049 section 7.3)
+        count, text = cut
+        notes.append(
+            BindingNote(
+                CELL_TEXT_REMOVED if text else "binding.cells_removed",
+                f"the control held a table: {count} other cell{'' if count == 1 else 's'} or block{'' if count == 1 else 's'} "
+                f"removed{', with the text in them' if text else ''}: Word holds a bound control to one cell or paragraph",
+            )
+        )
     skip = _skip_reason(control)
     if skip is not None:
         return False, node.text.strip(), skip[0], skip[1]
@@ -687,6 +704,15 @@ def apply_bindings(package: Any) -> BindingResult:
         change.text(after=f"{len(applied)} of {len(applied) + len(skipped)} bindings applied")
         for entry in skipped:
             change.warn(f"{entry.xpath or entry.kind}: {entry.reason}")
+        cut = [entry for entry in applied if any(note.code == CELL_TEXT_REMOVED for note in entry.notes)]
+        if cut:
+            logger.warning(
+                "%d bound content control%s round a table cut to one cell holding the value, the text of the others gone, as Word's "
+                "repair leaves one (the first is at %s)",
+                len(cut),
+                "" if len(cut) == 1 else "s",
+                cut[0].address or "no address: in a text box or a branch",
+            )
         left = [entry for entry in skipped if entry.code in (BOUND_ROW, BOUND_CELLS)]
         if left:
             logger.warning(

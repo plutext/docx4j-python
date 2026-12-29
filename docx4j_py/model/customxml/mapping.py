@@ -195,9 +195,9 @@ class XmlMapping:
     def delete(self) -> None:
         """Remove the binding, keeping the content the control shows. Office JS ``delete``.
 
-        A plain-text control round a table row or several cells loses its
-        ``w:text`` too: Word repairs a plain-text control round a row whether
-        or not it is bound (CR-049 section 7.2), and opens a rich-text one.
+        A plain-text control round a table row or several cells, a table's
+        included, loses its ``w:text`` too: Word repairs one whether or not it
+        is bound (CR-049 sections 7.2 and 7.3), and opens a rich-text one.
         """
         from docx4j_py.model.content.controls import holds_rows_or_cells
 
@@ -302,8 +302,8 @@ class XmlMapping:
         from docx4j_py.model.customxml.bindings import CONTAINER_KINDS
 
         control = self.control
-        if sdt_kind_of(control.sdt_pr) in CONTAINER_KINDS or not holds_rows_or_cells(control):
-            return
+        if control.form == "block" or sdt_kind_of(control.sdt_pr) in CONTAINER_KINDS or not holds_rows_or_cells(control):
+            return  # a block control round a table is refused as holding more than one paragraph
         row = control.form == "row"
         raise BindingError(
             f"xml_mapping.set_mapping refused: the control is round {'a table row' if row else 'several table cells'}, "

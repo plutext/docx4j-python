@@ -8,8 +8,9 @@ any measurements required"): Word round `cr049-w0`, run and read the same day (s
 paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 decided 2026-12-29 as recommended** (the user:
 "CR-049 decisions as recommended"). **Phase 0 and Phase A done 2026-12-29:** rows and cells
 (section 10), then branches and text boxes (Q3, Q4; section 11) once Word round `cr049-w1` had measured them (section 7.2). **Phase
-B, the Word check, passed the same day** (round `cr049-b`). Open: what to write for a bound control round a whole table (section
-10), measured by round `cr049-w2` (section 7.3) and waiting for the user.
+B, the Word check, passed the same day** (round `cr049-b`). **A bound control round a whole table is cut to one cell, as docx4j
+writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 and 12). Its Word check, round `cr049-c`, is built
+and not run.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -465,16 +466,7 @@ one Word repairs, in three ways, now closed:
 - **`xml_mapping.delete()`** on a control round a row or several cells takes its `w:text` too, with a warning on the change report.
   docx4j takes the two together only where a bound value becomes a hyperlink (`postBindSdtPrHygiene`).
 
-**Open: a bound control round a whole table.** Word repairs one round a table of more than one cell (section 7.1). `apply_bindings`
-leaves it, skipped as `container` or `rich_text`, and doesn't say that Word will repair the file. docx4j (`0e2af61d4`, its
-CR-106) cuts the table to one cell holding the value, which Word opens silently, and leaves a row or several cells alone as here.
-`set_mapping` already refuses one (`binding.one_paragraph`).
-- **Measured 2026-12-29** (round `cr049-w2`, section 7.3): Word cuts such a table to one cell showing the value and drops the
-  other cells' text, whichever cell already showed the value. So docx4j's result is what Word ends with, without the repair.
-- **Recommended:** follow docx4j, with a note on the entry and a warning where text is dropped. For the user to decide.
-
-**Open: a plain-text control with no binding round a table or several cells** is repaired too (section 7.3). `xml_mapping.delete()`
-already takes the type off one round several cells, but not one round a table, and the `sdt` builder still makes both.
+**A bound control round a whole table, and a plain-text one round a table or several cells,** were open here. Section 12 has both.
 
 **Tests.** `tests/content/test_bound_cells.py`, 120, over the round's 30 cell and row inputs: each cell holds what Word showed, in
 one paragraph; each row is unchanged. Sixteen edits are each made in a bound cell and in a bound block control, tracked and
@@ -528,3 +520,51 @@ date, a list and an empty node in four of them; and three edits of a bound cell.
 control holds the expected text, with this package's paragraph count, alignment, shading, character style and placeholder flag
 (`out/cr049-b/read_results.py`). As in `cr049-w1`, Word keeps one branch of the `mc-` shapes and adds a VML copy to a DrawingML box
 alone.
+
+## 12. A bound control round a table: implementation notes (2026-12-29)
+
+The user's "yes" to "Shall I make `apply_bindings()` cut a bound control around a whole table to one cell with a warning, close the
+two remaining ways of making a control Word repairs (the `sdt` builder, and deleting a table control's mapping), and push the result
+to `main` on GitHub once the tests pass?"
+
+**The cut** (`controls.cut_bound_table`) is docx4j's `applyBoundContent` (`6a52e7820`): the control's first block stays.
+- **A table:** its first row's first cell, with the table's, the row's, the cell's and the first paragraph's own properties.
+- **A paragraph,** where one comes before the table: that paragraph. Word's repair of a table followed by a paragraph leaves a
+  paragraph; docx4j and this package leave the table's first cell, a shape Word opens silently.
+
+Comments, notes and pictures in what goes go with it, as in any deletion (`queue_removed`).
+
+**Which controls:** a block control Word reads as plain text, bound by `w:dataBinding` with no type, `w:text` or `w:richText`.
+- One whose table holds other controls is still a container, and its items are bound.
+- So is a date, a list or a check box round a table. Those are unmeasured, and docx4j cuts them.
+- A binding by `w15:dataBinding`, or to a flat OPC package, is left as before.
+
+This amends CR-003 section 4 and CR-014, which had every control holding a table a container.
+
+**What it says:**
+- the entry has a note, `binding.cell_text_removed` where text went and `binding.cells_removed` where the rest was empty;
+- the note is a warning on the change report;
+- where text went, one WARNING is logged for the pass, on `docx4j_py.model.customxml.bindings`.
+
+**A table of one cell is a value's place** (`is_bound_cell_control`), since Word opens one silently and refreshes it. It is what the
+pass now writes, and an edit in it would otherwise have been lost when Word opened the file. So the rules for a bound cell hold for
+it: one paragraph, every write reaching the node, text over its prompt, `update_from_content_controls`, `PlainText` as its type.
+
+**A bound table of more cells, edited or read back,** never puts its text in the data. The entry is skipped as `bound_cells`, where
+it was `container` or `rich_text`, and an edit in it warns that Word will discard it. `cell.value = ...` in a bound row or table
+warns too now; it was silent.
+
+**No new plain-text control round several cells:**
+- the `sdt` builder refuses `kind="PlainText"` round a table of more than one cell, or round several cells, and so does
+  `body.insert_content_control("PlainText")` over a table, nothing being changed;
+- `xml_mapping.delete()` takes the `w:text` off a control round a table of more than one cell, with the warning section 10 describes.
+
+**Not done:** `control.insert_paragraph` and text at a bound table's end still add to a control the next `apply_bindings` will cut.
+
+**Tests.** `tests/content/test_bound_tables.py`, 36, over round `cr049-w2`'s files (`tests/fixtures/binding-cr049-w2/`): 27 fail on
+the code before. `test_value_controls.py`'s table test now expects the cut.
+
+**The whole suite:** 14,880 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
+
+**The Word check, round `cr049-c`** (`out/cr049-c/build.py`; built, not run): this package's output for the bound tables. Each file
+should open silently and show the value.

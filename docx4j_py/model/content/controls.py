@@ -68,7 +68,9 @@ from docx4j_py.wml import (
     SdtBlock,
     SdtContentBlock,
     SdtRun,
+    Tbl,
     Tc,
+    Tr,
     el,
     to_xml,
 )
@@ -88,6 +90,7 @@ __all__ = [
     "bound_cell_control_of",
     "cells_of_control",
     "control_view_of",
+    "cut_bound_table",
     "controls_in",
     "controls_in_paragraph",
     "controls_of_types",
@@ -95,6 +98,8 @@ __all__ = [
     "holds_rows_or_cells",
     "is_bound_block_control",
     "is_bound_cell_control",
+    "is_bound_table",
+    "is_bound_to_one_cell",
     "is_value_control",
     "one_paragraph_error",
     "other_blocks_of",
@@ -1130,9 +1135,15 @@ class ContentControl:
             inner.parent = self.element
         return inner
 
+    def _value_items(self) -> list[Any]:
+        """The live list a value's paragraph is in: a block control's content, or the first cell's of one round cells."""
+        if self.form == "block" and not is_bound_cell_control(self):
+            return self.content
+        return _first_cell_items(self)
+
     def _first_paragraph(self) -> Paragraph:
         """A block or cell control's first paragraph, made where its content holds none (core-ts ``firstParagraph``)."""
-        content = self.content if self.form != "cell" else _first_cell_items(self)
+        content = self._value_items()
         first = next((item for item in content if isinstance(item, P)), None)
         if first is None:
             first = P(content=ChildList([]))
@@ -1162,7 +1173,7 @@ class ContentControl:
             holder = run_items_of(owner)
             assert holder is not None  # a w:sdtContent's own list
             return _Taken(take(holder), holder, owner)
-        content = self.content if form != "cell" else _first_cell_items(self)
+        content = self._value_items()
         paragraphs = [item for item in content if isinstance(item, P)]
         runs = [run for paragraph in paragraphs for run in take(paragraph.content)]
         for paragraph in paragraphs[1:]:
@@ -1778,7 +1789,7 @@ class ContentControl:
         stays (:func:`holds_one_paragraph`).
         """
         extra = other_blocks_of(self)
-        items = self.content if self.form in ("run", "block") else _first_cell_items(self)
+        items = self.content if self.form == "run" else self._value_items()
         if self.form == "run":
             items[:] = list(runs)
         else:
@@ -2117,18 +2128,16 @@ def is_bound_block_control(control: ContentControl) -> bool:
     """
     from docx4j_py.model.customxml.bindings import is_container
 
-    if control.form != "block":
-        return False
-    sdt_pr = control.sdt_pr
-    if sdt_property(sdt_pr, "dataBinding", W_NS) is None:
-        return False
-    if sdt_kind_of(sdt_pr) not in ("RichText", "PlainText"):
+    if control.form != "block" or not _is_bound_as_text(control) or _is_round_one_cell(control):
         return False
     return not is_container(control) and not _node_holds_flat_opc(control)
 
 
 def is_bound_cell_control(control: ContentControl) -> bool:
     """Whether a control round one cell is what :func:`is_bound_block_control` is at block level. Extension.
+
+    A cell control, or a block control whose only block is a table of one
+    cell, which Word opens silently and refreshes (section 7.3).
 
     Word round ``cr049-w0`` (CR-049 section 7.1): Word opens a cell control with
     a ``w:dataBinding`` silently while its cell holds one paragraph, and repairs
@@ -2138,13 +2147,16 @@ def is_bound_cell_control(control: ContentControl) -> bool:
     """
     from docx4j_py.model.customxml.bindings import is_container
 
-    if control.form != "cell" or len(cells_of_control(control)) != 1:
-        return False
-    if sdt_property(control.sdt_pr, "dataBinding", W_NS) is None:
-        return False
-    if sdt_kind_of(control.sdt_pr) not in ("RichText", "PlainText"):
+    if not _is_round_one_cell(control) or not _is_bound_as_text(control):
         return False
     return not is_container(control) and not _node_holds_flat_opc(control)
+
+
+def _is_bound_as_text(control: ContentControl) -> bool:
+    """Whether a control has a ``w:dataBinding`` and no type, ``w:text`` or ``w:richText``: one Word reads as plain text."""
+    if sdt_property(control.sdt_pr, "dataBinding", W_NS) is None:
+        return False
+    return sdt_kind_of(control.sdt_pr) in ("RichText", "PlainText")
 
 
 def is_value_control(control: ContentControl) -> bool:
@@ -2153,8 +2165,14 @@ def is_value_control(control: ContentControl) -> bool:
 
 
 def cells_of_control(control: ContentControl) -> list[Any]:
-    """The cells a row or cell control holds itself, its rows' in order; none for another control. Extension."""
+    """The cells a control holds itself, in order: a cell or row control's, or those of a block control's tables. Extension.
+
+    A table inside one of those cells isn't looked into; a run-level control
+    has none.
+    """
     form = control.form
+    if form == "block":
+        return [cell for item in control.content if isinstance(item, Tbl) for cell in _cells_of_table(item)]
     if form == "cell":
         return [item for item in control.content if element_name(item) == W_TC]
     if form == "row":
@@ -2163,17 +2181,99 @@ def cells_of_control(control: ContentControl) -> list[Any]:
     return []
 
 
-def holds_rows_or_cells(control: ContentControl) -> bool:
-    """Whether a control is round a table row, or round several cells: where Word repairs a bound one. Extension.
+def _cells_of_table(table: Any) -> list[Any]:
+    """The cells of a table's own rows, in order."""
+    return [cell for row in table.content if isinstance(row, Tr) for cell in row.content if isinstance(cell, Tc)]
 
-    CR-049 sections 7.1 and 7.2: Word reads a bound control as plain text, and
-    a plain-text control can't hold either.
+
+def holds_rows_or_cells(control: ContentControl) -> bool:
+    """Whether a control is round a table row or several cells, a table's included: where Word repairs a bound one. Extension.
+
+    CR-049 sections 7.1 to 7.3: Word reads a bound control as plain text, and
+    a plain-text control can't hold either, bound or not.
     """
     return control.form == "row" or len(cells_of_control(control)) > 1
 
 
+def _is_round_one_cell(control: ContentControl) -> bool:
+    """Whether a control is round one cell: a cell control's one, or a block control's table of one, its only block."""
+    if control.form == "block":
+        blocks = [item for item in control.content if _is_block_item(item)]
+        return len(blocks) == 1 and isinstance(blocks[0], Tbl) and len(cells_of_control(control)) == 1
+    return control.form == "cell" and len(cells_of_control(control)) == 1
+
+
+def is_bound_to_one_cell(control: ContentControl) -> bool:
+    """Whether a block control bound as text is round a table of one cell alone: no container, but a value's place. Extension."""
+    return control.form == "block" and _is_round_one_cell(control) and _is_bound_as_text(control)
+
+
+def is_bound_table(control: ContentControl) -> bool:
+    """Whether a block control bound as text holds a table and no other control: what :func:`cut_bound_table` cuts. Extension."""
+    return (
+        control.form == "block"
+        and _is_bound_as_text(control)
+        and any(isinstance(item, Tbl) for item in control.content)
+        and not control.content_controls
+        and not _node_holds_flat_opc(control)
+    )
+
+
+def cut_bound_table(control: ContentControl) -> tuple[int, bool] | None:
+    """Cuts what a bound block control holding a table has to its first block, a table to its first cell. Extension.
+
+    docx4j's ``BindingTraverserCommonImpl.applyBoundContent`` (``6a52e7820``):
+    where the first block is a table, its first row's first cell stays, in
+    the table's, the row's and the cell's own properties; where it is a
+    paragraph, that. Word finds a file with more than one cell in such a
+    control damaged, and its repair keeps one, whatever the others hold
+    (CR-049 section 7.3); a table of one cell it opens silently.
+
+    Only for a control Word reads as plain text: bound by ``w:dataBinding``,
+    with no type, ``w:text`` or ``w:richText``, holding no other control, its
+    node no flat OPC package.
+
+    Returns:
+        How many cells and other blocks went, and whether any held text; None
+        where there was nothing to cut.
+    """
+    if not is_bound_table(control) or _is_round_one_cell(control):
+        return None
+    items = control.content
+    blocks = [item for item in items if _is_block_item(item)]
+    gone = [(items, block) for block in blocks[1:]]
+    if isinstance(blocks[0], Tbl):
+        rows = blocks[0].content
+        first = next((row for row in rows if element_name(row) not in _MARKER_NAMES), None)
+        cells = first.content if isinstance(first, Tr) else []
+        cell = next((item for item in cells if element_name(item) not in _MARKER_NAMES), None)
+        if not isinstance(cell, Tc):
+            return None  # a row or a cell in something else, which a control never holds in a file Word wrote
+        for holder, kept in ((cells, cell), (rows, first)):
+            gone += [(holder, item) for item in holder if item is not kept and element_name(item) not in _MARKER_NAMES]
+    elif not isinstance(blocks[0], P):
+        return None
+    from docx4j_py.model.content.span_edits import queue_removed
+
+    count = sum(len(_cells_in(item)) or 1 for _holder, item in gone)
+    text = any(text_of(item).strip() for _holder, item in gone)
+    for holder, item in gone:
+        del holder[next(i for i, x in enumerate(holder) if x is item)]
+        queue_removed(control.parent_body, item)
+    return count, text
+
+
+def _cells_in(item: Any) -> list[Any]:
+    """The cells of something a cut takes: a cell, a row's, a table's."""
+    if isinstance(item, Tc):
+        return [item]
+    if isinstance(item, Tr):
+        return [cell for cell in item.content if isinstance(cell, Tc)]
+    return _cells_of_table(item) if isinstance(item, Tbl) else []
+
+
 def _first_cell_items(control: ContentControl) -> list[Any]:
-    """The live content of a row or cell control's first cell, which a value goes into."""
+    """The live content of a control's first cell, which a value goes into."""
     cells = cells_of_control(control)
     if not cells:
         raise ContentError(
@@ -2202,18 +2302,20 @@ def other_blocks_of(control: ContentControl) -> list[Any]:
 def bound_cell_control_of(holder: Any, body: Body) -> ContentControl | None:
     """The control with a ``w:dataBinding``, of any kind, round the one cell `holder` is, or None. Extension."""
     content = getattr(holder, "parent", None) if isinstance(holder, Tc) else None
-    sdt = getattr(content, "parent", None) if isinstance(content, CTSdtContentCell) else None
-    if not isinstance(sdt, CTSdtCell) or sdt_property(sdt.sdt_pr, "dataBinding", W_NS) is None:
+    if isinstance(content, Tr) and isinstance(getattr(content, "parent", None), Tbl):
+        content = getattr(content.parent, "parent", None)  # a table of one cell in a block control
+    sdt = getattr(content, "parent", None) if isinstance(content, (CTSdtContentCell, SdtContentBlock)) else None
+    if not isinstance(sdt, (CTSdtCell, SdtBlock)) or sdt_property(sdt.sdt_pr, "dataBinding", W_NS) is None:
         return None
     control = control_view_of(sdt, body) or ContentControl(sdt, [sdt], body)
-    return control if len(cells_of_control(control)) == 1 else None
+    return control if _is_round_one_cell(control) else None
 
 
 def value_control_of(holder: Any, body: Body) -> ContentControl | None:
     """The bound control Word holds to one paragraph that `holder`'s blocks are in, or None (:func:`is_value_control`). Extension.
 
-    `holder` is a block control's ``w:sdtContent``, or the ``w:tc`` a cell
-    control is round (CR-049).
+    `holder` is a block control's ``w:sdtContent``, or the one ``w:tc`` a cell
+    control, or a block control's table, holds (CR-049).
     """
     if isinstance(holder, Tc):
         control = bound_cell_control_of(holder, body)
@@ -2222,7 +2324,7 @@ def value_control_of(holder: Any, body: Body) -> ContentControl | None:
     if not isinstance(sdt, SdtBlock):
         return None
     control = control_view_of(sdt, body) or ContentControl(sdt, [sdt], body)
-    return control if is_bound_block_control(control) else None
+    return control if is_value_control(control) else None
 
 
 def one_paragraph_error(operation: str, word_error: str | None = None, *, hint: str | None = None) -> BindingError:
@@ -2352,8 +2454,7 @@ def holds_one_paragraph(control: ContentControl) -> bool:
     ``w:altChunk`` or a kept ``mc:AlternateContent``; a bookmark or another
     marker beside the paragraph is none.
     """
-    cells = cells_of_control(control)
-    items = cells[0].content if len(cells) == 1 else control.content
+    items = cells_of_control(control)[0].content if _is_round_one_cell(control) else control.content
     blocks = [item for item in items if _is_block_item(item)]
     return not blocks or (len(blocks) == 1 and isinstance(blocks[0], P))
 

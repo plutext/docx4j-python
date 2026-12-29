@@ -680,8 +680,8 @@ def test_apply_bindings_leaves_markers_beside_the_paragraph():
     assert blocks_of(control) == ["bookmarkStart", "p", "bookmarkEnd"]
 
 
-def test_a_block_control_holding_a_table_stays_a_container():
-    """Check 56's 56d: docx4j's binding pass and core-ts's leave it; Word couldn't open it anyway."""
+def test_a_bound_block_control_holding_a_table_is_cut_to_one_cell():
+    """Check 56's 56d, which the pass left alone until CR-049 section 7.3 measured Word's repair of one."""
     package = create_package()
     package.body.insert_xml(
         control_xml("", content=A_TABLE.replace(f' xmlns:w="{W}"', "") + "<w:p><w:r><w:t>n</w:t></w:r></w:p>")
@@ -693,8 +693,9 @@ def test_a_block_control_holding_a_table_stays_a_container():
     assert not is_bound_block_control(control)
     assert control.type == "RichText"
     result = package.custom_xml_parts.apply_bindings()
-    assert [entry.code for entry in result.skipped] == ["container"]
-    assert blocks_of(control) == ["tbl", "p"]
+    assert result.skipped == () and result.bound == 1
+    assert blocks_of(control) == ["tbl"] and len(control.paragraphs) == 1
+    assert control.type == "PlainText" and control.docx4j_text == "v"
 
 
 def test_a_bound_cell_control_is_a_value_control_too():
