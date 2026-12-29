@@ -21,6 +21,7 @@ from docx4j_py.fragments import to_xml
 from docx4j_py.model.customxml.bindings import every_control_of
 from docx4j_py.model.customxml.repairs import BoundControlRepaired
 from docx4j_py.model.text import extract, plain_text
+from docx4j_py.model.text.bound_values import CORE_PROPERTIES_STORE_ITEM_ID
 from docx4j_py.model.text.result import TextWarning
 from docx4j_py.openpackaging.exceptions import Docx4JException
 from docx4j_py.wml import CTSdtCell, el
@@ -240,6 +241,25 @@ def test_a_part_that_cant_be_read_is_refused_where_it_is_read() -> None:
     assert package.warnings == []
     with pytest.raises(Exception, match=r"/word/document\.xml"):
         _ = package.main_document_part.contents
+
+
+@pytest.mark.parametrize("name", ["tr-pair", "tr-rows", "tc-cells", "tbl-first"])
+def test_a_document_property_is_a_value_too(name: str) -> None:
+    """Word shows the title in such a control; the binding pass writes only custom XML."""
+    document = Document(io.BytesIO(_rebound(name, "/*/*[local-name()='title']", "bound")))
+    document.core_properties.title = "The title"
+    package = document.package
+    package.body.content_controls[0].xml_mapping.data_binding.store_item_id = CORE_PROPERTIES_STORE_ITEM_ID
+    data = _bytes(package)
+    assert "The title" not in _read(load(io.BytesIO(data)))[0]
+    repaired = load(io.BytesIO(data), options=LoadOptions(repair="word"))
+    [record] = repaired.warnings
+    [control] = repaired.body.content_controls
+    assert record.differs and record.cells_removed and control.text == "The title"
+    before = _read(repaired)
+    assert "OLD" not in before[0] and "KEEP" not in before[0] and before[2] == "word"
+    repaired.custom_xml_parts.apply_bindings()
+    assert _read(repaired) == before
 
 
 def _rebound(name: str, xpath: str, tag: str) -> bytes:

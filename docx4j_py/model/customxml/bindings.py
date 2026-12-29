@@ -744,7 +744,7 @@ def apply_bindings(package: Any) -> BindingResult:
             if _top_of(control.element) is not top:
                 continue  # it went with what a value replaced: one in a text box of a bound control's old content
             notes: list[BindingNote] = []
-            if as_word and word_repairs(control) == "cut":
+            if as_word and word_repairs(control) == "cut" and control.xml_mapping.resolved_node is not None:
                 # bound to a node that wasn't there at the load, or whose value changed since (CR-049 section 13)
                 control, note, _count = cut_as_word(control)
                 notes += [note] if note is not None else []

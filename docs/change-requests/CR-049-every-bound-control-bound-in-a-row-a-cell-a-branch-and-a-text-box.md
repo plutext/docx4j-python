@@ -609,6 +609,7 @@ saved byte for byte. Each repair is a **`BoundControlRepaired`** (`binding.repai
 - **An empty value** leaves an empty cell, where Word writes five spaces, unless the control names a placeholder, which is shown.
 - A control whose node is missing at the load is left as it is; `apply_bindings()` cuts it if the node is there by then.
 - A date, a list or a check box round rows or cells is left alone: nobody has measured one.
+- A control bound to a document property, the title say, is cut like any other, though `apply_bindings()` writes only custom XML.
 
 **`all`** is this package's own repair. The binding goes, and with it a type that is one value (`w:text`, a date, a list, a check box),
 since Word repairs a plain-text control round several cells bound or not (`unbound-tbl`, `unbound-cells`) and opens a rich-text one
@@ -633,9 +634,9 @@ back; and checks that no other shape of the two rounds is read or changed at the
 `tests/text/test_bound_controls.py` are changed to the new rule. Every one of the 21 reads in `word` mode as Word's own save does, but for
 `tr-empty`'s five spaces.
 
-161 tests in the new file; 7 of the changed tests in each of the other two fail on the code before.
+165 tests in the new file; 7 of the changed tests in each of the other two fail on the code before.
 
-**The whole suite:** 15,117 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
+**The whole suite:** 15,155 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
 
 **The Word check** of what `word` and `all` save is round `cr049-d` (`out/cr049-d/build.py`): built 2026-12-30, 40 files of these,
 10 of section 13.2's and 5 of shapes nobody has run in Word (a table of one cell with a paragraph after it, and before it; and a

@@ -132,7 +132,7 @@ class BoundControlRepaired:
 def word_repairs(control: ContentControl) -> str | None:
     """What Word's repair does with a control: ``"cut"`` to one cell, ``"keep"`` every cell, or None where this doesn't say.
 
-    None for one it opens silently, one whose node isn't there, and the
+    None for one it opens silently, one whose value isn't there, and the
     kinds nobody has measured: a date, a list or a check box round rows or
     cells, and one that holds other controls.
     """
@@ -144,13 +144,34 @@ def word_repairs(control: ContentControl) -> str | None:
         return None
     if not is_bound_table(control) and is_container(control):
         return None
+    value = _value_of(control)
+    if value is None:
+        return None
+    return "keep" if _stored_text(control) == _one_line(value) else "cut"
+
+
+def _value_of(control: ContentControl) -> str | None:
+    """What a control's binding selects, a node of the custom XML or a document property; None for nothing.
+
+    None too for an XPath that can't be evaluated, which is no reason to fail a load.
+    """
+    from docx4j_py.model.text.bound_values import (
+        CORE_PROPERTIES_STORE_ITEM_ID,
+        EXTENDED_PROPERTIES_STORE_ITEM_ID,
+        BoundValues,
+        text_binding,
+    )
+
+    mapping = control.xml_mapping
     try:
-        node = control.xml_mapping.resolved_node
-    except BindingError:  # an XPath that can't be evaluated: no value, and no reason to fail the load
+        node = mapping.resolved_node
+    except BindingError:
         return None
-    if node is None:
+    if node is not None:
+        return node.text
+    if (mapping.store_item_id or "").upper() not in (CORE_PROPERTIES_STORE_ITEM_ID, EXTENDED_PROPERTIES_STORE_ITEM_ID):
         return None
-    return "keep" if _stored_text(control) == _one_line(node.text) else "cut"
+    return BoundValues(getattr(control.parent_body, "package", None)).value(text_binding(control.sdt_pr))
 
 
 def _is_position_condition(control: ContentControl) -> bool:
@@ -229,7 +250,11 @@ def repair_bound_controls(package: Any) -> list[BoundControlRepaired]:
 
 def _repair_as_word(control: ContentControl, part_name: str, listed: bool) -> BoundControlRepaired | None:
     """Word's repair: one cell holding the value, or every cell where their text is the value."""
-    from docx4j_py.model.customxml.bindings import CELL_TEXT_REMOVED, apply_binding_to
+    from docx4j_py.model.customxml.bindings import (
+        CELL_TEXT_REMOVED,
+        apply_binding_to,
+        runs_for_value,
+    )
 
     does = word_repairs(control)
     if does is None:
@@ -237,10 +262,13 @@ def _repair_as_word(control: ContentControl, part_name: str, listed: bool) -> Bo
     xpath = control.xml_mapping.xpath
     note, count = None, 0
     if does == "cut":
+        value = (_value_of(control) or "").strip()
         control, note, count = cut_as_word(control)
         if note is None:
             return None
-        if control.xml_mapping.resolved_node.text.strip() or sdt_property(control.sdt_pr, "placeholder", W_NS) is not None:
+        if control.xml_mapping.resolved_node is None:  # a document property's, which the binding pass doesn't write
+            control.set_bound_content(runs_for_value(value, control.run_properties, control.is_multi_line) if value else [], False)
+        elif value or sdt_property(control.sdt_pr, "placeholder", W_NS) is not None:
             apply_binding_to(control)
         else:
             control.set_bound_content([], False)  # Word shows spaces, and no prompt where the control names none (``tr-empty``)
