@@ -1,6 +1,6 @@
 # CR-014: Content control data binding --- a bound control Word reads as plain text holds one paragraph (phase 1); rich text, XHTML and picture bindings and the OpenDoPE processor named for later
 
-**Status:** Proposed 2026-10-23, at the user's request ("draft the new CR here for content control data binding with phase 1 only proposed for now"), after CR-013 Phase A's Word check found a file this package writes that Word cannot open (CR-013 section 10.10): a block content control that has no type and a `w:dataBinding` and holds two paragraphs. 0.1.0 writes it too. Data binding here has been CR-003 Phase E's (sections 3.7, 4 and 17), and no CR has owned it since; this one does. Phase 1 (sections 3 and 4) is proposed. core-ts's Word check 56 (`38dcae9`) measured the rule's scope for both ports: Word can't open **any** bound block control holding a second block, whether it has no type, `w:text` or `w:richText`, and whether the second block is a paragraph or a table. On open Word reads each as plain text. So such a control keeps one paragraph: the writes that would give it a second are refused, or joined where Word joins them, `set_mapping` refuses a control that already holds more, and `apply_bindings` writes one paragraph, as docx4j's `bind.xslt` does. Phases 2 (rich-text, XHTML and picture bindings) and 3 (the OpenDoPE processor) are named in section 4 and not proposed. Nothing is implemented; phase 1 waits on the user's answers (section 7) and go. Phase 1b (section 2.9, Q10), a bound date formatted as Word formats it, was proposed the same day from docx4j's hand-off of its CR-058 phase 1 (`d8d8bfb71`). A probe here found `am/pm` in a `w:dateFormat` written as `a5/p5`, names in English only, and the DATE field converter's `h` running 0 to 11. Q10 was decided the same day as recommended (the user: "CR-014 Q10 agree"): phase 1b goes with phase 1, the names from a committed CLDR-derived table. Q1 to Q9 are open. Phase 1c (section 2.10, Q11), a store item ID that names no part resolved as Word repairs it, was proposed the same day from docx4j's second hand-off (`35cdeaee6`). Q11 is open. **Decided 2026-11-02** (the user: "CR-014's questions Q1 to Q9 and Q11 as recommended, noting for Q7 that 0.2.0 is already out"; section 7): Q1 to Q9 and Q11 as recommended, with Q10 decided 2026-10-23, so phases 1, 1b and 1c go together. Q7: 0.2.0 shipped on 2026-10-25 without phase 1, so it goes in the next release. **Amended 2026-10-28** (CR-025 Phase C): Q10's nominal default stands, and Word's bound-date conversion is to be a separate per-package opt-in, `pkg.bound_dates_converted_as_word`, off by default (the ports' date rule, point 3; section 7, Q10). **Phases 1, 1b and 1c implemented 2026-11-05** (sections 9 to 13; `c794583` and `871be28`, `ce7f5c1`, `d0fe5e8`): the refusals, the join, `set_mapping`'s refusal, one paragraph from `apply_bindings`, the reading and Q9's bindings as text; a bound date through the field code's converter, in CLDR's names from a committed table, with the opt-in; and `StoreItemResolver`'s port. **Word-checked 2026-11-05** (the user, every file opened without a repair prompt, section 13.2): phases 1, 1b and 1c are complete. Section 2.9's "Word's documentation, not Word's run" is corrected there: docx4j's `9b9d053cb` measured `h` as 1 to 12.
+**Status:** Proposed 2026-10-23, at the user's request ("draft the new CR here for content control data binding with phase 1 only proposed for now"), after CR-013 Phase A's Word check found a file this package writes that Word cannot open (CR-013 section 10.10): a block content control that has no type and a `w:dataBinding` and holds two paragraphs. 0.1.0 writes it too. Data binding here has been CR-003 Phase E's (sections 3.7, 4 and 17), and no CR has owned it since; this one does. Phase 1 (sections 3 and 4) is proposed. core-ts's Word check 56 (`38dcae9`) measured the rule's scope for both ports: Word can't open **any** bound block control holding a second block, whether it has no type, `w:text` or `w:richText`, and whether the second block is a paragraph or a table. On open Word reads each as plain text. So such a control keeps one paragraph: the writes that would give it a second are refused, or joined where Word joins them, `set_mapping` refuses a control that already holds more, and `apply_bindings` writes one paragraph, as docx4j's `bind.xslt` does. Phases 2 (rich-text, XHTML and picture bindings) and 3 (the OpenDoPE processor) are named in section 4 and not proposed. Nothing is implemented; phase 1 waits on the user's answers (section 7) and go. Phase 1b (section 2.9, Q10), a bound date formatted as Word formats it, was proposed the same day from docx4j's hand-off of its CR-058 phase 1 (`d8d8bfb71`). A probe here found `am/pm` in a `w:dateFormat` written as `a5/p5`, names in English only, and the DATE field converter's `h` running 0 to 11. Q10 was decided the same day as recommended (the user: "CR-014 Q10 agree"): phase 1b goes with phase 1, the names from a committed CLDR-derived table. Q1 to Q9 are open. Phase 1c (section 2.10, Q11), a store item ID that names no part resolved as Word repairs it, was proposed the same day from docx4j's second hand-off (`35cdeaee6`). Q11 is open. **Decided 2026-11-02** (the user: "CR-014's questions Q1 to Q9 and Q11 as recommended, noting for Q7 that 0.2.0 is already out"; section 7): Q1 to Q9 and Q11 as recommended, with Q10 decided 2026-10-23, so phases 1, 1b and 1c go together. Q7: 0.2.0 shipped on 2026-10-25 without phase 1, so it goes in the next release. **Amended 2026-10-28** (CR-025 Phase C): Q10's nominal default stands, and Word's bound-date conversion is to be a separate per-package opt-in, `pkg.bound_dates_converted_as_word`, off by default (the ports' date rule, point 3; section 7, Q10). **Phases 1, 1b and 1c implemented 2026-11-05** (sections 9 to 13; `c794583` and `871be28`, `ce7f5c1`, `d0fe5e8`): the refusals, the join, `set_mapping`'s refusal, one paragraph from `apply_bindings`, the reading and Q9's bindings as text; a bound date through the field code's converter, in CLDR's names from a committed table, with the opt-in; and `StoreItemResolver`'s port. **Word-checked 2026-11-05** (the user, every file opened without a repair prompt, section 13.2): phases 1, 1b and 1c are complete. Section 2.9's "Word's documentation, not Word's run" is corrected there: docx4j's `9b9d053cb` measured `h` as 1 to 12. **Phase 1d proposed 2026-12-29** (section 14; the user: "add the new phase of CR-014"): the text model reads every kind of bound control as Word shows it. Q12 and Q13 are the user's; nothing is built.
 
 **Depends on:**
 - **This repository:** CR-003 Phase E (`docx4j_py/model/customxml/`, `ContentControl`; sections 3.7, 4 and 17); CR-013 (its writers: Phase A's amendment, section 11, makes `insert_text` split paragraphs, and Phase C writes across them; both must keep this rule); CR-002 Phase C's flat OPC sink, for phase 2 only.
@@ -189,6 +189,7 @@ For a value control holding more than one block (a document made elsewhere: Word
 | 1 | Section 3: the rule (H1), the refusals and the join (3.2, 3.3), `apply_bindings` (3.4), the reading (3.5a); the tests; a Word check of `apply_bindings`' output and of the writes still allowed | **implemented 2026-11-05** (section 9; decided Q1 to Q9, 2026-11-02); Word-checked 2026-11-05 | 1 to 1½ days, with the check |
 | 1b | **A bound date as Word formats it** (2.9, docx4j CR-058 phase 1, `d8d8bfb71`): the binder formats `w:dateFormat` through the field code's converter, as docx4j now does. `h` becomes 1 to 12 there (the DATE field too) and the AM/PM names upper-case; names come in the `w:lid` language, else the document default's; docx4j's `BoundDateFormatTest` (DF1 to DF13) and `DateFieldLanguageTest.twelveHourClockRunsOneToTwelve` are ported as the oracle, on docx4j's fixture | **implemented 2026-11-05** (section 10; decided Q10, 2026-10-23, amended 2026-10-28); Word-checked 2026-11-05 | ½ to 1 day |
 | 1c | **A store item ID that names no part** (2.10, docx4j CR-058 phase 2, `35cdeaee6`): a port of `StoreItemResolver`, which `apply_bindings`, `update_from_content_controls` and the text model's `BoundValues` share. `apply_bindings` writes the resolved ID back, as Word's save does; `no_part` stays where no part fits. `StoreItemRepairTest` and its three fixtures are the oracle | **implemented 2026-11-05** (section 11; decided Q11, 2026-11-02); Word-checked 2026-11-05 | ½ day |
+| 1d | **A bound control read as Word shows it** (section 14, WD REQ-509, docx4j CR-072 `ff218c2e7`): in the text model and Markdown, a date in its format, a list's item by its text, a check box's character, an untyped or rich-text control's value, and a repeating section with an item for each node, where the text stored in the document is read today | proposed 2026-12-29 | 1½ days |
 | 2 | **Rich content in bound controls**, for parity with core-ts CR-005 sections 8 and 9 and with docx4j: explicitly rich-text bindings both ways (a flat OPC package in the node, docx4j's `od:progid=Word.Document`; needs CR-002 Phase C's flat OPC sink), escaped XHTML (`od:ContentType=application/xhtml+xml`, core-ts section 8, which needs an XHTML importer here), and picture bindings (core-ts section 9: the `a:blip` replaced from base64) | named, not proposed | to be estimated |
 | 3 | **The OpenDoPE processor**, core-ts CR-005 phase B and docx4j's `OpenDoPEHandler`: conditions, repeats with their contextualised XPaths, the integrity steps and removal; it needs an XPath 2 engine (core-ts uses FontoXPath; here `elementpath` would be a new dependency) | named, not proposed | weeks, as core-ts estimates its phase B |
 
@@ -475,3 +476,75 @@ Each is unmeasured or undecided; none blocks the phases.
 - **O8. The names are CLDR's, not Word's, in places**, as docx4j's: German `Sept` where Word writes `Sep`, `en-AU`'s `Sept`, `June` and `July`, a German weekday's `Do.`. And five locales; another is one line of the script.
 - **O9. The date and list kinds, and the row and cell forms,** stay outside the rule: 2.8's unmeasured.
 - **O10. `update_from_content_controls` dropped a date node's `Z`** (`iso_of`, since CR-003): `2026-10-22T15:05:00Z` went back as `2026-10-22T15:05:00`, which Word reads as local. **Closed 2026-11-05** (the user, as recommended): a node keeps its own form while it reads as the control's date (`bindings._stored_date`), so a `Z`, an offset or a date alone stays, and a changed date is written in Word's form as before. Two controls sharing a node still write in document order. Departure 22.
+
+## 14. Phase 1d: a bound control read as Word shows it (proposed 2026-12-29)
+
+### 14.1 Why
+
+When Word opens a document it fills each bound control from its XML. The text model does that only for a plain-text control
+(`w:text`). For any other kind it gives the text last stored in the document, which can be old. WD REQ-509 asks for what
+Word shows, since the user's ruling of 2026-11-02 (D34), and docx4j does it since `ff218c2e7` (its CR-072, 2026-12-29).
+
+**Measured here 2026-12-29 at `53703f0`:** `extract()` of the portfolio's 13 `bind-fun` probes against the text in Word's own
+saves of them. Five are the same. The other eight:
+
+| Probe | Word | Here today |
+|---|---|---|
+| `bind-typed`, a date, XML `2026-10-22` | `22 October 2026` | the old `1 January 2001` |
+| `bind-typed`, a drop-down, XML `v2` | that item's text, `DD2_SECOND_ITEM` | `DD2_FIRST_ITEM` |
+| `bind-typed`, a combo box; `bind-rich-explicit`'s two | the item whose value matches, else the value | the old text |
+| `bind-typed`, a check box, XML `true` | ☒ | ☐ |
+| `bind-typed-formats` (13), `bind-typed-twelve` (6), dates | the value in each control's format | the old text |
+| `bind-plain`'s B8, `bind-rich-explicit`'s RX1 to RX3 | the value; no type, or `w:richText` | the old text |
+| `bind-rich-flatopc` | the node's XML, as characters | the old text |
+| `bind-repeating`, `bind-repeating-ns0`, three nodes | three items | one item |
+
+`sdt.binding_differs`, the warning for this, isn't raised for these kinds either. So nothing says the text is old.
+
+docx4j now has nine of the 13 the same, and the other four differ only by a decision or an edit made by hand (its CR-072
+section 8).
+
+### 14.2 The change
+
+As docx4j's `BoundValues.showsText` and `shown`, and `Extractor.repeated`:
+
+- **A date** is formatted by the binder's own code (`_date_display`), so that the text and `apply_bindings` agree. Its time is
+  as stored, unless `pkg.bound_dates_converted_as_word` is on. A value that is no date is shown as stored.
+- **A drop-down or a combo box** gives the text of the item whose value matches, else the value.
+- **A check box** gives the character it declares for its state, else ☒ or ☐.
+- **`w:text`, `w:richText` or no type** gives the value.
+- **A repeating section** gives one item for each node. A stored item is read as it is. For a node with none, the first is
+  read again with its bindings pointed at that node. An item past the last node is left out. With no node, the stored items
+  stay. Items read again are bounded, as docx4j bounds them.
+- **Around a cell,** the value is the cell's text. **Around a row,** the stored text is still read, as docx4j does.
+- **A block control's value** takes the style and numbering of the control's first paragraph, so the numbers after it count.
+
+**Still the stored text:** `bindings: surface`; a binding that doesn't resolve; an empty value where the control shows its
+placeholder; a control whose tag says it holds OpenDoPE's XHTML or Flat OPC; one of no type or `w:richText` bound by
+`w15:dataBinding` alone, whose value is a document.
+
+**`sdt.binding_differs`** is raised wherever what is shown differs from the stored text, for all these kinds.
+
+**Not changed:** the document; `apply_bindings`; and `ContentControl.text`, `Paragraph.text` and `get_text()`, which read what
+the document holds, as Office JS does once Word has refreshed it. `apply_bindings` first gives them the new text.
+
+### 14.3 Not measured in Word
+
+- A bound control around a cell or a row. CR-049's round `cr049-w0`, ordered, measures both. **Phase 1d follows its result**
+  where that differs from docx4j's reading.
+- An item past the last node, and a `w15:dataBinding` of a rich-text control. Both as docx4j until measured.
+
+### 14.4 Tests
+
+- The 13 probes, against the text of Word's saves, each difference named. `typed-controls.docx`, `bind-rich-explicit.docx`,
+  `bind-rich-flatopc.docx` and the three repeating ones come from docx4j's `OpenDoPE/` fixtures (Apache-2.0); the rest are in
+  `tests/fixtures/opendope-cr058/`.
+- docx4j's `BoundControlTextTest`, ported.
+- `extract()` after `apply_bindings` gives the same text as before it, repeating sections aside, which it doesn't fill.
+- A reading changes nothing; a small file with a large store stays bounded.
+
+### 14.5 Questions for the user
+
+- **Q12. Follow docx4j on every point of 14.2?** Recommended: yes, but for a cell or a row, where CR-049's round decides.
+- **Q13. Which release?** Recommended: 0.3.0, with CR-052. Both change the default text, so callers see one change and not two.
+  `bindings: surface` gives 0.2.0's text back, but for plain-text controls, where 0.2.0 reads the value already.
