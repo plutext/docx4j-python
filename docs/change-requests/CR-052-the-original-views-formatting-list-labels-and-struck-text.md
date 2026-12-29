@@ -296,8 +296,8 @@ prints. The view's labels are otherwise `ListString`'s in the same probe, cells 
 
 ### 11.4 Tests
 
-`tests/text/test_list_labels.py`, 16: docx4j's `ListLabelsAndStruckTest` as far as it is Phase B's, over its document; Word's
-79 numbers; a deleted mark and a move in `list_string`; the standing number counting nothing; every exporter; `get_text`. On the old code 14 fail; the
+`tests/text/test_list_labels.py`, 17: docx4j's `ListLabelsAndStruckTest` as far as it is Phase B's, over its document; Word's
+79 numbers; a deleted mark and a move in `list_string`; the standing number counting nothing; every exporter; `get_text`. On the old code 14 of the first 16 fail; the
 other two hold what `list_labels=False` and `get_text` already gave.
 
 **The conformance suite here is docx4j 17.3.5's**, whose labels are off by default. Its adapter sets `list_labels: false` for a

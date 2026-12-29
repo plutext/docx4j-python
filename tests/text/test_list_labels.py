@@ -244,6 +244,15 @@ def test_a_column_word_numbers_keeps_its_numbers() -> None:
     assert package.to_markdown(list_labels=False).endswith("||first|\n|---|---|\n||second|\n")
 
 
+def test_a_numbered_cell_with_no_text_counts_in_a_header_of_two_rows() -> None:
+    """The header rows' cells are joined, and one holding only its number isn't empty (docx4j's case)."""
+    package, table = _table([["Part"], [""], ["body"]], "")
+    for row in table.rows[:2]:
+        row.element.tr_pr = wml(f"<w:tr {W}><w:trPr><w:tblHeader/></w:trPr></w:tr>").tr_pr
+    assert table.to_markdown().rstrip() == "|Part / 3. |\n|---|\n|body|"
+    assert table.to_markdown(list_labels=False).rstrip() == "|Part|\n|---|\n|body|"
+
+
 def test_get_text_has_no_labels_in_any_view() -> None:
     """``get_text`` is the text a caller finds and replaces by."""
     package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED))
