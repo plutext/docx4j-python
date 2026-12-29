@@ -148,6 +148,10 @@ number of Markdown columns and the same text. The test names it.
 - **`TextBlock.text` never holds the label**, which stays in `list_label`. What finds, replaces or addresses text is
   unaffected.
 - **The `markup` view** has the label outside every mark, as today.
+- **Its count changes** (REQ-510, since WD 0.64, measured on docx4j's `clause-numbers` probe). A numbered paragraph whose
+  mark is tracked as deleted doesn't advance the count: it shows the label the counter stands at, and the next takes the
+  `accepted` view's number. Checked here 2026-12-29: of three items with the second's mark deleted, `markup` gives 1, 2, 3
+  where Word shows 1, 1, 2. The portfolio reports the same in all three engines, docx4j's fix coming in 17.3.10.
 - **`to_markdown`** follows, with a parameter to turn labels off (Q2).
 
 ## 5. Phase C: struck text (REQ-712, REQ-703)

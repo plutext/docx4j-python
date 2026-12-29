@@ -2,7 +2,9 @@
 
 **Status:** Proposed 2026-12-22, on the user's "write CR-049 for the binder bugs". The bugs were found on 2026-12-18
 while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) against this package, and the third
-(section 3.3) on 2026-12-22 while writing this. Q1 to Q4 (section 7) are the user's.
+(section 3.3) on 2026-12-22 while writing this. Q1 to Q4 (section 7) are the user's. **Q2's measurement is ordered**
+(2026-12-29, the user: "clarify with the docx4j agent whether there is a difference between its behaviour and Word's. Order
+any measurements required"): Word round `cr049-w0`, staged, not yet run (section 7.1). Nothing is built.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -270,6 +272,30 @@ Under 4.1:
 
   **Recommended: (a).** A form's fields in a text box are common in templates, docx4j binds them, and the walk is the
   one Q3 needs. Phase 0 checks that Word refreshes them.
+
+### 7.1 Q2: does docx4j differ from Word? (2026-12-29)
+
+**Not known until the round is read.** docx4j's session answered: it holds no Word measurement of a bound control around a
+row, or around a cell. One cell is what `bind.xslt` has always written and the default binder follows it. It knows of no
+feature that depends on it, but `BoundControlShapesTest` pins it. Its CR-072's cell-level reading is REQ-509 applied, not
+Word seen.
+
+**What files show.** The test files and Word saves here and in the sibling checkouts have bound cell controls of one
+paragraph (`DOCPROP_builtin.docx`, `invoice.docx`). None has a bound row, or a bound cell of several paragraphs.
+
+**Round `cr049-w0`** (`out/cr049-w0/build.py`; 38 shapes, one to a file, each run twice, and the control set). Every
+paragraph in a control has stale text and properties of its own, so Word's save says what it refreshed, kept and dropped.
+- **Cell:** one paragraph, two, two runs, a nested table, two cells, a multi-line value, `w:gridSpan`, `w:vMerge`, a date
+  and a check box.
+- **Row:** one cell, two, two with one of two paragraphs, two rows.
+- **Table:** 2 x 2, nothing after it in the control.
+- **Types:** `w:text`, none and `w:richText` for the main ones.
+- **An empty node,** with and without `w:showingPlcHdr`.
+- **docx4j's own results** for the two-cell row and the table, to see whether Word opens them.
+- **The surface already the node's,** to tell the open's refusal from the refresh's (docx4j's session's suggestion).
+- **Check 56's block control,** of one paragraph and of two, as the known answers.
+
+Phase 0's branch and text box cases (Q3, Q4) aren't in it.
 
 ## 8. Risks
 
