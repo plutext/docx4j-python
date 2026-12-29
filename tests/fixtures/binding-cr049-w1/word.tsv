@@ -1,0 +1,9 @@
+shape	opened	controls
+box-dml	silent	NEWVALUE|NEWVALUE
+box-pair	silent	NEWVALUE|NEWVALUE
+box-pair-run	silent	NEWVALUE|NEWVALUE
+box-pair-two	repaired	NEWVALUE|NEWVALUE
+box-vml	silent	NEWVALUE
+mc-block	silent	NEWVALUE
+mc-cell	silent	NEWVALUE
+mc-run	silent	NEWVALUE

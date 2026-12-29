@@ -485,6 +485,12 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   replaces. 0.1.0 and 0.2.0 have the defect.
 - **Replacing or deleting text across two paragraphs of a bound control** wrote a line feed to the data in place of what was left
   (the same section). 0.2.0 has the defect.
+- **`apply_bindings()` fills in every bound content control** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 11), those in text boxes and in every
+  branch of an `mc:AlternateContent` included. Word refreshes them itself, but any other reader of the file saw the old text. The
+  result's entry for one has `address` None and a note saying where it is. 0.1.0 and 0.2.0 have the defect.
+  - A bound check box, date, list or empty value in such a branch between blocks no longer raises `address.read_only`, which
+    stopped the pass in 0.2.0.
+  - `fill()` finds a text box's binding whether or not the document has been read; it used to skip it once it had.
 - **A list item whose paragraph mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). `list_item`
   now gives what Word's `listItem` does: the deleted item has its level's first number, and the items after it the numbers they
   will have once the change is accepted. Deleting the third of four gives 1, 2, 1, 3, where it gave 1, 2, 3, 4. 0.2.0 has the

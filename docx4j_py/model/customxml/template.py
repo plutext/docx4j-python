@@ -53,7 +53,7 @@ from docx4j_py.model.customxml.bindings import (
     BindingResult,
     apply_bindings,
     bound_bodies,
-    controls_of,
+    every_control_of,
 )
 from docx4j_py.model.customxml.nodes import CustomXmlNode
 from docx4j_py.model.customxml.parts import custom_xml_parts_of
@@ -116,7 +116,7 @@ class BindingInfo:
     tag: str
     #: ``w:alias``, which Word's dialog calls the title.
     title: str
-    #: The control's ordinal address, or ``""`` when the part was read as bytes.
+    #: The control's ordinal address, or ``""`` when the part was read as bytes, or for one in a text box.
     address: str = ""
     #: The value the data holds now, or None when the XPath does not resolve.
     value: str | None = None
@@ -394,10 +394,10 @@ def _value_for(
 def _from_views(
     package: Any, collection: Any, limit: int | None = MAX_VALUE_CHARS
 ) -> tuple[tuple[BindingInfo, ...], tuple[tuple[str, str, str], ...]]:
-    """The bindings read through the content-API views, addresses and all."""
+    """The bindings read through the content-API views, addresses and all: every one the pass binds, as the bytes give them."""
     bindings: list[BindingInfo] = []
     repeats: list[tuple[str, str, str]] = []
-    for control in controls_of(package):
+    for control, place in every_control_of(package):
         mapping = control.xml_mapping
         if control.type == "RepeatingSection" and mapping.is_mapped:
             repeats.append((mapping.xpath, mapping.prefix_mappings, mapping.store_item_id))
@@ -414,7 +414,7 @@ def _from_views(
                 kind=control.type,
                 tag=control.tag,
                 title=control.title,
-                address=control.address,
+                address=control.address if place is None else "",
                 value=value,
                 repeat=_enclosing_repeat(control),
                 part_name=part_name,
@@ -754,7 +754,7 @@ def _fill(package: Any, data: dict[str, Any] | str, change: Any) -> FillResult:
     for entry in bindings.applied:
         change.touched(entry.address)
     for body in bound_bodies(package):
-        if any(entry.address for entry in bindings.applied):
+        if bindings.applied:
             change.part(getattr(body, "part", None))
     counts = [f"{len(applied)} set", f"{len(skipped)} skipped"]
     if created:

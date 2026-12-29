@@ -91,7 +91,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from docx4j_py.model.content.picture import InlinePicture
     from docx4j_py.model.content.range import Range
 
-__all__ = ["Block", "Body", "CopyBody", "body_of"]
+__all__ = ["Block", "Body", "CopyBody", "EveryBranchBody", "body_of"]
 
 _W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W_P = f"{{{_W}}}p"
@@ -1740,6 +1740,21 @@ class _BranchBody(Body):
         "in a branch of an mc:AlternateContent the document keeps whole: an edit there "
         "would change that branch alone (CR-012)"
     )
+
+
+class EveryBranchBody(Body):
+    """A :class:`Body` for a pass over the data, which writes in every branch of a kept ``mc:AlternateContent``.
+
+    CR-049 section 4.1. :class:`_BranchBody` refuses an edit there because it
+    would change one branch alone; the binding pass writes each, from the
+    node each is bound to, as docx4j's binders do.
+    """
+
+    __slots__ = ()
+
+    def body_for(self, element: Any) -> Body:
+        """This one, in a branch too."""
+        return self
 
 
 class CopyBody(Body):

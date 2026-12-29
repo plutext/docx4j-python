@@ -6,14 +6,15 @@ while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) agains
 (2026-12-29, the user: "clarify with the docx4j agent whether there is a difference between its behaviour and Word's. Order
 any measurements required"): Word round `cr049-w0`, run and read the same day (section 7.1). Word opens a bound cell of one
 paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 decided 2026-12-29 as recommended** (the user:
-"CR-049 decisions as recommended"). **Phase A's row and cell part done 2026-12-29** (section 10). Its branches and text boxes (Q3,
-Q4) wait for the rest of Phase 0, Word round `cr049-w1`, built and not run.
+"CR-049 decisions as recommended"). **Phase 0 and Phase A done 2026-12-29:** rows and cells
+(section 10), then branches and text boxes (Q3, Q4; section 11) once Word round `cr049-w1` had measured them (section 7.2). Phase
+B, the Word check of the branches, the text boxes and the cell edits, is built as round `cr049-b` and not run.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
   `origin/VERSION_17_3_10`) are the reference for where a control is bound.
-- **Phase 0:** a Word round through the bridge. Run for rows and cells (`cr049-w0`, section 7.1). Branches and text boxes still
-  need one, and the user's go.
+- **Phase 0:** Word rounds through the bridge, both run: `cr049-w0` (section 7.1) and `cr049-w1` (section 7.2).
+- **Phase B:** round `cr049-b`, and the user's go.
 - **Phase A's shape for a row and a cell:** the user's answer to Q2, now measured.
 
 ## 0. Summary
@@ -54,8 +55,8 @@ this package's saves in Word.
 - **Word's save of a block-, row- or cell-level `mc:AlternateContent`** writes Word's branch alone (CR-012 section 4.1
   item 3). So a stale `mc:Fallback` doesn't survive a Word save. It is seen by any reader that takes the Fallback.
 
-**Not measured** (CR-014 section 2.8 named the first two):
-- a bound control in a text box: whether Word refreshes it on open, in a VML text box, a DrawingML one and Word's pair.
+- **A bound control in a branch or a text box** (round `cr049-w1`, section 7.2). Word shows the node's value in each: a VML text
+  box, a DrawingML one and Word's pair.
 
 ## 2. What docx4j does (`origin/VERSION_17_3_10`)
 
@@ -244,8 +245,7 @@ Under 4.1:
 
   Section 1's open points are then measured, and Q2 is decided on them.
 
-  **The row and cell part is done** (2026-12-29, section 7.1). The block control in both branches, the text box and Word's pair
-  are still to run.
+  **Done** 2026-12-29: rows and cells in section 7.1, branches and text boxes in section 7.2.
 - **A, the binder** (1½ days): section 4 and the tests.
 - **B, the Word check** (½ day; the user's go). Round `cr049-b`: this package's `apply_bindings` output on Phase 0's
   inputs. Each should open silently and show what Word's own refresh showed in Phase 0.
@@ -315,7 +315,7 @@ paragraph in a control has stale text and properties of its own, so Word's save 
 - **The surface already the node's,** to tell the open's refusal from the refresh's (docx4j's session's suggestion).
 - **Check 56's block control,** of one paragraph and of two, as the known answers.
 
-Phase 0's branch and text box cases (Q3, Q4) aren't in it.
+The branch and text box cases (Q3, Q4) are in section 7.2.
 
 **What Word did** (16.0.20326, 78 of 78, the control set right). Each shape's two runs gave the same save. 15 shapes opened
 silently. 23 were repaired ("Word found unreadable content", answered Yes). None was refused.
@@ -337,7 +337,7 @@ silently. 23 were repaired ("Word found unreadable content", answered Yes). None
 
 - **It is the binding, not a control round a row.** Word's own files here hold more than 300 row controls with no
   `w:dataBinding`, of one to five cells. None has a bound one, but for its saves of this round's files. The round had no unbound row
-  as a control of its own.
+  as a control of its own; section 7.2 adds one, and amends this.
 - **A row control needs repair even where its text is the node's already** (`same-tr-pair`), and with one cell of one
   paragraph (`tr-single`). So nothing a binder writes into a row control opens silently, unless it moves or drops the binding.
 - **Check 56 is amended.** It had Word unable to open a bound block of two paragraphs. This Word offers a repair, which
@@ -346,6 +346,29 @@ silently. 23 were repaired ("Word found unreadable content", answered Yes). None
 **What it means for Q2** is in Q2 above and section 4.2: a cell keeps one paragraph, and a bound row is left alone with a warning.
 This section first recommended filling the row's first cell and keeping the others. That was changed the same day: Word repairs
 the result anyway, and docx4j's session proposes leaving the row alone.
+
+### 7.2 Branches and text boxes, and this package's cells (2026-12-29)
+
+Round `cr049-w1`, on the user's go: 26 files, each run twice, 54 of 54 with the control set right (Word 16.0.20326). Each pair of
+saves is the same but for the random ids Word gives shapes. The bound inputs and what Word did are in
+`tests/fixtures/binding-cr049-w1/`.
+
+| The bound control | Word opens it | Word's save |
+|---|---|---|
+| in each branch of an `mc:AlternateContent` between blocks, among a row's cells, among a paragraph's runs | silently | one control showing the value; no `mc:Fallback` |
+| in Word's pair of text boxes, round a paragraph or in one | silently | the value in both branches |
+| the same, holding two paragraphs | repaired | one paragraph of the value, in both branches |
+| in a DrawingML text box alone | silently | the value, and Word adds a VML copy showing it too |
+| in a VML text box alone | silently | the value |
+| round a cell, as `apply_bindings` writes it (17 files) | silently, every one | the value; for an empty node the placeholder's text |
+| **a row, `w:text` and no binding** | **repaired** | both cells and their text kept, and the control |
+
+- **Q3 and Q4 stand as decided.** Word refreshes a text box's control as it does the body's, so writing the value there changes
+  nothing for Word and corrects the file for every other reader. A text box's block control is held to one paragraph.
+- **The last row amends section 7.1.** It isn't the binding alone: Word also repairs a plain-text control round a row that has no
+  binding. The rich-text row controls in Word's own files open silently. The account that fits all of it is that Word reads a
+  bound control as plain text, and a plain-text control can't hold a row. A row control bound and marked `w:richText` was repaired
+  too (`tr-pair-rich`).
 
 ## 8. Risks
 
@@ -408,7 +431,10 @@ file, so each of these was lost there:
 - **A replace or delete across a bound control's two paragraphs** wrote a line feed to the node, at block level too: the node was
   written after each cut and not after the whole edit (`delete_span`, `Range._replace`).
 
-**Open:** `set_mapping` still binds a control round a row or several cells, which makes a file Word repairs.
+**Open:** this package can still make a control Word repairs round a row:
+- `set_mapping` binds one round a row or several cells;
+- the `sdt` builder makes a plain-text one (`kind="PlainText"`) round rows;
+- `xml_mapping.delete()` on a bound `w:text` row leaves `w:text`, which Word repairs as well (section 7.2).
 
 **Tests.** `tests/content/test_bound_cells.py`, 109, over the round's 30 cell and row inputs: each cell holds what Word showed, in
 one paragraph; each row is unchanged. Sixteen edits are each made in a bound cell and in a bound block control, tracked and
@@ -418,6 +444,43 @@ placeholder, by CR-019.
 **The whole suite,** the editing calls included: 14,759 passed, 8 skipped, 6 xfailed, 2 failed: the known `test_office_js_subset.py`, and
 `test_performance.py`'s ten-percent timing check, which passes when run on its own.
 
-**Word round `cr049-w1`** (`out/cr049-w1/build.py`, 26 files, each run twice; the user's go): the control in each branch of a
-block-, cell- and run-level `mc:AlternateContent`; in a VML text box, a DrawingML one and Word's pair; `cr049-w0`'s row with no
-binding, which that round lacked; and this package's output for the 17 bound cells, which is Phase B's check of this part.
+**Word round `cr049-w1`** opened this package's output for the 17 bound cells silently, and showed the value in each (section
+7.2). That is Phase B's check of this part. The editing calls' output is in round `cr049-b`.
+
+## 11. Phase A, branches and text boxes: implementation notes (2026-12-29)
+
+**One walk.** `every_control_of(package)` (`model/customxml/bindings.py`) lists every `w:sdt` in the body, the headers and the
+footers, in document order, through `traversal.walk(mce="all")`. `apply_bindings` binds what it lists. The content API's own
+listing, `controls_of`, is as it was, and the walk holds it in its order (tested over `samples/`). The walk took 38 ms for
+`Symbols.docx`'s 24,757 nodes.
+
+**Entries.** A control the content API doesn't list has `address=None` and a first note saying where it stands:
+- `binding.other_branch`: a branch Word doesn't read;
+- `binding.in_text_box`: a text box;
+- `binding.in_branch`: Word's branch of an element among a paragraph's runs, which section 4.1 didn't name.
+
+These notes make no warning on the change report. The report names the part.
+
+**Found while building it:**
+- **In a kept block-, row- or cell-level branch, only text with a value could be written.** A check box, a date, a list or an
+  empty value raised `address.read_only`, which stopped the pass, as a row or cell control did. 0.2.0 has the defect. The pass now
+  writes through a body of its own (`EveryBranchBody`). The content API still refuses its own edits there.
+- **`fill()` missed a text box's binding once the document had been read.** `describe()` reads an unread part's bytes, which
+  list every binding, and a read part's controls, which left out text boxes and other branches. So
+  `fill({"tag": "x"})` worked or answered "no binding has this XPath, tag or title" by whether the caller had looked at the body
+  first. Both releases have it. The two readings now list the same bindings.
+
+**A control that goes with what a value replaced** has no entry: one in a text box inside a bound control's old content.
+
+**Not reached:** a control below an element no class binds, which stays a wildcard tree (CR-010 section 3.5). No corpus document
+has one.
+
+**Tests.** `tests/content/test_bound_branches.py`, 73: the round's 8 files, five kinds of control in each place, a header, a dry
+run, the reverse pass unchanged, `describe()` and `fill()` read and unread. On the old code 62 fail; the other 11 hold what
+doesn't change.
+
+**The whole suite:** 14,833 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
+
+**Phase B, round `cr049-b`** (`out/cr049-b/build.py`, 27 files, each run twice; built, not run): the 8 files bound by this
+package; a check box, a date, a list and an empty node in four of them; and three edits of a bound cell. Each should open
+silently and show what `out/cr049-b/expected.tsv` says.

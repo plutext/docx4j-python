@@ -59,13 +59,17 @@ import datetime
 import json
 import logging
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import cache, partial
 from typing import TYPE_CHECKING, Any
 
 from docx4j_py.child import ChildList
-from docx4j_py.model.content.controls import cells_of_control, is_bound_cell_control, other_blocks_of
+from docx4j_py.model.content.controls import (
+    cells_of_control,
+    is_bound_cell_control,
+    other_blocks_of,
+)
 from docx4j_py.model.customxml.kinds import format_date
 from docx4j_py.model.customxml.store_items import resolved_store_item_id
 from docx4j_py.model.dates import bound_date_zone, wall_clock
@@ -91,6 +95,7 @@ __all__ = [
     "bound_bodies",
     "bound_value_of",
     "controls_of",
+    "every_control_of",
     "document_language",
     "runs_for_value",
     "update_from_content_controls",
@@ -167,8 +172,8 @@ class BindingEntry:
     tag: str
     #: ``w:alias``, which Word's dialog calls the title.
     title: str
-    #: The control's ordinal address.
-    address: str
+    #: The control's ordinal address; None in a text box or a branch the content API doesn't list, a note saying which.
+    address: str | None
     #: The value written, or read, or ``""``.
     value: str = ""
     #: Why it was skipped; ``""`` for one that was applied.
@@ -279,6 +284,79 @@ def controls_of(package: Any) -> list[ContentControl]:
     return out
 
 
+def every_control_of(package: Any) -> list[tuple[ContentControl, BindingNote | None]]:
+    """Every content control in the bound bodies, wherever it stands, in document order. Extension.
+
+    CR-049 section 4.1, docx4j's ``BindingTraverser`` with ``McMode.ALL``: at
+    every level, in each branch of a kept ``mc:AlternateContent``, and in every
+    text box, DrawingML or VML. :func:`controls_of` is the content API's
+    listing, which reads the branch Word reads and enters no text box; a
+    control outside it has no address, and comes with the note saying where it
+    is. Each view may be written, in a branch too
+    (:class:`~docx4j_py.model.content.body.EveryBranchBody`).
+    """
+    from docx4j_py.model.content.body import EveryBranchBody
+    from docx4j_py.model.content.controls import ContentControl, control_view_of
+    from docx4j_py.traversal import walk
+    from docx4j_py.wml import CTSdtCell, CTSdtRow, SdtBlock, SdtRun
+
+    out: list[tuple[ContentControl, BindingNote | None]] = []
+    for body in bound_bodies(package):
+        listed = {id(control.element) for control in body.content_controls}
+        found: list[Any] = []
+
+        def visit(node: Any, _parent: Any, _name: str | None, found: list[Any] = found) -> None:
+            if isinstance(node, (SdtBlock, SdtRun, CTSdtRow, CTSdtCell)):
+                found.append(node)
+
+        walk(body.container, visit, mce="all")
+        every = EveryBranchBody(body.part, body.container, body.prefix, body.package)
+        for element in found:
+            control = control_view_of(element, every) or ContentControl(element, [element], every)
+            out.append((control, None if id(element) in listed else _place_of(element)))
+    return out
+
+
+def _place_of(element: Any) -> BindingNote:
+    """Where a control the content API gives no address stands (CR-049 section 4.1)."""
+    from docx4j_py.child import mce_branch
+    from docx4j_py.mce import (
+        AlternateContent,
+        AlternateContentChoice,
+        AlternateContentFallback,
+    )
+    from docx4j_py.wml import TxbxContent
+
+    in_box = in_branch = False
+    for node in _ancestors(element):
+        if isinstance(node, (AlternateContentChoice, AlternateContentFallback)):
+            in_branch = True
+            kept = getattr(node, "parent", None)
+            if isinstance(kept, AlternateContent) and mce_branch(kept) is not node:
+                return BindingNote("binding.other_branch", "the control is in a branch of an mc:AlternateContent that Word doesn't read")
+        elif isinstance(node, TxbxContent):
+            in_box = True
+    if in_box or not in_branch:
+        return BindingNote("binding.in_text_box", "the control is in a text box")
+    return BindingNote("binding.in_branch", "the control is in the branch Word reads of an mc:AlternateContent among a paragraph's runs")
+
+
+def _ancestors(element: Any) -> Iterator[Any]:
+    """An element's parents, nearest first."""
+    node = getattr(element, "parent", None)
+    while node is not None:
+        yield node
+        node = getattr(node, "parent", None)
+
+
+def _top_of(element: Any) -> Any:
+    """The last of an element's parents, itself where it has none: another one once something above it was removed."""
+    top = element
+    for top in _ancestors(element):  # the last is what is wanted
+        pass
+    return top
+
+
 def is_container(control: ContentControl) -> bool:
     """Whether a control holds other controls rather than a value (CR-003 section 4).
 
@@ -336,7 +414,13 @@ def runs_for_value(value: str, run_properties: Any, multiline: bool) -> list[Any
 
 
 def _entry(
-    control: ContentControl, value: str = "", reason: str = "", code: str = "", notes: tuple[BindingNote, ...] = ()
+    control: ContentControl,
+    value: str = "",
+    reason: str = "",
+    code: str = "",
+    notes: tuple[BindingNote, ...] = (),
+    *,
+    listed: bool = True,
 ) -> Any:
     mapping = control.xml_mapping
     if len(value) > MAX_VALUE_CHARS:
@@ -347,7 +431,7 @@ def _entry(
         kind=control.type,
         tag=control.tag,
         title=control.title,
-        address=control.address,
+        address=control.address if listed else None,
         value=value,
         reason=reason,
         code=code,
@@ -570,6 +654,10 @@ def _repair_store_item(mapping: Any, notes: list[BindingNote]) -> None:
 def apply_bindings(package: Any) -> BindingResult:
     """Push the custom XML into every bound control. docx4j ``BindingHandler``.
 
+    Every one in the body, the headers and the footers, each branch of a kept
+    ``mc:AlternateContent`` and each text box included (:func:`every_control_of`;
+    CR-049).
+
     One :class:`~docx4j_py.model.content.reports.ChangeReport` for the whole
     pass (CR-003 decided question 4, section 17.9): the addresses are the
     controls whose content changed, and the parts are the body parts written.
@@ -580,19 +668,22 @@ def apply_bindings(package: Any) -> BindingResult:
     with recording_on(package, "apply_bindings") as change:
         applied: list[BindingEntry] = []
         skipped: list[BindingEntry] = []
-        for body in bound_bodies(package):
-            for control in body.content_controls:
-                if not control.xml_mapping.is_mapped:
-                    continue
-                notes: list[BindingNote] = []
-                done, value, reason, code = apply_binding_to(control, notes, language)
-                entry = _entry(control, value, reason, code, tuple(notes))
-                (applied if done else skipped).append(entry)
-                if done:
-                    change.touched(control.address)
-                    change.part(getattr(body, "part", None))
-                for note in notes:
-                    change.warn(f"{entry.xpath or entry.kind}: {note.message}")
+        found = [(control, place, _top_of(control.element)) for control, place in every_control_of(package)]
+        for control, place, top in found:
+            if not control.xml_mapping.is_mapped:
+                continue
+            if _top_of(control.element) is not top:
+                continue  # it went with what a value replaced: one in a text box of a bound control's old content
+            notes: list[BindingNote] = []
+            done, value, reason, code = apply_binding_to(control, notes, language)
+            where = () if place is None else (place,)
+            entry = _entry(control, value, reason, code, (*where, *notes), listed=place is None)
+            (applied if done else skipped).append(entry)
+            if done:
+                change.touched(entry.address)
+                change.part(getattr(control.parent_body, "part", None))
+            for note in notes:  # where a control stands is no warning
+                change.warn(f"{entry.xpath or entry.kind}: {note.message}")
         change.text(after=f"{len(applied)} of {len(applied) + len(skipped)} bindings applied")
         for entry in skipped:
             change.warn(f"{entry.xpath or entry.kind}: {entry.reason}")
@@ -603,7 +694,7 @@ def apply_bindings(package: Any) -> BindingResult:
                 "on opening it (the first is at %s)",
                 len(left),
                 "" if len(left) == 1 else "s",
-                left[0].address,
+                left[0].address or "no address: in a text box or a branch",
             )
         return BindingResult("apply_bindings", tuple(applied), tuple(skipped))
 
