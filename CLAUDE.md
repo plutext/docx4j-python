@@ -63,7 +63,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   every kind of bound control as Word shows it, REQ-509, docx4j CR-072; section 14) done 2026-12-30, for 0.3.0: `text/bound_values.py`
   says which controls show a value or a document and what they show, dates and lists by the binder's own `date_text` and
   `list_text`; a repeating section has an item for each node, one the document lacks read again within its node
-  (`RepeatedItem`); a control round a row or several cells keeps its stored text, with `sdt.binding_differs`; a rich-text one bound
+  (`RepeatedItem`); a control round a row, several cells or a larger table keeps its stored text, with `sdt.binding_differs` (CR-049 section 13); a rich-text one bound
   by `w15:dataBinding` is its document, at `.../binding:0/`. A bound block control Word reads as plain text holds one paragraph
   (`controls.refuse_second_block` under every block writer, `binding.one_paragraph`; `insert_paragraph` joins a
   single-line one; `set_mapping` refuses more; `apply_bindings` writes one, `BindingEntry.notes` saying so; such a control
@@ -211,10 +211,12 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `every_control_of` walks: every branch of a kept `mc:AlternateContent` and every text box too (Word refreshes each, round
   `cr049-w1`), writing through `EveryBranchBody`; an entry the content API doesn't list has `address=None` and a note
   (`binding.other_branch`, `.in_text_box`, `.in_branch`). A plain-text control round a row, several cells or a table of them is repaired by Word even
-  unbound: `set_mapping` and the `sdt` builder refuse to make one, and `xml_mapping.delete()` takes its `w:text` too. A bound control round a whole table is cut to its first cell, as docx4j's (`cut_bound_table`, section 12; Word's repair keeps
-  one cell too, round `cr049-w2`), with a note and a WARNING where text goes; a table of one cell is a bound cell
-  (`is_bound_cell_control`); one holding other controls stays a container. The Word checks
-  (rounds `cr049-b` and `cr049-c`) passed 2026-12-29: complete.
+  unbound: `set_mapping` and the `sdt` builder refuse to make one, and `xml_mapping.delete()` takes its `w:text` too. A table of one cell is a bound cell (`is_bound_cell_control`); a control holding other controls stays a container. The Word checks
+  (rounds `cr049-b` and `cr049-c`) passed 2026-12-29: complete. **Amended 2026-12-30** (the user; section 13): one round a row,
+  several cells or a table of several keeps every cell's text by default, read and bound; `LoadOptions(repair="word")` cuts it to
+  one cell holding the value, as Word's repair does, unless the cells' text is the value already, and `"all"` drops the binding,
+  Word's repair deleting content. Both act once, at the load (`customxml/repairs.py`, `BoundControlRepaired` on
+  `package.warnings`), reading only a part that holds one; `apply_bindings` under `word` cuts one whose node came later.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new

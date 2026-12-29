@@ -84,7 +84,7 @@ import dataclasses
 import logging
 import re
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from functools import partial
 from typing import Any
 
@@ -672,6 +672,8 @@ class Extractor:
         #: The ``w:lastRenderedPageBreak``\ s of the main story so far (REQ-708).
         self.page_markers = 0
         self._bound_values: Any = None
+        #: The controls the load repaired (CR-049 section 13), by the id of the element, which the record holds.
+        self._repaired_controls: dict[int, Any] = {}
         #: What the one cell of a bound control being read shows in place of its content (REQ-509): a value, or a document's blocks.
         self._bound_cell: str | list[TextBlock] | None = None
         #: The items of repeating sections being read that the document doesn't store, the outermost first (REQ-509).
@@ -768,7 +770,12 @@ class Extractor:
 
         repaired = "none"
         for record in getattr(self.trees.package, "warnings", None) or ():
-            if isinstance(record, DuplicateEntry):
+            if getattr(record, "code", None) == "binding.repaired":  # CR-049 section 13; no import where there is none
+                self._repaired_controls[id(record.element)] = record
+                if record.repair == "own":
+                    repaired = "own"
+                    continue
+            elif isinstance(record, DuplicateEntry):
                 kind = TextWarning.PACKAGE_DUPLICATE_ENTRY
                 self.warn(TextWarning(kind, None, part_name=record.entry, detail=record.count))
             elif isinstance(record, ExternalMainPart):
@@ -1491,7 +1498,7 @@ class Extractor:
             elif _local(item) == "sdt" and self._bound_cell is None and not self.unwraps(item):
                 inner = rtrees.block_items(item) or []
                 # its one cell's content; round several, where Word repairs the file, the cells as stored (CR-049 Q2)
-                one = len(self._members(inner, tc_class)) == 1
+                one = not _holds_several(inner, tc_class)
                 self._bound_cell = self._bound(item, address, shown=one)
                 if self._bound_cell is None and one:
                     self._bound_cell = self._bound_document(item, address, story)
@@ -2634,6 +2641,9 @@ class Extractor:
         pr = getattr(sdt, "sdt_pr", None)
         if self.trees.document is None or pr is None:
             return None
+        repaired = self._repaired_controls.get(id(sdt))
+        if repaired is not None and repaired.differs:
+            self.warn(TextWarning(TextWarning.SDT_BINDING_DIFFERS, address))
         binding = text_binding(pr)
         if binding is None:
             return None
@@ -2647,7 +2657,7 @@ class Extractor:
         if not value and placeholder:
             return None
         surface = None if placeholder else self._surface_text(sdt)
-        if value != surface:
+        if value != surface and (repaired is None or not repaired.differs):
             self.warn(TextWarning(TextWarning.SDT_BINDING_DIFFERS, address))
         return value if shown and self.options.bindings != "surface" else None
 
@@ -2655,12 +2665,15 @@ class Extractor:
         """What a bound block-level control shows, read in place of its content; False where that is its surface.
 
         A value is one paragraph, the control's first, whose style and
-        numbering it keeps. Round a table alone it is the table's first cell,
-        which is what Word shows, and what its repair leaves of a table of more
-        (CR-049 section 7.3; docx4j reads a paragraph). A document is its blocks.
+        numbering it keeps. Round a table of one cell it is that cell, which is
+        what Word shows (CR-049 section 7.3; docx4j reads a paragraph). Round a
+        table of more it is the stored text, with the warning: Word's repair
+        keeps the value alone, which ``LoadOptions(repair="word")`` reads
+        (section 13). A document is its blocks.
         """
         items = rtrees.block_items(sdt) or []
-        value = self._bound(sdt, address)
+        several = _holds_several([item for item in items if isinstance(item, rtrees.cls("Tbl"))], rtrees.cls("Tc"))
+        value = self._bound(sdt, address, shown=not several)
         if value is None:
             blocks = self._bound_document(sdt, address, story)
             if blocks is None:
@@ -2675,17 +2688,12 @@ class Extractor:
         table = next((found for found in stood if isinstance(found[1], rtrees.cls("Tbl"))), None)
         if table is not None and not any(isinstance(item, rtrees.cls("P")) for _i, item in stood):
             index, tbl = table
-            rows = self._members(tbl.content, rtrees.cls("Tr"))
-            cells = self._members(rows[0].content, rtrees.cls("Tc")) if rows else []
-            if cells:
-                others = {id(item) for item in (*rows[1:], *cells[1:])} - self._passed_over
-                self._passed_over |= others
+            if any(self._members(row.content, rtrees.cls("Tc")) for row in self._members(tbl.content, rtrees.cls("Tr"))):
                 self._bound_cell = value
                 try:
                     self._table(tbl, f"{address}/{index}", story, sink, state)
                 finally:
                     self._bound_cell = None
-                    self._passed_over -= others
                 return True
         self._bound_paragraph(items, value, address, False, story, sink, state)
         return True
@@ -2876,6 +2884,26 @@ class Extractor:
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
+
+
+def _holds_several(items: list, cell: type) -> bool:
+    """Whether these rows, cells or tables hold more than one cell of their own, in a control or a branch or not.
+
+    Whatever the view leaves out: Word repairs the file for what is there. A
+    table inside a cell isn't looked into.
+    """
+
+    def cells(items: list | None, *, top: bool) -> Iterator[Any]:
+        for item in items or ():
+            if isinstance(item, cell):
+                yield item
+            elif isinstance(item, rtrees.cls("Tr")) or (top and isinstance(item, rtrees.cls("Tbl"))):
+                yield from cells(item.content, top=False)
+            elif not isinstance(item, (str, rtrees.cls("P"), rtrees.cls("Tbl"))):
+                yield from cells(rtrees.block_items(item), top=False)
+
+    found = cells(items, top=True)
+    return next(found, None) is not None and next(found, None) is not None
 
 
 def _symbol(item: Any) -> str:

@@ -262,28 +262,17 @@ def test_a_block_holding_no_paragraph_is_one():
     assert text(control(TEXT, "/a/v", "") + p(r("next")), VALUE) == "VALUE\nnext\n"
 
 
-@pytest.mark.parametrize(
-    ("name", "shown"),
-    [
-        ("binding-cr049-w2/tbl-first", "table"),
-        ("binding-cr049-w2/tbl-last", "table"),
-        ("binding-cr049-w2/tbl-merged", "table"),
-        ("binding-cr049-w2/tbl-one-old", "table"),
-        ("binding-cr049-w2/tbl-para", "paragraph"),
-        ("binding-cr049/block-one", "paragraph"),
-    ],
-)
-def test_round_a_table_one_cell_as_word_shows_it(name, shown):
-    """Round ``cr049-w2``: a table of one cell showing the value; one paragraph where a paragraph follows the table."""
+@pytest.mark.parametrize(("name", "kind"), [("binding-cr049-w2/tbl-one-old", "TABLE"), ("binding-cr049/block-one", "PARAGRAPH")])
+def test_round_a_table_of_one_cell_that_cell(name, kind):
+    """Round ``cr049-w2``: Word opens a table of one cell silently, the value in it."""
     result = extract(load(FIXTURES / f"{name}.docx"))
     block = next(b for b in result.blocks if b.kind == "TABLE" or b.text == "NEWVALUE")
-    if shown == "table":
+    assert block.kind == kind
+    if kind == "TABLE":
         assert [[cell.blocks[0].text for cell in row.cells] for row in block.rows] == [["NEWVALUE"]]
         address = block.rows[0].cells[0].blocks[0].address
         assert address.startswith(block.address + "/") and address.count("/") == block.address.count("/") + 3
-    else:
-        assert block.kind == "PARAGRAPH"
-    assert "OLD" not in plain_text(result) and "KEEP" not in plain_text(result)
+    assert "OLD" not in plain_text(result)
 
 
 # -- cells and rows --------------------------------------------------------------------
@@ -308,13 +297,46 @@ def test_a_cells_value_is_not_given_to_a_table_in_it():
     assert [b.kind for b in cells[1].blocks] == ["PARAGRAPH", "TABLE", "PARAGRAPH"]
 
 
-@pytest.mark.parametrize("name", ["tr-pair", "tr-pair-none", "tr-pair-rich", "tr-rows", "tc-cells"])
+def stored(name: str) -> list[str]:
+    """A round's file read as it stores its text: each ``w:t`` in the control."""
+    result = extract(load(FIXTURES / f"{name}.docx"), bindings="surface")
+    return plain_text(result).splitlines()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        *(f"binding-cr049/{name}" for name in ("tr-pair", "tr-pair-none", "tr-pair-rich", "tr-rows", "tr-single", "tr-empty", "tc-cells")),
+        *(f"binding-cr049-w2/{name}" for name in ("tbl-first", "tbl-last", "tbl-first-one", "tbl-merged", "tbl-para", "tr-first")),
+    ],
+)
 def test_round_a_row_or_several_cells_the_stored_text(name):
-    """Word repairs such a file, and the bind leaves the control alone (CR-049 Q2): every cell is read, and the warning raised."""
-    result = extract(load(FIXTURES / f"binding-cr049/{name}.docx"))
-    out = plain_text(result)
-    assert "OLD1" in out and "OLD2" in out and "NEWVALUE" not in out
+    """Word's repair of such a file deletes the other cells' text, so every cell is read, and the warning raised (CR-049 section 13)."""
+    result = extract(load(FIXTURES / f"{name}.docx"))
+    assert plain_text(result).splitlines() == stored(name)
     assert [w.kind for w in result.warnings] == [DIFFERS]
+    assert result.metadata["repaired"] == "none"
+
+
+@pytest.mark.parametrize("name", ["same-tr-pair", "same-tr-rows", "same-tc-cells", "d4j-tr-pair", "tr-empty-plc"])
+def test_no_warning_where_the_cells_text_is_the_value(name):
+    result = extract(load(FIXTURES / f"binding-cr049/{name}.docx"))
+    assert plain_text(result).splitlines() == stored(f"binding-cr049/{name}")
+    assert result.warnings == []
+
+
+def test_a_date_round_several_cells_is_read_as_stored_too():
+    when = '<w:date><w:dateFormat w:val="d MMMM yyyy"/><w:lid w:val="en-US"/></w:date>'
+    square = tbl(tr(tc(p(r("old"))), tc(p(r("keep")))))
+    out = extract(document(control(when, "/a/v", square) + p(""), "<a><v>2026-12-29</v></a>"))
+    assert plain_text(out) == "old\tkeep\n\n" and [w.kind for w in out.warnings] == [DIFFERS]
+
+
+def test_a_cell_the_view_leaves_out_counts():
+    """Word repairs the file for the cells that are there, whatever the view shows."""
+    gone = '<w:tr><w:trPr><w:del w:id="9" w:author="A" w:date="2026-12-30T00:00:00Z"/></w:trPr>' + tc(p("")) + "</w:tr>"
+    package = document(control("", "/a/v", tbl(tr(tc(p(r("old")))), gone)) + p(""), VALUE)
+    assert plain_text(extract(package)).splitlines()[0] == "old"
 
 
 # -- repeating sections ----------------------------------------------------------------

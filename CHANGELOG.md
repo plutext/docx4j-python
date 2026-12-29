@@ -87,8 +87,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `Relationship` before it kept, as Word's repair keeps them (docx4j's broken-part family, WD 0.76 (3)), recorded as
   **`RelationshipsCut`** (`part_name`, `kept`, `reason`, lxml's message; `message`, `to_dict()`) and carried by the
   text model as `part.not_read`, its selector the relationships part and its `detail` the count kept; the parts only a
-  lost relationship named are absent, and a save writes neither them nor their `Override`; `"all"` adds this package's own repairs, one
-  so far: an `External` `officeDocument` relationship beside an internal one, which Word refuses, read as the internal
+  lost relationship named are absent, and a save writes neither them nor their `Override`; `"all"` adds this package's own repairs,
+  that of a bound content control (CR-049 section 13, Changed below) and an `External` `officeDocument` relationship beside an internal one, which Word refuses, read as the internal
   target with the `External` relationship dropped and the URL never fetched, recorded as **`ExternalMainPart`**
   (`package.external_main_part`: `part_name`, `urls`, `message`, `to_dict()`) and carried by the text model as
   **`TextWarning.PACKAGE_EXTERNAL_MAIN_PART`**, its `detail` the URL as written. **`TextResult.metadata["repaired"]`**
@@ -175,13 +175,20 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - a rich-text control bound to a whole document (`w15:dataBinding`) gives that document's text.
 
   `to_markdown()` and the outline change with it. The `sdt.binding_differs` warning is raised for all of these, and for a control
-  round a table row or several cells, whose stored text is still given. **`bindings="surface"` gives the stored text.**
+  round a table row, several cells or a table of several, whose stored text is still given: see `LoadOptions(repair=...)` below.
+  **`bindings="surface"` gives the stored text.**
   `Paragraph.text`, `get_text()` and `ContentControl.text` still read what the document holds, until `apply_bindings()`.
-- **`apply_bindings()` cuts a bound content control round a whole table to one cell showing the value** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md)
-  section 12), as docx4j does. It used to skip one. Word reports a file with more than one cell in such a control as damaged, and
-  its repair drops the other cells' text too. The result's entry has a note, `binding.cell_text_removed` where text was dropped, and
-  a warning is logged. A table with content controls in its cells is left as it is, and those are filled in as before.
-- **A plain-text content control can't be made round several table cells** (the same section): `sdt(..., kind="PlainText")` and
+- **A bound content control round a table row, several cells or a table of several keeps all its text**, unless you ask for Word's
+  repair ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 13). Such a control is bound to one value. Word reports the file as damaged, and
+  its repair keeps the value alone and deletes the other cells' text.
+  - **By default** extraction gives every cell's stored text, with `sdt.binding_differs`, and `apply_bindings()` leaves the control
+    alone, with a warning.
+  - **`LoadOptions(repair="word")`** follows Word's repair: one cell holding the value.
+  - **`LoadOptions(repair="all")`** drops the binding and keeps every cell, so that Word has nothing to repair.
+
+  The two repairs are made when the package is loaded, and recorded as `BoundControlRepaired` (`binding.repaired`) on
+  `package.warnings`. A control round a table of one cell is filled in, which Word shows too.
+- **A plain-text content control can't be made round several table cells** (the same CR, section 12): `sdt(..., kind="PlainText")` and
   `body.insert_content_control("PlainText")` raise `BuilderError` where the content has a table of more than one cell.
   `xml_mapping.delete()` on such a control removes its plain-text type too, with a warning.
 - **A content control round a table row can't be made plain text or bound** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 10), since Word reports the

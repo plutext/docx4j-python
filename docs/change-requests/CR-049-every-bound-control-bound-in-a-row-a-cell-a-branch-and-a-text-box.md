@@ -10,7 +10,8 @@ paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 deci
 (section 10), then branches and text boxes (Q3, Q4; section 11) once Word round `cr049-w1` had measured them (section 7.2). **Phase
 B, the Word check, passed the same day** (round `cr049-b`). **A bound control round a whole table is cut to one cell, as docx4j
 writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 and 12), Word-checked the same day (round
-`cr049-c`). **Complete, 2026-12-29.**
+`cr049-c`). **Complete, 2026-12-29. Amended 2026-12-30** (section 13): what a control round a row, several cells or a larger table
+gives goes by the load's repair mode, and by default nothing is cut.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -573,3 +574,93 @@ deleted, all four cells there. Every one opened silently and shows the expected 
 - the control is inside the cell, as for docx4j's shape (section 7.1);
 - the cell's shading, width and alignment and the row's height are as written here;
 - the table's grid, two columns as the original's, is one column of the same total width, and a merged cell's `w:gridSpan` is gone.
+
+## 13. More than one value, by repair mode (2026-12-30)
+
+**Decided by the user, 2026-12-30.** First: "Word's behaviour when a bound control wraps more than one value is arguably a defect, since
+it would be better to ignore or drop the binding rather than deleting content. Even so, it is not clear what to do for extraction.
+repair mode Word is obvious; repair mode all: for A table of several cells show the stored text of every cell." Then "yes" to
+"Shall I build this in docx4j-python as local commits: extraction by repair mode as above, `all` dropping the binding on save, and
+`apply_bindings()` leaving rows, several cells and larger tables alone except under `word`?" So, for a bound control round a row,
+several cells or a table of several:
+
+| `LoadOptions(repair=...)` | What is read | `apply_bindings()` | A save |
+|---|---|---|---|
+| `refuse`, the default | every cell's stored text | leaves it alone, with a warning | writes the control as it is |
+| `word` | the value alone | fills in the one cell | writes one cell holding the value |
+| `all` | every cell's stored text | has nothing to bind | writes every cell, and no binding |
+
+This amends section 12, whose cut is `word`'s alone now, and CR-014 section 14.6, which read a table's value in every mode.
+`sdt.binding_differs` is raised in all three, where the text and the value differ. The result's `repaired` is `none`, `word` or `own`.
+
+**The repair is made once, at the load** (`model/customxml/repairs.py`, called by `load_package`), so extraction, the content API, the
+binding passes and a save have one document. A default load does no more than before. The other two look for such a control in the
+main part, the headers and the footers without the model, and read a part into it only where there is one; any other part is still
+saved byte for byte. Each repair is a **`BoundControlRepaired`** (`binding.repaired`) on `package.warnings`, and one WARNING is logged.
+
+**`word`** follows what rounds `cr049-w0` and `cr049-w2` show:
+- One cell stays, the first, in its own look, its row's and its table's. A row counts the columns it lost in `w:gridAfter`, as
+  Word writes it. A table followed by a paragraph gives a paragraph.
+- **Every cell stays where their text together is the value already** (`same-tbl`, `same-tr-pair`, `same-tr-rows`, `same-tc-cells`,
+  `d4j-tr-pair`), or where the value is empty and the placeholder shows (`tr-empty-plc`). Word compares the whole text, not the first
+  cell's: `tbl-first-one` has the value in its first cell and is cut.
+- **A row's control goes to the cell.** Word leaves it round the row, and that file it repairs again the next time
+  (`d4j-tr-pair`). Round a cell Word opens it silently.
+- **An empty value** leaves an empty cell, where Word writes five spaces, unless the control names a placeholder, which is shown.
+- A control whose node is missing at the load is left as it is; `apply_bindings()` cuts it if the node is there by then.
+- A date, a list or a check box round rows or cells is left alone: nobody has measured one.
+
+**`all`** is this package's own repair. The binding goes, and with it a type that is one value (`w:text`, a date, a list, a check box),
+since Word repairs a plain-text control round several cells bound or not (`unbound-tbl`, `unbound-cells`) and opens a rich-text one
+silently (`unbound-tbl-rich`). The title, the tag and the content stay.
+
+**The specification.** REQ-207 has `all` follow every repair of Word's that `word` does. Here it follows its own instead, because
+Word's deletes content. The portfolio is to draft that.
+
+**Unchanged:** several paragraphs in one block or cell are still read as the value, and cut to one by `apply_bindings`, in every mode;
+so is a table of one cell with a paragraph beside it.
+
+**Tests.** `tests/content/test_bound_repairs.py` holds each mode to `word.tsv`, over the 21 shapes Word repairs, saves each and reads it
+back; and checks that no other shape of the two rounds is read or changed at the load. `test_bound_tables.py` and
+`tests/text/test_bound_controls.py` are changed to the new rule. Every one of the 21 reads in `word` mode as Word's own save does, but for
+`tr-empty`'s five spaces.
+
+127 tests in the new file; 7 of the changed tests in each of the other two fail on the code before.
+
+**The whole suite:** 15,117 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
+
+**The Word check** of what `word` and `all` save is round `cr049-d` (`out/cr049-d/build.py`): built 2026-12-30, 40 files of these and
+10 of section 13.2's, 100 jobs and the control set. **Not run: it waits for the user's word.**
+
+### 13.1 A control round other controls: round `cr014-nc` (2026-12-30)
+
+**Run on the user's word** ("do the check box and control holding other bound controls rounds"). 24 files made by
+`out/cr014-nc/build.py`, each run twice and alike, Word 16.0.20326.20440; read by `out/cr014-nc/read_results.py`. The outer control's
+node holds OUTERNEW, the inner one's INNERNEW.
+
+| The outer control | Word | What is left |
+|---|---|---|
+| bound by `w:dataBinding` round runs, a paragraph, two paragraphs, a cell, a row or a table, of one cell too; untyped, `w:text` or `w:richText`; the inner control bound or not | repairs the file | the outer value; the inner controls and the text beside them are gone |
+| the same, round nothing but another control (`block-none`, `block-text`) | repairs the file | the inner control and its value; the outer one is gone |
+| the same, the text being the value already (`same-para`) | repairs the file | everything |
+| bound to the parent element of the inner ones' nodes (`parent-para`) | repairs the file | everything, the inner control filled |
+| not bound, `w:text` | repairs the file | everything, the inner control filled |
+| not bound, no type | opens it silently | everything, the inner control filled |
+| bound by `w15:dataBinding` to plain text, round a paragraph (`w15-alone`, `w15-para`) | opens it silently | the outer value; an inner control is gone |
+
+**Here,** `apply_bindings` leaves the outer control alone and fills the inner ones, which loses nothing. The text model shows the outer
+value alone for one in a paragraph or a cell, so the two disagree, and shows the contents for one round a row or a table of several. A
+control bound by `w15:dataBinding` to plain text reads as stored, where Word shows its value. This package also still makes the
+nested shape: `set_mapping` on a control holding another, and `insert_content_control` inside a bound one.
+
+**Open, the user's:** the portfolio's draft policy (`../docx4j-portfolio/docs/bound_controls_round_more_than_one_value.md`, P3 and
+rule 8) has the contents read, flagged, and both of those calls refused. Nothing is built.
+
+### 13.2 A check box's value: round `cr014-cb` (2026-12-30)
+
+18 files (`out/cr014-cb/build.py`), each a value over one unticked and one ticked box, all opened silently. **Word ticks for exactly
+`true` or `1`.** It unticks for `false`, `0`, `on`, `On`, `off`, `yes`, `no`, `True`, `TRUE`, ` true `, `2`, `-1`, `maybe` and an empty
+value. `true` with a line feed before and after left each box as it was stored; `cr049-d` has ten more of that kind.
+
+The text model reads a check box so already, but for the line feed. `apply_bindings` ticks for `on` and `yes`, and for `true` in any
+case or between spaces, which Word then unticks. **Open, the user's:** to tick as Word does.

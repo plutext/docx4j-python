@@ -581,17 +581,17 @@ shows it, but for those five spaces, and for spaces at the end of a `w:t` with n
 
 **Cells, rows and tables,** after CR-049's rounds:
 - **Round one cell:** the value, in the cell's first paragraph.
-- **Round a row, or several cells:** the stored text of every cell, now with `sdt.binding_differs`. Word repairs such a file and
-  then shows the value alone, the other cells gone. `apply_bindings` leaves these alone, and so does docx4j's bind.
-- **Round a whole table:** a table of one cell showing the value. That is what Word shows for a table of one cell, which it opens
-  silently, and what its repair leaves of a larger one.
+- **Round a table of one cell:** that cell, showing the value, which is what Word shows; it opens one silently.
+- **Round a row, several cells or a larger table:** the stored text of every cell, with `sdt.binding_differs`. Word repairs such a file
+  and then shows the value alone, the other cells gone. The user decided this the same day, with what `repair="word"` and `"all"` give
+  instead (CR-049 section 13). A larger table was first built as Word's repair leaves it (`efee40f`).
 
 **Departures from docx4j's text model** at `c76369b03`:
 1. **A rich-text control bound by `w15:dataBinding`** is read as its document, as REQ-509 now has it. docx4j's CR-072 has this
    open. The document is read one level down, as an `altChunk` is, at `.../binding:0/...`. Word stores a control inside a
    paragraph as a document of one paragraph, so that one's runs go into the line. One of more is left as stored, with the warning.
-2. **Several cells:** docx4j puts the value in the first and reads the others as stored.
-3. **A whole table:** docx4j reads one paragraph.
+2. **Several cells:** docx4j puts the value in the first and reads the others as stored. It is building the rule above for 17.3.10.
+3. **A table of one cell:** docx4j reads one paragraph.
 4. **An item is bound within its node**, by evaluating the rest of the XPath from that node, where docx4j writes the node's
    position into the XPath. So `/a/in` isn't taken to be inside a section over `/a/i`, a path into another store is left alone, a
    section whose nodes have several parents works, and the time grows with the number of items and not its square.
@@ -611,11 +611,10 @@ heading in Markdown.
 
 **Found, and left:**
 - `apply_bindings` reads `on` and `yes`, in any case, as a ticked box, as docx4j-core-ts does. The text model takes only `true` and
-  `1`, as docx4j does. Neither is measured in Word: docx4j's session finds only an old comment behind its rule (2026-12-30). A
-  round with `on`, `yes`, `TRUE`, ` true ` and an empty value would settle it, and nothing changes before that.
+  `1`, as docx4j does, and so does Word (round `cr014-cb`, 2026-12-30; CR-049 section 13.2). The binder is the user's to decide.
 - A bound control that holds other bound controls is read as its value alone, their text lost, as docx4j's code reads it. But
-  `apply_bindings` leaves such a control alone and fills the ones in it. The user is to decide, with the portfolio's proposed rule
-  for a control round a table of several cells.
+  `apply_bindings` leaves such a control alone and fills the ones in it. Word repairs the file and keeps the outer value alone (round
+  `cr014-nc`; CR-049 section 13.1). The user is to decide.
 - REQ-801's `part.not_read` for a custom XML store that can't be read (WD 0.85) isn't raised here. docx4j raises it.
 
 **Tests.** `tests/text/test_bound_controls.py`: the probes and round `delcount-w2`'s two files against Word's text

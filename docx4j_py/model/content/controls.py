@@ -30,7 +30,7 @@ The rules of CR-003 section 4 that land here:
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Collection
+from collections.abc import Collection, Iterator
 from typing import TYPE_CHECKING, Any
 
 from docx4j_py.child import ChildList, is_alternate_content, link_parents
@@ -90,17 +90,20 @@ __all__ = [
     "bound_cell_control_of",
     "cells_of_control",
     "control_view_of",
+    "cut_bound_rows",
     "cut_bound_table",
     "controls_in",
     "controls_in_paragraph",
     "controls_of_types",
     "holds_one_paragraph",
     "holds_rows_or_cells",
+    "is_bound_as_text",
     "is_bound_block_control",
     "is_bound_cell_control",
     "is_bound_table",
     "is_bound_to_one_cell",
     "is_value_control",
+    "node_holds_flat_opc",
     "one_paragraph_error",
     "other_blocks_of",
     "paragraph_lines_of",
@@ -2128,9 +2131,9 @@ def is_bound_block_control(control: ContentControl) -> bool:
     """
     from docx4j_py.model.customxml.bindings import is_container
 
-    if control.form != "block" or not _is_bound_as_text(control) or _is_round_one_cell(control):
+    if control.form != "block" or not is_bound_as_text(control) or _is_round_one_cell(control):
         return False
-    return not is_container(control) and not _node_holds_flat_opc(control)
+    return not is_container(control) and not node_holds_flat_opc(control)
 
 
 def is_bound_cell_control(control: ContentControl) -> bool:
@@ -2147,12 +2150,12 @@ def is_bound_cell_control(control: ContentControl) -> bool:
     """
     from docx4j_py.model.customxml.bindings import is_container
 
-    if not _is_round_one_cell(control) or not _is_bound_as_text(control):
+    if not _is_round_one_cell(control) or not is_bound_as_text(control):
         return False
-    return not is_container(control) and not _node_holds_flat_opc(control)
+    return not is_container(control) and not node_holds_flat_opc(control)
 
 
-def _is_bound_as_text(control: ContentControl) -> bool:
+def is_bound_as_text(control: ContentControl) -> bool:
     """Whether a control has a ``w:dataBinding`` and no type, ``w:text`` or ``w:richText``: one Word reads as plain text."""
     if sdt_property(control.sdt_pr, "dataBinding", W_NS) is None:
         return False
@@ -2205,21 +2208,21 @@ def _is_round_one_cell(control: ContentControl) -> bool:
 
 def is_bound_to_one_cell(control: ContentControl) -> bool:
     """Whether a block control bound as text is round a table of one cell alone: no container, but a value's place. Extension."""
-    return control.form == "block" and _is_round_one_cell(control) and _is_bound_as_text(control)
+    return control.form == "block" and _is_round_one_cell(control) and is_bound_as_text(control)
 
 
 def is_bound_table(control: ContentControl) -> bool:
     """Whether a block control bound as text holds a table and no other control: what :func:`cut_bound_table` cuts. Extension."""
     return (
         control.form == "block"
-        and _is_bound_as_text(control)
+        and is_bound_as_text(control)
         and any(isinstance(item, Tbl) for item in control.content)
         and not control.content_controls
-        and not _node_holds_flat_opc(control)
+        and not node_holds_flat_opc(control)
     )
 
 
-def cut_bound_table(control: ContentControl) -> tuple[int, bool] | None:
+def cut_bound_table(control: ContentControl, *, paragraph_first: bool = False) -> tuple[int, bool] | None:
     """Cuts what a bound block control holding a table has to its first block, a table to its first cell. Extension.
 
     docx4j's ``BindingTraverserCommonImpl.applyBoundContent`` (``6a52e7820``):
@@ -2233,6 +2236,11 @@ def cut_bound_table(control: ContentControl) -> tuple[int, bool] | None:
     with no type, ``w:text`` or ``w:richText``, holding no other control, its
     node no flat OPC package.
 
+    Args:
+        control: the control.
+        paragraph_first: keep the first paragraph where there is one, a table
+            before it too, as Word's repair does (round ``cr049-w2``, ``tbl-para``).
+
     Returns:
         How many cells and other blocks went, and whether any held text; None
         where there was nothing to cut.
@@ -2241,18 +2249,80 @@ def cut_bound_table(control: ContentControl) -> tuple[int, bool] | None:
         return None
     items = control.content
     blocks = [item for item in items if _is_block_item(item)]
-    gone = [(items, block) for block in blocks[1:]]
-    if isinstance(blocks[0], Tbl):
-        rows = blocks[0].content
-        first = next((row for row in rows if element_name(row) not in _MARKER_NAMES), None)
-        cells = first.content if isinstance(first, Tr) else []
-        cell = next((item for item in cells if element_name(item) not in _MARKER_NAMES), None)
-        if not isinstance(cell, Tc):
+    kept = next((block for block in blocks if isinstance(block, P)), blocks[0]) if paragraph_first else blocks[0]
+    gone = [(items, block) for block in blocks if block is not kept]
+    if isinstance(kept, Tbl):
+        cut = _all_but_the_first_cell(kept.content)
+        if cut is None:
             return None  # a row or a cell in something else, which a control never holds in a file Word wrote
-        for holder, kept in ((cells, cell), (rows, first)):
-            gone += [(holder, item) for item in holder if item is not kept and element_name(item) not in _MARKER_NAMES]
-    elif not isinstance(blocks[0], P):
+        gone += cut[1]
+    elif not isinstance(kept, P):
         return None
+    return _take_out(control, gone)
+
+
+def cut_bound_rows(control: ContentControl) -> tuple[ContentControl, int, bool] | None:
+    """Cuts a bound control round a row or several cells to one cell, the control round that cell. Extension.
+
+    What Word's repair shows (CR-049 section 7.1): one row of one cell. Word
+    leaves a control round one row where it is, and repairs that file again
+    when it next opens (``d4j-tr-pair``), so here the control goes to the
+    cell, which Word opens silently. The columns the row lost are its
+    ``w:gridAfter``, as Word writes them.
+
+    Returns:
+        The control's view, a new one where it stood round a row, how many
+        cells went, and whether any held text; None where its first row or
+        cell is in something else, or it is held to one cell already.
+    """
+    if control.form == "cell":
+        cut = _first_cell_of(control.content)
+        if cut is None or not cut[1]:
+            return None
+        cell, gone = cut
+        row = next((node for node in _ancestors_of(control.element) if isinstance(node, Tr)), None)
+        count, text = _take_out(control, gone)
+        _skip_columns(row, gone)
+        return control, count, text
+    if control.form != "row":
+        return None
+    rows = control.content
+    cut = _all_but_the_first_cell(rows)
+    if cut is None:
+        return None
+    cell, gone = cut
+    row = next(item for item in rows if isinstance(item, Tr) and any(x is cell for x in item.content))
+    count, text = _take_out(control, gone)
+    _skip_columns(row, [pair for pair in gone if pair[0] is row.content])
+    old = control.element
+    moved = CTSdtCell(sdt_pr=old.sdt_pr, sdt_end_pr=old.sdt_end_pr, sdt_content=CTSdtContentCell(content=ChildList([cell])))
+    row.content[next(i for i, item in enumerate(row.content) if item is cell)] = moved
+    link_parents(row)
+    index = next(i for i, item in enumerate(control.container) if item is old)
+    control.container[index : index + 1] = list(rows)
+    return ContentControl(moved, row.content, control.parent_body), count, text
+
+
+def _first_cell_of(cells: list) -> tuple[Any, list[tuple[list, Any]]] | None:
+    """A row's first cell, and what else it holds with the list it is in; None where the first isn't a plain ``w:tc``."""
+    cell = next((item for item in cells if element_name(item) not in _MARKER_NAMES), None)
+    if not isinstance(cell, Tc):
+        return None
+    return cell, [(cells, item) for item in cells if item is not cell and element_name(item) not in _MARKER_NAMES]
+
+
+def _all_but_the_first_cell(rows: list) -> tuple[Any, list[tuple[list, Any]]] | None:
+    """The first row's first cell, and every other cell and row with the list it is in; None where either is in something else."""
+    first = next((row for row in rows if element_name(row) not in _MARKER_NAMES), None)
+    found = _first_cell_of(first.content) if isinstance(first, Tr) else None
+    if found is None:
+        return None
+    cell, gone = found
+    return cell, gone + [(rows, item) for item in rows if item is not first and element_name(item) not in _MARKER_NAMES]
+
+
+def _take_out(control: ContentControl, gone: list[tuple[list, Any]]) -> tuple[int, bool]:
+    """Removes these from their lists; how many cells and other blocks they are, and whether any held text."""
     from docx4j_py.model.content.span_edits import queue_removed
 
     count = sum(len(_cells_in(item)) or 1 for _holder, item in gone)
@@ -2261,6 +2331,34 @@ def cut_bound_table(control: ContentControl) -> tuple[int, bool] | None:
         del holder[next(i for i, x in enumerate(holder) if x is item)]
         queue_removed(control.parent_body, item)
     return count, text
+
+
+def _skip_columns(row: Any, gone: list[tuple[list, Any]]) -> None:
+    """Counts the columns of the cells a row lost in its ``w:gridAfter``."""
+    if not isinstance(row, Tr) or not gone:
+        return
+    from docx4j_py.wml import el
+
+    spans = [getattr(cell.tc_pr, "grid_span", None) for _holder, item in gone for cell in _cells_in(item)]
+    columns = sum(max(integer(getattr(span, "val", None)) or 1, 1) for span in spans)
+    if not columns:
+        return
+    if row.tr_pr is None:
+        row.tr_pr = el.trPr()
+        row.tr_pr.parent = row
+    found = next((item for item in row.tr_pr.content if element_name(item) == f"{{{W_NS}}}gridAfter"), None)
+    if found is None:
+        row.tr_pr.content.append(el.gridAfter(val=columns))
+    else:
+        found.val = (integer(found.val) or 0) + columns
+
+
+def _ancestors_of(element: Any) -> Iterator[Any]:
+    """An element's parents, nearest first."""
+    node = getattr(element, "parent", None)
+    while node is not None:
+        yield node
+        node = getattr(node, "parent", None)
 
 
 def _cells_in(item: Any) -> list[Any]:
@@ -2435,7 +2533,7 @@ def controls_of_types(controls: list[ContentControl], types: Collection[str] | N
 FLAT_OPC_NS = "http://schemas.microsoft.com/office/2006/xmlPackage"
 
 
-def _node_holds_flat_opc(control: ContentControl) -> bool:
+def node_holds_flat_opc(control: ContentControl) -> bool:
     """Whether the node a control is bound to holds a flat OPC package (core-ts's H1 leaves such a control as it is)."""
     try:
         node = control.xml_mapping.resolved_node

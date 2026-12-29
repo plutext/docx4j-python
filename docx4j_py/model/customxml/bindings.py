@@ -27,9 +27,12 @@ departures CR-003 section 4 makes rules:
   control, and ``w:placeholder`` is kept; a bound one Word reads as plain text
   keeps that paragraph alone, as docx4j does (CR-014 section 3.4; a cell's,
   CR-049);
-* a bound control **round a table row, or round several cells**, is left alone
-  both ways, with a reason and a warning: Word repairs a file holding one,
-  whatever is written into it (CR-049 Q2). docx4j cuts it to one cell.
+* a bound control **round a table row, or round several cells**, a table's
+  included, is left alone both ways, with a reason and a warning: Word repairs a
+  file holding one, whatever is written into it, and its repair deletes the
+  cells' text (CR-049 Q2 and section 13). ``LoadOptions(repair="word")`` follows
+  that repair, and ``"all"`` drops the binding
+  (:mod:`~docx4j_py.model.customxml.repairs`).
 
 **A store item ID that names no part** is resolved as Word repairs it (CR-014
 phase 1c, :mod:`~docx4j_py.model.customxml.store_items`): both passes read the part
@@ -254,14 +257,11 @@ class BindingResult:
 # ---------------------------------------------------------------------------
 
 
-def bound_bodies(package: Any) -> list[Any]:
-    """The bodies binding looks in: the main document part, the headers, the footers.
+def story_parts_of(package: Any) -> list[Any]:
+    """The parts binding looks in: the main document part, the headers, the footers.
 
     docx4j's ``BindingHandler.applyBindings`` walks exactly these three.
     """
-    from docx4j_py.model.content.body import body_of
-    from docx4j_py.model.content.errors import ContentError
-
     parts: list[Any] = []
     main = getattr(package, "main_document_part", None)
     if main is not None:
@@ -270,8 +270,16 @@ def bound_bodies(package: Any) -> list[Any]:
         getter = getattr(package, name, None)
         if getter is not None:
             parts.extend(getter())
+    return parts
+
+
+def bound_bodies(package: Any, parts: list[Any] | None = None) -> list[Any]:
+    """The bodies of :func:`story_parts_of`, or of these parts of them."""
+    from docx4j_py.model.content.body import body_of
+    from docx4j_py.model.content.errors import ContentError
+
     out: list[Any] = []
-    for part in parts:
+    for part in story_parts_of(package) if parts is None else parts:
         # ``body_of(part)`` and not ``part.body``: a trial's ``TrialPart`` has
         # no ``body`` of its own and would hand the attribute to the **real**
         # part, so a dry run's ``apply_bindings`` would edit the real document
@@ -291,8 +299,8 @@ def controls_of(package: Any) -> list[ContentControl]:
     return out
 
 
-def every_control_of(package: Any) -> list[tuple[ContentControl, BindingNote | None]]:
-    """Every content control in the bound bodies, wherever it stands, in document order. Extension.
+def every_control_of(package: Any, bodies: list[Any] | None = None) -> list[tuple[ContentControl, BindingNote | None]]:
+    """Every content control in the bound bodies, or in these of them, wherever it stands, in document order. Extension.
 
     CR-049 section 4.1, docx4j's ``BindingTraverser`` with ``McMode.ALL``: at
     every level, in each branch of a kept ``mc:AlternateContent``, and in every
@@ -308,7 +316,7 @@ def every_control_of(package: Any) -> list[tuple[ContentControl, BindingNote | N
     from docx4j_py.wml import CTSdtCell, CTSdtRow, SdtBlock, SdtRun
 
     out: list[tuple[ContentControl, BindingNote | None]] = []
-    for body in bound_bodies(package):
+    for body in bound_bodies(package) if bodies is None else bodies:
         listed = {id(control.element) for control in body.content_controls}
         found: list[Any] = []
 
@@ -451,9 +459,9 @@ def _skip_reason(control: ContentControl) -> tuple[str, str] | None:
     if control.type == "Picture":
         return "a picture binding replaces the image, which this phase does not do", "picture"
     if holds_rows_or_cells(control) and (is_bound_table(control) or not is_container(control)):
-        # Word repairs every bound row, and every bound control round several cells, whatever is written into it, and
-        # shows the value once it has: so it is left alone, both ways, its old text never put in the data (CR-049 Q2).
-        # One round a table reaches here on the way back alone: the pass has cut it to one cell (section 7.3)
+        # Word repairs every bound row, and every bound control round several cells, a table's included, whatever is
+        # written into it, and shows the value alone once it has: so it is left alone, both ways, its text kept and never
+        # put in the data (CR-049 Q2, section 13); LoadOptions(repair="word") cuts it to one cell as Word does
         if control.form == "row":
             return "Word finds a file with a bound control round a table row damaged: bind a control in a cell instead", BOUND_ROW
         return "Word finds a file with a bound control round several cells damaged: bind one in each cell instead", BOUND_CELLS
@@ -619,9 +627,10 @@ def apply_binding_to(
     if node is None:
         return _no_node(mapping)
 
-    cut = cut_bound_table(control)
+    # one cell and other blocks: the first stays, as docx4j writes it and as Word's repair leaves it (CR-049 section
+    # 7.3); a table of several cells is left alone below (section 13), or apply_bindings cut it already
+    cut = None if holds_rows_or_cells(control) else cut_bound_table(control)
     if cut is not None:
-        # as docx4j writes it, and as Word's repair leaves it, whatever the other cells held (CR-049 section 7.3)
         count, text = cut
         notes.append(
             BindingNote(
@@ -721,8 +730,10 @@ def apply_bindings(package: Any) -> BindingResult:
     controls whose content changed, and the parts are the body parts written.
     """
     from docx4j_py.model.content.reports import recording_on
+    from docx4j_py.model.customxml.repairs import cut_as_word, word_repairs
 
     language = cache(partial(document_language, package))
+    as_word = getattr(getattr(package, "load_options", None), "repair", None) == "word"
     with recording_on(package, "apply_bindings") as change:
         applied: list[BindingEntry] = []
         skipped: list[BindingEntry] = []
@@ -733,6 +744,10 @@ def apply_bindings(package: Any) -> BindingResult:
             if _top_of(control.element) is not top:
                 continue  # it went with what a value replaced: one in a text box of a bound control's old content
             notes: list[BindingNote] = []
+            if as_word and word_repairs(control) == "cut":
+                # bound to a node that wasn't there at the load, or whose value changed since (CR-049 section 13)
+                control, note, _count = cut_as_word(control)
+                notes += [note] if note is not None else []
             done, value, reason, code = apply_binding_to(control, notes, language)
             where = () if place is None else (place,)
             entry = _entry(control, value, reason, code, (*where, *notes), listed=place is None)
@@ -748,7 +763,7 @@ def apply_bindings(package: Any) -> BindingResult:
         cut = [entry for entry in applied if any(note.code == CELL_TEXT_REMOVED for note in entry.notes)]
         if cut:
             logger.warning(
-                "%d bound content control%s round a table cut to one cell holding the value, the text of the others gone, as Word's "
+                "%d bound content control%s cut to one cell holding the value, the text of the others gone, as Word's "
                 "repair leaves one (the first is at %s)",
                 len(cut),
                 "" if len(cut) == 1 else "s",
@@ -758,7 +773,7 @@ def apply_bindings(package: Any) -> BindingResult:
         if left:
             logger.warning(
                 "%d bound content control%s round a table row or several cells left as found: Word repairs such a file "
-                "on opening it (the first is at %s)",
+                "on opening it, and keeps the value alone (the first is at %s)",
                 len(left),
                 "" if len(left) == 1 else "s",
                 left[0].address or "no address: in a text box or a branch",

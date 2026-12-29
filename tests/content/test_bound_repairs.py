@@ -1,0 +1,281 @@
+"""A bound content control round a row, several cells or a table of several, under each ``LoadOptions(repair=...)``. CR-049 section 13.
+
+What Word 365 did with each file is rounds ``cr049-w0``'s and ``cr049-w2``'s (``word.tsv``): it repairs every one, and keeps the
+value alone unless the cells' text together is the value already.
+"""
+
+from __future__ import annotations
+
+import io
+import logging
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from docx4j_py import LoadOptions, load
+from docx4j_py.child import deep_copy
+from docx4j_py.docx import Document
+from docx4j_py.fragments import to_xml
+from docx4j_py.model.customxml.bindings import every_control_of
+from docx4j_py.model.customxml.repairs import BoundControlRepaired
+from docx4j_py.model.text import extract, plain_text
+from docx4j_py.model.text.result import TextWarning
+from docx4j_py.openpackaging.exceptions import Docx4JException
+from docx4j_py.wml import CTSdtCell, el
+from docx4j_py.wml.builders import p
+from docx4j_py.wml.sdt import W_NS, sdt_kind_of, sdt_property
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+WORD = {
+    row["shape"]: row | {"file": FIXTURES / folder / f"{row['shape']}.docx"}
+    for folder in ("binding-cr049", "binding-cr049-w2")
+    for row in (
+        dict(zip(("shape", "opened", "cells", "paragraphs", "text"), line.split("\t"), strict=True))
+        for line in (FIXTURES / folder / "word.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    )
+}
+#: Word cuts these to one cell.
+CUT = [
+    *("tc-cells", "tr-empty", "tr-pair", "tr-pair-none", "tr-pair-rich", "tr-pair-two", "tr-rows", "tr-single"),
+    *("tbl-first", "tbl-first-one", "tbl-last", "tbl-merged", "tbl-para", "tc-cells-first", "tr-first", "tr-rows-first"),
+]
+#: And repairs these too, every cell kept: their text together is the value.
+KEPT = ["d4j-tr-pair", "same-tc-cells", "same-tr-pair", "same-tr-rows", "tr-empty-plc"]
+#: Neither round a row nor several cells: nothing to repair here, a second paragraph the bind's to take.
+OTHERS = [name for name in WORD if name not in (*CUT, *KEPT) and not name.startswith("unbound-")]
+
+
+def _load(name: str, repair: str) -> Any:
+    return load(WORD[name]["file"], options=LoadOptions(repair=repair))
+
+
+def _bytes(package: Any, **options: Any) -> bytes:
+    out = io.BytesIO()
+    package.save(out, check=True, **options)
+    return out.getvalue()
+
+
+def _read(package: Any) -> tuple[str, list[str], str]:
+    result = extract(package)
+    return plain_text(result), [w.kind for w in result.warnings], result.metadata["repaired"]
+
+
+def _document(data: bytes) -> bytes:
+    return zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml")
+
+
+def test_every_shape_is_in_one_list() -> None:
+    assert len(WORD) == 42 and set(CUT) | set(KEPT) | set(OTHERS) | {n for n in WORD if n.startswith("unbound-")} == set(WORD)
+    assert {WORD[name]["opened"] for name in (*CUT, *KEPT)} == {"repaired"}
+
+
+# -- word ---------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", CUT)
+def test_word_mode_keeps_one_cell_holding_the_value(name: str, caplog: Any) -> None:
+    with caplog.at_level(logging.WARNING, logger="docx4j_py.model.customxml.repairs"):
+        package = _load(name, "word")
+    [record] = package.warnings
+    assert isinstance(record, BoundControlRepaired) and record.repair == "word" and record.differs
+    assert record.cells_removed > 0 or name == "tr-single"
+    assert [entry.levelname for entry in caplog.records] == ["WARNING"] and record.message in caplog.text
+    [control] = package.body.content_controls
+    assert control.address == record.address
+    assert "|".join(paragraph.text for paragraph in control.paragraphs) == WORD[name]["text"].strip()
+    # everything reads the one document: the text model, the content API, the pass and the save
+    out, warned, repaired = _read(package)
+    assert "OLD" not in out and "KEEP" not in out
+    assert warned == [TextWarning.SDT_BINDING_DIFFERS] and repaired == "word"
+    assert package.last_change is None and package.misplaced() == []
+    [entry] = package.custom_xml_parts.apply_bindings().applied
+    assert entry.notes == () and (_read(package)[0] == out or name == "tr-empty")  # the pass writes a prompt there
+
+
+@pytest.mark.parametrize("name", CUT)
+def test_a_save_in_word_mode_holds_nothing_word_repairs(name: str) -> None:
+    """Word's own save leaves the control round the row, and repairs that file again; here it goes to the cell."""
+    package = _load(name, "word")
+    again = load(io.BytesIO(_bytes(package)))
+    [control] = again.body.content_controls
+    assert control.form == ("cell" if name.startswith("t") and not name.startswith("tbl") else "block")
+    assert _read(again) == (_read(package)[0], [], "none")
+    assert load(io.BytesIO(_bytes(again)), options=LoadOptions(repair="word")).warnings == []
+
+
+def test_a_rows_columns_are_skipped_and_its_look_kept() -> None:
+    """As Word writes the row its repair leaves: ``w:gridAfter`` for the columns the lost cells had."""
+    plain, package = _load("tr-pair", "refuse"), _load("tr-pair", "word")
+    before = plain.body.tables[0].element.content[1].sdt_content.content[0]
+    row = package.body.tables[0].element.content[1]
+    [height, skipped] = row.tr_pr.content
+    assert to_xml(height) == to_xml(before.tr_pr.content[0]) and skipped.val == 1
+    [cell] = row.content
+    assert isinstance(cell, CTSdtCell) and cell.parent is row
+    [tc] = cell.sdt_content.content
+    assert to_xml(tc.tc_pr) == to_xml(before.content[0].tc_pr)
+    assert to_xml(tc.content[0].p_pr) == to_xml(before.content[0].content[0].p_pr)
+    assert package.body.tables[0].values == [["HEADA", "HEADB"], ["NEWVALUE"], ["LASTA", "LASTB"]]
+
+
+@pytest.mark.parametrize("name", KEPT)
+@pytest.mark.parametrize("repair", ["word", "all"])
+def test_cells_whose_text_is_the_value_are_kept(name: str, repair: str) -> None:
+    plain, package = _load(name, "refuse"), _load(name, repair)
+    [record] = package.warnings
+    assert not record.differs and record.cells_removed == 0
+    assert _read(package) == (_read(plain)[0], [], "word" if repair == "word" else "own")
+
+
+def test_a_node_that_comes_later_is_repaired_by_the_pass() -> None:
+    """A template loaded with data its bindings don't fit yet."""
+    data = WORD["tr-rows"]["file"].read_bytes()
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as zin, zipfile.ZipFile(out, "w") as zout:
+        for name in zin.namelist():
+            content = zin.read(name)
+            zout.writestr(name, content.replace(b"value1", b"other1") if name == "customXml/item1.xml" else content)
+    package = load(io.BytesIO(out.getvalue()), options=LoadOptions(repair="word"))
+    assert package.warnings == [] and len(package.body.content_controls[0].element.sdt_content.content) == 2
+    [part] = [part for part in package.custom_xml_parts.items if part.namespace_uri == "urn:check56"]
+    part.set_xml(part.get_xml().replace("other1", "value1"))
+    [entry] = package.custom_xml_parts.apply_bindings().applied
+    assert entry.value == "NEWVALUE" and "3 other cells" in entry.notes[0].message
+    [control] = package.body.content_controls
+    assert entry.address == control.address and control.form == "cell" and control.text == "NEWVALUE"
+
+
+# -- all ----------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", CUT)
+def test_all_mode_drops_the_binding_and_keeps_every_cell(name: str) -> None:
+    plain, package = _load(name, "refuse"), _load(name, "all")
+    [record] = package.warnings
+    assert record.repair == "own" and record.differs and record.cells_removed == 0
+    out, warned, repaired = _read(package)
+    assert out == _read(plain)[0] and warned == [TextWarning.SDT_BINDING_DIFFERS] and repaired == "own"
+    [control] = package.body.content_controls
+    assert not control.xml_mapping.is_mapped and sdt_kind_of(control.sdt_pr) == "RichText"
+    assert sdt_property(control.sdt_pr, "text", W_NS) is None and control.tag == "bound"
+    assert to_xml(control.element.sdt_content) == to_xml(plain.body.content_controls[0].element.sdt_content)
+    # nothing is left to repair, or to warn of
+    again = load(io.BytesIO(_bytes(package)), options=LoadOptions(repair="all"))
+    assert again.warnings == [] and _read(again) == (out, [], "none")
+    assert package.custom_xml_parts.apply_bindings().bound == 0
+
+
+def test_all_mode_takes_a_type_that_is_one_value() -> None:
+    """A date round several cells: nobody has measured Word's repair, so only ``all`` touches it."""
+    package = _load("tr-pair", "refuse")
+    [control] = package.body.content_controls
+    control.remove_property("text", W_NS)
+    control.put_property(el.date())
+    data = _bytes(package)
+    assert load(io.BytesIO(data), options=LoadOptions(repair="word")).warnings == []
+    repaired = load(io.BytesIO(data), options=LoadOptions(repair="all"))
+    [control] = repaired.body.content_controls
+    assert sdt_kind_of(control.sdt_pr) == "RichText" and not control.xml_mapping.is_mapped
+
+
+# -- and nothing else -----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("repair", ["word", "all"])
+@pytest.mark.parametrize("name", OTHERS)
+def test_nothing_else_is_read_or_changed(name: str, repair: str) -> None:
+    package = _load(name, repair)
+    assert package.warnings == [] and package.main_document_part._contents is None
+    assert _document(_bytes(package)) == _document(WORD[name]["file"].read_bytes())
+
+
+@pytest.mark.parametrize("name", [*CUT, *KEPT])
+def test_the_default_repairs_nothing(name: str) -> None:
+    package = _load(name, "refuse")
+    assert package.warnings == [] and package.main_document_part._contents is None
+    assert _document(_bytes(package)) == _document(WORD[name]["file"].read_bytes())
+
+
+def _square() -> Any:
+    [control] = _load("tbl-first", "refuse").body.content_controls
+    return control.element
+
+
+@pytest.mark.parametrize("repair", ["word", "all"])
+def test_a_control_in_a_header(repair: str) -> None:
+    document = Document(WORD["tbl-first"]["file"])
+    document.sections[0].header.is_linked_to_previous = False
+    package = document.package
+    [header] = package.header_parts()
+    header.contents.content[:] = [deep_copy(_square()), p("")]
+    repaired = load(io.BytesIO(_bytes(package)), options=LoadOptions(repair=repair))
+    assert [record.part_name for record in repaired.warnings] == ["/word/document.xml", str(header.part_name)]
+    [header] = repaired.header_parts()
+    assert ("KEEP" in to_xml(header.contents)) is (repair == "all")
+
+
+@pytest.mark.parametrize("repair", ["word", "all"])
+def test_a_control_in_a_text_box_and_its_fallback(repair: str) -> None:
+    """Each branch of a kept ``mc:AlternateContent``, as the pass binds each (CR-049 section 11)."""
+    package = load(FIXTURES / "binding-cr049-w1" / "box-pair.docx")
+    for control, _place in every_control_of(package):
+        control.element.sdt_content.content[:] = [deep_copy(_square().sdt_content.content[0])]
+    data = _bytes(package)
+    assert _document(data).count(b"KEEP4") == 2
+    repaired = load(io.BytesIO(data), options=LoadOptions(repair=repair))
+    assert [(record.address, record.cells_removed) for record in repaired.warnings] == [(None, 3 if repair == "word" else 0)] * 2
+    saved = _document(_bytes(repaired))
+    assert saved.count(b"KEEP4") == (0 if repair == "word" else 2) and saved.count(b"w:dataBinding") == (2 if repair == "word" else 0)
+
+
+def test_a_part_that_cant_be_read_is_refused_where_it_is_read() -> None:
+    out = io.BytesIO()
+    with zipfile.ZipFile(WORD["tr-pair"]["file"]) as zin, zipfile.ZipFile(out, "w") as zout:
+        for name in zin.namelist():
+            content = zin.read(name)
+            zout.writestr(name, content.replace(b"</w:body>", b"") if name == "word/document.xml" else content)
+    package = load(io.BytesIO(out.getvalue()), options=LoadOptions(repair="word"))
+    assert package.warnings == []
+    with pytest.raises(Exception, match=r"/word/document\.xml"):
+        _ = package.main_document_part.contents
+
+
+def test_a_strict_load_is_as_lazy_as_before() -> None:
+    """A part strict refuses is refused where it is read, as without the option."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(WORD["tr-pair"]["file"]) as zin, zipfile.ZipFile(out, "w") as zout:
+        for name in zin.namelist():
+            content = zin.read(name)
+            zout.writestr(name, content.replace(b"</w:body>", b"<w:nosuch/></w:body>") if name == "word/document.xml" else content)
+    for repair in ("refuse", "word", "all"):
+        package = load(io.BytesIO(out.getvalue()), options=LoadOptions(repair=repair, strict=True))
+        assert package.warnings == []
+        with pytest.raises(Docx4JException, match="nosuch"):
+            _ = package.main_document_part.contents
+
+
+def test_a_row_of_one_cell_loses_nothing() -> None:
+    [record] = _load("tr-single", "word").warnings
+    assert record.differs and record.cells_removed == 0 and "the value put in its one cell, as Word's repair does" in record.message
+    package = _load("tr-single", "refuse")
+    package.load_options = LoadOptions(repair="word")
+    [entry] = package.custom_xml_parts.apply_bindings().applied
+    assert [note.code for note in entry.notes] == ["binding.moved_to_cell"] and entry.value == "NEWVALUE"
+
+
+def test_the_record_is_json_ready() -> None:
+    [record] = _load("tbl-last", "word").warnings
+    assert record.to_dict() == {
+        "code": "binding.repaired",
+        "part_name": "/word/document.xml",
+        "address": "body/1",
+        "xpath": "/ns0:check56[1]/ns0:value1[1]",
+        "repair": "word",
+        "differs": True,
+        "cells_removed": 3,
+        "text_removed": True,
+        "message": record.message,
+    }
+    assert "the text of the others gone, as Word's repair does" in str(record) and "element" not in repr(record)

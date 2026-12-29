@@ -277,11 +277,18 @@ class LoadOptions:
             and none of those parts (under ``"refuse"``, refused as CR-031 D5
             has it); ``_rels/.rels`` cut before its ``officeDocument``
             relationship is refused at every value, with its parse error.
+            A content control with a ``w:dataBinding`` round a table row,
+            several cells or a table of several is cut to one cell holding the
+            value (CR-049 section 13; under ``"refuse"`` it is read as stored);
+            this reads the part that holds one, at the load, and records a
+            :class:`~docx4j_py.model.customxml.repairs.BoundControlRepaired`.
             ``strict`` refuses none of these: the option is
             the caller's choice (CR-032 Q4). ``"all"``: as ``"word"``, and this
             package's own repairs of a shape Word won't open, each recorded on
             ``package.warnings`` and read by the text model as ``repaired:
-            own``. There is one so far: an ``External`` ``officeDocument``
+            own``. There are two so far. In place of Word's repair of such a
+            bound control, which deletes the other cells' text, the binding is
+            dropped and every cell kept. And an ``External`` ``officeDocument``
             relationship beside an internal one, which every other setting
             refuses (:class:`~docx4j_py.openpackaging.exceptions.ExternalMainPartException`),
             read as the internal target with the ``External`` relationship
@@ -425,6 +432,10 @@ def load_package(
     loader.register_custom_xml_data_storage_parts()
     if any(isinstance(record, RelationshipsCut) for record in records):
         _drop_unreached_overrides(package)
+    if options.repair != "refuse" and hasattr(package, "main_document_part"):
+        from docx4j_py.model.customxml.repairs import repair_bound_controls
+
+        records.extend(repair_bound_controls(package))  # CR-049 section 13; reads only a part that holds one
     return package
 
 

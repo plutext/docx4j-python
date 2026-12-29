@@ -131,6 +131,8 @@ LISTED: dict[str, str] = {
     "model/content/span_edits.py::look_of::setattr(out, name, ...)": COPY,
     "model/content/split.py::_holder_like::clone.id =": NOT_A_MEASUREMENT,
     "model/content/controls.py::ContentControl.set_bound_content::r_style.val =": NOT_A_MEASUREMENT,
+    "model/content/controls.py::_skip_columns::el.gridAfter(val=...)": NOT_A_MEASUREMENT,
+    "model/content/controls.py::_skip_columns::found.val =": NOT_A_MEASUREMENT,
     "model/content/styles.py::fit_definition::reference.val =": NOT_A_MEASUREMENT,
     "model/content/styles.py::_reconcile_style_numbering::num_pr.num_id.val =": NOT_A_MEASUREMENT,
     "model/content/text_model.py::_second_half::setattr(second, name, ...)": COPY,

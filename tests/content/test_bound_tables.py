@@ -1,7 +1,8 @@
-"""A bound content control round a whole table, cut to one cell as docx4j writes it. CR-049 sections 7.3 and 12.
+"""A bound content control round a whole table: one of one cell is bound, one of several left alone. CR-049 sections 7.3, 12 and 13.
 
 The files and what Word 365 did with each (``fixtures/binding-cr049-w2/``) are the save round ``cr049-w2``'s: Word repairs a bound
-control holding more than one cell, to one, whatever the others hold, and opens a table of one cell silently.
+control holding more than one cell, to one, whatever the others hold, and opens a table of one cell silently. Only
+``LoadOptions(repair="word")`` follows that repair (``test_bound_repairs.py``).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from docx4j_py import create_package, load
+from docx4j_py import LoadOptions, create_package, load
 from docx4j_py.fragments import to_xml
 from docx4j_py.model.content.controls import is_bound_cell_control
 from docx4j_py.model.content.errors import BindingError, BuilderError
@@ -59,8 +60,22 @@ def test_the_round_is_all_here() -> None:
 
 
 @pytest.mark.parametrize("name", CUT)
-def test_a_bound_table_is_cut_to_one_cell_showing_the_value(name: str, caplog: Any) -> None:
+def test_a_bound_table_of_several_cells_is_left_alone_with_a_warning(name: str, caplog: Any) -> None:
+    """Section 13: Word's repair deletes the other cells' text, so the pass doesn't."""
     package, control = _load(name)
+    before = to_xml(control.element)
+    with caplog.at_level(logging.WARNING, logger="docx4j_py.model.customxml.bindings"):
+        result = package.custom_xml_parts.apply_bindings()
+    assert result.applied == () and [entry.code for entry in result.skipped] == ["bound_cells"]
+    assert to_xml(control.element) == before
+    assert [record.levelname for record in caplog.records] == ["WARNING"] and "body/1" in caplog.text
+
+
+@pytest.mark.parametrize("name", CUT)
+def test_under_word_a_bound_table_is_cut_to_one_cell_showing_the_value(name: str, caplog: Any) -> None:
+    """The node wasn't there at the load, as in a template: the pass follows Word's repair, which the caller asked for."""
+    package, control = _load(name)
+    package.load_options = LoadOptions(repair="word")
     [table] = [item for item in control.content if isinstance(item, Tbl)]
     row = table.content[0]
     cell = row.content[0]
@@ -74,12 +89,14 @@ def test_a_bound_table_is_cut_to_one_cell_showing_the_value(name: str, caplog: A
     assert note.code == "binding.cell_text_removed" and f"{CUT[name]} other cells" in note.message
     assert any(note.message in warning for warning in package.last_change.warnings)
     assert [record.levelname for record in caplog.records] == ["WARNING"] and "body/1" in caplog.text
-    # the first cell stays, in its own look, the table's and the row's
-    assert control.content == [table] and table.content == [row] and row.content == [cell]
-    assert [type(item) for item in cell.content] == [P]
-    assert kept == (to_xml(table.tbl_pr), to_xml(row.tr_pr), to_xml(cell.tc_pr), to_xml(cell.content[0].p_pr))
     saved = _saved(package)
-    assert [c.text for t in saved.tables for r in t.rows for c in r.cells] == ["NEWVALUE"]
+    if name == "tbl-para":  # Word leaves the paragraph, and no table
+        assert [type(item) for item in control.content] == [P] and saved.text == "NEWVALUE"
+    else:  # the first cell stays, in its own look, the table's and the row's
+        assert control.content == [table] and table.content == [row] and row.content == [cell]
+        assert [type(item) for item in cell.content] == [P]
+        assert kept == (to_xml(table.tbl_pr), to_xml(row.tr_pr), to_xml(cell.tc_pr), to_xml(cell.content[0].p_pr))
+        assert [c.text for t in saved.tables for r in t.rows for c in r.cells] == ["NEWVALUE"]
     # and again, with nothing left to cut
     [entry] = package.custom_xml_parts.apply_bindings().applied
     assert entry.notes == ()
@@ -93,26 +110,31 @@ def test_a_table_of_one_cell_is_bound_with_no_note() -> None:
     assert control.type == "PlainText" and not is_container(control)
 
 
-def test_empty_cells_go_with_a_note_and_no_log(caplog: Any) -> None:
+def test_empty_cells_stay_where_the_text_is_the_value() -> None:
+    """Word repairs the file and keeps them (``same-tbl``), and so does this under its repair."""
     package, control = _load("tbl-first-one")
     control.tables[0].rows[1].cells[1].value = ""
-    with caplog.at_level(logging.WARNING, logger="docx4j_py.model.customxml.bindings"):
-        [entry] = package.custom_xml_parts.apply_bindings().applied
-    assert [note.code for note in entry.notes] == ["binding.cells_removed"]
-    assert caplog.records == []
+    for repair in ("refuse", "word"):
+        package.load_options = LoadOptions(repair=repair)
+        [entry] = package.custom_xml_parts.apply_bindings().skipped
+        assert entry.code == "bound_cells" and len(control.tables[0].rows) == 2
 
 
-def test_a_paragraph_before_the_table_is_what_stays() -> None:
-    """docx4j's rule: the control's first block. Word's repair of a table and a paragraph leaves a paragraph too."""
-    package, control = _load("tbl-para")
-    control.content.reverse()
+@pytest.mark.parametrize("first", ["table", "paragraph"])
+def test_a_table_of_one_cell_and_a_paragraph_is_cut_to_the_first(first: str) -> None:
+    """docx4j's rule, the control's first block, for what is one value's place and more: several blocks, not several cells."""
+    package, control = _load("tbl-one-old")
+    extra = p("OLD2")
+    control.content.insert(0 if first == "paragraph" else 1, extra)
     [entry] = package.custom_xml_parts.apply_bindings().applied
-    assert "4 other cells" in entry.notes[0].message
-    assert [type(item) for item in control.content] == [P] and _saved(package).text == "NEWVALUE"
+    assert "1 other cell or block removed, with the text in them" in entry.notes[0].message
+    assert [type(item) for item in control.content] == [P if first == "paragraph" else Tbl]
+    assert _saved(package).text == "NEWVALUE"
 
 
 def test_an_empty_node_shows_the_prompt_in_one_cell() -> None:
     package, control = _load("tbl-first")
+    package.load_options = LoadOptions(repair="word")
     control.xml_mapping.resolved_node.text = ""
     package.custom_xml_parts.apply_bindings()
     assert control.is_showing_placeholder
@@ -124,6 +146,7 @@ def test_an_empty_node_shows_the_prompt_in_one_cell() -> None:
 
 def test_a_comment_in_a_cell_that_goes_goes_too() -> None:
     package, control = _load("tbl-first")
+    package.load_options = LoadOptions(repair="word")
     control.tables[0].rows[1].cells[1].body.paragraphs[0].get_range("Content").insert_comment("a note")
     assert len(package.body.get_comments()) == 1
     package.custom_xml_parts.apply_bindings()
