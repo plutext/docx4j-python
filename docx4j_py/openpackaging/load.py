@@ -278,8 +278,10 @@ class LoadOptions:
             has it); ``_rels/.rels`` cut before its ``officeDocument``
             relationship is refused at every value, with its parse error.
             A content control with a ``w:dataBinding`` round a table row,
-            several cells or a table of several is cut to one cell holding the
-            value (CR-049 section 13; under ``"refuse"`` it is read as stored);
+            several cells, a table of several or a table and a paragraph is cut
+            to one cell or paragraph holding the value, and so is a ``w:text``
+            one with a ``w15:dataBinding`` (CR-049 sections 13 and 14; under
+            ``"refuse"`` they are read as stored);
             this reads the part that holds one, at the load, and records a
             :class:`~docx4j_py.model.customxml.repairs.BoundControlRepaired`.
             ``strict`` refuses none of these: the option is

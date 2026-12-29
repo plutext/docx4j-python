@@ -120,15 +120,21 @@ def test_empty_cells_stay_where_the_text_is_the_value() -> None:
         assert entry.code == "bound_cells" and len(control.tables[0].rows) == 2
 
 
-@pytest.mark.parametrize("first", ["table", "paragraph"])
-def test_a_table_of_one_cell_and_a_paragraph_is_cut_to_the_first(first: str) -> None:
-    """docx4j's rule, the control's first block, for what is one value's place and more: several blocks, not several cells."""
+@pytest.mark.parametrize("last", ["table", "paragraph"])
+def test_a_table_of_one_cell_and_a_paragraph(last: str) -> None:
+    """Left alone, as round several cells; Word's repair keeps the last block (round ``cr049-d``, section 14)."""
     package, control = _load("tbl-one-old")
-    extra = p("OLD2")
-    control.content.insert(0 if first == "paragraph" else 1, extra)
+    control.content.insert(0 if last == "table" else 1, p("OLD2"))
+    before = to_xml(control.element)
+    node = control.xml_mapping.resolved_node
+    for run in (package.custom_xml_parts.apply_bindings, package.custom_xml_parts.update_from_content_controls):
+        [entry] = run().skipped
+        assert entry.code == "bound_cells" and "a table and a paragraph" in entry.reason
+        assert to_xml(control.element) == before and node.text == "NEWVALUE"
+    package.load_options = LoadOptions(repair="word")
     [entry] = package.custom_xml_parts.apply_bindings().applied
     assert "1 other cell or block removed, with the text in them" in entry.notes[0].message
-    assert [type(item) for item in control.content] == [P if first == "paragraph" else Tbl]
+    assert [type(item) for item in control.content] == [Tbl if last == "table" else P]
     assert _saved(package).text == "NEWVALUE"
 
 

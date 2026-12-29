@@ -481,3 +481,12 @@ def next_sdt_id(root: Any) -> int:
     while candidate in used:
         candidate += 1
     return candidate
+
+
+def is_position_condition(sdt_pr: Any) -> bool:
+    """Whether a control is OpenDoPE's ``od:RptPosCon``: kept or not by its item's position in a repeat.
+
+    Its ``w:dataBinding`` holds that condition (``position()=last()``) and never
+    a value (docx4j ``OpenDoPEHandler.BINDING_ROLE_RPT_POS_CON``; WD REQ-525).
+    """
+    return "od:RptPosCon" in (getattr(sdt_property(sdt_pr, "tag", W_NS), "val", None) or "")

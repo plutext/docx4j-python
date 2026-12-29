@@ -116,6 +116,25 @@ class _KindView:
 # ---------------------------------------------------------------------------
 
 
+def checked_by(value: str) -> bool | None:
+    """Whether Word ticks a box bound to `value`, a node's text untrimmed; None where it leaves the box as it is stored.
+
+    Ticked for exactly ``true`` or ``1``, left for ``true`` with nothing but
+    line feeds beside it, and unticked for everything else: ``TRUE``, ``on``,
+    ``yes``, `` true `` (rounds ``cr014-cb`` and ``cr049-d``, CR-049 section 13.2).
+    """
+    if value in ("true", "1"):
+        return True
+    return None if value.strip("\n") == "true" else False
+
+
+def value_text(value: Any) -> str:
+    """A Python value as a custom XML node holds it: None nothing, a bool ``true`` or ``false`` (``xs:boolean``), else ``str()``."""
+    if value is None:
+        return ""
+    return ("true" if value else "false") if isinstance(value, bool) else str(value)
+
+
 def _symbol_of(state: Any, fallback: str) -> str:
     """The glyph a ``w14:checkedState`` names: a hex code point, or a character."""
     value = _value_of(state)

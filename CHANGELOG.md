@@ -178,12 +178,13 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   round a table row, several cells or a table of several, whose stored text is still given: see `LoadOptions(repair=...)` below.
   **`bindings="surface"` gives the stored text.**
   `Paragraph.text`, `get_text()` and `ContentControl.text` still read what the document holds, until `apply_bindings()`.
-- **A bound content control round a table row, several cells or a table of several keeps all its text**, unless you ask for Word's
-  repair ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 13). Such a control is bound to one value. Word reports the file as damaged, and
+- **A bound content control round a table row, several cells, a table of several, or a table and a paragraph keeps all its text**, unless
+  you ask for Word's repair ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) sections 13 and 14). Such a control is bound to one value. Word reports the file as damaged, and
   its repair keeps the value alone and deletes the other cells' text.
   - **By default** extraction gives every cell's stored text, with `sdt.binding_differs`, and `apply_bindings()` leaves the control
     alone, with a warning.
-  - **`LoadOptions(repair="word")`** follows Word's repair: one cell holding the value.
+  - **`LoadOptions(repair="word")`** follows Word's repair: one cell holding the value, or one paragraph where a paragraph came last.
+    It repairs a plain-text control bound by `w15:dataBinding` too.
   - **`LoadOptions(repair="all")`** drops the binding and keeps every cell, so that Word has nothing to repair.
 
   The two repairs are made when the package is loaded, and recorded as `BoundControlRepaired` (`binding.repaired`) on
@@ -501,6 +502,17 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **One content control whose XPath can't be evaluated no longer stops `apply_bindings()`, `update_from_content_controls()` or `fill()`**
+  ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 14). It raised `BindingError`, and nothing in the document was filled in. It is now
+  skipped with the reason (`bad_xpath`). An OpenDoPE `od:RptPosCon` control, whose XPath is a condition such as `position()=last()`, is
+  skipped as `position_condition`, with no warning. 0.2.0 has the defect.
+- **A bound check box is ticked as Word ticks it** (the same section): for exactly `true` or `1`. `apply_bindings()` ticked it for `True`,
+  `on`, `yes` and ` true ` too, and Word unticked it on opening the file. Where the value is `true` with only line feeds beside it, the box is
+  left as it is, as Word leaves it. 0.2.0 has the defect.
+- **`fill()` writes Python's `True` and `False` as `true` and `false`** (the same section). It wrote `True`, which Word reads as unticked. 0.2.0
+  has the defect.
+- **`traversal.text_of()` and `str(table)` include the text of content controls round tables, rows and cells** (the same section). They
+  left it out, with nothing said. 0.2.0 has the defect.
 - **`apply_bindings()` shows a list item that has no display text by its value** ([CR-014](docs/change-requests/CR-014-content-control-data-binding.md) section 14.6), as docx4j does. It
   showed the control's placeholder. Word writes "Choose an item." as such an item. 0.1.0 and 0.2.0 have the defect.
 - **A content control bound round a table cell or row no longer stops `apply_bindings()`** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md)

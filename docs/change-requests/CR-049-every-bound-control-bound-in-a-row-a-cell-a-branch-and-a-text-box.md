@@ -11,7 +11,8 @@ paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 deci
 B, the Word check, passed the same day** (round `cr049-b`). **A bound control round a whole table is cut to one cell, as docx4j
 writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 and 12), Word-checked the same day (round
 `cr049-c`). **Complete, 2026-12-29. Amended 2026-12-30** (section 13): what a control round a row, several cells or a larger table
-gives goes by the load's repair mode, and by default nothing is cut. Word-checked the same day (round `cr049-d`).
+gives goes by the load's repair mode, and by default nothing is cut. Word-checked the same day (round `cr049-d`), and **five fixes
+that followed from it done the same day** (section 14).
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -623,8 +624,8 @@ Word's deletes content. The portfolio is to draft that.
 document with one round a row, cells or a table, and `all` dropped its binding; the portfolio asked, and it was put right the same day.
 No other XPath that can't be evaluated fails the load either. Extraction reads such a control as stored, with no warning.
 
-**Found, and left:** `apply_bindings` and `update_from_content_controls` raise `BindingError` on any document with an `od:RptPosCon`, or with
-any XPath that can't be evaluated, so nothing in it is bound. 0.2.0 does so too. docx4j's own `RptPosCon-issue690.docx` is one.
+**Found, and put right in section 14:** `apply_bindings` and `update_from_content_controls` raised `BindingError` on any document with an
+`od:RptPosCon`, or with any XPath that can't be evaluated, so nothing in it was bound. 0.2.0 does so too.
 
 **Found, and left:** filling a control in a line, or one round a paragraph, takes out the markers beside its text: a bookmark or a comment
 range that is in the paragraph with the old text goes, and where only one half is inside, the other is left alone in the document. 0.2.0
@@ -651,10 +652,9 @@ header and a date's, all opened silently, their text as expected (`out/cr014-nc/
 
 **Five shapes nobody had run,** all repaired by Word:
 - **A table of one cell with a paragraph beside it:** Word keeps the **last** block with the value, a paragraph after the table, the
-  table after a paragraph. This package keeps the first (section 12). **Open, the user's:** to leave it alone and read it as stored, as
-  docx4j does and the portfolio's draft policy has it.
+  table after a paragraph. This package kept the first (section 12) until section 14.
 - **A `w:text` control bound by `w15:dataBinding`** round a row, two cells or a table of four: as for `w:dataBinding`, the value alone in
-  one cell. This package reads it as stored in every mode.
+  one cell. This package read it as stored in every mode until section 14.
 
 ### 13.1 A control round other controls: round `cr014-nc` (2026-12-30)
 
@@ -688,5 +688,40 @@ value. **`true` with nothing but line feeds beside it,** before, after or both, 
 more). `1`, `false` and `maybe` with line feeds, a line feed alone, `true` with spaces and line feeds, with a tab, or with a space after it
 all untick.
 
-The text model reads a check box so already, but for the line feed. `apply_bindings` ticks for `on` and `yes`, and for `true` in any
-case or between spaces, which Word then unticks. **Open, the user's:** to tick as Word does.
+The text model read a check box so already, but for the line feed. `apply_bindings` ticked for `on` and `yes`, and for `true` in any
+case or between spaces, which Word then unticks. Both follow Word since section 14.
+
+## 14. Five fixes after round `cr049-d`: implementation notes (2026-12-30)
+
+**The user's:** "yes, make the five fixes and push once tests pass", 2026-12-30.
+
+1. **A check box is ticked as Word ticks it** (section 13.2): `kinds.checked_by`, read by `apply_bindings` and the text model. For
+   `true` with only line feeds beside it the box is left as stored, the entry skipped (`checkbox_line_feeds`), and the text model reads
+   what is stored. The entry's `value` is the node's text untrimmed. **`fill()` writes a Python bool as `true` or `false`**, in a
+   repeat's entries too (`kinds.value_text`); it wrote `True`, which this package ticked for and Word doesn't.
+2. **A table of one cell with a paragraph beside it is treated as a table of several** (section 13's table): stored text by default,
+   with `sdt.binding_differs`, and skipped by both passes (`bound_cells`); `all` drops the binding. Under `word` the **last** block stays,
+   as Word keeps it. That is the rule for a larger table too, so a paragraph before one now gives a table of one cell, where it gave a
+   paragraph; Word was run with a larger table before a paragraph only (`tbl-para`), which both rules give alike.
+3. **`repair="word"` repairs a `w:text` control bound by `w15:dataBinding`** round a row, several cells or a larger table
+   (`controls.shows_one_value`). `all` leaves one alone, its part not read: taking that link off is the portfolio's rule 5a, the user's to confirm.
+   The editing rules of a value control (`is_value_control`) are still `w:dataBinding`'s alone, what Word holds the other to being
+   unmeasured. `apply_bindings` now fills such a control round a table of one cell, which it skipped as a container; the text model
+   read the value there already.
+4. **One binding that can't be evaluated no longer stops the rest.** Both passes skip it with the reason (`bad_xpath`), and `fill()`
+   too. An `od:RptPosCon` is skipped as `position_condition`, with no warning, since it is what its author meant; it is never a value,
+   whatever its XPath selects, to the passes, the repairs and the text model alike (`wml.sdt.is_position_condition`).
+5. **`text_of()` reads a content control round a table, a row or a cell**, each paragraph a line, and so do `str(table)` and a
+   deleted table's change report. It gave nothing for one, with nothing said. A control round paragraphs alone is still one line, its
+   paragraphs run together, as core-ts's `textOf` has it: left, and to be raised with core-ts if it is ever changed.
+
+**Tests:** the five measured inputs are `tests/fixtures/binding-cr049-d/`. 197 of the new and changed tests fail on the code before.
+The 26 check box values Word was run on (CR LF apart, a line feed once parsed) are a table in `tests/text/test_bound_controls.py`, each read, bound and read again. docx4j's
+`RptPosCon-issue690.docx` and `nested-condition-rptposcon.docx` were run by hand, in every mode: all their values are filled in, and every
+condition stays. They aren't copied here, the first naming its author.
+
+**The whole suite:** 15,411 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`. Regeneration is byte identical.
+
+**No new Word round.** The 55 files of `cr049-d` are byte for byte what they were. `word` now also saves two kinds of shape that round
+only measured as inputs (2 and 3); what it writes for them is one paragraph or one cell with the control round it, the forms Word
+opened silently there, but a file with a `w15:dataBinding` in that form hasn't been opened in Word.

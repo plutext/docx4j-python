@@ -96,12 +96,15 @@ __all__ = [
     "controls_in_paragraph",
     "controls_of_types",
     "holds_one_paragraph",
+    "holds_more_than_a_value",
     "holds_rows_or_cells",
     "is_bound_as_text",
     "is_bound_block_control",
     "is_bound_cell_control",
     "is_bound_table",
     "is_bound_to_one_cell",
+    "keep_one_paragraph",
+    "shows_one_value",
     "is_value_control",
     "node_holds_flat_opc",
     "one_paragraph_error",
@@ -1140,7 +1143,7 @@ class ContentControl:
 
     def _value_items(self) -> list[Any]:
         """The live list a value's paragraph is in: a block control's content, or the first cell's of one round cells."""
-        if self.form == "block" and not is_bound_cell_control(self):
+        if self.form == "block" and not _has_its_value_in_a_cell(self):
             return self.content
         return _first_cell_items(self)
 
@@ -2162,6 +2165,20 @@ def is_bound_as_text(control: ContentControl) -> bool:
     return sdt_kind_of(control.sdt_pr) in ("RichText", "PlainText")
 
 
+def shows_one_value(control: ContentControl) -> bool:
+    """Whether Word shows a control's bound value as plain text round a table's rows and cells too. Extension.
+
+    One bound as text (:func:`is_bound_as_text`), or a ``w:text`` control bound
+    by ``w15:dataBinding``, which Word repairs there just as it does the other
+    (round ``cr049-d``, ``new-w15-row``, ``-cells`` and ``-tbl``). What Word holds
+    the second kind to elsewhere isn't measured, so the editing rules
+    (:func:`is_value_control`) are the first kind's alone.
+    """
+    if is_bound_as_text(control):
+        return True
+    return sdt_property(control.sdt_pr, "dataBinding", W15_NS) is not None and sdt_kind_of(control.sdt_pr) == "PlainText"
+
+
 def is_value_control(control: ContentControl) -> bool:
     """Whether Word holds a control to one paragraph and reads it as plain text: a bound block or cell one. Extension."""
     return is_bound_block_control(control) or is_bound_cell_control(control)
@@ -2198,6 +2215,21 @@ def holds_rows_or_cells(control: ContentControl) -> bool:
     return control.form == "row" or len(cells_of_control(control)) > 1
 
 
+def holds_more_than_a_value(control: ContentControl) -> bool:
+    """Whether a control is round a row, several cells, or a table with another block beside it. Extension.
+
+    Where Word repairs a bound one, keeping the value alone, so where the
+    binding passes leave it and ``LoadOptions(repair=...)`` says what becomes of
+    it (CR-049 sections 13 and 14).
+    """
+    if holds_rows_or_cells(control):
+        return True
+    if control.form != "block":
+        return False
+    blocks = [item for item in control.content if _is_block_item(item)]
+    return len(blocks) > 1 and any(isinstance(item, Tbl) for item in blocks)
+
+
 def _is_round_one_cell(control: ContentControl) -> bool:
     """Whether a control is round one cell: a cell control's one, or a block control's table of one, its only block."""
     if control.form == "block":
@@ -2208,38 +2240,39 @@ def _is_round_one_cell(control: ContentControl) -> bool:
 
 def is_bound_to_one_cell(control: ContentControl) -> bool:
     """Whether a block control bound as text is round a table of one cell alone: no container, but a value's place. Extension."""
-    return control.form == "block" and _is_round_one_cell(control) and is_bound_as_text(control)
+    return control.form == "block" and _is_round_one_cell(control) and shows_one_value(control)
+
+
+def _has_its_value_in_a_cell(control: ContentControl) -> bool:
+    """Whether a block control's bound value is its table's one cell's, by either binding (:func:`shows_one_value`)."""
+    return is_bound_to_one_cell(control) and not control.content_controls and not node_holds_flat_opc(control)
 
 
 def is_bound_table(control: ContentControl) -> bool:
-    """Whether a block control bound as text holds a table and no other control: what :func:`cut_bound_table` cuts. Extension."""
+    """Whether a block control bound to one value holds a table and no other control: what :func:`cut_bound_table` cuts. Extension."""
     return (
         control.form == "block"
-        and is_bound_as_text(control)
+        and shows_one_value(control)
         and any(isinstance(item, Tbl) for item in control.content)
         and not control.content_controls
         and not node_holds_flat_opc(control)
     )
 
 
-def cut_bound_table(control: ContentControl, *, paragraph_first: bool = False) -> tuple[int, bool] | None:
-    """Cuts what a bound block control holding a table has to its first block, a table to its first cell. Extension.
+def cut_bound_table(control: ContentControl) -> tuple[int, bool] | None:
+    """Cuts what a bound block control holding a table has to its last block, a table to its first cell. Extension.
 
-    docx4j's ``BindingTraverserCommonImpl.applyBoundContent`` (``6a52e7820``):
-    where the first block is a table, its first row's first cell stays, in
-    the table's, the row's and the cell's own properties; where it is a
-    paragraph, that. Word finds a file with more than one cell in such a
-    control damaged, and its repair keeps one, whatever the others hold
-    (CR-049 section 7.3); a table of one cell it opens silently.
+    What Word's repair keeps, whatever the rest holds: a paragraph after a
+    table (round ``cr049-w2``, ``tbl-para``; ``cr049-d``, ``new-tbl-one-para``), a
+    table after a paragraph (``new-para-tbl-one``), and of a table its first
+    row's first cell, in the table's, the row's and the cell's own properties
+    (CR-049 sections 7.3 and 14). A table of one cell alone it opens silently.
 
-    Only for a control Word reads as plain text: bound by ``w:dataBinding``,
-    with no type, ``w:text`` or ``w:richText``, holding no other control, its
-    node no flat OPC package.
+    Only for a control Word shows one value in (:func:`shows_one_value`),
+    holding no other control, its node no flat OPC package.
 
     Args:
         control: the control.
-        paragraph_first: keep the first paragraph where there is one, a table
-            before it too, as Word's repair does (round ``cr049-w2``, ``tbl-para``).
 
     Returns:
         How many cells and other blocks went, and whether any held text; None
@@ -2249,7 +2282,7 @@ def cut_bound_table(control: ContentControl, *, paragraph_first: bool = False) -
         return None
     items = control.content
     blocks = [item for item in items if _is_block_item(item)]
-    kept = next((block for block in blocks if isinstance(block, P)), blocks[0]) if paragraph_first else blocks[0]
+    kept = blocks[-1]
     gone = [(items, block) for block in blocks if block is not kept]
     if isinstance(kept, Tbl):
         cut = _all_but_the_first_cell(kept.content)
@@ -2259,6 +2292,19 @@ def cut_bound_table(control: ContentControl, *, paragraph_first: bool = False) -
     elif not isinstance(kept, P):
         return None
     return _take_out(control, gone)
+
+
+def keep_one_paragraph(control: ContentControl) -> None:
+    """Takes what a cut control's one cell holds besides its first paragraph, where the binding pass doesn't. Extension.
+
+    :func:`other_blocks_of` does it for a ``w:dataBinding``; this is for one bound by ``w15:dataBinding``.
+    """
+    if is_value_control(control) or not _is_round_one_cell(control):
+        return
+    items = _first_cell_items(control)
+    first = next((item for item in items if isinstance(item, P)), None)
+    if first is not None:
+        _take_out(control, [(items, item) for item in list(items) if item is not first and _is_block_item(item)])
 
 
 def cut_bound_rows(control: ContentControl) -> tuple[ContentControl, int, bool] | None:

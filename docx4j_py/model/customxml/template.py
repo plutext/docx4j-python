@@ -55,6 +55,7 @@ from docx4j_py.model.customxml.bindings import (
     bound_bodies,
     every_control_of,
 )
+from docx4j_py.model.customxml.kinds import value_text
 from docx4j_py.model.customxml.nodes import CustomXmlNode
 from docx4j_py.model.customxml.parts import custom_xml_parts_of
 from docx4j_py.model.customxml.store_items import resolve
@@ -710,7 +711,7 @@ def _fill(package: Any, data: dict[str, Any] | str, change: Any) -> FillResult:
             created.extend(made)
             removed.extend(gone)
             continue
-        text = "" if value is None else str(value)
+        text = value_text(value)
         matches = _matches(skeleton, key)
         if not matches:
             skipped.append(
@@ -736,7 +737,13 @@ def _fill(package: Any, data: dict[str, Any] | str, change: Any) -> FillResult:
                     )
                 )
                 continue
-            node = part.select_single_node(binding.xpath, binding.prefix_mappings)
+            try:
+                node = part.select_single_node(binding.xpath, binding.prefix_mappings)
+            except BindingError as error:  # an OpenDoPE condition, say: nothing to set, and the rest still is
+                skipped.append(
+                    FillEntry(key=key, xpath=binding.xpath, value=text, reason=error.message, code="bad_xpath")
+                )
+                continue
             if node is None:
                 skipped.append(
                     FillEntry(
@@ -908,11 +915,11 @@ def _check_fields(part: Any, template: Any, repeat: RepeatInfo, entry: dict[str,
 def _write_entry(part: Any, element: Any, repeat: RepeatInfo, entry: Any) -> None:
     """Set one node from one list entry: a mapping of fields, or a plain value."""
     if not isinstance(entry, dict):
-        CustomXmlNode(element, part).text = "" if entry is None else str(entry)
+        CustomXmlNode(element, part).text = value_text(entry)
         return
     for name, value in entry.items():
         for node in _targets(part, element, repeat, str(name)):
-            node.text = "" if value is None else str(value)
+            node.text = value_text(value)
 
 
 def _matches(skeleton: Skeleton, key: str) -> list[BindingInfo]:

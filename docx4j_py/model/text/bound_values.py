@@ -34,7 +34,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from docx4j_py.wml.sdt import W15_NS, W_NS, _properties
+from docx4j_py.wml.sdt import W15_NS, W_NS, _properties, is_position_condition
 
 __all__ = [
     "CORE_PROPERTIES_STORE_ITEM_ID",
@@ -76,8 +76,9 @@ _TYPED = frozenset({"text", "date", "dropDownList", "comboBox", "checkbox"})
 def _binding_of(sdt_pr: Any) -> tuple[Any, bool]:
     """A control's binding where it shows its node's value, and whether that is a document; else None.
 
-    None for one of :data:`_NOT_TEXT`'s types, and for one whose tag says it
-    holds OpenDoPE's XHTML or flat OPC, where the tag decides (WD REQ-509).
+    None for one of :data:`_NOT_TEXT`'s types, for one whose tag says it holds
+    OpenDoPE's XHTML or flat OPC, where the tag decides (WD REQ-509), and for
+    an ``od:RptPosCon``, whose binding is a condition (WD REQ-525).
     """
     binding = tag = None
     w15 = typed = False
@@ -93,7 +94,7 @@ def _binding_of(sdt_pr: Any) -> tuple[Any, bool]:
             binding, w15 = child, uri[1:] == W15_NS
         elif name == "tag":
             tag = getattr(child, "val", None)
-    if binding is None or (tag and "od:" in tag and _holds_rich_content(tag)):
+    if binding is None or (tag and "od:" in tag and (_holds_rich_content(tag) or is_position_condition(sdt_pr))):
         return None, False
     return binding, w15 and not typed
 
@@ -233,21 +234,24 @@ class BoundValues:
 
     # -- what the control shows -------------------------------------------------------
 
-    def shown(self, sdt_pr: Any, value: str) -> str:
+    def shown(self, sdt_pr: Any, value: str) -> str | None:
         """What a control shows for a bound value. docx4j ``BoundValues.shown``, by the rules ``apply_bindings`` writes by.
 
         A check box's character, its own for the state where it declares one
-        (exactly ``true`` or ``1`` checked and anything else not, as Word has it:
-        round ``cr014-cb``); a date in its format and language, its time as stored unless
+        (:func:`~docx4j_py.model.customxml.kinds.checked_by`; None, its content
+        as stored, where Word leaves the box alone); a date in its format and language, its time as stored unless
         ``pkg.bound_dates_converted_as_word``; a list's item by its display
         text; else the value.
         """
         for qname, child in _properties(sdt_pr):
             name = qname.rpartition("}")[2] if isinstance(qname, str) else ""
             if name == "checkbox":
-                from docx4j_py.model.customxml.kinds import CHECKED_SYMBOL, UNCHECKED_SYMBOL, _symbol_of
+                from docx4j_py.model.customxml.kinds import CHECKED_SYMBOL, UNCHECKED_SYMBOL, _symbol_of, checked_by
 
-                if value in ("true", "1"):
+                checked = checked_by(value)
+                if checked is None:
+                    return None
+                if checked:
                     return _symbol_of(getattr(child, "checked_state", None), CHECKED_SYMBOL)
                 return _symbol_of(getattr(child, "unchecked_state", None), UNCHECKED_SYMBOL)
             if name == "date":

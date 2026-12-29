@@ -511,6 +511,10 @@ _MCE_CONTAINERS: frozenset[str] = frozenset(
 )
 
 
+#: What a content control round part of a table holds: its text is in the paragraphs of the cells (CR-049 section 14).
+_TABLE_LEVEL: frozenset[str] = frozenset({_w("tbl"), _w("tr"), _w("tc")})
+
+
 def _children(node: Any, context: Any, mce: str):
     return iter_children(node, context=context, mce=mce, wildcards=True)
 
@@ -537,13 +541,23 @@ def _inline_text(container: Any, context: Any, mce: str) -> str:
     return "".join(out)
 
 
+def _holds_cells(container: Any, context: Any, mce: str) -> bool:
+    """Whether a content control or custom XML is round a table, a row or a cell, through any others inside it."""
+    for qname, child in _children(container, context, mce):
+        if qname in _TABLE_LEVEL:
+            return True
+        if (qname in _RUN_CONTAINERS or qname in _MCE_CONTAINERS) and _holds_cells(child, context, mce):
+            return True
+    return False
+
+
 def _block_texts(node: Any, qname: str | None, context: Any, out: list[str], mce: str) -> None:
     if qname in _EXCLUDED:
         return
     if qname == _RUN:
         out.append(_run_text(node, context, mce))
         return
-    if qname == _PARAGRAPH or qname in _RUN_CONTAINERS:
+    if qname == _PARAGRAPH or (qname in _RUN_CONTAINERS and not _holds_cells(node, context, mce)):
         out.append(_inline_text(node, context, mce))
         return
     for child_qname, child in _children(node, context, mce):
@@ -570,7 +584,9 @@ def text_of(obj: Any, *, context: Any = None, mce: str = "resolve") -> str:
     * ``w:del`` (a tracked deletion) and its ``w:delText`` are skipped, and so
       are the field instructions ``w:instrText`` and ``w:delInstrText``;
     * every paragraph, and every run found outside one, is a line: the pieces
-      are joined with a newline.
+      are joined with a newline. A content control round a table, a row or a
+      cell gives its cells' paragraphs so; one round paragraphs alone is one
+      line, as core-ts has it.
 
     ``mc:AlternateContent`` is **resolved** by default (CR-002 section 5.6):
     only the branch a consumer that understands

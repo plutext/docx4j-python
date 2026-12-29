@@ -634,6 +634,9 @@ class CustomXmlPartCollection:
         removed. The document keeps its one ``w15:repeatingSectionItem``,
         because Word expands the repeat to the node set when it opens the file
         (CR-003 section 17.10).
+
+        ``True`` and ``False`` are written ``true`` and ``false``, as Word reads
+        a check box, None as nothing, and anything else as ``str()`` gives it.
         """
         from docx4j_py.model.customxml.template import fill_template
 

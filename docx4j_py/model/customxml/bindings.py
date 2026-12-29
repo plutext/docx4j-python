@@ -19,7 +19,8 @@ departures CR-003 section 4 makes rules:
   is set; a stored value that is not a date is shown as stored. The time is the
   stored value's nominal time unless the package opts into Word's conversion
   (``pkg.bound_dates_converted_as_word``); a **checkbox** gets ``w14:checked`` *and* the glyph run
-  from ``w14:checkedState`` / ``uncheckedState``; a **list** shows the
+  from ``w14:checkedState`` / ``uncheckedState``, ticked for exactly ``true`` or ``1`` as Word has it
+  (:func:`~docx4j_py.model.customxml.kinds.checked_by`); a **list** shows the
   ``w:displayText`` whose ``w:value`` matches. The reverse writes ``true`` /
   ``false``, the entry's ``w:value`` and the stored ``w:fullDate``, where docx4j
   writes the rendered glyph and skips dates altogether;
@@ -27,12 +28,15 @@ departures CR-003 section 4 makes rules:
   control, and ``w:placeholder`` is kept; a bound one Word reads as plain text
   keeps that paragraph alone, as docx4j does (CR-014 section 3.4; a cell's,
   CR-049);
-* a bound control **round a table row, or round several cells**, a table's
-  included, is left alone both ways, with a reason and a warning: Word repairs a
+* a bound control **round a table row, round several cells**, a table's
+  included, or round a table with a paragraph beside it, is left alone both ways, with a reason and a warning: Word repairs a
   file holding one, whatever is written into it, and its repair deletes the
   cells' text (CR-049 Q2 and section 13). ``LoadOptions(repair="word")`` follows
   that repair, and ``"all"`` drops the binding
-  (:mod:`~docx4j_py.model.customxml.repairs`).
+  (:mod:`~docx4j_py.model.customxml.repairs`);
+* a control whose **XPath can't be evaluated** is skipped with the reason, and
+  the rest is bound; so is OpenDoPE's ``od:RptPosCon``, whose binding is a
+  condition on a repeated item's position and not a value.
 
 **A store item ID that names no part** is resolved as Word repairs it (CR-014
 phase 1c, :mod:`~docx4j_py.model.customxml.store_items`): both passes read the part
@@ -69,21 +73,22 @@ from typing import TYPE_CHECKING, Any
 
 from docx4j_py.child import ChildList
 from docx4j_py.model.content.controls import (
-    cut_bound_table,
-    holds_rows_or_cells,
+    cells_of_control,
+    holds_more_than_a_value,
     is_bound_cell_control,
     is_bound_table,
     is_bound_to_one_cell,
     other_blocks_of,
 )
-from docx4j_py.model.customxml.kinds import _value_of, format_date
+from docx4j_py.model.content.errors import BindingError
+from docx4j_py.model.customxml.kinds import _value_of, checked_by, format_date
 from docx4j_py.model.customxml.store_items import resolved_store_item_id
 from docx4j_py.model.dates import bound_date_zone, wall_clock
 from docx4j_py.model.fields.date_names import date_names
 from docx4j_py.model.fields.formatting import uses_date_names
 from docx4j_py.model.java_text import UnsupportedFormat
 from docx4j_py.wml import R, el, t
-from docx4j_py.wml.sdt import W_NS, sdt_kind_of, sdt_property
+from docx4j_py.wml.sdt import W_NS, is_position_condition, sdt_kind_of, sdt_property
 
 if TYPE_CHECKING:  # pragma: no cover
     from docx4j_py.model.content.controls import ContentControl
@@ -126,6 +131,8 @@ CONTAINER_KINDS: frozenset[str] = frozenset(
 #: row, and round several cells.
 BOUND_ROW = "bound_row"
 BOUND_CELLS = "bound_cells"
+#: The code of OpenDoPE's ``od:RptPosCon``, which is no value's place: it is what its author meant, and no warning.
+POSITION_CONDITION = "position_condition"
 #: The note of a bound table cut to one cell where a cell or a block that went held text; ``binding.cells_removed`` where none did.
 CELL_TEXT_REMOVED = "binding.cell_text_removed"
 
@@ -138,9 +145,6 @@ _DATE = re.compile(r"(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)
 #: The language a bound date is written in where neither ``w:lid`` nor the document names one: docx4j's is the JVM's
 #: (CR-058 D2 revised), which a Python process has no counterpart of (CR-014 section 12).
 DEFAULT_DATE_LANGUAGE = "en-US"
-
-#: The strings Word reads as a ticked box.
-_TRUE = frozenset({"true", "1", "on", "yes"})
 
 #: How much of a value a :class:`BindingEntry` reports. A picture binding's node
 #: holds the whole image as base64 --- 9 KB in ``samples/invoice2013.docx`` ---
@@ -458,12 +462,14 @@ def _skip_reason(control: ContentControl) -> tuple[str, str] | None:
     """Why this bound control is not written, or None."""
     if control.type == "Picture":
         return "a picture binding replaces the image, which this phase does not do", "picture"
-    if holds_rows_or_cells(control) and (is_bound_table(control) or not is_container(control)):
-        # Word repairs every bound row, and every bound control round several cells, a table's included, whatever is
-        # written into it, and shows the value alone once it has: so it is left alone, both ways, its text kept and never
+    if holds_more_than_a_value(control) and (is_bound_table(control) or not is_container(control)):
+        # Word repairs every bound row, and every bound control round several cells, a table's included, or round a table
+        # and a paragraph, whatever is written into it, and shows the value alone once it has: so it is left alone, both ways, its text kept and never
         # put in the data (CR-049 Q2, section 13); LoadOptions(repair="word") cuts it to one cell as Word does
         if control.form == "row":
             return "Word finds a file with a bound control round a table row damaged: bind a control in a cell instead", BOUND_ROW
+        if len(cells_of_control(control)) == 1:
+            return "Word finds a file with a bound control round a table and a paragraph damaged: bind one in the cell instead", BOUND_CELLS
         return "Word finds a file with a bound control round several cells damaged: bind one in each cell instead", BOUND_CELLS
     if (
         sdt_property(control.sdt_pr, "richText", W_NS) is not None
@@ -623,22 +629,10 @@ def apply_binding_to(
     if language is None:
         language = partial(document_language, getattr(control.parent_body, "package", None))
     mapping = control.xml_mapping
-    node = mapping.resolved_node
+    node, missing = _node_of(control)
     if node is None:
-        return _no_node(mapping)
+        return missing
 
-    # one cell and other blocks: the first stays, as docx4j writes it and as Word's repair leaves it (CR-049 section
-    # 7.3); a table of several cells is left alone below (section 13), or apply_bindings cut it already
-    cut = None if holds_rows_or_cells(control) else cut_bound_table(control)
-    if cut is not None:
-        count, text = cut
-        notes.append(
-            BindingNote(
-                CELL_TEXT_REMOVED if text else "binding.cells_removed",
-                f"the control held a table: {count} other cell{'' if count == 1 else 's'} or block{'' if count == 1 else 's'} "
-                f"removed{', with the text in them' if text else ''}: Word holds a bound control to one cell or paragraph",
-            )
-        )
     skip = _skip_reason(control)
     if skip is not None:
         return False, node.text.strip(), skip[0], skip[1]
@@ -650,8 +644,11 @@ def apply_binding_to(
         checkbox = control.checkbox_content_control
         if checkbox is None:
             return False, value, "the control has no w14:checkbox to set", "no_checkbox"
-        checkbox.is_checked = value.lower() in _TRUE
-        return True, value, "", ""
+        checked = checked_by(node.text)
+        if checked is None:
+            return False, node.text, "Word leaves a box alone where true has line feeds beside it", "checkbox_line_feeds"
+        checkbox.is_checked = checked
+        return True, node.text, "", ""
 
     display = value
     if control.type in ("DropDownList", "ComboBox"):
@@ -685,6 +682,19 @@ def apply_binding_to(
         display == "",
     )
     return True, display, "", ""
+
+
+def _node_of(control: ContentControl) -> tuple[Any, tuple[bool, str, str, str]]:
+    """The node a control's binding selects, or None and what to report: one that can't be read never stops the pass."""
+    if is_position_condition(control.sdt_pr):
+        reason = "an OpenDoPE od:RptPosCon's binding is a condition on its item's position, not a value"
+        return None, (False, "", reason, POSITION_CONDITION)
+    mapping = control.xml_mapping
+    try:
+        node = mapping.resolved_node
+    except BindingError as error:
+        return None, (False, "", error.message, "bad_xpath")
+    return node, (_no_node(mapping) if node is None else (False, "", "", ""))
 
 
 def _no_node(mapping: Any) -> tuple[bool, str, str, str]:
@@ -759,6 +769,8 @@ def apply_bindings(package: Any) -> BindingResult:
                 change.warn(f"{entry.xpath or entry.kind}: {note.message}")
         change.text(after=f"{len(applied)} of {len(applied) + len(skipped)} bindings applied")
         for entry in skipped:
+            if entry.code == POSITION_CONDITION:
+                continue
             change.warn(f"{entry.xpath or entry.kind}: {entry.reason}")
         cut = [entry for entry in applied if any(note.code == CELL_TEXT_REMOVED for note in entry.notes)]
         if cut:
@@ -817,10 +829,9 @@ def update_from_control(control: ContentControl) -> tuple[bool, str, str, str]:
     Returns:
         ``(written, value, reason, code)``.
     """
-    mapping = control.xml_mapping
-    node = mapping.resolved_node
+    node, missing = _node_of(control)
     if node is None:
-        return _no_node(mapping)
+        return missing
 
     skip = _skip_reason(control)
     if skip is not None:
@@ -879,7 +890,7 @@ def update_from_content_controls(package: Any) -> BindingResult:
                 change.part(part.part if part is not None else None)
         change.text(after=f"{len(applied)} of {len(applied) + len(skipped)} nodes written")
         for entry in skipped:
-            if entry.code != "unchanged":
+            if entry.code not in ("unchanged", POSITION_CONDITION):
                 change.warn(f"{entry.xpath or entry.kind}: {entry.reason}")
         return BindingResult("update_from_content_controls", tuple(applied), tuple(skipped))
 

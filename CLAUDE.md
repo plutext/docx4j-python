@@ -216,7 +216,11 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   several cells or a table of several keeps every cell's text by default, read and bound; `LoadOptions(repair="word")` cuts it to
   one cell holding the value, as Word's repair does, unless the cells' text is the value already, and `"all"` drops the binding,
   Word's repair deleting content. Both act once, at the load (`customxml/repairs.py`, `BoundControlRepaired` on
-  `package.warnings`), reading only a part that holds one; `apply_bindings` under `word` cuts one whose node came later.
+  `package.warnings`), reading only a part that holds one; `apply_bindings` under `word` cuts one whose node came later. Section 14
+  (the same day, after round `cr049-d`, passed): a table with a paragraph beside it is the same, Word keeping the last block
+  (`holds_more_than_a_value`); `word` takes a `w:text` one bound by `w15:dataBinding` too (`shows_one_value`), `all` not yet; a check box is
+  ticked for exactly `true` or `1` (`kinds.checked_by`); a binding that can't be evaluated is skipped, never raised, and an OpenDoPE
+  `od:RptPosCon` is never a value (`wml.sdt.is_position_condition`).
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new

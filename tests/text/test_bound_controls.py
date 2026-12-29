@@ -232,6 +232,55 @@ def test_a_check_boxs_own_characters():
     assert text(p(control("<w14:checkbox/>", "/a/v", r("old"))), "<a><v>maybe</v></a>") == "\u2610\n"
 
 
+#: What Word did with a box bound to each, rounds ``cr014-cb`` and ``cr049-d`` (CR-049 section 13.2); None is as stored.
+WORDS_BOXES = {
+    True: ["true", "1"],
+    False: [
+        *("", "false", "0", "on", "On", "off", "yes", "no", "True", "TRUE", "2", "-1", "maybe", " true ", "true ", "\ttrue\t"),
+        *("\n", "\n1\n", "\nfalse\n", "\nmaybe\n", "\n    true\n  "),
+    ],
+    None: ["\ntrue\n", "\ntrue", "true\n"],
+}
+
+
+@pytest.mark.parametrize("stored", [True, False])
+@pytest.mark.parametrize(("ticked", "value"), [(ticked, value) for ticked, values in WORDS_BOXES.items() for value in values])
+def test_a_check_box_is_ticked_as_word_ticks_it(ticked, value, stored):
+    """Read and bound alike: filling the control changes nothing that was read."""
+    box = f'<w14:checkbox><w14:checked w14:val="{int(stored)}"/></w14:checkbox>'
+    package = document(p(control(box, "/a/v", r("\u2612" if stored else "\u2610"))), f"<a><v>{value}</v></a>")
+    shown = "\u2612" if (stored if ticked is None else ticked) else "\u2610"
+    result = extract(package)
+    assert plain_text(result) == f"{shown}\n"
+    assert [w.kind for w in result.warnings] == ([DIFFERS] if ticked not in (None, stored) else [])
+    bound = package.custom_xml_parts.apply_bindings()
+    [entry] = bound.skipped if ticked is None else bound.applied
+    assert entry.value == value and (entry.code == "checkbox_line_feeds") is (ticked is None)
+    [view] = package.body.content_controls
+    assert view.checkbox_content_control.is_checked is (stored if ticked is None else ticked)
+    assert plain_text(extract(package, bindings="surface")) == f"{shown}\n"
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_fill_writes_a_bool_as_xml_has_it(value):
+    """It wrote ``True``, which Word reads as unticked; in a repeat's entries too."""
+    boxes = control("<w14:checkbox/>", "/a/v", r("\u2610")) + control(TEXT, "/a/v", r("old"))
+    package = document(p(boxes) + section("/a/i", own(1)), "<a><v>0</v><i><n>one</n></i></a>")
+    package.custom_xml_parts.fill({"/a/v": value, "/a/i": [{"n": value}, {"n": 1}]})
+    said = "true" if value else "false"
+    assert package.body.content_controls[0].checkbox_content_control.is_checked is value
+    assert package.body.content_controls[1].text == said
+    data = package.custom_xml_parts.items[0].get_xml()
+    assert f"<v>{said}</v><i><n>{said}</n></i><i><n>1</n></i>" in data
+
+
+def test_a_position_condition_is_never_a_value():
+    """OpenDoPE's ``od:RptPosCon`` (WD REQ-525), though its XPath here selects a node."""
+    condition = control(TEXT, "/a/v", r("old")).replace("<w:sdtPr>", '<w:sdtPr><w:tag w:val="od:RptPosCon=R1"/>', 1)
+    result = extract(document(p(condition), VALUE))
+    assert plain_text(result) == "old\n" and result.warnings == []
+
+
 def test_an_empty_value_shows_the_placeholder_whatever_the_type():
     empty = "<a><v/></a>"
     for kind in ("", TEXT, '<w:date><w:dateFormat w:val="d MMMM yyyy"/></w:date>', f"<w:dropDownList>{LIST}</w:dropDownList>"):
@@ -330,6 +379,16 @@ def test_a_date_round_several_cells_is_read_as_stored_too():
     square = tbl(tr(tc(p(r("old"))), tc(p(r("keep")))))
     out = extract(document(control(when, "/a/v", square) + p(""), "<a><v>2026-12-29</v></a>"))
     assert plain_text(out) == "old\tkeep\n\n" and [w.kind for w in out.warnings] == [DIFFERS]
+
+
+@pytest.mark.parametrize("prefix", ["w", "w15"])
+@pytest.mark.parametrize("last", ["table", "paragraph"])
+def test_a_table_of_one_cell_and_a_paragraph_the_stored_text(last, prefix):
+    """Word repairs it and keeps the last with the value (round ``cr049-d``; CR-049 section 14)."""
+    table, beside = tbl(tr(tc(p(r("cell"))))), p(r("beside"))
+    package = document(control(TEXT, "/a/v", beside + table if last == "table" else table + beside, prefix) + p(""), VALUE)
+    out = extract(package)
+    assert sorted(plain_text(out).split()) == ["beside", "cell"] and [w.kind for w in out.warnings] == [DIFFERS]
 
 
 def test_a_cell_the_view_leaves_out_counts():

@@ -180,6 +180,28 @@ def test_text_of_a_content_control_and_a_table():
     assert text_of(body) == "controlled\ncell"
 
 
+CELL = "<w:tc><w:p><w:r><w:t>{}</w:t></w:r></w:p></w:tc>"
+SDT = "<w:sdt><w:sdtPr/><w:sdtContent>{}</w:sdtContent></w:sdt>"
+
+
+@pytest.mark.parametrize(
+    ("table", "text"),
+    [
+        ("<w:tbl><w:tr>" + SDT.format(CELL.format("a")) + CELL.format("b") + "</w:tr></w:tbl>", "a\nb"),
+        ("<w:tbl><w:tr>" + SDT.format(CELL.format("a") + CELL.format("b")) + "</w:tr></w:tbl>", "a\nb"),
+        ("<w:tbl>" + SDT.format("<w:tr>" + CELL.format("a") + CELL.format("b") + "</w:tr>") + "</w:tbl>", "a\nb"),
+        ("<w:tbl>" + SDT.format(SDT.format("<w:tr>" + CELL.format("a") + "</w:tr>") * 2) + "</w:tbl>", "a\na"),
+        (SDT.format("<w:tbl><w:tr>" + CELL.format("a") + CELL.format("b") + "</w:tr></w:tbl>"), "a\nb"),
+        (SDT.format("<w:p><w:r><w:t>p</w:t></w:r></w:p><w:tbl><w:tr>" + CELL.format("a") + "</w:tr></w:tbl>"), "p\na"),
+    ],
+    ids=["cell", "two cells", "row", "rows in controls in one", "table", "paragraph and table"],
+)
+def test_text_of_a_control_round_part_of_a_table(table, text):
+    """CR-049 section 14: it gave nothing for these, with nothing said."""
+    body = wml(f"<w:body>{table}<w:p><w:r><w:t>end</w:t></w:r></w:p></w:body>")
+    assert text_of(body) == f"{text}\nend"
+
+
 # ---------------------------------------------------------------------------
 # parity with an independent lxml extraction
 # ---------------------------------------------------------------------------
@@ -241,6 +263,10 @@ def lxml_inline_text(node) -> str:
     return "".join(out)
 
 
+def lxml_holds_cells(node) -> bool:
+    return any(_local(c) in {"tbl", "tr", "tc"} or (_local(c) in RUN_CONTAINERS and lxml_holds_cells(c)) for c in node)
+
+
 def lxml_block_texts(node, out: list[str]) -> None:
     local = _local(node)
     if local in EXCLUDED:
@@ -248,7 +274,7 @@ def lxml_block_texts(node, out: list[str]) -> None:
     if local == "r":
         out.append(lxml_run_text(node))
         return
-    if local == "p" or local in RUN_CONTAINERS:
+    if local == "p" or (local in RUN_CONTAINERS and not lxml_holds_cells(node)):
         out.append(lxml_inline_text(node))
         return
     for child in node:

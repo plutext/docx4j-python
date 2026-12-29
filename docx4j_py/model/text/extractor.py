@@ -2651,6 +2651,8 @@ class Extractor:
         if value is None:
             return None
         value = self._values().shown(pr, value)
+        if value is None:
+            return None
         if self._repeated:
             self._character_budget -= len(value)
         placeholder = self._showing_placeholder(sdt)
@@ -2667,12 +2669,15 @@ class Extractor:
         A value is one paragraph, the control's first, whose style and
         numbering it keeps. Round a table of one cell it is that cell, which is
         what Word shows (CR-049 section 7.3; docx4j reads a paragraph). Round a
-        table of more it is the stored text, with the warning: Word's repair
-        keeps the value alone, which ``LoadOptions(repair="word")`` reads
-        (section 13). A document is its blocks.
+        table of more, or a table with a paragraph beside it, it is the stored
+        text, with the warning: Word's repair keeps the value alone, which
+        ``LoadOptions(repair="word")`` reads (sections 13 and 14). A document is
+        its blocks.
         """
         items = rtrees.block_items(sdt) or []
-        several = _holds_several([item for item in items if isinstance(item, rtrees.cls("Tbl"))], rtrees.cls("Tc"))
+        tables = [item for item in items if isinstance(item, rtrees.cls("Tbl"))]
+        beside = len(tables) > 1 or any(isinstance(item, rtrees.cls("P")) for item in items)
+        several = bool(tables) and (beside or _holds_several(tables, rtrees.cls("Tc")))
         value = self._bound(sdt, address, shown=not several)
         if value is None:
             blocks = self._bound_document(sdt, address, story)
