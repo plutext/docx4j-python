@@ -35,8 +35,14 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from docx4j_py.model.fonts.default_theme import DefaultTheme, default_theme_setting
+from docx4j_py.model.fonts.default_theme import (
+    DefaultTheme,
+    bundled_theme,
+    default_east_asia_language_setting,
+    default_theme_setting,
+)
 from docx4j_py.model.fonts.fallback import coverage_group_of
+from docx4j_py.model.fonts.language_tags import language_text
 from docx4j_py.model.fonts.theme_fonts import theme_font_of
 from docx4j_py.model.values import is_on as _is_on
 
@@ -55,6 +61,10 @@ __all__ = [
 #: Word's built-in default where the document defaults name no font at all
 #: (docx4j CR-016 probe ``fonts-missing-slots`` (a)).
 BUILT_IN_DEFAULT_FONT = "Times New Roman"
+
+#: Word's face for a complex-script run whose theme reference names none. docx4j
+#: ``COMPLEX_SCRIPT_DEFAULT``.
+COMPLEX_SCRIPT_DEFAULT = "Times New Roman"
 
 #: The fonts :func:`symbol_font_name` recognises; docx4j's ``SymbolMapper`` knows these five.
 _SYMBOL_FONTS = ("Symbol", "Webdings", "Wingdings", "Wingdings 2", "Wingdings 3")
@@ -153,7 +163,7 @@ def preamble_rule(east_asia: str | None, ascii_font: str | None, h_ansi: str | N
 
 def run_locale(r_pr: Any) -> str | None:
     """The run's language, for case conversion: ``w:lang/@w:val``, else None."""
-    tag = getattr(getattr(r_pr, "lang", None), "val", None)
+    tag = language_text(getattr(getattr(r_pr, "lang", None), "val", None))
     return tag if tag else None
 
 
@@ -187,6 +197,7 @@ class RunFontSelector:
 
     __slots__ = (
         "_default_font",
+        "default_east_asia_language",
         "default_theme_value",
         "emoji_font",
         "resolver",
@@ -201,6 +212,7 @@ class RunFontSelector:
         theme_font_lang: Any = None,
         default_theme: Any = None,
         emoji_font: str | None = None,
+        default_east_asia_language: str | None = None,
     ) -> None:
         """Build the selector.
 
@@ -215,11 +227,15 @@ class RunFontSelector:
             emoji_font: the face for an astral emoji, docx4j's
                 ``docx4j.fonts.RunFontSelector.EmojiFont``. Unset by default, as
                 docx4j's property is, so an emoji takes the hAnsi font.
+            default_east_asia_language: the language an East Asian theme
+                reference is read by where `theme_font_lang` names none, ``""``
+                for none; the process-wide setting (``ja-JP``) by default.
         """
         self.resolver = resolver
         self.theme = theme
         self.theme_font_lang = theme_font_lang
         self.default_theme_value = default_theme
+        self.default_east_asia_language = default_east_asia_language
         self.emoji_font = emoji_font
         self._default_font: str | None = None
 
@@ -234,25 +250,45 @@ class RunFontSelector:
         """The face a theme reference names.
 
         The theme part's answer for the document's ``w:themeFontLang``; or, where
-        the document has **no theme part**, the Office theme's own Latin faces ---
-        Word supplies that theme to such a document, and the explicit ``w:ascii``
-        beside the reference is unused (docx4j CR-016 probe
-        ``fonts-missing-slots`` (b)).
+        the document has **no theme part**, the Office theme's --- Word supplies
+        that theme to such a document, and the explicit ``w:ascii`` beside the
+        reference is unused (docx4j CR-016 probe ``fonts-missing-slots`` (b)).
+        Word draws the same East Asian and right-to-left faces either way
+        (docx4j-core-ts's Word check 85; CR-047 section 15).
 
-        Only the two Latin slots are answered in the themeless case: the Office
-        theme's East Asian and complex-script entries are empty, so those
-        references resolve to nothing and the explicit attribute, if any, stands.
+        An East Asian reference is read by :attr:`default_east_asia_language`
+        where the document names no East Asian language. With no bidi language
+        the Office theme's ``a:cs`` is empty, and a complex-script reference
+        resolves to nothing.
         """
         name = reference if reference is None else str(getattr(reference, "value", reference))
         if name is None:
             return None
-        if self.theme is not None:
-            return theme_font_of(self.theme, name, self.theme_font_lang)
-        if name in ("minorAscii", "minorHAnsi"):
-            return self.default_theme.minor_latin
-        if name in ("majorAscii", "majorHAnsi"):
-            return self.default_theme.major_latin
-        return None
+        theme = self.theme
+        if theme is None:
+            if name in ("minorAscii", "minorHAnsi"):
+                return self.default_theme.minor_latin
+            if name in ("majorAscii", "majorHAnsi"):
+                return self.default_theme.major_latin
+            theme = bundled_theme(self.default_theme)
+        lang = self.theme_font_lang
+        if name in ("minorEastAsia", "majorEastAsia"):
+            lang = self._east_asia_font_lang()
+        return theme_font_of(theme, name, lang)
+
+    def _east_asia_font_lang(self) -> Any:
+        """``w:themeFontLang`` for an East Asian reference: the document's, or the default language's."""
+        stated = language_text(getattr(self.theme_font_lang, "east_asia", None))
+        if stated is not None and stated.strip():
+            return self.theme_font_lang
+        language = self.default_east_asia_language
+        if language is None:
+            language = default_east_asia_language_setting()
+        if not language.strip():
+            return self.theme_font_lang
+        from docx4j_py.wml import CTLanguage
+
+        return CTLanguage(east_asia=language.strip())
 
     def document_fonts_of(self, r_fonts: Any) -> list[str]:
         """The document fonts an ``w:rFonts`` names once its theme references are resolved.
@@ -367,16 +403,24 @@ class RunFontSelector:
     def complex_script_font(self, r_pr: Any, r_fonts: Any) -> str | None:
         """The complex-script font the run is set in as a whole.
 
-        Where ``w:cs`` or ``w:rtl`` is **on** and the cs slot names a font (the
-        theme reference resolved first, else the attribute); None where the run
-        is dispatched by range instead --- neither is on, or the reference
-        resolves to nothing and there is no ``w:cs``.
+        Where ``w:cs`` or ``w:rtl`` is **on** and the cs slot names a font: the
+        theme reference resolved first, else the attribute, else Times New Roman
+        under a reference that resolves to nothing. None where the run is
+        dispatched by range instead --- neither is on, or the run names no
+        complex-script font at all.
+
+        Word set Arabic and Hebrew ``w:rtl`` runs in Times New Roman under
+        ``minorBidi`` with no bidi language, with a theme part and without
+        (docx4j-core-ts's Word check 85). That a ``w:cs`` run is set alike is
+        docx4j's reading, not measured.
         """
         if not is_on(r_pr.cs) and not is_on(r_pr.rtl):
             return None
         if r_fonts.cstheme is not None:
             answer = self.theme_font(r_fonts.cstheme)
-            return answer if answer is not None else r_fonts.cs
+            if answer is None:
+                answer = r_fonts.cs
+            return answer if answer is not None and answer.strip() else COMPLEX_SCRIPT_DEFAULT
         return r_fonts.cs  # None: no CS value, dispatched by range
 
     def resolved_slots(self, r_fonts: Any) -> tuple[str | None, str | None, str | None, str | None]:
@@ -424,7 +468,7 @@ class RunFontSelector:
             h_ansi=h_ansi if h_ansi is not None else self.default_font,
             cs=cs,
             hint=r_fonts.hint,
-            lang_east_asia=getattr(getattr(r_pr, "lang", None), "east_asia", None),
+            lang_east_asia=language_text(getattr(getattr(r_pr, "lang", None), "east_asia", None)),
         )
 
     def _font_of(self, slots: _Slots, code_point: int) -> str | None:

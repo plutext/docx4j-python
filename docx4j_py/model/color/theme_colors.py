@@ -36,7 +36,6 @@ too.
 from __future__ import annotations
 
 import logging
-import threading
 from enum import Enum
 from types import MappingProxyType
 from typing import Any
@@ -168,26 +167,6 @@ def _scheme(clr_scheme: Any) -> dict[str, ResolvedColor]:
     return out
 
 
-_bundled: dict[str, Any] = {}
-_bundled_lock = threading.Lock()
-
-
-def _bundled_theme(default_theme: Any) -> Any:
-    """The ``a:theme`` of the bundled theme a setting names, parsed once per process."""
-    from docx4j_py.model.fonts.default_theme import theme_of_setting
-
-    chosen = theme_of_setting(default_theme)
-    theme = _bundled.get(chosen.value)
-    if theme is None:
-        from docx4j_py.dml.main import Theme
-        from docx4j_py.runtime import parser
-
-        parsed = parser().from_string(chosen.xml, Theme)
-        with _bundled_lock:
-            theme = _bundled.setdefault(chosen.value, parsed)
-    return theme
-
-
 def _read_quietly(part: Any) -> Any:
     """A part's typed tree by ``read_contents()``, None where there is no part or it can't be read."""
     if part is None:
@@ -230,7 +209,9 @@ class ThemeColors:
                 None takes the process-wide setting.
         """
         if theme is None:
-            theme = _bundled_theme(default_theme)
+            from docx4j_py.model.fonts.default_theme import bundled_theme
+
+            theme = bundled_theme(default_theme)
         elements = getattr(theme, "theme_elements", None)
         return ThemeColors(_scheme(None if elements is None else elements.clr_scheme), _default_map())
 

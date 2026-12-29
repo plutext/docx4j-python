@@ -93,6 +93,7 @@ class WordprocessingMLPackage(OpcPackage):
         "_glossary_entries",
         "_property_resolver",
         "_run_font_selector",
+        "default_east_asia_language",
         "default_theme",
         "main_document_part",
     )
@@ -111,6 +112,14 @@ class WordprocessingMLPackage(OpcPackage):
         #: is per package here, because a server may hold several at once
         #: (CR-002 section 15.3). None takes the process-wide setting.
         self.default_theme: str | None = None
+        #: The East Asian language this package's theme fonts are chosen by where
+        #: its ``w:themeFontLang`` names none: a language tag, or ``""`` for none.
+        #: Word uses its installation's, which no file says. None takes the
+        #: process-wide setting, ``ja-JP`` (docx4j's
+        #: ``docx4j.fonts.defaultEastAsiaLanguage``; CR-047 section 15). As with
+        #: ``default_theme``, set it before the fonts are first asked for, or call
+        #: ``get_run_font_selector(refresh=True)``.
+        self.default_east_asia_language: str | None = None
         # CR-019 section 4.9: the glossary's placeholder entries, read privately
         # and with those written since waiting for the save
         # (``docx4j_py.model.content.placeholders``), made on first use. A plain
@@ -183,6 +192,7 @@ class WordprocessingMLPackage(OpcPackage):
                 theme=theme,
                 theme_font_lang=theme_font_lang,
                 default_theme=self.default_theme,
+                default_east_asia_language=self.default_east_asia_language,
             )
         return self._run_font_selector
 

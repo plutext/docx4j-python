@@ -577,11 +577,11 @@ def test_paragraph_style_id_for() -> None:
     assert _load("wnd04-id-normal-name-other").get_property_resolver().paragraph_style_id_for(None) is None
 
 
-def test_a_style_id_given_directly_resolves_as_that_style() -> None:
-    """``get_effective_ppr(style_id)`` of a character style is its own chain, as the parity goldens have it (section 11).
+def test_a_style_id_given_directly_reads_as_a_p_style_does() -> None:
+    """``get_effective_ppr(style_id)`` of a character style is the default paragraph style's (CR-047 section 15).
 
-    docx4j's ``getEffectivePPr(String)`` reads it as the default paragraph style since 17.3.9; the goldens this
-    package is held to were made before, and probe every style id. A paragraph's ``w:pStyle`` naming it is the default.
+    As docx4j's ``getEffectivePPr(String)`` since 17.3.9, and as a paragraph's ``w:pStyle`` naming it. The style's own
+    paragraph properties are ``get_chain_ppr``'s, and its run properties its own.
     """
     from docx4j_py.model.property_resolver import PropertyResolver
     from docx4j_py.wml import PPr, el, wml
@@ -594,7 +594,8 @@ def test_a_style_id_given_directly_resolves_as_that_style() -> None:
         '<w:rPr><w:b/></w:rPr></w:style></w:styles>'
     )
     resolver = PropertyResolver(styles=styles)
-    assert str(resolver.get_effective_ppr("C").jc.val.value) == "center"
+    assert str(resolver.get_effective_ppr("C").jc.val.value) == "right"
+    assert str(resolver.get_chain_ppr("C").jc.val.value) == "center"
     assert resolver.get_effective_rpr("C").b is not None
     p_pr = PPr(p_style=el.pStyle(val="C"))
     assert str(resolver.get_effective_ppr(p_pr).jc.val.value) == "right"

@@ -1401,6 +1401,7 @@ jars.
 7. **`docx4j.fonts.defaultTheme` is per package**, `pkg.default_theme`, not one process-wide
    property: docx4j has a properties file and a JVM; a server here may hold several packages at
    once. The process-wide `default_theme_setting()` is the fallback and is what moves them all.
+   `docx4j.fonts.defaultEastAsiaLanguage` is `pkg.default_east_asia_language`, the same way (CR-047 section 15).
 8. **The mapper's per-script choices are not recorded**: `FontDecision` carries what a golden
    records and not `recordScriptChoice` / `recordSymbolFace` / `getBoldFace` / `getLineBox` /
    `getWidthFactor`, which are the conversion's report of what the coverage pass and the metrics

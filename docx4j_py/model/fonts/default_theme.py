@@ -15,11 +15,20 @@ hold several packages at once, so the setting lives on the package:
 ``pkg.default_theme = "2013"``. :func:`default_theme_setting` is the fallback for
 a selector built without a package, and is what a caller changes to move every
 package at once.
+
+**The East Asian language theme fonts are chosen by** where a document's
+``w:themeFontLang`` names none is the same kind of setting (docx4j's
+``docx4j.fonts.defaultEastAsiaLanguage``, its CR-085; CR-047 section 15): Word
+uses its installation's, which no file says. ``ja-JP`` is the one measured
+(docx4j-core-ts's Word check 85), and ``pkg.default_east_asia_language`` is the
+package's own.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import threading
+from typing import Any
 
 from docx4j_py.model.fonts.data import theme_xml
 
@@ -29,8 +38,11 @@ __all__ = [
     "THEME_2013",
     "THEME_2023",
     "DefaultTheme",
+    "bundled_theme",
+    "default_east_asia_language_setting",
     "default_theme_of",
     "default_theme_setting",
+    "set_default_east_asia_language_setting",
     "set_default_theme_setting",
     "theme_of_setting",
 ]
@@ -93,3 +105,40 @@ def set_default_theme_setting(value: str | DefaultTheme) -> DefaultTheme:
 def theme_of_setting(value: str | DefaultTheme | None) -> DefaultTheme:
     """A package's setting, falling back to the process-wide one."""
     return default_theme_of(value) or default_theme_setting()
+
+
+_bundled: dict[str, Any] = {}
+_bundled_lock = threading.Lock()
+
+
+def bundled_theme(value: str | DefaultTheme | None = None) -> Any:
+    """The ``a:theme`` of the bundled theme a setting names, parsed once per process."""
+    chosen = theme_of_setting(value)
+    theme = _bundled.get(chosen.value)
+    if theme is None:
+        from docx4j_py.dml.main import Theme
+        from docx4j_py.runtime import parser
+
+        parsed = parser().from_string(chosen.xml, Theme)
+        with _bundled_lock:
+            theme = _bundled.setdefault(chosen.value, parsed)
+    return theme
+
+
+_east_asia_language: str = "ja-JP"
+
+
+def default_east_asia_language_setting() -> str:
+    """The process-wide default: ``ja-JP`` unless :func:`set_default_east_asia_language_setting` moved it."""
+    return _east_asia_language
+
+
+def set_default_east_asia_language_setting(language: str) -> str:
+    """Move the process-wide default: a language tag (``zh-CN``, ``ko-KR``), or ``""`` for none.
+
+    With none, a reference that names no language is left to the theme's own
+    ``a:ea``, which the Office themes leave empty.
+    """
+    global _east_asia_language
+    _east_asia_language = language.strip()
+    return _east_asia_language

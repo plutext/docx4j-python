@@ -188,8 +188,9 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   not custom (`is_built_in_normal_table`), which brings CR-008 section 2's name rule (`get_table_style_id_of`, the chain
   from above the built-in), and a table that resolves to no style in a package with no built-in Normal Table has 10-twip
   cell margins. A paragraph's `w:pStyle` naming a character, table or numbering style reads as the default
-  (`paragraph_style_id_for`), kept on save; a style id given directly to `get_effective_ppr` resolves as that style, so
-  the 46 goldens stand. Fixtures
+  (`paragraph_style_id_for`), kept on save; a style id given directly to `get_effective_ppr` reads the same
+  way since section 15, the goldens being docx4j 17.3.9's. Section 15 also: theme fonts of East Asian and right-to-left text as Word
+  draws them, by `w:themeFontLang`, else `pkg.default_east_asia_language` (`ja-JP`). Fixtures
   `tests/fixtures/word-defaults/` (docx4j's 59 probes). B, the Word check of the two writes (round `cr047-b`), passed
   2026-12-23. Q8 (section 13): with no styles part, Word reads the style `ensure_style` names as Normal and drops it.
   Decided 2026-12-23 as (b), after the portfolio's language policy (`docs/language_policy_across_ports.md`, L4: an added

@@ -19,6 +19,8 @@ styles part, Word reads a style `ensure_style` names but can't define as Normal,
 2026-12-23: (b)** (section 13), once the portfolio's language policy was settled (its L4): `ensure_style` adds a
 styles part holding only the styles it adds. **Phase C built 2026-12-29** (section 14), on the user's "yes, build Phase
 C and prepare the Word check". Its Word check, round `cr047-c`, passed 2026-12-29 (section 14.5): **complete**.
+**Brought to docx4j 17.3.9 on 2026-12-29** (section 15), once docx4j-core-ts regenerated the goldens: a style id given
+directly, and the theme fonts of East Asian and right-to-left text.
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
@@ -571,6 +573,7 @@ none asserts a default size or spacing. The 46 parity goldens pass, `PINS` uncha
    unchanged. Every paragraph is read as docx4j reads it: `_paragraph_style_of` and the emulator's `effective_numbering`
    (docx4j's `Emulator` passes the paragraph's `w:pStyle` to `getEffectivePPr(String)`) go through
    `paragraph_style_id_for`. When core-ts regenerates the goldens at 17.3.9 or later, the str path can follow.
+   **It did, 2026-12-29: section 15.1.**
 2. **docx4j 17.3.8's reading of a `w:tblStyle` naming no table style is not ported.** docx4j's `getTableStyleIdOf` reads
    a `w:tblStyle` naming a missing style, or one of another type, as naming none, so the table takes the default table
    style (CR-089 round `cr089-ag1`). That is outside this CR. Here `get_table_style_id_of` returns the id named, so a
@@ -806,3 +809,54 @@ have the same word boxes. Results: `~/claude-scratch-archive/python/cr047-c-resu
 - **Table Grid as this package adds it** has 108-twip margins in Word, as read here.
 - **`grid365`, for CR-051:** Word 365's Table Grid over no Normal Table has **no cell margins at all**. Word's save states 0
   on all four sides, and the text is drawn against the border. A table with no style has 10 twips there.
+
+## 15. The parity goldens at docx4j 17.3.9 (2026-12-29)
+
+docx4j-core-ts regenerated the shared goldens from docx4j 17.3.9 (its `e3c2e99`), and 40 golden tests failed here. Both
+causes are docx4j CR-085's. Ported on the user's "yes" to "bring our code into line with docx4j 17.3.9 on the two
+differences".
+
+### 15.1 A style id given directly (34 tests)
+
+`get_effective_ppr(style_id)` reads an id naming a character, table or numbering style as the default paragraph style, as
+docx4j's `getEffectivePPr(String)` does and as a paragraph's `w:pStyle` was read already. That closes departure 1 of
+section 11.5. Nothing in this package asked by such an id, so no paragraph or table reads otherwise.
+`get_chain_ppr(style_id)` still gives a table style's own paragraph properties, and `get_effective_rpr(style_id)` a
+character style's run properties.
+
+### 15.2 Theme fonts for East Asian and right-to-left text (6 tests)
+
+docx4j `7acd34e4f`, after docx4j-core-ts's Word check 85 (Word 16.0.20326.20440, Windows).
+
+- **With no theme part,** all four slots take the bundled Office theme's faces, by `w:themeFontLang`. Only the Latin
+  ones did.
+- **Where the document names no East Asian language,** `pkg.default_east_asia_language` is used, with a theme part or
+  without: `ja-JP` unless set, `""` for none. Word uses its installation's there, and no file says which. The
+  process-wide fallback is `set_default_east_asia_language_setting()`, as `default_theme` has.
+- **A `w:rtl` or `w:cs` run** whose theme reference names no face, and which states no `w:cs`, is in Times New Roman. It
+  was dispatched by range. Word's reading is measured for `w:rtl`; `w:cs` is docx4j's.
+- **Six more East Asian names** are known in English (`游明朝` is Yu Mincho), docx4j's table at 17.3.9.
+
+So `fonts_in_use()` lists one more face in a document that uses the theme's fonts and names no East Asian language. No text
+is drawn otherwise unless it is East Asian or right to left. `Font.name`, a Latin face, doesn't move.
+
+**Not ported:** docx4j's choice of Arial or Times New Roman for Arabic in a face with no Arabic glyphs. It is in the
+coverage half of font fallback, which this package doesn't have (`fallback.py`).
+
+### 15.3 A language written as a hex code (found here)
+
+`w:themeFontLang w:val="0409"`, `ST_Lang`'s other form, is read by the model as bytes, and `Font.name` and
+`fonts_in_use()` raised `TypeError` on it, in 0.2.0 too. So did a run's `w:lang` in `spans()`. It is now read as its text,
+as docx4j holds it, which selects no script. What Word makes of one isn't measured.
+
+### 15.4 Tests
+
+`tests/content/test_theme_fonts.py` (19) rebuilds check 85's ten packages and holds the faces in Word's PDFs of them,
+which were read again here (`pdffonts`): the same with a theme part and without. Without the
+change 18 of the 19 don't pass, two of them for want of the setting itself.
+`test_document_defaults.py`'s test of an id given directly now holds the opposite. All 277 golden tests pass, `PINS`
+still empty. No saved file changes, so there is no Word check.
+
+**The whole suite:** 14,619 passed, 8 skipped, 6 xfailed, 2 failed: the known `test_office_js_subset.py`, and one of the new
+tests, whose own expectation was wrong (it took the 2007 theme's simplified Chinese face for SimSun; all three themes name
+DengXian). It was corrected while the suite ran, and passes; no code changed.

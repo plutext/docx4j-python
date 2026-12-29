@@ -166,6 +166,16 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **East Asian and right-to-left text in the theme's fonts reads as Word draws it**
+  ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md), section
+  [15](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#15-the-parity-goldens-at-docx4j-1739-2026-12-29);
+  docx4j 17.3.9). A package with no theme part takes the Office theme's faces for these scripts too. Where the document
+  names no East Asian language, `pkg.default_east_asia_language` chooses the face: `ja-JP` unless set, `""` for none.
+  Word uses its installation's there. So `fonts_in_use()` can list one more font than before, such as Yu Mincho.
+  Right-to-left text whose theme names no face is in Times New Roman.
+- **`get_effective_ppr(style_id)`** reads the id of a character, table or numbering style as the default paragraph style,
+  as docx4j 17.3.9 does and as a paragraph's `w:pStyle` is read. `get_chain_ppr(style_id)` gives such a style's own
+  paragraph properties.
 - **A document that states no defaults now reads 12 pt in its theme's minor font with 8 pt after and 1.16 lines, and a
   table with no table style has 10-twip cell margins**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md), section
@@ -506,6 +516,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   0.1.0 and 0.2.0 drop them from a part they write anew, and since the save gate (unreleased) such a save was refused.
   `CTCnf` gains the twelve, `first_row` to `last_row_last_column`, and an effective `w:pPr` or `w:tcPr` carries either
   form whole.
+- **A language written as a hex code no longer stops the fonts being read** (CR-047 section 15.3). With
+  `<w:themeFontLang w:val="0409"/>`, `Font.name` and `fonts_in_use()` raised `TypeError`. 0.2.0 has the defect.
 - **`fonts_in_use()` counts the default paragraph style's font where a `w:pStyle` names no paragraph style**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md) section 11.8; docx4j
   `7fec31c53`). Such a paragraph is set in the default style, and `Font.name` read it so, but its font was missing from

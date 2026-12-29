@@ -699,22 +699,6 @@ class PropertyResolver:
             return self.default_paragraph_style_id
         return self.paragraph_style_id_for(p_pr.p_style.val)
 
-    def _existing_paragraph_style(self, style_id: str | None) -> str | None:
-        """`style_id` if it names a style that exists, else the default's id (logged once).
-
-        What a style id given directly resolves as (``get_effective_ppr(style_id)``):
-        that style, whatever its type, as the parity goldens have it. A
-        paragraph's ``w:pStyle`` goes through :meth:`paragraph_style_id_for`
-        as well, which reads a style of another type as the default (CR-047
-        section 11).
-        """
-        if style_id is None:
-            return self.default_paragraph_style_id
-        if self._live_style(style_id) is None:
-            self._log_missing(style_id)
-            return self.default_paragraph_style_id
-        return style_id
-
     # -- paragraphs --------------------------------------------------------
 
     def get_effective_ppr(self, p_pr_or_style_id: Any) -> Any:
@@ -722,11 +706,12 @@ class PropertyResolver:
 
         Given a paragraph's own ``w:pPr``: the document defaults, the paragraph
         style's chain, then the direct formatting. Given a **style id** (a
-        ``str``, or None): what that style resolves to, document defaults
-        included; a style id naming no style resolves as the default paragraph
-        style does, and one naming a style of another type as that style. A
-        paragraph's ``w:pStyle`` naming a character, table or numbering style
-        is read as the default (:meth:`paragraph_style_id_for`, CR-047).
+        ``str``, or None): what a paragraph in that style resolves to, document
+        defaults included. Either way an id naming no style, or a character,
+        table or numbering style, is read as the default paragraph style, as
+        Word reads such a ``w:pStyle`` (:meth:`paragraph_style_id_for`,
+        CR-047). A table style's own paragraph properties are
+        :meth:`get_chain_ppr`'s.
 
         Run properties are not resolved here; the paragraph mark's ``w:rPr`` is
         carried as ``w:pPr/w:rPr`` but is not a run's formatting
@@ -749,7 +734,7 @@ class PropertyResolver:
     def _effective_ppr_of_style(self, style_id: str | None) -> Any:
         from docx4j_py.child import deep_copy
 
-        existing = self._existing_paragraph_style(style_id)
+        existing = self.paragraph_style_id_for(style_id)
         key = _NO_STYLE if existing is None else existing
         cached = self._effective_ppr_by_style.get(key)
         if cached is not None:

@@ -414,9 +414,8 @@ class Emulator:
         resolver = self.resolver
         if resolver is not None:
             # a w:pStyle naming a character, table or numbering style is read as
-            # the default paragraph style (CR-047 section 5.5 (C)), as docx4j's
-            # getEffectivePPr(String) reads it since 17.3.9
-            p_pr = resolver.get_effective_ppr(resolver.paragraph_style_id_for(style_id))
+            # the default paragraph style (CR-047 section 5.5 (C))
+            p_pr = resolver.get_effective_ppr(style_id)
             num_pr = None if p_pr is None else p_pr.num_pr
             num_id = _value(getattr(num_pr, "num_id", None)) if num_pr is not None else None
             ilvl = _value(getattr(num_pr, "ilvl", None)) if num_pr is not None else None

@@ -23,7 +23,17 @@ populated with the name the machine would have.
 
 from __future__ import annotations
 
-__all__ = ["get_script_for_language_tag", "to_english"]
+__all__ = ["get_script_for_language_tag", "language_text", "to_english"]
+
+
+def language_text(value: str | bytes | None) -> str | None:
+    """A language as its text, as docx4j holds it.
+
+    ``ST_Lang`` is a tag (``ja-JP``) or four hex digits (``0411``), and the model
+    reads the second form as bytes. docx4j looks no hex code up, so one selects
+    no script and is no Chinese; what Word makes of one isn't measured.
+    """
+    return value.hex().upper() if isinstance(value, bytes) else value
 
 
 def _put(script: str, *langs: str) -> dict[str, str]:
@@ -62,13 +72,14 @@ _SCRIPT_BY_LANGUAGE: dict[str, str] = {
 }
 
 
-def get_script_for_language_tag(lang_tag: str | None) -> str | None:
+def get_script_for_language_tag(lang_tag: str | bytes | None) -> str | None:
     """The theme's ``script`` for a language tag, or None where the tag selects none.
 
     The theme's ``a:latin``, ``a:ea`` or ``a:cs`` answers instead. Chinese is
     decided on the region as well: mainland China and Singapore use simplified
     characters (``Hans``), everywhere else traditional (``Hant``).
     """
+    lang_tag = language_text(lang_tag)
     if lang_tag is None:
         return None
     lang = lang_tag.strip()
@@ -92,6 +103,12 @@ _TO_ENGLISH: dict[str, str] = {
     "맑은 고딕": "Malgun Gothic",  # <a:font script="Hang" typeface="맑은 고딕"/>
     "宋体": "SimSun",  # <a:font script="Hans" typeface="宋体"/>
     "新細明體": "PMingLiU",
+    "游明朝": "Yu Mincho",  # the 2023 Office theme's Jpan and Hans faces
+    "游ゴシック Light": "Yu Gothic Light",
+    "游ゴシック": "Yu Gothic",
+    "等线": "DengXian",
+    "等线 Light": "DengXian Light",
+    "微软雅黑": "Microsoft YaHei",
 }
 
 

@@ -235,7 +235,7 @@ def test_the_theme_language_is_matched_by_exact_subtag():
     assert get_script_for_language_tag(None) is None
 
 
-def test_a_themeless_package_answers_the_office_theme_for_the_two_latin_slots():
+def test_a_themeless_package_answers_the_office_theme():
     for theme, minor, major in (
         (THEME_2023, "Aptos", "Aptos Display"),
         (THEME_2013, "Calibri", "Calibri Light"),
@@ -244,9 +244,8 @@ def test_a_themeless_package_answers_the_office_theme_for_the_two_latin_slots():
         selector = RunFontSelector(default_theme=theme.value)
         assert selector.theme_font("minorHAnsi") == minor
         assert selector.theme_font("majorHAnsi") == major
-        # the East Asian and complex-script references resolve to nothing, so the
-        # explicit attribute beside them stands
-        assert selector.theme_font("minorEastAsia") is None
+        # with no bidi language the theme's a:cs is empty, so the explicit
+        # attribute beside the reference stands; test_theme_fonts.py has the rest
         assert selector.theme_font("minorBidi") is None
 
 
