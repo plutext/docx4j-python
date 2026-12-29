@@ -895,6 +895,12 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > and two controls, all silent). Edits to a document with German Word's style ids: Word's save has each style once, every
 > reference names the same style on the same text, text no edit named keeps its look, and what was set or added is drawn as
 > this package reads it (`out/cr051-a2/read_results.py`). An English Word gives every built-in its English id on save.
+>
+> **2026-12-29, CR-051 Q4's linked style (6 documents in `out/cr051-q4/`, each with the change and without it, built with
+> `280342b`'s code, staged as `bridge/staging/cr051-q4/`): passed** (CR-051 section 13.1; Word 16.0.20326.20440, through the
+> bridge, run twice, 24 jobs and 2 controls): all silent, no repair. The page is the same with the Char styles and without
+> them, and Word's save keeps each pair and its link, which it drops where the partner is missing
+> (`out/cr051-q4/read_results.py`, `char_formatting.py`).
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

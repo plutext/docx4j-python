@@ -5,7 +5,7 @@
 a Word round. **Q5 decided 2026-12-29: as recommended**, after a second opinion the user asked for. **Phase A2 done
 2026-12-29** (section 12; section 3.1, a second defect in released versions), on the user's "yes", and Word-checked
 the same day (round `cr051-a2`, section 12.1). **Q4 decided in part 2026-12-29: an
-added style brings its linked style** (section 13, done; its Word check, round `cr051-q4`, is prepared and not yet run).
+added style brings its linked style** (section 13, done, and Word-checked the same day, round `cr051-q4`, section 13.1).
 Phases 0, B and C are proposed; Q1, Q2 and the rest of Q4 (the styles an added one is based on) are the user's.
 
 **Depends on:**
@@ -455,7 +455,16 @@ pairs; a partner the document has; a partner's id taken. `tests/content/test_sty
 four `12`s), and none of the 17 names a style nothing defines any longer. **The
 whole suite:** 14,221 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py` one.
 
-**The Word check** is built and not staged: `out/cr051-q4/` (`build.py`, `read_results.py`). Six documents, each with the
-change and without it, run twice, 24 jobs: acceptance documents 5, 6, 8 and 12, three styles added to the German document,
-and Heading 1 in one with no styles part. It asks whether each opens silently, keeps both styles and their links, and is
-drawn exactly as without the change. It waits for the user's word.
+### 13.1 The Word check, round `cr051-q4` (2026-12-29): passed
+
+On the user's "yes". Word 16.0.20326.20440, through the bridge: acceptance documents 5, 6, 8 and 12, three styles added to
+the German document, and Heading 1 in one with no styles part, each with the change and without it, run twice, and two
+controls. **26 of 26 opened silently, no repair and no dialog.** Results in `~/claude-scratch-archive/python/cr051-q4-results/`, read by
+`out/cr051-q4/read_results.py`.
+
+- **The page doesn't change.** With the change and without it, each document has the same words at the same places, in the
+  same faces. The portfolio session, which ran the round, also compared the pages at 150 dpi: the same pixels.
+- **Both styles and the link are kept.** In Word's saves of the new files each linked style names its partner, and the
+  partner names it back. Without the change Word dropped the link, as in round `cr051-a2`.
+- **The Char styles keep their formatting**, 44 pairs compared (`out/cr051-q4/char_formatting.py`). Word rewrites only the
+  RGB stored beside a theme colour, to the document's theme's, as it does in the paragraph styles.
