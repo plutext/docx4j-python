@@ -1530,7 +1530,12 @@ class Paragraph:
             return [self.parent_body.view_for(element) for element in elements]
 
     def to_markdown(
-        self, *, addresses: bool = False, view: str = "accepted", link_schemes: str | Iterable[str] = ()
+        self,
+        *,
+        addresses: bool = False,
+        view: str = "accepted",
+        link_schemes: str | Iterable[str] = (),
+        list_labels: bool = True,
     ) -> str:
         """This paragraph as Markdown: its lines in its story's, the text model's (CR-011 Phase D).
 
@@ -1547,10 +1552,14 @@ class Paragraph:
             view: ``"accepted"``, ``"original"`` or ``"markup"`` (CriticMarkup).
             link_schemes: schemes a link may use beyond the defaults, as
                 :meth:`Body.to_markdown` takes them.
+            list_labels: whether a numbered heading begins with its number, as
+                :meth:`Body.to_markdown` takes it.
         """
         from docx4j_py.model.markdown import paragraph_markdown
 
-        return paragraph_markdown(self, addresses=addresses, view=view, link_schemes=link_schemes)
+        return paragraph_markdown(
+            self, addresses=addresses, view=view, link_schemes=link_schemes, list_labels=list_labels
+        )
 
     def search(self, text: str, **options: Any) -> list[Range]:
         """Every match of `text` in this paragraph, as ranges.

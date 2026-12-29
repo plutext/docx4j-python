@@ -858,6 +858,10 @@ class _WmlToMarkdown:
     def _cell_content(self, text_cell: TextCell, cell: md.TableCell, sink: _InlineSink) -> None:
         """A cell's paragraphs, a nested table's included, ``<br>`` apart; its empty paragraphs left out.
 
+        A numbered or bulleted one begins with its label (REQ-510), a cell
+        having no list items, and one with no text is its label: a column Word
+        numbers. docx4j writes no label here (CR-052 section 11.3).
+
         A cell's alignment is its first paragraph's effective ``w:jc``, empty
         or not; GFM aligns a column, from its header cell's, so a body cell's
         is not seen.
@@ -867,11 +871,15 @@ class _WmlToMarkdown:
         if cell.alignment is None and paragraphs:
             cell.alignment = _cell_alignment(paragraphs[0])
         for b in paragraphs:
-            if _is_empty(b):
+            labelled = _has_label(b)
+            if _is_empty(b) and not labelled:
                 continue
             if not first:
                 sink.node(md.HtmlInline("<br>"))
             first = False
+            if labelled:
+                label = b.list_label.replace("\t", " ")
+                sink.text(label.rstrip() if _is_empty(b) else label, False, False, False)
             self._runs(b, sink)
 
     # -- charts -------------------------------------------------------------------
@@ -903,9 +911,9 @@ class _WmlToMarkdown:
 
     def _inlines(self, block: TextBlock, parent: md.Node, with_list_label: bool) -> None:
         sink = _InlineSink(parent)
-        # under list_labels: true, the label the numbering model computes leads a paragraph that isn't
+        # unless list_labels: false, the label the numbering model computes leads a paragraph that isn't
         # written as a list item (a numbered heading's "1.2")
-        if with_list_label and block.list_label is not None and block.list_label.strip():
+        if with_list_label and _has_label(block):
             sink.text(block.list_label.replace("\t", " "), False, False, False)
         self._runs(block, sink)
         sink.flush()
@@ -1119,9 +1127,14 @@ def _is_empty_cell(cell: TextCell) -> bool:
                 for c in r.cells:
                     if not _is_empty_cell(c):
                         return False
-        elif b.kind == "PARAGRAPH" and not _is_empty(b):
+        elif b.kind == "PARAGRAPH" and (_has_label(b) or not _is_empty(b)):
             return False
     return True
+
+
+def _has_label(block: TextBlock) -> bool:
+    """Whether a paragraph has a list label to write: none under ``list_labels: false``."""
+    return block.list_label is not None and bool(block.list_label.strip())
 
 
 def _sole_display_math(block: TextBlock) -> TextRun | None:

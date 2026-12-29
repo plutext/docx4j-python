@@ -189,20 +189,24 @@ def _exporter(link_schemes: LinkSchemes) -> Any:
     )
 
 
-def _blocks(body: Any, view: str, *, footnotes: bool = True, link_schemes: LinkSchemes = ()) -> tuple[Any, Any]:
+def _blocks(
+    body: Any, view: str, *, footnotes: bool = True, link_schemes: LinkSchemes = (), list_labels: bool = True
+) -> tuple[Any, Any]:
     """The body's reading and its Markdown block by block."""
     from docx4j_py.model.content.text_model import reading_of
 
-    return _written(reading_of(body, view=_view_of(view), notes=footnotes), link_schemes)
+    return _written(reading_of(body, view=_view_of(view), notes=footnotes, list_labels=list_labels), link_schemes)
 
 
 def _written(reading: Any, link_schemes: LinkSchemes = ()) -> tuple[Any, Any]:
     return reading, _exporter(link_schemes).blocks(reading.result, reading.package)
 
 
-def _pieces(body: Any, view: str, addresses: bool, footnotes: bool, link_schemes: LinkSchemes) -> list[str]:
+def _pieces(
+    body: Any, view: str, addresses: bool, footnotes: bool, link_schemes: LinkSchemes, list_labels: bool
+) -> list[str]:
     """The body's Markdown, a piece a block: each block's lines, its address comment before them where asked."""
-    reading, blocks = _blocks(body, view, footnotes=footnotes, link_schemes=link_schemes)
+    reading, blocks = _blocks(body, view, footnotes=footnotes, link_schemes=link_schemes, list_labels=list_labels)
     return _pieces_of(reading, blocks, body.prefix, addresses)
 
 
@@ -229,12 +233,14 @@ def _pieces_of(reading: Any, blocks: Any, prefix: str, addresses: bool) -> list[
     return pieces
 
 
-def _package_pieces(package: Any, view: str, addresses: bool, footnotes: bool, link_schemes: LinkSchemes) -> list[str]:
+def _package_pieces(
+    package: Any, view: str, addresses: bool, footnotes: bool, link_schemes: LinkSchemes, list_labels: bool
+) -> list[str]:
     """The package's Markdown, read from the package itself, so that no part is unmarshalled."""
     from docx4j_py.model.content.text_model import Reading
     from docx4j_py.model.text import extract
 
-    reading = Reading(extract(package, view=_view_of(view), notes=footnotes), "body", package)
+    reading = Reading(extract(package, view=_view_of(view), notes=footnotes, list_labels=list_labels), "body", package)
     _reading, blocks = _written(reading, link_schemes)
     return _pieces_of(reading, blocks, "body", addresses)
 
@@ -264,6 +270,7 @@ def body_markdown(
     max_chars: int | None = None,
     footnotes: bool = True,
     link_schemes: LinkSchemes = (),
+    list_labels: bool = True,
 ) -> str:
     """A body as Markdown: what ``Body.to_markdown`` is.
 
@@ -272,8 +279,9 @@ def body_markdown(
     :func:`docx4j_py.model.text.markdown`; with `footnotes` off, no note is
     read (``notes: false``), so neither the references nor the definitions
     are written. `link_schemes` adds to the schemes a link may use (CR-015).
+    `list_labels` off leaves out the number of a numbered heading (CR-052 Q2).
     """
-    text, _chars, _cut = _joined(_pieces(body, view, addresses, footnotes, link_schemes), max_chars)
+    text, _chars, _cut = _joined(_pieces(body, view, addresses, footnotes, link_schemes, list_labels), max_chars)
     return text
 
 
@@ -285,9 +293,10 @@ def markdown_budget_of(
     view: str = "accepted",
     footnotes: bool = True,
     link_schemes: LinkSchemes = (),
+    list_labels: bool = True,
 ) -> TextExcerpt:
     """:func:`body_markdown` with the flag: ``TextExcerpt(text, chars, truncated)``."""
-    text, chars, truncated = _joined(_pieces(body, view, addresses, footnotes, link_schemes), max_chars)
+    text, chars, truncated = _joined(_pieces(body, view, addresses, footnotes, link_schemes, list_labels), max_chars)
     return TextExcerpt(text, chars, truncated)
 
 
@@ -299,6 +308,7 @@ def package_markdown(
     max_chars: int | None = None,
     footnotes: bool = True,
     link_schemes: LinkSchemes = (),
+    list_labels: bool = True,
 ) -> str:
     """A package as Markdown: what ``pkg.to_markdown`` is.
 
@@ -307,7 +317,7 @@ def package_markdown(
     package: no part is unmarshalled, so a save afterwards writes every part
     the caller has not touched byte for byte (CR-011 section 14).
     """
-    text, _chars, _cut = _joined(_package_pieces(package, view, addresses, footnotes, link_schemes), max_chars)
+    text, _chars, _cut = _joined(_package_pieces(package, view, addresses, footnotes, link_schemes, list_labels), max_chars)
     return text
 
 
@@ -319,9 +329,10 @@ def package_markdown_budget(
     view: str = "accepted",
     footnotes: bool = True,
     link_schemes: LinkSchemes = (),
+    list_labels: bool = True,
 ) -> TextExcerpt:
     """:func:`package_markdown` with the flag: ``TextExcerpt(text, chars, truncated)``."""
-    text, chars, truncated = _joined(_package_pieces(package, view, addresses, footnotes, link_schemes), max_chars)
+    text, chars, truncated = _joined(_package_pieces(package, view, addresses, footnotes, link_schemes, list_labels), max_chars)
     return TextExcerpt(text, chars, truncated)
 
 
@@ -385,11 +396,18 @@ def _alone(block: Any, reading: Any, link_schemes: LinkSchemes) -> str:
 
 
 def _block_markdown(
-    body: Any, element: Any, *, addresses: bool, view: str, address: str | None, link_schemes: LinkSchemes = ()
+    body: Any,
+    element: Any,
+    *,
+    addresses: bool,
+    view: str,
+    address: str | None,
+    link_schemes: LinkSchemes = (),
+    list_labels: bool = True,
 ) -> str:
     """The Markdown of one block of a body: its lines in the whole reading, or the block written alone."""
     story = _story_body(body)
-    reading, blocks = _blocks(story, view, link_schemes=link_schemes)
+    reading, blocks = _blocks(story, view, link_schemes=link_schemes, list_labels=list_labels)
     item, top = _find(blocks, element)
     if item is None:
         text = ""
@@ -417,6 +435,7 @@ def paragraph_markdown(
     addresses: bool = False,
     view: str = "accepted",
     link_schemes: LinkSchemes = (),
+    list_labels: bool = True,
 ) -> str:
     """One paragraph as Markdown: its lines in its story's Markdown, without the footnote definitions.
 
@@ -431,7 +450,15 @@ def paragraph_markdown(
     if body is None:
         return ""
     address = getattr(paragraph, "address", None)
-    return _block_markdown(body, paragraph.element, addresses=addresses, view=view, address=address, link_schemes=link_schemes)
+    return _block_markdown(
+        body,
+        paragraph.element,
+        addresses=addresses,
+        view=view,
+        address=address,
+        link_schemes=link_schemes,
+        list_labels=list_labels,
+    )
 
 
 def table_markdown(element: Any, context: Any = None, **options: Any) -> str:
@@ -446,14 +473,24 @@ def table_markdown(element: Any, context: Any = None, **options: Any) -> str:
         element: the ``w:tbl``.
         context: the :class:`~docx4j_py.model.content.body.Body` it is in, or
             None for an element alone (read with no styles).
-        **options: ``view``, ``addresses`` and ``link_schemes``.
+        **options: ``view``, ``addresses``, ``link_schemes`` and
+            ``list_labels`` (off, the labels in its cells are left out).
     """
     view = str(options.get("view", "accepted"))
     addresses = bool(options.get("addresses", False))
     link_schemes = options.get("link_schemes", ())
+    list_labels = bool(options.get("list_labels", True))
     if context is None or not hasattr(context, "container"):
         from docx4j_py.model.text import extract
 
-        result = extract(element, view=_view_of(view))
+        result = extract(element, view=_view_of(view), list_labels=list_labels)
         return str(_exporter(link_schemes).export(result, None)).rstrip()
-    return _block_markdown(context, element, addresses=addresses, view=view, address=None, link_schemes=link_schemes)
+    return _block_markdown(
+        context,
+        element,
+        addresses=addresses,
+        view=view,
+        address=None,
+        link_schemes=link_schemes,
+        list_labels=list_labels,
+    )

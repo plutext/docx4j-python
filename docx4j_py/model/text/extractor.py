@@ -78,6 +78,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
+import unicodedata
 from typing import Any
 
 from docx4j_py.child import (
@@ -94,6 +95,7 @@ from docx4j_py.child import (
     wildcard_child_name,
 )
 from docx4j_py.model.listnumbering.default_definition import NUMBERING_PART_NAME, DefaultNumberingResolver
+from docx4j_py.model.listnumbering.emulator import is_mark_deleted
 from docx4j_py.model.revisions import dates as revision_dates
 from docx4j_py.model.revisions import trees as rtrees
 from docx4j_py.model.revisions.props import rejected_p_pr, rejected_r_pr
@@ -179,7 +181,6 @@ _MARKS = re.compile(r"\{\+\+|\+\+\}|\{--|--\}|\{>>|<<\}")
 
 def normalize(value: str | None) -> str:
     """WD REQ-1201's normalisation, under which texts are compared."""
-    import unicodedata
 
     if not value:
         return ""
@@ -1343,7 +1344,12 @@ class Extractor:
 
     def _count(self, p: Any, story: _Story) -> Any:
         try:
-            return self._counting_emulator().number(self._p_pr_of(p), story.state)
+            emulator = self._counting_emulator()
+            p_pr = self._p_pr_of(p)
+            if self.view == "markup" and not self.resolved and is_mark_deleted(p_pr):
+                # gone in the accepted view, so not counted: it shows the number its list stands at (REQ-510)
+                return emulator.standing_number(p_pr, story.state)
+            return emulator.number(p_pr, story.state)
         except Exception:  # noqa: BLE001 - not counted
             return None
 
@@ -2843,18 +2849,51 @@ def _mark_revisions(p: Any) -> int:
     return sum(1 for name in ("ins", "del_value", "move_from", "move_to") if getattr(r_pr, name, None) is not None)
 
 
+#: How a bullet that is one only in its font, or a picture, is written (REQ-510).
+_BULLET = "\u2022"
+
+#: The fonts whose characters are pictures, whatever their code points.
+_BULLET_FONTS = frozenset({"symbol", "webdings", "wingdings", "wingdings 2", "wingdings 3"})
+
+
 def _list_label(result: Any) -> str | None:
+    """A paragraph's list label and what follows it (REQ-510). docx4j ``Extractor.listLabel``.
+
+    None for none, and for a level with no text and no picture. The level is
+    the ``w:num``'s own where it overrides one, which replaces the abstract
+    definition's.
+    """
     if result is None:
         return None
-    label = result.num_string
+    level = result.level
+    lvl = result.lvl if level is None or level.override_lvl is None else level.override_lvl
+    label = _BULLET if _is_font_bullet(result, lvl) else result.num_string
     if not label:
-        label = result.bullet
-    if label is None:
         return None
-    suff = getattr(getattr(result.lvl, "suff", None), "val", None) if result.lvl is not None else None
-    suff = _v(suff)
-    suffix = " " if suff == "space" else "" if suff == "nothing" else "\t"
-    return label + suffix
+    suff = _v(getattr(getattr(lvl, "suff", None), "val", None))
+    return label + (" " if suff == "space" else "" if suff == "nothing" else "\t")
+
+
+def _is_font_bullet(result: Any, lvl: Any) -> bool:
+    """Whether a level's bullet is one only in its font, or a picture. docx4j ``Extractor.isFontBullet``.
+
+    A private-use character, a character of a symbol font, the ``o`` in Courier
+    New of Word's second level, a ``w:lvlPicBulletId``. One that is ordinary
+    text (a dash, a box) is written as it stands.
+    """
+    if getattr(lvl, "lvl_pic_bullet_id", None) is not None:
+        return True
+    label = result.num_string
+    if not result.is_bullet or not label:
+        return False
+    if any(unicodedata.category(c) == "Co" for c in label):
+        return True
+    fonts = getattr(getattr(lvl, "r_pr", None), "r_fonts", None)
+    font = None if fonts is None else fonts.ascii if fonts.ascii is not None else fonts.h_ansi
+    if font is None:
+        return False
+    font = font.strip().lower()
+    return font in _BULLET_FONTS or (label == "o" and font == "courier new")
 
 
 def _in_code(story: _Story) -> bool:

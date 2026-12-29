@@ -368,7 +368,10 @@ class TextOptions:
         self.toc = False
         self.placeholders = True
         self.bindings = "bound"
-        self.list_labels = False
+        #: Whether a numbered or bulleted paragraph begins with its label
+        #: (REQ-510): on by default since WD 0.111. ``False`` leaves labels out
+        #: of plain text, and out of Markdown where they aren't list markers.
+        self.list_labels = True
         self.charts = True
         self.smartart = True
         self.embedded = False

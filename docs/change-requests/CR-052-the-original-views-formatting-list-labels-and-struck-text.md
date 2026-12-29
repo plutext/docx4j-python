@@ -2,7 +2,8 @@
 
 **Status:** Proposed 2026-12-29, on the user's "yes" to "Shall I write that CR, covering the three fixes and the decided
 text-model changes". **Q1 to Q4 decided 2026-12-29 as recommended** (the user: "I agree with your recommendations on all
-four CR-052 questions; build CR-052 Phase A"). **Phase A done 2026-12-29** (section 10). Phases B, C and D are proposed.
+four CR-052 questions; build CR-052 Phase A"). **Phases A (section 10) and B (section 11) done 2026-12-29.** Phases
+C and D are proposed.
 
 **Depends on:**
 - **docx4j `0a0b8e703`** (`origin/VERSION_17_3_10`, 2026-12-29; its CR-046 section 12), the reference for all three phases:
@@ -185,7 +186,7 @@ Each new test is run against the old code first, to show that it fails there.
 | Phase | What | Depends on |
 |---|---|---|
 | A | the original view and joined text (section 3), done | nothing here |
-| B | list labels by default (section 4) | A, or the original view's labels are wrong by default |
+| B | list labels by default (section 4), done | A, or the original view's labels are wrong by default |
 | C | struck text (section 5) | A |
 | D | the suite re-pinned, the readme, the changelog, the records | B, C, and docx4j's 17.3.10 tag |
 
@@ -248,3 +249,56 @@ catches three: the kept objects relinked, the mark's revisions relinked, and the
 `test_office_js_subset.py`. The other 40 are golden tests (34 of `test_properties_goldens.py`, 6 of `test_fonts_goldens.py`)
 that passed until docx4j-core-ts recut the shared goldens from docx4j 17.3.9 the same afternoon (its `e3c2e99`). They fail
 with and without this change.
+
+## 11. Phase B: implementation notes (2026-12-29)
+
+### 11.1 What a label is
+
+- **On by default:** `TextOptions.list_labels` is true. `list_labels=False` gives 0.2.0's text back.
+- **A font bullet is `•`** (`_is_font_bullet` in `model/text/extractor.py`, docx4j's `isFontBullet`). `symbols: unicode` is
+  refused here, so the mapped character REQ-510 gives for it doesn't arise.
+- **The level is the list's own.** The bullet's font and what follows the label (`w:suff`) come from the `w:num`'s
+  `w:lvlOverride` where it has one, as docx4j since `ff218c2e7`. They came from the abstract definition.
+- **`block.text` never holds the label**, and `get_text()` has none in any view: it is the text a caller finds and replaces by.
+
+### 11.2 The count where changes are shown
+
+`Emulator.standing_number` gives the number a list stands at and counts nothing. The `markup` view uses it for a paragraph
+whose mark is tracked as deleted, or is a move's source (`is_mark_deleted`). Before the list has a count, it gives the list's
+first number, which isn't measured in Word.
+
+**Office JS's list items follow the same rule**: `list_item.list_string` and `sibling_index`. They had the same fault, and
+Word's own `ListFormat.ListString` settles it. In docx4j's clause-numbers probe Word 16.0.20326 gives `1.` for T2, whose mark
+is deleted, and `2.` for T4 after it. `list_string` now equals Word's in all 79 paragraphs of that probe, its Symbol bullet as
+`•`, and so do the `markup` view's labels, cells included.
+
+**Checked over the fixtures:** 1,827 numbered paragraphs read in both the `markup` and `accepted` views, 1,894 files of this
+repository's, docx4j's and docx4j-core-ts's. The two views give another number for 7 of them, in two files
+(`17-text-left.docx`, which two repositories hold, and `54-writes-word365.docx`). In each, a deletion joins a numbered paragraph
+to one that isn't, or the reverse, so Accept All changes which paragraph is numbered. The rule can't cover that: it takes
+each paragraph's own numbering.
+
+### 11.3 Markdown
+
+- **A numbered heading** has its number: `## 4.2 Payment`. Every exporter takes `list_labels=False` (Q2): `to_markdown` on a
+  package, body, paragraph, table and trial, and `markdown_budget`. Its documentation says when to use it, for Markdown that
+  will be imported again.
+- **A numbered paragraph in a table** has its label as text, `|3. cell|`, and a cell with only a number is that number. REQ-510
+  asks for it, a cell having no list items. **docx4j writes none there** (`WmlToMarkdown.cellContent`), so a column that Word
+  numbers is empty in its Markdown, though not in its plain text. This is a departure, reported to docx4j.
+
+### 11.4 Tests
+
+`tests/text/test_list_labels.py`, 16: docx4j's `ListLabelsAndStruckTest` as far as it is Phase B's, over its document; Word's
+79 numbers; a deleted mark and a move; the standing number counting nothing; every exporter; `get_text`. On the old code 14 fail; the
+other two hold what `list_labels=False` and `get_text` already gave.
+
+**The conformance suite here is docx4j 17.3.5's**, whose labels are off by default. Its adapter sets `list_labels: false` for a
+scenario that names neither that option nor a profile, until Phase D re-pins it. `conformance.tsv` doesn't change. Against
+docx4j's goldens at `ff218c2e7`, which have labels, the plain text of the three `extraction-probe` files is the same in every
+view. The one `dpp` golden waits on Phase C and CR-029.
+
+**The whole suite:** 14,635 passed, 8 skipped, 6 xfailed, 2 failed. One is the known `test_office_js_subset.py`. The other is
+`test_performance.py`'s ten-percent timing check, which passed twice when run on its own.
+
+**No Word check is needed:** a reading writes no file.

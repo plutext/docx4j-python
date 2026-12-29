@@ -29,8 +29,9 @@ text from it::
   paragraph (``body/3/textbox:0/1``); the notes in reference order, ``[n]``;
   headers and footers by section under ``include``; comments in ``markup``
   or under ``comments: true``; field codes under ``field_codes``; hidden text
-  left out, through the styles; placeholders; list labels under
-  ``list_labels``, with the level's owner (REQ-510); the table of contents
+  left out, through the styles; placeholders; list labels, unless
+  ``list_labels: false``, with the level's owner (REQ-510), a bullet that is
+  one only in its font written U+2022; the table of contents
   only under ``toc: true`` (REQ-520); the document properties in the
   result's metadata, and in the text before the body under ``metadata: true``
   (REQ-515); a chart as a ``CHART`` block after its anchor, its description's

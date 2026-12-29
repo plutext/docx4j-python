@@ -1392,13 +1392,14 @@ def markup_text(target: Any, *, text_boxes: bool = True) -> str:
     Every run as stored, its revision written ``{++...++}`` or ``{--...--}``,
     each comment ``{>>...<<}`` at its reference with its replies (WD REQ-403,
     REQ-504, REQ-702); a line per paragraph, hidden text left out, a text box
-    after its anchoring paragraph unless `text_boxes` is off. The model's, not
+    after its anchoring paragraph unless `text_boxes` is off. No list labels, as
+    the other views of ``get_text`` have none. The model's, not
     Office JS's: :func:`docx4j_py.model.text.extract` is the block model under
     it.
     """
     from docx4j_py.model.text import extract, plain_text
 
-    text = plain_text(extract(target, view="markup", text_boxes=text_boxes))
+    text = plain_text(extract(target, view="markup", text_boxes=text_boxes, list_labels=False))
     return text.removesuffix("\n")
 
 

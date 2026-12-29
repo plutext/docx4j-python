@@ -862,6 +862,7 @@ class Body(Sequence):
         view: str = "accepted",
         max_chars: int | None = None,
         link_schemes: str | Iterable[str] = (),
+        list_labels: bool = True,
     ) -> str:
         """This body as Markdown: the text model's (CR-011 Phase D, REQ-202, REQ-703).
 
@@ -894,10 +895,23 @@ class Body(Sequence):
                 ``ftp``, ``mailto``, ``file``, ``news`` and ``tel``: an iterable, or
                 one comma-separated string. A link to any other scheme is written
                 as its text, and the first of a call logged (CR-015).
+            list_labels: whether a numbered heading begins with its number, as
+                Word shows it (``## 4.2 Payment``; CR-052, WD REQ-510). Turn it
+                off for Markdown you will import again
+                (:meth:`insert_markdown`, ``create_package``): the number would
+                come back as text in a heading its style numbers too. A list
+                item keeps its marker either way.
         """
         from docx4j_py.model.markdown import body_markdown
 
-        return body_markdown(self, addresses=addresses, view=view, max_chars=max_chars, link_schemes=link_schemes)
+        return body_markdown(
+            self,
+            addresses=addresses,
+            view=view,
+            max_chars=max_chars,
+            link_schemes=link_schemes,
+            list_labels=list_labels,
+        )
 
     def markdown_budget(
         self,
@@ -906,6 +920,7 @@ class Body(Sequence):
         addresses: bool = False,
         view: str = "accepted",
         link_schemes: str | Iterable[str] = (),
+        list_labels: bool = True,
     ) -> Any:
         """:meth:`to_markdown` with the flag: ``TextExcerpt(text, chars, truncated)``.
 
@@ -915,7 +930,9 @@ class Body(Sequence):
         """
         from docx4j_py.model.markdown import markdown_budget_of
 
-        return markdown_budget_of(self, max_chars, addresses=addresses, view=view, link_schemes=link_schemes)
+        return markdown_budget_of(
+            self, max_chars, addresses=addresses, view=view, link_schemes=link_schemes, list_labels=list_labels
+        )
 
     def insert_content_control(self, kind: str = "RichText") -> Any:
         """Wrap everything this body holds in one content control.

@@ -677,9 +677,9 @@ def test_the_numbering_is_the_default_definition_s(name: str) -> None:
 def test_markdown_writes_ordered_lists() -> None:
     """With labels off, the direct items are an ordered list where they were bullets, and the headings headings; the
     list interrupted by a heading goes on at its count (``4.``)."""
-    two = markdown(extract(_list_package("broken-part-numbering-absent.docx")))
+    two = markdown(extract(_list_package("broken-part-numbering-absent.docx"), list_labels=False))
     assert "# first heading\n\n# second heading\n\n1. first item\n2. second item\n\n" in two
-    order = markdown(extract(_list_package("broken-part-numbering-order.docx")))
+    order = markdown(extract(_list_package("broken-part-numbering-order.docx"), list_labels=False))
     assert "# heading one\n\n1. item one\n2. item two\n\n# heading two\n\n4. item three\n\n" in order
     labelled = markdown(extract(_list_package("broken-part-numbering-order-absent.docx"), LABELS))
     assert "# 1. heading one\n\n1. item one\n2. item two\n\n# 3. heading two\n\n4. item three\n\n" in labelled

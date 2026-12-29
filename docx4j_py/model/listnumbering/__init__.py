@@ -46,6 +46,7 @@ from docx4j_py.model.listnumbering.emulator import (
     invalidate,
     invalidate_labels,
     invalidate_styles,
+    is_mark_deleted,
     labels_for,
     states_for,
 )
@@ -72,6 +73,7 @@ __all__ = [
     "invalidate",
     "invalidate_labels",
     "invalidate_styles",
+    "is_mark_deleted",
     "labels_for",
     "read_definitions",
     "register",

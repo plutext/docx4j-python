@@ -428,7 +428,7 @@ def test_a_dry_run_reads_a_numbering_part_not_well_formed_as_the_package_does() 
     with pkg.dry_run() as trial:
         markdown_of_trial = trial.to_markdown()
     assert markdown_of_trial == _load("numbering").to_markdown() == _load("numbering-absent").to_markdown()
-    assert markdown_of_trial.startswith("# Definitions\n\n# Interpretation\n")
+    assert markdown_of_trial.startswith("# 1. Definitions\n\n# 2. Interpretation\n")
 
 
 def test_the_text_model_reads_a_numbered_quote_style_as_with_the_part_absent() -> None:

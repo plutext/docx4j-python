@@ -1,0 +1,80 @@
+paragraph	ListString
+L1	1.
+L2	1.01
+L3	1.02
+L4	2.
+L5	2.01
+L6	(a)
+L7	(i)
+L8	(ii)
+L9	(b)
+L10	2.02
+L11	(a)
+L12	3.
+L13	3.01
+O1	1.
+O2	a.
+O3	i.
+O4	ii.
+O5	b.
+O6	2.
+O7	a.
+P1	1)
+P2	a)
+P3	i)
+P4	ii)
+P5	b)
+P6	2)
+P7	a)
+H1	1.
+H2	1.1.
+H3	1.1.1.
+H4	1.1.2.
+H5	1.2.
+H6	2.
+H7	2.1.
+A1	Article I
+A2	Section 1.01
+A3	(a)
+A4	(b)
+A5	Article II
+A6	Section 2.01
+A7	(a)
+A8	Section 2.02
+Y1	1.
+Y2	1.1
+Y3	2.
+Y4	2.1
+G1	I.
+G2	1.1
+G3	(a)
+G4	II.
+G5	(a)
+S1	1.
+S2	(a)
+S3	(i)
+S4	1.02
+S5	(i)
+R1	1.
+R2	(a)
+R3	2.
+R4	1.
+R5	(a)
+M1	Article I
+M2	1.
+M3	(a)
+M4	2.
+M5	Article II
+N1	
+N2	Step 1:
+N3	a.
+N4	NOTE
+N5	
+N6	1
+N7	1-1
+N8	A
+T1	1.
+T2	1.
+T3	(a)
+T4	2.
+T5	(a)

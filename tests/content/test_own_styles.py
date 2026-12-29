@@ -376,9 +376,9 @@ def test_two_ids_of_one_name_are_one_style_to_a_list(typed: bool) -> None:
         assert package.style_definitions_part.contents
     blocks = [b for b in extract(package, TextOptions(list_labels=True)).blocks if b.numbering is not None or "bullet" in b.text]
     assert [(b.style, b.list_label) for b in blocks] == [
-        ("Aufzhlungszeichen", "\uf0b7\t"),
-        ("ListBullet", "\uf0b7\t"),
-        ("Aufzhlungszeichen", "\uf0b7\t"),
+        ("Aufzhlungszeichen", "\u2022\t"),
+        ("ListBullet", "\u2022\t"),
+        ("Aufzhlungszeichen", "\u2022\t"),
     ]
 
 
@@ -391,7 +391,7 @@ def test_two_styles_that_are_not_one_to_word_stay_two_to_a_list(change: str) -> 
     else:
         copy.name.val = "My Bullet"
     blocks = {b.style: b.list_label for b in extract(package, TextOptions(list_labels=True)).blocks if "bullet" in b.text}
-    assert blocks == {"Aufzhlungszeichen": "\uf0b7\t", "ListBullet": None}
+    assert blocks == {"Aufzhlungszeichen": "\u2022\t", "ListBullet": None}
 
 
 def test_a_custom_style_of_the_name_is_not_the_built_in() -> None:

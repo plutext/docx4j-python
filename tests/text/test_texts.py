@@ -84,7 +84,8 @@ def test_the_options_are_section_10s_names():
     assert list(TextOptions().to_dict()) == list(OPTION_NAMES)
     defaults = TextOptions().to_dict()
     assert defaults["view"] == "accepted" and defaults["text_boxes"] and defaults["notes"]
-    assert not defaults["comments"] and not defaults["hidden"] and not defaults["toc"] and not defaults["list_labels"]
+    assert not defaults["comments"] and not defaults["hidden"] and not defaults["toc"]
+    assert defaults["list_labels"], "on since WD 0.111 (CR-052 Phase B)"
 
 
 def test_an_option_is_set_by_its_name_and_a_strings_value():
@@ -273,8 +274,9 @@ def test_markup(probe):
 def test_the_plain_text_goldens_are_exact(fixture, view):
     path = next(PHASE0.glob(f"{fixture}.doc*"))
     golden = (PHASE0 / f"{fixture}.{view}.txt").read_text(encoding="utf-8")
-    # the suite compares a golden after REQ-1201's normalisation; this, byte for byte but for the final line feeds
-    assert plain_text(extract(load(path), view=view)).rstrip("\n") == golden.rstrip("\n")
+    # the suite compares a golden after REQ-1201's normalisation; this, byte for byte but for the final line feeds.
+    # docx4j-17.3.5's goldens, so with its default for list labels, until CR-052 Phase D re-pins them
+    assert plain_text(extract(load(path), view=view, list_labels=False)).rstrip("\n") == golden.rstrip("\n")
 
 
 # ---------------------------------------------------------------------------

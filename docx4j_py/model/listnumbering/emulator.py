@@ -74,6 +74,7 @@ __all__ = [
     "invalidate",
     "invalidate_labels",
     "invalidate_styles",
+    "is_mark_deleted",
     "labels_for",
 ]
 
@@ -722,6 +723,32 @@ class Emulator:
             level=level,
         )
 
+    def standing_number(
+        self, p_pr: Any, state: NumberingState | None = None
+    ) -> NumberingResult | None:
+        """What a paragraph shows where it isn't counted (:func:`is_mark_deleted`). docx4j ``getStandingNumber``.
+
+        The number its level stands at in `state`, which is left as it was; the
+        level's first where the level has no count yet, which isn't measured in
+        Word.
+        """
+        if state is None:
+            state = self._numbering_state
+        result = self.number(p_pr, state.copy())
+        if result is None or result.level is None:
+            return result
+        level = result.level
+        counter = state.counters.get(f"{level.abstract_num_id}/{level.id}")
+        if counter is None or not counter.encountered_already or counter.reset_pending:
+            return result
+        definition = self.instance_list_definitions[result.num_id]
+        return dataclasses.replace(
+            result,
+            num_string=definition.current_number_string(level.id or "0", state),
+            count=counter.value,
+            sibling_index=max(0, counter.value - level.start_value - 1),
+        )
+
     def peek_number(
         self, p_pr: Any, state: NumberingState | None = None
     ) -> NumberingResult | None:
@@ -1140,6 +1167,18 @@ def invalidate_labels(package: Any) -> None:
         emulator._labels.clear()
 
 
+def is_mark_deleted(p_pr: Any) -> bool:
+    """Whether a paragraph's mark is tracked as deleted, or is a move's source. docx4j ``Emulator.isMarkDeleted``.
+
+    Word, showing the change, doesn't count such a paragraph: its
+    ``ListString`` is the number the list stands at, and the next paragraph has
+    the number it will have once the change is accepted (docx4j's
+    ``clause-numbers`` probe, case T).
+    """
+    r_pr = getattr(p_pr, "r_pr", None)
+    return r_pr is not None and (r_pr.del_value is not None or r_pr.move_from is not None)
+
+
 def labels_for(body: Any) -> dict[int, ItemLabel]:
     """Every list paragraph of a story, by ``id`` of its ``w:p``.
 
@@ -1154,6 +1193,9 @@ def labels_for(body: Any) -> dict[int, ItemLabel]:
     footnotes, endnotes and comments parts each have their own. A body inside
     the story --- a table cell's, a content control's --- is counted with the
     part's own body, so ``cell.body.lists`` sees the numbers the page shows.
+
+    A paragraph whose mark is tracked as deleted isn't counted
+    (:func:`is_mark_deleted`): it shows the number its list stands at.
     """
     package = getattr(body, "package", None)
     emulator = emulator_of(package)
@@ -1170,7 +1212,11 @@ def labels_for(body: Any) -> dict[int, ItemLabel]:
         labels: dict[int, ItemLabel] = {}
         for paragraph in story_body.iter_paragraphs():
             element = paragraph.element
-            result = emulator.number(getattr(element, "p_pr", None), state)
+            p_pr = getattr(element, "p_pr", None)
+            if is_mark_deleted(p_pr):
+                result = emulator.standing_number(p_pr, state)
+            else:
+                result = emulator.number(p_pr, state)
             if result is not None:
                 labels[id(element)] = ItemLabel(element, result)
         emulator._labels[id(story_body.container)] = labels

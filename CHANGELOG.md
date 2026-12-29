@@ -166,6 +166,15 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **Extracted text now has its list labels, by default** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B; WD REQ-510, docx4j `0a0b8e703`).
+  `plain_text(extract(package))` gives `1.\tFirst item` where it gave `First item`, and Markdown gives a numbered heading its
+  number, `## 4.2 Payment`. **To get 0.2.0's text back, pass `list_labels=False`**, to `extract` or `TextOptions`, or to
+  `to_markdown` and `markdown_budget`, which now take it. Pass it to `to_markdown` too if you will import the Markdown again:
+  the number would come back as text in a heading its style numbers as well.
+  - A block's `text` never holds its label, and `get_text()` has none, so finding and replacing text is as before.
+  - A bullet that is one only in its font (Symbol, Wingdings, Word's `o` in Courier New, a picture) is `•`. It was the font's own
+    character, often one with no meaning outside it.
+  - A numbered paragraph in a table has its number in Markdown, as a column that Word numbers does.
 - **East Asian and right-to-left text in the theme's fonts reads as Word draws it**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md), section
   [15](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#15-the-parity-goldens-at-docx4j-1739-2026-12-29);
@@ -459,6 +468,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A numbered paragraph whose mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). In
+  `extract(view="markup")`, `list_item.list_string` and `sibling_index`, deleting the second of three items now gives 1, 1, 2, as
+  Word shows with tracked changes visible. It gave 1, 2, 3. 0.2.0 has the defect.
+- **A list that overrides a level has that level's bullet font and suffix in its label** (the same Phase B). They were taken from
+  the level it replaces.
 - **A document protection password in ISO's form is kept when the settings part is saved**
   ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md), section
   [15](docs/change-requests/CR-033-what-a-save-writes.md#15-isos-password-attributes-and-the-names-76j-never-measured-2026-12-29);

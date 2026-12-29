@@ -1,0 +1,250 @@
+"""List labels in the text by default, as Word shows them. CR-052 Phase B, WD REQ-510.
+
+docx4j's ``ListLabelsAndStruckTest`` where Phase B's (its document, ``fixtures/list-labels/``), and Word's own
+``ListString`` of docx4j's clause-numbers probe, tracked changes shown (``cn-1-word-labels.tsv``).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from docx4j_py import create_package, load
+from docx4j_py.model.content.lists import numbering_part_of
+from docx4j_py.model.listnumbering import NumberingState, emulator_of, is_mark_deleted
+from docx4j_py.model.text import extract, markdown, plain_text
+from docx4j_py.wml import wml
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "list-labels"
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+DELETED = '<w:del w:id="9" w:author="A" w:date="2026-01-01T00:00:00Z"/>'
+AUTHOR = 'w:author="A" w:date="2026-01-01T00:00:00Z"'
+
+LABELS = (
+    "\u2022\tSymbol item\n"  # U+F0B7 in Symbol
+    "\u2013\tArial item\n"  # a dash is ordinary text
+    "\u2610\tMS Gothic item\n"  # so is a box
+    "\u2022\tCourier New item\n"  # Word's second-level o
+    "o\tArial item\n"  # an o in any other font
+    "\u2022\tWingdings item\n"  # n in Wingdings
+    "Arial item\n"  # a level with no text
+    "1.2 Payment\n"  # its w:suff is a space
+)
+
+
+def _probe() -> Any:
+    return load(FIXTURES / "text-labels-and-struck.docx")
+
+
+def _level(fmt: str, text: str, extra: str = "", r_pr: str = "") -> str:
+    return (
+        f'<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="{fmt}"/>{extra}<w:lvlText w:val="{text}"/>'
+        f'{f"<w:rPr>{r_pr}</w:rPr>" if r_pr else ""}</w:lvl>'
+    )
+
+
+def _package(numbering: str, *paragraphs: str) -> Any:
+    """A package of these numbering definitions and paragraphs."""
+    package = create_package()
+    part = numbering_part_of(package, create=True)
+    part.set_xml(f"<w:numbering {W}>{numbering}</w:numbering>")
+    package.body.container.content[:] = [wml(f"<w:p {W}>{p}</w:p>") for p in paragraphs]
+    return package
+
+
+def _item(text: str, num_id: int = 1, mark: str = "", ilvl: int = 0) -> str:
+    r_pr = f"<w:rPr>{mark}</w:rPr>" if mark else ""
+    return (
+        f'<w:pPr><w:numPr><w:ilvl w:val="{ilvl}"/><w:numId w:val="{num_id}"/></w:numPr>{r_pr}</w:pPr>'
+        f"<w:r><w:t>{text}</w:t></w:r>"
+    )
+
+
+NUMBERED = f'<w:abstractNum w:abstractNumId="0">{_level("decimal", "%1.")}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+
+
+# -- the default, and what a label is ---------------------------------------------------------------
+
+
+def test_a_label_is_in_the_text_by_default() -> None:
+    """docx4j's ``byDefault``: each kind of bullet, a numbered heading, and what follows each."""
+    assert plain_text(extract(_probe())).startswith(LABELS)
+
+
+def test_the_option_gives_the_text_without_them() -> None:
+    text = plain_text(extract(_probe(), list_labels=False))
+    assert text.startswith("Symbol item\nArial item\nMS Gothic item\nCourier New item\nArial item\nWingdings item\nArial item\nPayment\n")
+
+
+def test_a_label_is_never_in_a_blocks_text() -> None:
+    """What finds, replaces and addresses text works on ``text`` (REQ-510)."""
+    first = extract(_probe()).blocks[0]
+    assert (first.text, first.list_label) == ("Symbol item", "\u2022\t")
+
+
+def test_a_picture_bullet_is_a_bullet() -> None:
+    level = _level("bullet", "").replace("</w:lvl>", '<w:lvlPicBulletId w:val="0"/></w:lvl>')
+    package = _package(NUMBERED.replace(_level("decimal", "%1."), level), _item("item"))
+    assert plain_text(extract(package)) == "\u2022\titem\n"
+
+
+def test_a_level_a_list_overrides_is_the_lists_own() -> None:
+    """docx4j's ``anOverriddenLevel``: the bullet's font and the suffix are those of the ``w:num``'s own level."""
+    number = _level("decimal", "%1.", '<w:suff w:val="space"/>')
+    bullet = _level("bullet", "\uf0b7", '<w:suff w:val="nothing"/>', '<w:rFonts w:ascii="Symbol" w:hAnsi="Symbol"/>')
+    numbering = (
+        f'<w:abstractNum w:abstractNumId="0">{number}</w:abstractNum><w:abstractNum w:abstractNumId="1">{bullet}</w:abstractNum>'
+        f'<w:num w:numId="1"><w:abstractNumId w:val="0"/><w:lvlOverride w:ilvl="0">{bullet}</w:lvlOverride></w:num>'
+        f'<w:num w:numId="2"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0">{number}</w:lvlOverride></w:num>'
+    )
+    assert plain_text(extract(_package(numbering, _item("item", 1), _item("item", 2)))) == "\u2022item\n1. item\n"
+
+
+# -- the count where changes are shown --------------------------------------------------------------
+
+
+def _word_labels() -> dict[str, str]:
+    lines = (FIXTURES / "cn-1-word-labels.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    return dict(line.split("\t") for line in lines)
+
+
+def test_every_number_of_the_probe_is_words() -> None:
+    """``list_item.list_string`` against Word's ``ListString``, 79 paragraphs; the Symbol bullet as the character it looks like."""
+    paragraphs = load(FIXTURES / "cn-1-labels.docx").body.paragraphs
+    ours = {p.get_text(view="markup").replace("{++", "").replace("{--", "").split(" ")[0]: p.list_item for p in paragraphs}
+    word = _word_labels()
+    assert len(word) == 79 and word["N1"] == "\uf0b7"
+    assert {name: ours[name].list_string for name in word} == {**word, "N1": "\u2022"}
+
+
+def test_the_markup_view_has_words_numbers() -> None:
+    """The text model's labels in the view that shows the changes, cells included."""
+    found: dict[str, str] = {}
+
+    def collect(blocks: list) -> None:
+        for block in blocks:
+            if block.list_label is not None:
+                found[block.text.split(" ")[0]] = block.list_label.strip()
+            for row in block.rows:
+                for cell in row.cells:
+                    collect(cell.blocks)
+
+    collect(extract(load(FIXTURES / "cn-1-labels.docx"), view="markup").blocks)
+    # Word's ListString is empty for N5, whose w:numFmt is none: no label
+    assert found == {name: label for name, label in {**_word_labels(), "N1": "\u2022"}.items() if label}
+
+
+def test_a_paragraph_whose_mark_is_deleted_is_not_counted() -> None:
+    """It shows the number the list stands at, and the next the number it will have."""
+    package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED), _item("three"))
+    assert plain_text(extract(package, view="markup")) == "1.\tone\n1.\ttwo\n2.\tthree\n"
+    assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\ttwothree\n"
+    assert plain_text(extract(package, view="original")) == "1.\tone\n2.\ttwo\n3.\tthree\n"
+    items = [p.list_item for p in package.body.paragraphs]
+    assert [i.list_string for i in items] == ["1.", "1.", "2."]
+    assert [i.sibling_index for i in items] == [0, 0, 1]
+
+
+def test_a_moved_paragraph_is_counted_where_it_goes() -> None:
+    """Its source is as a deleted paragraph; what is counted has the number it will have once the move is accepted."""
+
+    def moved(way: str, range_id: int) -> str:
+        num_pr = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+        return (
+            f'<w:pPr>{num_pr}<w:rPr><w:{way} w:id="{range_id + 10}" {AUTHOR}/></w:rPr></w:pPr>'
+            f'<w:{way}RangeStart w:id="{range_id}" w:name="move1" {AUTHOR}/>'
+            f'<w:{way} w:id="{range_id + 20}" {AUTHOR}><w:r><w:t>two</w:t></w:r></w:{way}>'
+        )
+
+    def ending(way: str, range_id: int, text: str) -> str:
+        return _item(text).replace("<w:r>", f'<w:{way}RangeEnd w:id="{range_id}"/><w:r>')
+
+    package = _package(
+        NUMBERED, _item("one"), moved("moveFrom", 1), ending("moveFrom", 1, "three"), moved("moveTo", 2), ending("moveTo", 2, "four")
+    )
+    assert plain_text(extract(package, view="markup")) == "1.\tone\n1.\t{--two--}\n2.\tthree\n3.\t{++two++}\n4.\tfour\n"
+    assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\tthree\n3.\ttwo\n4.\tfour\n"
+
+
+def test_a_deleted_first_item_shows_the_lists_first_number() -> None:
+    """Before the list has a count, its first; unmeasured in Word, as docx4j."""
+    package = _package(NUMBERED, _item("gone", mark=DELETED), _item("one"))
+    assert plain_text(extract(package, view="markup")) == "1.\tgone\n1.\tone\n"
+
+
+def test_asking_for_the_standing_number_counts_nothing() -> None:
+    package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED))
+    first, second = (p.element.p_pr for p in package.body.paragraphs)
+    emulator, state = emulator_of(package), NumberingState()
+    assert not is_mark_deleted(first) and is_mark_deleted(second)
+    assert emulator.number(first, state).num_string == "1."
+    before = {key: counter.value for key, counter in state.counters.items()}
+    assert emulator.standing_number(second, state).num_string == "1."
+    assert {key: counter.value for key, counter in state.counters.items()} == before
+    assert emulator.number(second, state).num_string == "2."
+
+
+# -- Markdown ---------------------------------------------------------------------------------------
+
+
+def _headings() -> Any:
+    return _package(
+        NUMBERED,
+        '<w:pPr><w:pStyle w:val="Heading1"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>Payment</w:t></w:r>',
+        _item("an item"),
+    )
+
+
+def test_a_numbered_heading_has_its_number_in_markdown() -> None:
+    """A tab after the label is a space; a list item's marker is its label."""
+    package = _headings()
+    whole = "# 1. Payment\n\n2. an item\n"
+    assert markdown(extract(package), package) == whole
+    assert package.to_markdown() == package.body.to_markdown() == whole
+    assert package.body.markdown_budget().text == whole
+    assert package.body.paragraphs[0].to_markdown() == "# 1. Payment"
+
+
+def test_every_exporter_can_leave_it_out() -> None:
+    package = _headings()
+    whole = "# Payment\n\n2. an item\n"
+    assert package.to_markdown(list_labels=False) == package.body.to_markdown(list_labels=False) == whole
+    assert package.body.markdown_budget(list_labels=False).text == package.markdown_budget(list_labels=False).text == whole
+    assert package.body.paragraphs[0].to_markdown(list_labels=False) == "# Payment"
+    with package.dry_run() as trial:
+        assert trial.to_markdown(list_labels=False) == whole
+
+
+def _table(values: list[list[str]], numbered: str) -> tuple[Any, Any]:
+    """A package of a heading, an item and a table, the table's cells holding `numbered` as text numbered 3 and on."""
+    package = _headings()
+    table = package.body.insert_table(len(values), len(values[0]), values=values)
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.body.paragraphs:
+                if paragraph.text == numbered:
+                    paragraph.element.p_pr = wml(f"<w:p {W}>{_item('x')}</w:p>").p_pr
+    return package, table
+
+
+def test_a_numbered_paragraph_in_a_table_has_its_label_in_markdown() -> None:
+    """A cell has no list items, so the label is text (REQ-510); docx4j leaves it out (CR-052 section 11.3)."""
+    package, table = _table([["cell", "plain"], ["cell", "plain"]], "cell")
+    assert package.to_markdown().endswith("|3. cell|plain|\n|---|---|\n|4. cell|plain|\n")
+    # the table read alone has the document's numbers, not its own
+    assert table.to_markdown().rstrip() == "|3. cell|plain|\n|---|---|\n|4. cell|plain|"
+    assert table.to_markdown(list_labels=False).rstrip() == "|cell|plain|\n|---|---|\n|cell|plain|"
+
+
+def test_a_column_word_numbers_keeps_its_numbers() -> None:
+    """Cells with a number and no text: the number is all they show."""
+    package, _ = _table([["", "first"], ["", "second"]], "")
+    assert package.to_markdown().endswith("|3.|first|\n|---|---|\n|4.|second|\n")
+    assert package.to_markdown(list_labels=False).endswith("||first|\n|---|---|\n||second|\n")
+
+
+def test_get_text_has_no_labels_in_any_view() -> None:
+    """``get_text`` is the text a caller finds and replaces by."""
+    package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED))
+    for view in ("accepted", "original", "markup"):
+        assert "1." not in package.body.get_text(view=view), view
