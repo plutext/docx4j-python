@@ -208,7 +208,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `cr049-w1`), writing through `EveryBranchBody`; an entry the content API doesn't list has `address=None` and a note
   (`binding.other_branch`, `.in_text_box`, `.in_branch`). A plain-text control round a row is repaired by Word even unbound: `set_mapping` and the `sdt` builder
   refuse to make one, and `xml_mapping.delete()` takes its `w:text` too. A bound control round a whole table is still skipped as
-  `container` (docx4j cuts it to one cell), open until round `cr049-w2`, built, not run. B, the Word
+  `container` (docx4j cuts it to one cell, as Word's repair does, round `cr049-w2`), open. B, the Word
   check (round `cr049-b`), passed 2026-12-29.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an

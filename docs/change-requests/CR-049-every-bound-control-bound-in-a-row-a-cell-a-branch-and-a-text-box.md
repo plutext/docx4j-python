@@ -8,8 +8,8 @@ any measurements required"): Word round `cr049-w0`, run and read the same day (s
 paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 decided 2026-12-29 as recommended** (the user:
 "CR-049 decisions as recommended"). **Phase 0 and Phase A done 2026-12-29:** rows and cells
 (section 10), then branches and text boxes (Q3, Q4; section 11) once Word round `cr049-w1` had measured them (section 7.2). **Phase
-B, the Word check, passed the same day** (round `cr049-b`). Open: a bound control round a whole table (section 10), which waits for
-round `cr049-w2`, built and not run.
+B, the Word check, passed the same day** (round `cr049-b`). Open: what to write for a bound control round a whole table (section
+10), measured by round `cr049-w2` (section 7.3) and waiting for the user.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -371,6 +371,30 @@ saves is the same but for the random ids Word gives shapes. The bound inputs and
   bound control as plain text, and a plain-text control can't hold a row. A row control bound and marked `w:richText` was repaired
   too (`tr-pair-rich`).
 
+### 7.3 A table, and other cells holding text (2026-12-29)
+
+The user asked: "what about a 2 × 2 table whose first cell already showed the value, the rest arbitrary non empty content?" In
+section 7.1's files the other cells were empty. Round `cr049-w2`, on the user's go: 12 files, each run twice, 26 of 26 with the
+control set right (Word 16.0.20326.20440), each pair of saves alike (`out/cr049-w2/build.py`, `read_results.py`).
+
+| The control | Word opens it | Word's save |
+|---|---|---|
+| bound, a 2 x 2 table, the value in the first cell and text in the other three, or in one of them | repaired | a table of one cell showing the value, the control inside it; the other text gone |
+| the same, the value in the last cell | repaired | the same |
+| bound, a table with a merged cell | repaired | the same |
+| bound, a table of one cell with old text | silently | the value; the control moved inside the cell |
+| bound, a table and a paragraph | repaired | one paragraph of the value, no table |
+| bound, a row or two rows, the value in the first cell and text in the others | repaired | one row of one cell showing the value; the other text gone |
+| bound, two cells, the same | repaired | one cell showing the value; the other text gone |
+| `w:text` and no binding, a 2 x 2 table | repaired | all four cells and the control |
+| `w:text` and no binding, two cells | repaired | both cells, and no control |
+| `w:richText` and no binding, a 2 x 2 table | silently | all four cells and the control |
+
+- **Word goes by all the control shows**, not by its first cell. It kept section 7.1's cells because the others were empty.
+- **Q2's answer for a row or several cells stands.** Word drops the other text there too, but no shape a binder could write there
+  opens silently, where a table of one cell does.
+- **Section 7.2's account holds for a table and several cells:** a plain-text control can't hold more than one cell, bound or not.
+
 ## 8. Risks
 
 - **Phase 0 finds Word refuses a shape the binder writes today.** For a cell holding two paragraphs, the binder never
@@ -445,12 +469,12 @@ one Word repairs, in three ways, now closed:
 leaves it, skipped as `container` or `rich_text`, and doesn't say that Word will repair the file. docx4j (`0e2af61d4`, its
 CR-106) cuts the table to one cell holding the value, which Word opens silently, and leaves a row or several cells alone as here.
 `set_mapping` already refuses one (`binding.one_paragraph`).
-- **Not measured** (the user's question, 2026-12-29): a first cell already holding the value with **text in the others**. In every
-  file whose cells Word kept, the others were empty. So Word may compare the whole of what the control shows with the node, and cut
-  such a table to one cell, or compare the first cell alone, and keep the rest.
-- **Round `cr049-w2`** (`out/cr049-w2/build.py`, 12 files, each run twice; built, not run) has it for a table, a row, two rows and
-  two cells, with the shapes round a table no round had: one cell of old text, a table and a paragraph, merged cells, and a
-  plain-text control with no binding round a table or two cells.
+- **Measured 2026-12-29** (round `cr049-w2`, section 7.3): Word cuts such a table to one cell showing the value and drops the
+  other cells' text, whichever cell already showed the value. So docx4j's result is what Word ends with, without the repair.
+- **Recommended:** follow docx4j, with a note on the entry and a warning where text is dropped. For the user to decide.
+
+**Open: a plain-text control with no binding round a table or several cells** is repaired too (section 7.3). `xml_mapping.delete()`
+already takes the type off one round several cells, but not one round a table, and the `sdt` builder still makes both.
 
 **Tests.** `tests/content/test_bound_cells.py`, 120, over the round's 30 cell and row inputs: each cell holds what Word showed, in
 one paragraph; each row is unchanged. Sixteen edits are each made in a bound cell and in a bound block control, tracked and
