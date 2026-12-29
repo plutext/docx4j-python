@@ -626,6 +626,11 @@ No other XPath that can't be evaluated fails the load either. Extraction reads s
 **Found, and left:** `apply_bindings` and `update_from_content_controls` raise `BindingError` on any document with an `od:RptPosCon`, or with
 any XPath that can't be evaluated, so nothing in it is bound. 0.2.0 does so too. docx4j's own `RptPosCon-issue690.docx` is one.
 
+**Found, and left:** filling a control in a line, or one round a paragraph, takes out the markers beside its text: a bookmark or a comment
+range that is in the paragraph with the old text goes, and where only one half is inside, the other is left alone in the document. 0.2.0
+does so too. What Word does with one is not measured. A marker beside the paragraph, the cell, the row or the table stays, and none
+stops the pass or the load, in any repair mode (168 cases run, 2026-12-30, after docx4j's bind was found to fail on one).
+
 **Unchanged:** several paragraphs in one block or cell are still read as the value, and cut to one by `apply_bindings`, in every mode;
 so is a table of one cell with a paragraph beside it.
 
