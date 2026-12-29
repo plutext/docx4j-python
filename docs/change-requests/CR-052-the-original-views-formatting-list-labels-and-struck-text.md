@@ -291,8 +291,8 @@ prints. The view's labels are otherwise `ListString`'s in the same probe, cells 
   will be imported again.
 - **A numbered paragraph in a table** has its label as text, `|3. cell|`, and a cell with only a number is that number. REQ-510
   asks for it, a cell having no list items. docx4j left it out (`WmlToMarkdown.cellContent`), so a column that Word numbers was
-  empty in its Markdown, though not in its plain text. Told on 2026-12-29, its session has written it the same way in its
-  working tree, not yet committed.
+  empty in its Markdown, though not in its plain text. Told on 2026-12-29, docx4j writes it the same way since
+  `c76369b03`.
 
 ### 11.4 Tests
 
