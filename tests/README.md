@@ -914,6 +914,11 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > passed** (CR-049 section 11; Word 16.0.20326.20440, through the bridge, run twice, 54 jobs and the control set). Bound controls
 > in the branches of an `mc:AlternateContent` and in text boxes, filled in by `apply_bindings`, and three edits of a bound cell.
 > Every file opened silently and showed the value in every control, formatted as here (`out/cr049-b/read_results.py`).
+>
+> **2026-12-29, CR-049's bound tables (11 files in `out/cr049-c/`, built with `b1bdbbb`'s code, staged as
+> `bridge/staging/cr049-c/`): passed** (CR-049 section 12; Word 16.0.20326.20440, through the bridge, run twice, 22 jobs and the
+> control set). A bound control round a whole table, cut to one cell by `apply_bindings`, and one whose mapping was deleted. Every
+> file opened silently and showed the expected text (`out/cr049-c/read_results.py`).
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

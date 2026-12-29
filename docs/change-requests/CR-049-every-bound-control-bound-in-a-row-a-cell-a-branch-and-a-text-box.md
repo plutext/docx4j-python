@@ -1,6 +1,6 @@
 # CR-049: Every bound content control bound: in a row or a cell, in each `mc:` branch, and in a text box (docx4j's `bind.xslt`)
 
-**Status:** Proposed 2026-12-22, on the user's "write CR-049 for the binder bugs". The bugs were found on 2026-12-18
+**Status:** Complete 2026-12-29. Proposed 2026-12-22, on the user's "write CR-049 for the binder bugs". The bugs were found on 2026-12-18
 while checking docx4j 17.3.10's OpenDoPE fixes (`66c815478`, `b45f6a587`) against this package, and the third
 (section 3.3) on 2026-12-22 while writing this. **Q2 is measured**
 (2026-12-29, the user: "clarify with the docx4j agent whether there is a difference between its behaviour and Word's. Order
@@ -9,8 +9,8 @@ paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 deci
 "CR-049 decisions as recommended"). **Phase 0 and Phase A done 2026-12-29:** rows and cells
 (section 10), then branches and text boxes (Q3, Q4; section 11) once Word round `cr049-w1` had measured them (section 7.2). **Phase
 B, the Word check, passed the same day** (round `cr049-b`). **A bound control round a whole table is cut to one cell, as docx4j
-writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 and 12). Its Word check, round `cr049-c`, is built
-and not run.
+writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 and 12), Word-checked the same day (round
+`cr049-c`). **Complete, 2026-12-29.**
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -566,5 +566,10 @@ the code before. `test_value_controls.py`'s table test now expects the cut.
 
 **The whole suite:** 14,880 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
 
-**The Word check, round `cr049-c`** (`out/cr049-c/build.py`; built, not run): this package's output for the bound tables. Each file
-should open silently and show the value.
+**The Word check, round `cr049-c`: passed** (2026-12-29, the user's "yes"; Word 16.0.20326.20440; `out/cr049-c/build.py` at
+`b1bdbbb`, 11 files, each run twice, and the control set). The files are round `cr049-w2`'s bound tables cut by this package; the
+same with an empty node, with a paragraph first and with no type; an edit in the cell left; and a table control whose mapping was
+deleted, all four cells there. Every one opened silently and shows the expected text (`out/cr049-c/read_results.py`). In Word's save:
+- the control is inside the cell, as for docx4j's shape (section 7.1);
+- the cell's shading, width and alignment and the row's height are as written here;
+- the table's grid, two columns as the original's, is one column of the same total width, and a merged cell's `w:gridSpan` is gone.
