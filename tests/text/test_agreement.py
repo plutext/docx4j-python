@@ -7,7 +7,7 @@ is :func:`~docx4j_py.model.text.extract` on the fixture as loaded, in the
 All would leave; the reference is the same fixture loaded a second time,
 resolved by CR-010's ``revisions.accept_all`` or ``reject_all``, and read by
 :func:`~docx4j_py.model.text.extract_resolved`, with no view logic. Both are
-written by :func:`~docx4j_py.model.text.plain_text`. The copy is the
+written by :func:`~docx4j_py.model.text.plain_text`, and as Markdown. The copy is the
 reference: where the two differ, the walk is wrong.
 
 docx4j loads its copy a second time, and so does this test: a ``dry_run``
@@ -15,9 +15,13 @@ trial keeps a comment the resolution empties, which the walk drops, as Word
 does (``review-for-word``'s comment 0, rejected), because the engine's flush
 does not take a trial's copy of a part for a part (CR-011 section 12).
 
-Two scopes, as docx4j's test has them: the default, and every story with
-hidden text and field codes (``include: headers, footers``, ``comments``,
-``hidden``, ``field_codes``).
+Three scopes: docx4j's two, the default, and every story with hidden text and
+field codes (``include: headers, footers``, ``comments``, ``hidden``,
+``field_codes``); and list labels, which docx4j's default has since
+``0a0b8e703``. Each is compared as plain text and as Markdown (CR-052 Phase A):
+until then neither labels nor Markdown was, and the ``original`` view read a
+paragraph's and a run's current formatting, where Reject All puts back what was
+recorded: 65 of the 165 files differed with labels, and 78 in Markdown.
 
 Over two sets:
 
@@ -43,7 +47,13 @@ from conformance import PHASE0, ROOT, table
 
 from docx4j_py import load
 from docx4j_py.model import revisions
-from docx4j_py.model.text import extract, extract_resolved, plain_text
+from docx4j_py.model.text import (
+    TextResult,
+    extract,
+    extract_resolved,
+    markdown,
+    plain_text,
+)
 
 #: docx4j-core-tests' resources, in the sibling checkout.
 SIBLING = ROOT.parent / "docx4j" / "docx4j-core-tests" / "src" / "test" / "resources"
@@ -85,19 +95,29 @@ VIEWS = {"accepted": revisions.accept_all, "original": revisions.reject_all}
 SCOPES = {
     "default": {},
     "everything": {"include": "headers, footers", "comments": True, "hidden": True, "field_codes": True},
+    "labels": {"list_labels": True},
 }
+
+#: The file whose table C23 Reject All gives another grid, as Word does (CR-010, check 27): the columns no cell needs
+#: are merged, so its Markdown has fewer of them, over the same text.
+C23 = "cr043-tracked.docx"
 
 #: docx4j's fixtures at 198d015a3, under docx4j-core-tests' resources, with
 #: today's outcome in each view.
 DOCX4J = table(Path(__file__).resolve().parent / "agreement-docx4j.tsv")
 
 
-def _walk_and_copy(path: Path, view: str, scope: str = "default") -> tuple[str, str]:
-    """The walk's text in a view, and the text of a copy resolved to that view."""
-    walk = plain_text(extract(load(path), view=view, **SCOPES[scope]))
+def _walk_and_copy(path: Path, view: str, scope: str = "default") -> tuple[TextResult, TextResult]:
+    """The walk's reading in a view, and the reading of a copy resolved to that view."""
+    walk = extract(load(path), view=view, **SCOPES[scope])
     copy = load(path)
     VIEWS[view](copy)
-    return walk, plain_text(extract_resolved(copy, view=view, **SCOPES[scope]))
+    return walk, extract_resolved(copy, view=view, **SCOPES[scope])
+
+
+def _without_c23(text: str) -> str:
+    """Markdown without the table C23."""
+    return "\n\n".join(block for block in text.split("\n\n") if not block.startswith("|C23 r1c1|"))
 
 
 def _first_difference(walk: str, copy: str) -> str:
@@ -110,8 +130,14 @@ def _first_difference(walk: str, copy: str) -> str:
 
 
 def _assert_agree(path: Path, view: str, scope: str) -> None:
-    walk, copy = _walk_and_copy(path, view, scope)
+    readings = _walk_and_copy(path, view, scope)
+    walk, copy = (plain_text(reading) for reading in readings)
     assert walk == copy, f"{path.name} {view} {scope}: {_first_difference(walk, copy)}"
+    walk, copy = (markdown(reading) for reading in readings)
+    if path.name == C23 and view == "original":
+        assert walk != copy, "C23's grid is no longer merged: drop the exception"
+        walk, copy = _without_c23(walk), _without_c23(copy)
+    assert walk == copy, f"{path.name} {view} {scope}, Markdown: {_first_difference(walk, copy)}"
 
 
 def _copied():

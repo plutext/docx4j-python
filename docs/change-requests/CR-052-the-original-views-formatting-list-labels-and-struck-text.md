@@ -1,7 +1,8 @@
 # CR-052: The original view reads the formatting Reject All leaves, joined text takes the style it joins, list labels are on by default, and struck text is marked (WD 0.111 and 0.112; docx4j `0a0b8e703`)
 
 **Status:** Proposed 2026-12-29, on the user's "yes" to "Shall I write that CR, covering the three fixes and the decided
-text-model changes". Nothing is built. Q1 to Q4 (section 7) are the user's.
+text-model changes". **Q1 to Q4 decided 2026-12-29 as recommended** (the user: "I agree with your recommendations on all
+four CR-052 questions; build CR-052 Phase A"). **Phase A done 2026-12-29** (section 10). Phases B, C and D are proposed.
 
 **Depends on:**
 - **docx4j `0a0b8e703`** (`origin/VERSION_17_3_10`, 2026-12-29; its CR-046 section 12), the reference for all three phases:
@@ -11,7 +12,7 @@ text-model changes". Nothing is built. Q1 to Q4 (section 7) are the user's.
 - **The WD** (`../docx4j-portfolio/docs/text_extraction_specification_wd.md`):
   - 0.111, committed at portfolio `f55bde0`: REQ-510, REQ-712, REQ-703. The user approved its wording on 2026-12-29.
   - 0.112, a draft there, **not committed**: REQ-408 (new), REQ-510's rule for the original view, REQ-710 beside REQ-712.
-    Phase A follows it. If its wording changes, sections 3.1 and 3.2 are checked against it before the build.
+    Phase A was built to its wording of 2026-12-29. If that changes, sections 3.1 and 3.2 are checked against it.
 - **This repository:** CR-010's `model/revisions/props.py`, CR-011's `model/text/`. CR-029 is related, not required (Q4).
 
 ## 0. Summary
@@ -186,7 +187,7 @@ Each new test is run against the old code first, to show that it fails there.
 
 A can be built now: its oracle is this package's own Reject All, which is held to Word's.
 
-## 7. Questions for the user
+## 7. Questions (decided 2026-12-29, each as recommended)
 
 - **Q1. Should `get_text(view="original")` take the same fix?** Recommended: yes, in Phase A. It is this package's own
   addition, not Office JS's, and it leaves out text that Reject All brings back.
@@ -212,3 +213,34 @@ A can be built now: its oracle is this package's own Reject All, which is held t
 - docx4j `0a0b8e703`; its CR-046 section 12; the docx4j-ce session's note of 2026-12-29.
 - The WD, 0.111 (portfolio `f55bde0`) and 0.112's draft, read 2026-12-29; the portfolio session's notes of the same day.
 - `out/wd-0111/` (git-ignored): the probes named above, and `agreement_labels.txt` and `agreement_prototype.txt`, their output.
+
+## 10. Phase A: implementation notes (2026-12-29)
+
+**What a view reads is made by the code that resolves.** `model/revisions/props.py` now has `restored_p_pr` and
+`restored_mark`, which return new properties and leave the document's as they are. The resolver's `restore_p_pr` and
+`restore_mark_properties` put those in place. `rejected_p_pr` and `rejected_r_pr` answer what Reject All would leave of a
+paragraph's or a run's properties.
+
+- **The text model:** `ResolvedView.paragraph_properties_of` answers with them, and the new `run_properties_of`. The walk
+  reads a run's through `Extractor._r_pr_of`. An element in no document has no plan, and asks `props.py` itself.
+- **Joined text:** a run is read in its block's style, which is the last joined paragraph's. That also covers text joined
+  into a table's first cell.
+- **The content API (Q1):** `hidden_runs_of` and `Paragraph.hidden_runs` take a `view`, which `segments(view=)` passes on.
+  So a run's `office_offset` still points into the same `get_text(view=)`. Office JS's own readers take the default.
+
+**Not changed:** `text` and `get_text()` still leave out text of a hiding style that joins a Normal paragraph (section 3.3).
+
+**Tests.** `tests/text/test_original_formatting.py`, 43, each case held to the document after `reject_all` or `accept_all`.
+`tests/text/test_agreement.py` also compares with labels on, and every scope in Markdown, C23 named: 108 cases over the
+files here and 882 over docx4j's. On the old code 50 of the 153 fast ones fail.
+
+**A read that changes nothing** has a test over a part already read, comparing its XML and every parent pointer. Its first
+form missed a fault planted on purpose, since a paragraph whose mark is gone isn't asked for its own properties. It now
+catches three: the kept objects relinked, the mark's revisions relinked, and the paragraph resolved in place.
+
+**The section 1.3 comparison again:** plain text agrees in all 165 files, labels on or off, and Markdown in all but C23's.
+
+**The whole suite:** 14,561 passed, 8 skipped, 6 xfailed, 41 failed, none of them by this change. One is the known
+`test_office_js_subset.py`. The other 40 are golden tests (34 of `test_properties_goldens.py`, 6 of `test_fonts_goldens.py`)
+that passed until docx4j-core-ts recut the shared goldens from docx4j 17.3.9 the same afternoon (its `e3c2e99`). They fail
+with and without this change.

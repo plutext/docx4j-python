@@ -461,6 +461,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `w:` attribute missing from the model for one Word doesn't know, wrote the part without it and listed it on
   `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:numFmt`'s `w:format`, now counts as lost: a
   changed part holding one raises `SaveLossError`, unless `pkg.check_loss_on_save = False`.
+- **The original view reads the formatting the document had** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md)
+  Phase A; WD REQ-408, docx4j `0a0b8e703`). Where formatting was changed with tracking on, `extract(view="original")`,
+  `to_markdown(view="original")` and `get_text(view="original")` read it as it is now. So text hidden with tracking on was
+  missing, though Reject All brings it back, and a paragraph had its new list, style and indent. They now read what the
+  change recorded. 0.2.0 has the defect.
+- **Text whose paragraph mark was deleted takes the style of the paragraph it joins** (the same Phase A), in the default
+  view of `extract` and `to_markdown` too, as after Accept All. With a style that hides text, it was left out or shown
+  wrongly. 0.2.0 has the defect.
 - **A heading or list style added to a document no longer joins one of its lists**
   ([CR-051](docs/change-requests/CR-051-known-styles-as-word-365-writes-them.md) Phase A). In a document with three or more
   lists of its own and no Heading 1, `paragraph.style = "Heading 1"` made the heading the next item of the document's third

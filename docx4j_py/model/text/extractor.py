@@ -96,6 +96,7 @@ from docx4j_py.child import (
 from docx4j_py.model.listnumbering.default_definition import NUMBERING_PART_NAME, DefaultNumberingResolver
 from docx4j_py.model.revisions import dates as revision_dates
 from docx4j_py.model.revisions import trees as rtrees
+from docx4j_py.model.revisions.props import rejected_p_pr, rejected_r_pr
 from docx4j_py.model.text.embedded import ole10_names
 from docx4j_py.model.text.images import TextImage
 from docx4j_py.model.text.options import TextOptions
@@ -258,7 +259,7 @@ def _office_spans(p: Any, view: str, resolver: Any = None) -> dict[int, tuple[in
         segments = segments_of(
             p,
             view="original" if view == "original" else "accepted",
-            hidden=hidden_runs_of(resolver, p),
+            hidden=hidden_runs_of(resolver, p, view=view),
         )
     except Exception:  # noqa: BLE001 - no offsets, not no text
         return {}
@@ -413,10 +414,9 @@ class _Paragraph:
         self.charts = 0
         self.smart_arts = 0
         self.objects = 0
-        p_pr = getattr(p, "p_pr", None)
-        style = getattr(p_pr, "p_style", None) if p_pr is not None else None
-        #: The paragraph's own style id, for its runs' styles.
-        self.p_style = _v(style.val) if style is not None else None
+        #: The style its runs are read in: the block's, since text joined to the next paragraph takes the style of
+        #: the paragraph it joins, as the resolved document has it (WD REQ-408).
+        self.p_style = block.style
         #: How many characters of text its runs have added.
         self.text_chars = 0
         #: Whether every run with text so far is monospaced; None before the first.
@@ -1509,8 +1509,8 @@ class Extractor:
         return state.with_revision(None, True)
 
     def _run(self, r: Any, para: _Paragraph, state: _RunState) -> None:
-        r_pr = r.r_pr
-        r_style = _r_style(r)
+        r_pr = self._r_pr_of(r)
+        r_style = _r_style(r_pr)
         paragraph = self._style_rpr_of(None, para.p_style)
         styles = paragraph if r_style is None else self._style_rpr_of(r_style, para.p_style)
         # hidden text (REQ-507): the run's own w:vanish, else its styles'
@@ -2486,11 +2486,22 @@ class Extractor:
         here wherever the walk reads the last paragraph's properties: its
         style and paragraph properties, as docx4j's, and its mark's hidden
         flag, its list count and its section break, so that each is the
-        resolved copy's.
+        resolved copy's. In the ``original`` view a paragraph's own are what a
+        tracked change of them recorded (WD REQ-408), with no plan too.
         """
         if self.plan is not None:
             return self.plan.paragraph_properties_of(p)
-        return getattr(p, "p_pr", None)
+        p_pr = getattr(p, "p_pr", None)
+        return rejected_p_pr(p_pr, None) if self.planless and self.view == "original" else p_pr
+
+    def _r_pr_of(self, r: Any) -> Any:
+        """A run's formatting in the view: its own, or in the ``original`` view what a tracked change of it recorded.
+
+        docx4j ``Extractor.viewRPr`` (``0a0b8e703``; WD REQ-408).
+        """
+        if self.plan is not None:
+            return self.plan.run_properties_of(r)
+        return rejected_r_pr(r.r_pr) if self.planless and self.view == "original" else r.r_pr
 
     # -- hidden text (REQ-507) and formatting ----------------------------------------
 
@@ -2800,8 +2811,7 @@ def _is_marker(item: Any) -> bool:
     )
 
 
-def _r_style(r: Any) -> str | None:
-    r_pr = r.r_pr
+def _r_style(r_pr: Any) -> str | None:
     if r_pr is None or r_pr.r_style is None:
         return None
     return _v(r_pr.r_style.val)

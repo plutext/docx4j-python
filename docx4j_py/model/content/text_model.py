@@ -1190,7 +1190,7 @@ def placeholder_control_of(run: Any, paragraph: Any) -> Any | None:
     return None
 
 
-def hidden_runs_of(resolver: Any, paragraph: Any) -> Callable[[Any], bool]:
+def hidden_runs_of(resolver: Any, paragraph: Any, *, view: str = "accepted") -> Callable[[Any], bool]:
     """Which of a paragraph's runs are hidden, as the text model's rule has it (CR-013 Phase A).
 
     WD REQ-507, ``model/text/extractor.py``'s ``_run``: a run's own
@@ -1208,8 +1208,19 @@ def hidden_runs_of(resolver: Any, paragraph: Any) -> Callable[[Any], bool]:
     ``office_offset`` --- reads it as nothing. The text model's own text keeps
     it (docx4j's semantics). A paragraph inside such a control is found once,
     and a run's own climb stops at the paragraph.
+
+    In the ``original`` view a run's formatting and its paragraph's style are
+    what ``w:rPrChange`` and ``w:pPrChange`` recorded, as Reject All leaves
+    them (WD REQ-408, CR-052 section 3.3). Office JS has no such view: every
+    reader of its text takes the default.
     """
+    from docx4j_py.model.revisions.props import rejected_r_pr
+
+    original = view == "original"
     p_pr = getattr(paragraph, "p_pr", None)
+    change = getattr(p_pr, "p_pr_change", None) if original and p_pr is not None else None
+    if change is not None:
+        p_pr = change.p_pr
     style = getattr(p_pr, "p_style", None) if p_pr is not None else None
     value = getattr(style, "val", None) if style is not None else None
     p_style = getattr(value, "value", value)
@@ -1233,6 +1244,8 @@ def hidden_runs_of(resolver: Any, paragraph: Any) -> Callable[[Any], bool]:
         if placeholder(run):
             return True
         r_pr = getattr(run, "r_pr", None)
+        if original:
+            r_pr = rejected_r_pr(r_pr)
         own = getattr(r_pr, "vanish", None) if r_pr is not None else None
         if own is not None:
             return _on(own)

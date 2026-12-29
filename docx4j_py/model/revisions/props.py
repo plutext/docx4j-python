@@ -136,43 +136,54 @@ def restore_r_pr(run: Any, record: Any) -> None:
     run.r_pr = r_pr_of(getattr(record, "r_pr", None))
 
 
+#: A paragraph mark's own revisions, which its ``w:rPrChange`` does not record.
+_MARK_REVISIONS = ("ins", "del_value", "move_from", "move_to")
+
+
+def restored_mark(current: Any, record: Any) -> Any:
+    """What :func:`restore_mark_properties` puts in place of `current`, a mark's ``w:rPr``, which it leaves as it is.
+
+    docx4j ``Props.restoredMark`` (``0a0b8e703``). The mark's own revisions are
+    `current`'s own objects, their parent still `current`.
+    """
+    from docx4j_py.child import link_parents
+    from docx4j_py.wml import ParaRPr, rpr_from_elements
+
+    recorded = getattr(record, "r_pr", None)
+    restored = ParaRPr() if recorded is None else rpr_from_elements(recorded, cls=ParaRPr)
+    restored.r_pr_change = None
+    link_parents(restored)
+    for name in _MARK_REVISIONS:
+        setattr(restored, name, getattr(current, name))
+    return restored
+
+
 def restore_mark_properties(p: Any, record: Any) -> None:
     """A mark's formatting put back as its ``w:rPrChange`` recorded it, its own revisions kept (check 27)."""
     p_pr = p.p_pr
     if p_pr is None or p_pr.r_pr is None:
         return
-    from docx4j_py.wml import ParaRPr, rpr_from_elements
-
-    current = p_pr.r_pr
-    recorded = getattr(record, "r_pr", None)
-    restored = ParaRPr() if recorded is None else rpr_from_elements(recorded, cls=ParaRPr)
-    restored.ins = current.ins
-    restored.del_value = current.del_value
-    restored.move_from = current.move_from
-    restored.move_to = current.move_to
-    restored.r_pr_change = None
+    restored = restored_mark(p_pr.r_pr, record)
+    for name in _MARK_REVISIONS:
+        revision = getattr(restored, name)
+        if revision is not None:
+            revision.parent = restored
     p_pr.r_pr = restored
-    from docx4j_py.child import link_parents
-
-    link_parents(restored)
     restored.parent = p_pr
     prune_paragraph(p)
 
 
-def restore_p_pr(p: Any, recorded: Any, package: Any) -> None:
-    """A paragraph's properties replaced by what its ``w:pPrChange`` recorded.
+def restored_p_pr(current: Any, recorded: Any, package: Any) -> Any:
+    """What :func:`restore_p_pr` puts in place of `current`, a ``w:pPr``, which it leaves as it is.
 
-    The mark's run properties and the section stay (the record is a
-    ``CT_PPrBase``, which has neither); then check 25's two list rules, and the
-    husk is pruned.
+    docx4j ``Props.restoredPPr`` (``0a0b8e703``). The mark's run properties and
+    the section are `current`'s own objects (the record is a ``CT_PPrBase``,
+    which has neither), their parent still `current`; check 25's two list rules
+    are applied.
     """
     from docx4j_py.child import deep_copy, link_parents
     from docx4j_py.wml import el
 
-    current = p.p_pr
-    if current is None:
-        return
-    keep_r_pr, keep_sect_pr = current.r_pr, current.sect_pr
     fresh = el.pPr()
     if recorded is not None:
         for field in dataclasses.fields(recorded):
@@ -180,15 +191,66 @@ def restore_p_pr(p: Any, recorded: Any, package: Any) -> None:
             if value is None or (isinstance(value, list) and not value):
                 continue
             setattr(fresh, field.name, deep_copy(value))
-    fresh.r_pr = keep_r_pr
-    fresh.sect_pr = keep_sect_pr
     fresh.p_pr_change = None
-    p.p_pr = fresh
     link_parents(fresh)
-    fresh.parent = p
     _drop_level_indent(fresh, package)
     _write_recorded_level(fresh)
+    fresh.r_pr = current.r_pr
+    fresh.sect_pr = current.sect_pr
+    return fresh
+
+
+def restore_p_pr(p: Any, recorded: Any, package: Any) -> None:
+    """A paragraph's properties replaced by what its ``w:pPrChange`` recorded (:func:`restored_p_pr`), the husk pruned."""
+    current = p.p_pr
+    if current is None:
+        return
+    fresh = restored_p_pr(current, recorded, package)
+    for kept in (fresh.r_pr, fresh.sect_pr):
+        if kept is not None:
+            kept.parent = fresh
+    p.p_pr = fresh
+    fresh.parent = p
     prune_paragraph(p)
+
+
+# ---------------------------------------------------------------------------
+# what a view reads (CR-052 Phase A, WD REQ-408)
+# ---------------------------------------------------------------------------
+
+
+def rejected_r_pr(r_pr: Any) -> Any:
+    """A run's ``w:rPr`` as Reject All leaves it: what its ``w:rPrChange`` recorded, None where it had none.
+
+    `r_pr` itself where nothing is recorded; the document is never touched.
+    """
+    record = getattr(r_pr, "r_pr_change", None) if r_pr is not None else None
+    return r_pr if record is None else r_pr_of(getattr(record, "r_pr", None))
+
+
+def rejected_p_pr(p_pr: Any, package: Any) -> Any:
+    """A paragraph's ``w:pPr`` as Reject All leaves it: what its ``w:pPrChange`` and its mark's ``w:rPrChange`` recorded.
+
+    `p_pr` itself where neither recorded anything, else a new object, made as
+    the resolver makes it; the document is never touched, its parent pointers
+    included.
+    """
+    if p_pr is None:
+        return None
+    change = p_pr.p_pr_change
+    mark_change = getattr(p_pr.r_pr, "r_pr_change", None) if p_pr.r_pr is not None else None
+    if change is None and mark_change is None:
+        return p_pr
+    if change is not None:
+        out = restored_p_pr(p_pr, change.p_pr, package)
+    else:
+        from docx4j_py.child import deep_copy
+
+        out = deep_copy(p_pr)
+        out.sect_pr = p_pr.sect_pr
+    if mark_change is not None:
+        out.r_pr = restored_mark(p_pr.r_pr, mark_change)
+    return out
 
 
 def prune_paragraph(p: Any) -> None:

@@ -210,7 +210,10 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   C (the Word check) are proposed.
 - **CR-052** (the text model's `original` view reads the formatting `w:pPrChange` and `w:rPrChange` recorded, joined text
   takes the style it joins, WD REQ-408; then list labels by default and struck text as `~~`, WD 0.111, docx4j
-  `0a0b8e703`): proposed 2026-12-29, nothing built; Q1 to Q4 the user's.
+  `0a0b8e703`): Q1 to Q4 decided 2026-12-29 as recommended; Phase A (the views' formatting) done 2026-12-29 (section 10):
+  a view's properties are made by `revisions/props.py`'s `rejected_p_pr` and `rejected_r_pr`, never touching the document's,
+  and the agreement test compares labels and Markdown too. B (labels), C (struck text, CR-029's Phase D with it) and D (the
+  suite re-pinned at docx4j 17.3.10) are proposed, for 0.3.0.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.

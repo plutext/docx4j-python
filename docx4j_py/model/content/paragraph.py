@@ -416,7 +416,8 @@ class Paragraph:
         In ``accepted`` and ``original``, Office JS's text in Office JS's characters (CR-013 Phase A;
         :attr:`text`), not the text model's (CR-011 Q4; WD REQ-202's exemption for a reader of an
         emulated API): :func:`docx4j_py.model.text.extract` is the text model, and each of its runs
-        records its ``office_offset`` in this text. Hidden text is left out in both views. A run- or paragraph-level
+        records its ``office_offset`` in this text. Hidden text is left out in both views, in ``original``
+        what was hidden before the tracked changes (CR-052). A run- or paragraph-level
         ``mc:AlternateContent`` reads as the branch Word shows, its deletions out in
         ``accepted`` and its insertions out in ``original`` (Q4 revised, section 15).
 
@@ -466,17 +467,18 @@ class Paragraph:
         drawn object and each hidden run's item as a segment of no text where it
         stands (:func:`~.text_model.segments_of`).
         """
-        return segments_of(self.element, view=view, hidden=self.hidden_runs(), objects=objects)
+        return segments_of(self.element, view=view, hidden=self.hidden_runs(view=view), objects=objects)
 
-    def hidden_runs(self) -> Any:
+    def hidden_runs(self, *, view: TextView = "accepted") -> Any:
         """Which of this paragraph's runs are hidden: a run's own ``w:vanish``, else its styles'. Extension.
 
         CR-013 Phase A (:func:`~.text_model.hidden_runs_of`): the text model's
         rule, over the package's property resolver; a paragraph with no package
-        reads a run's own ``w:vanish`` only.
+        reads a run's own ``w:vanish`` only. In the ``original`` view, by the
+        formatting tracked changes recorded, as Reject All leaves it (CR-052).
         """
         package = getattr(self.parent_body, "package", None)
-        return hidden_runs_of(resolver_of(package) if package is not None else None, self.element)
+        return hidden_runs_of(resolver_of(package) if package is not None else None, self.element, view=view)
 
     @property
     def mark_text(self) -> str:

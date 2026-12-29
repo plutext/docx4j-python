@@ -13,12 +13,17 @@ structure; a paragraph mark taken away; an inserted content control rejected,
 its content left in its place, and one deleted whole accepted, gone with it;
 and a comment a resolution takes whole (docx4j ``a8bc6cda9``, CR-010 section
 12.9). What a resolution does to range markers and parts is not recorded: it
-changes no text. Nor is what it does to properties, but for Word 365's Accept
-All rules where a mark taken away has no paragraph to join (docx4j CR-043
-section 17, ``29dbf5964`` and ``e55a83b8e``; CR-010 sections 13 and 13.3a),
-which :meth:`ResolvedView.removes`, :meth:`ResolvedView.joins_into_table` and
+changes no text. Nor is what it does to properties, but for two things. One is
+Word 365's Accept All rules where a mark taken away has no paragraph to join
+(docx4j CR-043 section 17, ``29dbf5964`` and ``e55a83b8e``; CR-010 sections 13
+and 13.3a), which :meth:`ResolvedView.removes`,
+:meth:`ResolvedView.joins_into_table` and
 :meth:`ResolvedView.paragraph_properties_of` answer as the resolver's
-``_no_paragraph_next`` decides them.
+``_no_paragraph_next`` decides them. The other is the formatting the text
+depends on: Reject All puts back what a ``w:pPrChange`` or a ``w:rPrChange``
+recorded, which :meth:`ResolvedView.paragraph_properties_of` and
+:meth:`ResolvedView.run_properties_of` answer (WD REQ-408; docx4j
+``0a0b8e703``, CR-052 Phase A).
 
 The walk (:mod:`.extractor`) asks this view what is there, so the text it
 reads in a view is the text of the resolved document (REQ-402) and the
@@ -34,7 +39,7 @@ from __future__ import annotations
 from typing import Any
 
 from docx4j_py.child import is_alternate_content
-from docx4j_py.model.revisions import trees
+from docx4j_py.model.revisions import props, trees
 from docx4j_py.model.revisions.change import (
     CellT,
     FieldT,
@@ -81,15 +86,20 @@ class ResolvedView:
         "_decided",
         "_marks_gone",
         "_moved_marks_gone",
+        "_package",
+        "_rejected",
         "_removed",
         "_spans",
         "_unwrapped",
         "accepted",
     )
 
-    def __init__(self, changes: list[TrackedChange], accepted: bool) -> None:
-        """The plan over a listing of every story (``Lister(package, False, stories).list()``)."""
+    def __init__(self, changes: list[TrackedChange], accepted: bool, package: Any = None) -> None:
+        """The plan over a listing of every story (``Lister(package, False, stories).list()``) of `package`."""
         self.accepted = accepted
+        self._package = package
+        #: The properties Reject All gives back, by ``id`` of the paragraph.
+        self._rejected: dict[int, Any] = {}
         #: List members gone, by ``id`` of the member.
         self._removed: set[int] = set()
         #: Content controls and custom XML elements gone, their content standing in their place.
@@ -177,6 +187,10 @@ class ResolvedView:
     def paragraph_properties_of(self, p: Any) -> Any:
         """A paragraph's properties in this view: its own, but where its mark is gone with no paragraph next.
 
+        After Reject All its own are those its ``w:pPrChange`` recorded, its
+        style, list and indent, and its mark's formatting what the mark's
+        ``w:rPrChange`` did (WD REQ-408; docx4j ``ownPropertiesOf``).
+
         Word 365's Accept All (check 54; docx4j
         ``ResolvedView.paragraphPropertiesOf`` at ``29dbf5964``, CR-010 section
         13), as the resolver's ``_no_paragraph_next`` decides it: with a block
@@ -189,7 +203,7 @@ class ResolvedView:
         first cell, keeps its own: the walk takes the last of the paragraphs
         joined.
         """
-        own = getattr(p, "p_pr", None)
+        own = self._own_properties_of(p)
         if not self.removes_mark(p):
             return own
         container = trees.list_of(getattr(p, "parent", None))
@@ -207,6 +221,23 @@ class ResolvedView:
         if following is None and isinstance(getattr(p, "parent", None), trees.cls("SdtContentBlock")):
             return None  # a bare mark, text or not
         return own
+
+    def _own_properties_of(self, p: Any) -> Any:
+        """A paragraph's ``w:pPr``; after Reject All, what was recorded in its place, made once."""
+        p_pr = getattr(p, "p_pr", None)
+        if self.accepted or p_pr is None:
+            return p_pr
+        if id(p) not in self._rejected:
+            self._rejected[id(p)] = props.rejected_p_pr(p_pr, self._package)
+        return self._rejected[id(p)]
+
+    def run_properties_of(self, r: Any) -> Any:
+        """A run's formatting in this view: its ``w:rPr``, or after Reject All what its ``w:rPrChange`` recorded.
+
+        None where it had none (WD REQ-408; docx4j ``ResolvedView.runPropertiesOf``).
+        """
+        r_pr = getattr(r, "r_pr", None)
+        return r_pr if self.accepted else props.rejected_r_pr(r_pr)
 
     def unwraps(self, item: Any) -> bool:
         """Whether a content control or custom XML element is gone with its content left in its place (one inserted, rejected)."""

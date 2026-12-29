@@ -501,6 +501,6 @@ class Context:
         if stories:
             changes = Lister(self.trees.package, False, stories, self.islands).list()
             if changes:
-                plan = ResolvedView(changes, accepted)
+                plan = ResolvedView(changes, accepted, self.trees.package)
         self._plans[accepted] = plan
         return plan
