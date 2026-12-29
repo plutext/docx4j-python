@@ -110,7 +110,6 @@ COMMENT_REFERENCE_STYLE = "CommentReference"
 #: ``CommentTextChar`` is there because docx4j's ``KnownStyles.xml`` gives
 #: ``CommentText`` a ``w:link`` to it, and a definition should not dangle.
 COMMENT_STYLES: tuple[str, ...] = (COMMENT_TEXT_STYLE, "CommentTextChar", COMMENT_REFERENCE_STYLE)
-_COMMENT_TEXT_CHAR = COMMENT_STYLES[1]
 
 #: How much of the comment's text a ``repr`` shows.
 _PREVIEW = 30
@@ -471,8 +470,8 @@ def ensure_comment_styles(package: Any) -> tuple[str, ...]:
     that already has the styles keeps ``/word/styles.xml`` byte for byte. It has
     them under whatever id: a German document's *annotation text* is
     ``Kommentartext``, and a second one would redraw its comments (CR-051
-    section 3.1). The linked character style is added where the paragraph
-    style's ``w:link`` would dangle. A document with no styles part is given
+    section 3.1). ``CommentTextChar`` comes with ``CommentText``, being its
+    linked style, so it isn't added beside a text style that is there. A document with no styles part is given
     one holding the three (CR-047 Phase C).
     """
     from docx4j_py.model.content.errors import StyleError
@@ -480,25 +479,13 @@ def ensure_comment_styles(package: Any) -> tuple[str, ...]:
     if package is None:
         return ()
     touched: set[str] = set()
-    for style_id in COMMENT_STYLES:
-        if style_id == _COMMENT_TEXT_CHAR and not _link_dangles(package):
-            continue
+    for style_id in (COMMENT_TEXT_STYLE, COMMENT_REFERENCE_STYLE):
         try:
             ensure_style(package, style_id, touched=touched)
         except StyleError as error:  # pragma: no cover - KnownStyles.xml has all three
             if error.code != "style.not_creatable":
                 raise
     return tuple(sorted(touched))
-
-
-def _link_dangles(package: Any) -> bool:
-    """Whether the document's comment text style links to ``CommentTextChar``, which nothing defines."""
-    from docx4j_py.model.content.styles import _facts_of
-
-    facts = _facts_of(package.style_definitions_part)
-    text = own_style_id(package, COMMENT_TEXT_STYLE)
-    link = next((fact.link for fact in facts if fact.style_id == text), "")
-    return link == _COMMENT_TEXT_CHAR and all(fact.style_id != link for fact in facts)
 
 
 # ---------------------------------------------------------------------------

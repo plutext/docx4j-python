@@ -1,8 +1,8 @@
 """A style used in a package with no styles part adds one, holding only what is added. CR-047 Phase C (Q8, option (b)).
 
 Word reads a ``w:pStyle`` that nothing defines as Normal and drops it on save (round ``cr047-b``), so a heading set in
-such a document was lost. ``ensure_style`` now adds ``/word/styles.xml`` with the one definition: no ``w:docDefaults``,
-no ``w:latentStyles`` and no language, so every paragraph the edit doesn't touch keeps Word's defaults. The documents
+such a document was lost. ``ensure_style`` now adds ``/word/styles.xml`` with the one definition, and its linked
+style's (CR-051 Q4): no ``w:docDefaults``, no ``w:latentStyles`` and no language, so every paragraph the edit doesn't touch keeps Word's defaults. The documents
 are docx4j's probes with no styles part (``fixtures/word-defaults/``).
 """
 
@@ -68,8 +68,8 @@ def test_the_heading_is_defined_and_nothing_else_moves(probe: str) -> None:
     saved = package.save()
 
     root = _styles(saved)
-    assert [child.tag for child in root] == [f"{W}style"], "no w:docDefaults, no w:latentStyles"
-    assert _ids(saved) == ["Heading1"]
+    assert {child.tag for child in root} == {f"{W}style"}, "no w:docDefaults, no w:latentStyles"
+    assert _ids(saved) == ["Heading1", "Heading1Char"]
     assert not list(root.iter(f"{W}lang")), "a part an engine adds states no language (the language policy, rule 4)"
 
     for reading in (package, load(saved)):
@@ -85,7 +85,7 @@ def test_the_part_is_related_and_typed_once() -> None:
     package.body.paragraphs[1].style = "Heading 2"
     package.body.paragraphs[2].style = "Heading 1"
     saved = package.save()
-    assert _ids(saved) == ["Heading1", "Heading2"]
+    assert _ids(saved) == ["Heading1", "Heading1Char", "Heading2", "Heading2Char"]
     archive = zipfile.ZipFile(io.BytesIO(saved))
     assert archive.namelist().count("word/styles.xml") == 1
     assert archive.read("word/_rels/document.xml.rels").count(b"relationships/styles") == 1
@@ -102,7 +102,7 @@ ROUTES: dict[str, tuple[Callable[[Any], Any], set[str]]] = {
         lambda package: package.body.paragraphs[0].insert_comment("c"), {"CommentText", "CommentTextChar", "CommentReference"}),
     "a Markdown import": (
         lambda package: package.body.insert_markdown("# H\n\n- a\n\n`x`\n\n|a|b|\n|-|-|\n|1|2|\n", location="End"),
-        {"Heading1", "ListParagraph", "CodeChar", "TableGrid"}),
+        {"Heading1", "Heading1Char", "ListParagraph", "CodeChar", "TableGrid"}),
     "a table's style": (lambda package: setattr(package.body.tables[0], "style", "Table Grid"), {"TableGrid"}),
     "a hyperlink": (
         lambda package: setattr(package.body.paragraphs[0].get_range(), "hyperlink", "https://example.com/"), {"Hyperlink"}),
@@ -112,7 +112,7 @@ ROUTES: dict[str, tuple[Callable[[Any], Any], set[str]]] = {
 
 @pytest.mark.parametrize("route", ROUTES)
 def test_every_route_defines_what_it_names(route: str) -> None:
-    """Every style named in the document is defined, and nothing more is."""
+    """Every style named in the document is defined, with a linked style's partner, and nothing more is."""
     edit, expected = ROUTES[route]
     package = _load()
     edit(package)
@@ -139,7 +139,7 @@ def test_the_facade_s_heading() -> None:
     document.add_heading("A heading", 2)
     out = io.BytesIO()
     document.save(out)
-    assert _ids(out.getvalue()) == ["Heading2"]
+    assert _ids(out.getvalue()) == ["Heading2", "Heading2Char"]
 
 
 def test_a_trial_leaves_no_part_behind() -> None:
@@ -157,7 +157,7 @@ def test_a_trial_leaves_no_part_behind() -> None:
     assert b"styles" not in archive.read("[Content_Types].xml")
     # and the edit after the trial is as it would have been without it
     package.body.paragraphs[0].style = "Heading 1"
-    assert _ids(package.save()) == ["Heading1"]
+    assert _ids(package.save()) == ["Heading1", "Heading1Char"]
 
 
 def test_what_nothing_defines_adds_no_part() -> None:

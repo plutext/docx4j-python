@@ -4,8 +4,9 @@
 11), on the user's "build CR-051 Phase A", which decides Q3. **Q6 decided 2026-12-29: as Word does**, which adds Phase 0,
 a Word round. **Q5 decided 2026-12-29: as recommended**, after a second opinion the user asked for. **Phase A2 done
 2026-12-29** (section 12; section 3.1, a second defect in released versions), on the user's "yes", and Word-checked
-the same day (round `cr051-a2`, section 12.1). Phases 0, B and C are proposed; Q1, Q2 and Q4 (its recommendation revised
-2026-12-29) are the user's.
+the same day (round `cr051-a2`, section 12.1). **Q4 decided in part 2026-12-29: an
+added style brings its linked style** (section 13, done; its Word check, round `cr051-q4`, is prepared and not yet run).
+Phases 0, B and C are proposed; Q1, Q2 and the rest of Q4 (the styles an added one is based on) are the user's.
 
 **Depends on:**
 - docx4j CR-103, done 2026-12-23 (`d517fc0d3`, on its origin at `edd8d90cd`): the three files and the list rule.
@@ -233,7 +234,7 @@ CR-002 section 12.3.
 
 - **Phase A.** Section 3, with tests over a document that has its own lists 1 to 5. No Word check of its own: Phase C
   covers it. It can go in the next release without Phase B.
-- **Phase A2, done 2026-12-29** (section 12). Section 3.1, with tests over a German Word document. Like Phase A it changes no style's look in an English
+- **Phase A2, done 2026-12-29** (section 12; Q4's linked style, section 13). Section 3.1, with tests over a German Word document. Like Phase A it changes no style's look in an English
   document, and can go in the next release without Phase B. It mattered most of the phases then left: a comment or a list
   added to a German document could change how its other comments and lists looked.
 - **Phase 0, a Word round** (`cr051-0`), on the user's word. ks2's method, Word writing every built-in, over documents with
@@ -274,6 +275,11 @@ equivalent of.
 Table.** Normal and Default Paragraph Font state no formatting, so adding them should change nothing, which Phase C's round
 would check. Adding Normal Table changes the cell margins of every table with no style. *(Revised 2026-12-29: this had
 left out the linked style, Normal and Default Paragraph Font, which wasn't from Word's behaviour.)*
+
+**Decided in part 2026-12-29: "add the linked character style".** Done, section 13. The other half, the styles an added one is
+based on, is open. In 17.3.9's file it concerns two kinds of document: one with no Normal or Default Paragraph Font, such as
+one with no styles part; and any document given TOC Heading (based on Heading 1), Comment Subject (on Comment Text), Body
+Text First Indent or Body Text First Indent 2 (on Body Text and Body Text Indent), without the style named.
 
 **Q5. A table style where the document has no Normal Table.** None of Word 365's 246 table styles states cell margins; each
 takes them from Normal Table. Without one, Word gives the table margins of 0, with its text against the border (`grid365`,
@@ -404,3 +410,31 @@ What else it showed:
   now compares names, and a linked character style by its partner.
 - **Word drops a `w:link` that names nothing**: heading 3's, Body Text's and the added heading 2's, whose Char styles aren't
   added. That is Q4.
+
+## 13. Q4's linked style: implementation notes (2026-12-29)
+
+On the user's "add the linked character style". `ensure_style` (`model/content/styles.py`) now adds a linked style with its
+partner, each linked to the other. Before, an added Heading 1 named `Heading1Char`, which nothing defined, and Word dropped
+the link on save (sections 8 and 12.1).
+
+- **It works from either side.** Asking for `Heading1Char` brings Heading 1: they are one linked pair in Word.
+- **A partner the document has is linked to, not added**, whatever its id. Where a partner's English id is another style's,
+  the partner takes a new one, and the link names it.
+- **It covers the 40 pairs in 17.3.9's `KnownStyles.xml`**, by every route that adds a style. Phase B's file goes through
+  the same code.
+- **A style the document already has is left alone**, its link too, even one that names nothing. So a comment no longer adds
+  Comment Text Char beside a Comment Text that is there.
+- **A document with no styles part** is given the pair (CR-047 section 14 said the one style). The Char style is based on
+  Default Paragraph Font, which such a document lacks, as Heading 1 is on Normal: the open half of Q4.
+
+**Tests:** five more in `tests/content/test_own_styles.py` (41 in all): the pair from either side, live and saved; all 40
+pairs; a partner the document has; a partner's id taken. `tests/content/test_styles_part_added.py` now expects the pair.
+
+**The acceptance documents:** nine of the 17 change, only by the Char styles they lacked (`5`, `6`, the three `8`s and the
+four `12`s), and none of the 17 names a style nothing defines any longer. **The
+whole suite:** 14,221 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py` one.
+
+**The Word check** is built and not staged: `out/cr051-q4/` (`build.py`, `read_results.py`). Six documents, each with the
+change and without it, run twice, 24 jobs: acceptance documents 5, 6, 8 and 12, three styles added to the German document,
+and Heading 1 in one with no styles part. It asks whether each opens silently, keeps both styles and their links, and is
+drawn exactly as without the change. It waits for the user's word.

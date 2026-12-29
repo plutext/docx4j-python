@@ -254,6 +254,62 @@ def test_every_added_definition_names_only_the_document_s_styles() -> None:
     assert defaults == {"paragraph": 1, "character": 1, "table": 1, "numbering": 1}
 
 
+def _links(package: Any) -> dict[str, str]:
+    return {s.style_id: s.link.val for s in _styles(package.style_definitions_part) if s.link is not None}
+
+
+@pytest.mark.parametrize("asked", ["Heading3", "Heading3Char"])
+def test_a_linked_style_brings_its_partner(asked: str) -> None:
+    """CR-051 Q4: the two are added together, each linked to the other, as Word's files have them.
+
+    Round ``cr051-a2``: Word's save dropped the link of a heading 3 added alone.
+    """
+    package = _load("b0-german")
+    assert ensure_style(package, asked) == asked
+    again = _again(package)
+    for each in (package, again):
+        links = _links(each)
+        assert (links["Heading3"], links["Heading3Char"]) == ("Heading3Char", "Heading3")
+        styles = {s.style_id: s for s in _styles(each.style_definitions_part)}
+        assert len(styles) == 8
+        assert styles["Heading3"].p_pr.num_pr is None, "and not one of the document's lists"
+        assert styles["Heading3Char"].based_on.val == "Absatz-Standardschriftart"
+    part = again.style_definitions_part.contents.style
+    assert ensure_style(again, "Heading3") == "Heading3" and ensure_style(again, "Heading3Char") == "Heading3Char"
+    assert len(part) == 8, "and neither is added again"
+
+
+def test_every_link_added_names_a_style_that_links_back() -> None:
+    package = _load("b0-german")
+    for style_id in _known_styles():
+        if _kind_of(_known_styles()[style_id]) == "paragraph":
+            ensure_style(package, style_id)
+    links = _links(package)
+    assert len(links) == 80, "KnownStyles.xml's 40 pairs, one of them the document's own"
+    assert {style_id: links[links[style_id]] for style_id in links} == {style_id: style_id for style_id in links}
+
+
+def test_a_partner_the_document_has_is_linked_to_and_not_added() -> None:
+    package = _load("b0-german")
+    package.style_definitions_part.contents.style.append(
+        wml(f'<w:style {W} w:type="character" w:customStyle="1" w:styleId="H3C"><w:name w:val="Heading 3 Char"/><w:link w:val="Heading3"/></w:style>', wrapper="styles")
+    )
+    ensure_style(package, "Heading3")
+    assert len(_styles(package.style_definitions_part)) == 8
+    assert (_links(package)["Heading3"], _links(package)["H3C"]) == ("H3C", "Heading3")
+
+
+def test_a_partner_s_taken_id() -> None:
+    """The pair links by the ids each was given."""
+    package = _load("b0-german")
+    for style_id in ("Heading3", "Heading3Char"):
+        package.style_definitions_part.contents.style.append(
+            wml(f'<w:style {W} w:type="paragraph" w:customStyle="1" w:styleId="{style_id}"><w:name w:val="Mine {style_id}"/></w:style>', wrapper="styles")
+        )
+    assert ensure_style(package, "Heading3") == "Heading31"
+    assert (_links(package)["Heading31"], _links(package)["Heading3Char1"]) == ("Heading3Char1", "Heading31")
+
+
 def test_an_id_another_style_has_is_left_to_it() -> None:
     """q4: Word reads Heading21 as heading 2, and "My Heading", of id Heading2, as a style like any other."""
     package = _load("q4-id-taken")

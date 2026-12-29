@@ -775,6 +775,10 @@ def ensure_style(
     document's own text. What is added is based on the document's own styles,
     and takes a new id where another style has the English one.
 
+    **A linked style brings its partner** (CR-051 Q4): Heading 1 is added with
+    *Heading 1 Char*, as Word's files have them. Word drops a ``w:link`` that
+    names nothing. A partner the document has is linked to, not added.
+
     **This unmarshals ``/word/styles.xml``** when it has to add anything, which
     marks that part for re-marshalling on the next save. It reads without
     unmarshalling, so a style that is already there costs nothing. A package
@@ -785,8 +789,8 @@ def ensure_style(
         package: the ``WordprocessingMLPackage``.
         style_id: ``"Heading1"``, ``"ListParagraph"``, ``"CodeChar"``, ...
         touched: a set the part name is added to when the part was changed.
-        defined: a set of the part's ids the caller is keeping, which the id of
-            a style added here is added to. It isn't read: whether the document
+        defined: a set of the part's ids the caller is keeping, which the ids of
+            the styles added here are added to. It isn't read: whether the document
             has the style is read from the part, by name.
 
     Returns:
@@ -824,17 +828,28 @@ def ensure_style(
             code="style.not_creatable",
             hint="add the style to the document, or pass a style docx4j's KnownStyles.xml has",
         )
+    added = [new]
+    link, partner = new.link, _known_styles().get(getattr(new.link, "val", None))
     fit_definition(new, facts)
+    if partner is not None and _own_id(facts, partner.style_id) is None:
+        partner = deep_copy(partner)
+        _reconcile_style_numbering(package, partner.style_id, partner, touched)
+        back = partner.link
+        fit_definition(partner, facts)
+        link.val, back.val = partner.style_id, new.style_id
+        new.link, partner.link = link, back
+        added.append(partner)
     if part is None:
         part = _add_styles_part(package)
     styles = part.contents
     if styles.style is None:
         styles.style = ChildList([], owner=styles, field="style")
-    styles.style.append(new)
-    link_parents(new)
-    new.parent = styles
-    if defined is not None:
-        defined.add(new.style_id)
+    for style in added:
+        styles.style.append(style)
+        link_parents(style)
+        style.parent = styles
+        if defined is not None:
+            defined.add(style.style_id)
     if touched is not None:
         touched.add(str(part.part_name))
     # a style may carry a w:numPr, so the numbering emulator's map of what each

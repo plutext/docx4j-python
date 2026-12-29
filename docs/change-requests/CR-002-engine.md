@@ -608,7 +608,7 @@ includes `settings.xml` and `webSettings.xml` (which the `CT_StylePaneFilter` pa
     a plain repeat there (`reparts-w1` T1 and T3). docx4j leaves those items as they were (its
     CR-079's case). And outside the main part a plain property given twice in a `w:pPr` or `w:rPr` is
     merged by REQ-322 (CR-042 Q7 (a)), where docx4j's CR-079 keeps the later copy whole.
-14. **A style used in a package with no styles part adds one holding that style alone** (CR-047 Q8,
+14. **A style used in a package with no styles part adds one holding that style alone**, or with its linked style (CR-051 section 13) (CR-047 Q8,
     decided 2026-12-23, built 2026-12-29 as its Phase C, section 14): no `w:docDefaults`, no
     `w:latentStyles` and no language, where docx4j adds its whole default styles part. Q4 had decided
     that no part is added, which round `cr047-b` showed loses the style in Word. As decided on

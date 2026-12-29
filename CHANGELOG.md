@@ -477,6 +477,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - `style` and `style_built_in` read such a style by its built-in name (`"Heading 2"`, `"Heading2"`), where they gave
     the id and `"Other"`.
   - `ensure_style` returns the id to write, which may not be the one asked for.
+  - A linked style is added with its partner: Heading 1 with "Heading 1 Char", as Word's files have them. Word dropped the
+    link of a heading added alone.
   - A style whose id is a built-in's but whose name isn't, such as `Heading1` named "My Heading One", is no longer taken
     for the built-in, as Word doesn't take it.
 - **A style set in a document with no styles part is no longer lost**
