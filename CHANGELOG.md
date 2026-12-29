@@ -461,6 +461,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `w:` attribute missing from the model for one Word doesn't know, wrote the part without it and listed it on
   `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:numFmt`'s `w:format`, now counts as lost: a
   changed part holding one raises `SaveLossError`, unless `pkg.check_loss_on_save = False`.
+- **A style set in a document with no styles part is no longer lost**
+  ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md) Phase C, section
+  [14](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#14-phase-c-implementation-notes-2026-12-29)).
+  Setting `paragraph.style = "Heading 1"` there wrote the style's name with nothing defining it, and Word read the
+  paragraph as Normal and dropped the name on its next save. The document is now given a `/word/styles.xml` holding only
+  the styles used, with no document defaults and no language, so everything else keeps the look Word gives it. The same
+  goes for lists, comments, hyperlinks, tables, a Markdown import and `docx4j_py.docx`. `ensure_style` with an id nothing
+  defines now raises `StyleError` there, as it does elsewhere.
 - **A document whose tables Word formatted can be edited again, and `w:cnfStyle` keeps its twelve attributes**
   ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md), section
   [16](docs/change-requests/CR-033-what-a-save-writes.md#16-wcnfstyles-twelve-attributes-2026-12-29); docx4j CR-088 part

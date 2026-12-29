@@ -30,14 +30,16 @@ Phase B wrote such an id as it stands, on the premise that "Word creates the
 definition when it opens the document". That premise is false, as Word showed
 on 2026-09-17: a ``w:pStyle`` naming a style ``styles.xml`` does not define
 falls back to Normal, and a ``w:tblStyle`` to Table Normal, silently and with
-no repair prompt. CR-003 section 14.9 records the correction. Two cases still
-write the id as it stands, because there is nothing to add it to or nothing to
-add:
+no repair prompt. CR-003 section 14.9 records the correction. One case still
+writes the id as it stands, because there is nothing to add: the seven modern
+table styles (``PlainTable1`` ... ``ListTable1Light``) that Office JS's
+``Word.Style`` has and docx4j's ``KnownStyles.xml``, which predates them, does
+not.
 
-* a document with **no styles part at all**;
-* the seven modern table styles (``PlainTable1`` ... ``ListTable1Light``) that
-  Office JS's ``Word.Style`` has and docx4j's ``KnownStyles.xml``, which
-  predates them, does not.
+A document with **no styles part at all** is given one, holding only the styles
+that are added: no ``w:docDefaults``, no ``w:latentStyles`` and no language, so
+every paragraph the edit does not touch keeps the defaults Word gives such a
+document (CR-047 Phase C, Q8). docx4j adds its whole default styles part there.
 
 ``style_id`` is the escape hatch and stays raw: setting it writes the id
 exactly as given, defined or not. Validating means unmarshalling the styles
@@ -530,6 +532,30 @@ def style_ids_of(part: Any) -> set[str]:
     return ids
 
 
+def _add_styles_part(package: Any) -> Any:
+    """An empty ``/word/styles.xml``, with its relationship, for a package that has none.
+
+    Empty on purpose (CR-047 Q8 (b)): an absent ``w:docDefaults`` reads as
+    Word's own, so the part changes nothing the added styles do not name, and a
+    part added to an existing document states no language (the ports' language
+    policy, rule 4). Made as
+    :func:`~docx4j_py.model.content.lists.numbering_part_of` makes its part, so
+    a trial takes it back.
+    """
+    from docx4j_py.model.content.picture import note_added_part
+    from docx4j_py.openpackaging.parts.wml import StyleDefinitionsPart
+    from docx4j_py.wml import Styles
+
+    new = StyleDefinitionsPart()
+    new.set_contents(Styles())
+    main = package.get_main_document_part()
+    had_override = package.content_type_manager.get_override_content_type(new.part_name)
+    relationship = main.add_target_part(new)
+    note_added_part(package, new, relationship, main, added_content_type=had_override is None)
+    wrap = getattr(package, "trial_part", None)
+    return wrap(new) if wrap is not None else new
+
+
 def ensure_style(
     package: Any,
     style_id: str,
@@ -546,7 +572,9 @@ def ensure_style(
 
     **This unmarshals ``/word/styles.xml``** when it has to add anything, which
     marks that part for re-marshalling on the next save. It reads without
-    unmarshalling, so a style that is already there costs nothing.
+    unmarshalling, so a style that is already there costs nothing. A package
+    with no styles part is given one holding only what is added
+    (:func:`_add_styles_part`); an id nothing defines adds no part.
 
     Args:
         package: the ``WordprocessingMLPackage``.
@@ -565,13 +593,11 @@ def ensure_style(
     """
     from docx4j_py.model.content.errors import StyleError
 
-    part = getattr(package, "style_definitions_part", None) if package is not None else None
-    if part is None:
-        # no styles part: there is nowhere to put a definition, so the id goes
-        # in as it stands and Word resolves it against its own latent styles
-        return style_id
+    if package is None:
+        return style_id  # a body with no package: nowhere to put a definition
+    part = getattr(package, "style_definitions_part", None)
     if defined is None:
-        defined = style_ids_of(part)
+        defined = style_ids_of(part) if part is not None else set()
     if style_id in defined:
         return style_id
 
@@ -589,6 +615,8 @@ def ensure_style(
             code="style.not_creatable",
             hint="add the style to the document, or pass a style docx4j's KnownStyles.xml has",
         )
+    if part is None:
+        part = _add_styles_part(package)
     styles = part.contents
     if styles.style is None:
         styles.style = ChildList([], owner=styles, field="style")
@@ -660,9 +688,8 @@ def define_built_in(package: Any, style_id: str) -> str:
     first. What a setter calls; ``style_id`` deliberately does not.
 
     Leaves everything else alone --- a custom id (the ``style_id`` escape
-    hatch), a document with no styles part, and the seven modern table styles
-    ``KnownStyles.xml`` predates --- and never unmarshals the styles part unless
-    it adds something. When it does add, ``/word/styles.xml`` goes into the
+    hatch) and the seven modern table styles ``KnownStyles.xml`` predates ---
+    and never unmarshals the styles part, or adds one, unless it adds a style. When it does add, ``/word/styles.xml`` goes into the
     :class:`~docx4j_py.model.content.reports.ChangeReport` being collected.
 
     Returns:

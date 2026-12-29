@@ -1834,7 +1834,8 @@ closest names: nothing to copy from, and guessing is worse than refusing. Two ca
 the id as it stands, because there is nothing to add it to or nothing to add:
 
 - **a document with no styles part at all** --- `ensure_style` returns the id untouched, which is
-  what it already did;
+  what it already did (*superseded 2026-12-29 by CR-047 Phase C: such a document is given a styles
+  part holding the style*);
 - **the seven modern table styles** (`PlainTable1` ... `PlainTable5`, `GridTable1Light`,
   `ListTable1Light`). They are in `BUILT_IN_STYLES` because Office JS's `Word.Style` has them, and
   they are *not* in `KnownStyles.xml`, which predates them. `define_built_in` swallows

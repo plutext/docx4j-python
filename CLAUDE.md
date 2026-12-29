@@ -189,12 +189,13 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   from above the built-in), and a table that resolves to no style in a package with no built-in Normal Table has 10-twip
   cell margins. A paragraph's `w:pStyle` naming a character, table or numbering style reads as the default
   (`paragraph_style_id_for`), kept on save; a style id given directly to `get_effective_ppr` resolves as that style, so
-  the 46 goldens stand. `ensure_style` still adds no styles part (CR-002 section 12.3 item 14). Fixtures
+  the 46 goldens stand. Fixtures
   `tests/fixtures/word-defaults/` (docx4j's 59 probes). B, the Word check of the two writes (round `cr047-b`), passed
   2026-12-23. Q8 (section 13): with no styles part, Word reads the style `ensure_style` names as Normal and drops it.
   Decided 2026-12-23 as (b), after the portfolio's language policy (`docs/language_policy_across_ports.md`, L4: an added
-  part states no language): a styles part holding only the styles `ensure_style` adds, with no defaults and no language.
-  Phase C, building it with its Word check, is proposed.
+  part states no language): a styles part holding only the styles `ensure_style` adds, with no defaults and no language
+  (`_add_styles_part`; CR-002 section 12.3 item 14). Phase C built 2026-12-29 (section 14); its Word check, round
+  `cr047-c`, is prepared in `out/cr047-c/` and waits for the user's word.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.

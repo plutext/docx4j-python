@@ -468,14 +468,15 @@ def ensure_comment_styles(package: Any) -> tuple[str, ...]:
     **The styles part is unmarshalled only when it lacks one of them**
     (CR-003 section 4): the ids are read from the part's bytes with lxml first,
     so a document that already has the styles keeps ``/word/styles.xml`` byte
-    for byte.
+    for byte. A document with no styles part is given one holding the three
+    (CR-047 Phase C).
     """
     from docx4j_py.model.content.errors import StyleError
 
-    part = getattr(package, "style_definitions_part", None) if package is not None else None
-    if part is None:
+    if package is None:
         return ()
-    defined = style_ids_of(part)
+    part = getattr(package, "style_definitions_part", None)
+    defined = style_ids_of(part) if part is not None else set()
     if all(style_id in defined for style_id in COMMENT_STYLES):
         return ()
     touched: set[str] = set()

@@ -530,14 +530,20 @@ def test_the_comment_styles_are_not_added_twice():
 
 
 def test_a_document_with_no_styles_part_still_takes_a_comment():
-    package = sample("2010-sample1.docx")
-    package.id_seed = 20260917
+    """It is given one holding the comment styles alone (CR-047 Phase C)."""
+    from docx4j_py import load
     from docx4j_py.model.content.comments import ensure_comment_styles
 
-    package.main_document_part.style_definitions_part = None
-    assert ensure_comment_styles(package) == ()
+    package = load("tests/fixtures/word-defaults/wdd01-nostyles.docx")
+    package.id_seed = 20260917
+    assert package.style_definitions_part is None
     comment = package.body.paragraphs[0].insert_comment("no styles part here")
     assert comment.id == 0
+    assert "/word/styles.xml" in package.last_change.parts_touched
+    assert [style.style_id for style in package.style_definitions_part.contents.style] == [
+        "CommentText", "CommentTextChar", "CommentReference"]
+    assert ensure_comment_styles(package) == (), "nothing left to add"
+    assert ensure_comment_styles(None) == ()
 
 
 def test_a_style_that_docx4j_does_not_know_is_still_refused():

@@ -17,7 +17,8 @@ phase 1b's checks (9 before). **Phase B done 2026-12-23, Word-checked** (round `
 in the face and at the size this package reads. One finding, **Q8** (section 13, the user's): in a package with no
 styles part, Word reads a style `ensure_style` names but can't define as Normal, and its save drops it. **Q8 decided
 2026-12-23: (b)** (section 13), once the portfolio's language policy was settled (its L4): `ensure_style` adds a
-styles part holding only the styles it adds. Phase C, building it with its Word check, is proposed (section 7).
+styles part holding only the styles it adds. **Phase C built 2026-12-29** (section 14), on the user's "yes, build Phase
+C and prepare the Word check". Its Word check, round `cr047-c`, is prepared and not staged: it waits for the user's word.
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
@@ -722,3 +723,65 @@ That's Q8, below. Nothing is changed until the user decides it.
   states no language. (b) meets that as it stands; (c) would meet it only with its `w:lang` taken out, and would still
   give every table with no style Normal Table's 108-twip cell margins, where Word reads 10. The user then chose (b) when
   Q8 was put to them. Phase C (section 7) builds it. Nothing is built yet.
+
+## 14. Phase C: implementation notes (2026-12-29)
+
+### 14.1 What landed
+
+`ensure_style` (`model/content/styles.py`) adds `/word/styles.xml` where the package has none, with its relationship and
+content type, and puts the definition in it. The part holds the styles that are added and nothing else: no
+`w:docDefaults`, no `w:latentStyles`, no `w:lang`. A second style goes into the same part.
+
+- **It is made as the numbering part is** (`numbering_part_of`), so a `dry_run()` takes it back: the part, its
+  relationship and its content type.
+- **Only a definition makes the part.** An id nothing defines raises `StyleError` (`style.not_creatable`), as it does in
+  a package with a styles part, where it had been written as it stood. The raw `style_id` setter still writes what it's
+  given, and the seven modern table styles `KnownStyles.xml` lacks still go in undefined.
+- **`ensure_comment_styles`** had a return of its own for such a package. It goes through `ensure_style` now.
+- **The change report** names `/word/styles.xml` in `parts_touched`.
+
+Every route went through `ensure_style` already, so none changed: `Paragraph.style` and `Table.style`, a list's List
+Paragraph, a comment, a hyperlink, a Markdown import, and the python-docx facade. **Not covered:** the Placeholder Text
+style of a bound control (`require_placeholder_style`), which doesn't go through it, and which CR-014 section 13.2
+decided to leave as it is in a package with no styles part.
+
+### 14.2 Reading doesn't move
+
+On the 12 probes with no styles part, a Heading 1 set on the first paragraph leaves every other paragraph's style, face,
+size and spacing, and the table's 10-twip cell margins, as they were, in the live package and in its save loaded again.
+
+**`TableGrid`'s cell margins aren't in doubt today**, which section 7 left to the Word check: the definition added, docx4j
+17.3.9's, states 108 twips itself. Word 365's own Table Grid, which CR-051 would bring, states none and leaves them to
+Normal Table. In a part holding no Normal Table this package then reads no cell margins at all. The round measures that
+form too, as `grid365`, so that CR-051 can be decided on Word's reading.
+
+### 14.3 The tests
+
+`tests/content/test_styles_part_added.py` (23): each of the 12 probes; the part related and typed once, however many
+styles; six routes, each defining exactly the styles it names; a list style's numbering defined with it; the facade; a
+trial leaving nothing behind; what nothing defines adding no part. `test_comments.py`'s test of a document with no
+styles part now holds the opposite of what it did, over wdd01. 24 tests fail without the change.
+
+The whole suite: 14,156 passed, 8 skipped, 6 xfailed, 1 failed, the known
+`test_office_js_subset.py::test_the_script_would_write_what_is_committed`. The acceptance documents are canonically the
+same before and after (17 artefacts, 0 differ): none is made from a package with no styles part.
+
+### 14.4 The Word check, prepared: round `cr047-c`
+
+Built by `out/cr047-c/build.py` into `out/cr047-c/round/`, 22 jobs (11 cases, each run twice) and the control set.
+**Nothing is on the bridge**: staging it waits for the user's word.
+
+| Case | What it holds |
+|---|---|
+| `source`, `source06` | wdd01 and wdd06 as they are, to compare every untouched paragraph with |
+| `carried` | round `cr047-b`'s case that lost its heading, with Heading 1 now defined |
+| `heading`, `heading06` | a Heading 1 and a Heading 2, in wdd01 and in the document that is `document.xml` alone |
+| `list`, `bullet` | List Paragraph; List Bullet, with its numbering |
+| `comment` | the three comment styles |
+| `markdown` | a heading, a list item, code and a table |
+| `grid` | Table Grid as this package adds it |
+| `grid365` | Word 365's Table Grid over no Normal Table: a measurement for CR-051, not one of this package's saves |
+
+`read_results.py` expects each job to open silently, Word's save to keep and define every style named, each edited word
+to be drawn as this package reads it, and every other word as in the source's job. It reports the cell margins without
+judging them. Run over round `cr047-b`'s files, made before this phase, it flags the lost headings as it should.
