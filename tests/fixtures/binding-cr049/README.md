@@ -9,5 +9,7 @@ and `d4j-tr-pair` is the row docx4j's binder writes.
 paragraphs in the control and their text (`|` between paragraphs, `/` for a break). It is empty where the save has no control.
 Word's saves aren't here: CR-049 section 7.1 describes them.
 
+`block-one.docx` is the round's block control of one paragraph, for comparing an edit in a cell with one in a block.
+
 `SHA1SUMS` holds the inputs' digests. Built by `out/cr049-w0/build.py` around docx4j-core-ts's `56d-untyped-table.docx`, whose
 styles, settings and theme they keep. Apache-2.0.

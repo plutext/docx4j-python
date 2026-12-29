@@ -166,6 +166,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Changed
 
+- **A table cell with a bound content control round it holds one paragraph** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 10), as a bound
+  block control does, since Word repairs a file with more. An insert that would add a paragraph, a table or a control there is
+  refused with `BindingError` (`binding.one_paragraph`), a line feed in text makes no paragraph, and `ContentControl.type` is
+  `PlainText`.
 - **Extracted text now has its list labels, by default** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B; WD REQ-510, docx4j `0a0b8e703`).
   `plain_text(extract(package))` gives `1.\tFirst item` where it gave `First item`, and Markdown gives a numbered heading its
   number, `## 4.2 Payment`. **To get 0.2.0's text back, pass `list_labels=False`**, to `extract` or `TextOptions`, or to
@@ -475,6 +479,12 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - **A row is left as it is**, as is a control round several cells, and the result lists it as skipped (`bound_row`,
     `bound_cells`) with a warning. Word repairs any file with one, whatever it holds. Bind a control in each cell instead.
   - `update_from_content_controls()` no longer writes such a row's text into the data.
+- **Text written into a table cell with a bound content control round it now reaches the data** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 10).
+  Word shows the data when it opens the file, so these edits were lost: `cell.value = ...`, `row.values`, `table.values` and
+  `insert_text(..., location="Replace")` on the cell; and any text written while the control showed its prompt, which it now
+  replaces. 0.1.0 and 0.2.0 have the defect.
+- **Replacing or deleting text across two paragraphs of a bound control** wrote a line feed to the data in place of what was left
+  (the same section). 0.2.0 has the defect.
 - **A list item whose paragraph mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). `list_item`
   now gives what Word's `listItem` does: the deleted item has its level's first number, and the items after it the numbers they
   will have once the change is accepted. Deleting the third of four gives 1, 2, 1, 3, where it gave 1, 2, 3, 4. 0.2.0 has the

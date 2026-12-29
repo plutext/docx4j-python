@@ -523,8 +523,13 @@ def delete_span(span: Range, extent: Extent, keep_last_mark: bool) -> Landing | 
     # the report's moved is before against after, not one pair list per block removed (14.2)
     with composed_moves(span.paragraph.parent_body, extent.items, extent.head_inside, extent.tail_inside):
         if tracker is not None:
-            return _delete_tracked(span, extent, tracker, keep_last_mark)
-        return _delete_untracked(span, extent, keep_last_mark)
+            landing = _delete_tracked(span, extent, tracker, keep_last_mark)
+        else:
+            landing = _delete_untracked(span, extent, keep_last_mark)
+        if landing is not None:
+            # each cut wrote a bound control's node before the next (CR-019 D7): it takes what is left
+            landing.paragraph.write_bound_nodes()
+        return landing
 
 
 def _delete_untracked(span: Range, extent: Extent, keep_last_mark: bool) -> Landing | None:

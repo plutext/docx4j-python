@@ -15,6 +15,7 @@ import pytest
 
 from docx4j_py import create_package, load
 from docx4j_py.model.content.controls import is_bound_cell_control
+from docx4j_py.model.content.errors import BindingError
 from docx4j_py.model.customxml.bindings import runs_for_value
 from docx4j_py.w15 import el as w15_el
 from docx4j_py.wml import P
@@ -124,6 +125,139 @@ def test_a_cell_control_of_other_kinds_isnt_held_to_one_paragraph() -> None:
     assert not is_bound_cell_control(_load("tr-single")[1])
     unbound = create_package().body.insert_paragraph("x").insert_content_control("PlainText")
     assert not is_bound_cell_control(unbound)
+
+
+# -- the editing calls, as at block level ------------------------------------------------------------
+
+P_XML = f'<w:p xmlns:w="{W_NS}"><w:r><w:t>x</w:t></w:r></w:p>'
+T_XML = (
+    f'<w:tbl xmlns:w="{W_NS}"><w:tblPr/><w:tblGrid><w:gridCol w:w="100"/></w:tblGrid><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>'
+)
+#: Each edit of a body holding one paragraph, a cell's or a block control's.
+EDITS: dict[str, Any] = {
+    "insert_paragraph": lambda body: body.insert_paragraph("x"),
+    "insert_paragraph start": lambda body: body.insert_paragraph("x", location="Start"),
+    "insert_table": lambda body: body.insert_table(1, 1),
+    "insert_xml paragraph": lambda body: body.insert_xml(P_XML),
+    "insert_xml table": lambda body: body.insert_xml(T_XML),
+    "insert_markdown": lambda body: body.insert_markdown("one\n\ntwo"),
+    "beside the paragraph": lambda body: body.paragraphs[0].insert_paragraph("x", location="After"),
+    "xml beside the paragraph": lambda body: body.paragraphs[0].insert_xml(P_XML, location="After"),
+    "insert_content_control": lambda body: body.paragraphs[0].insert_content_control("PlainText"),
+    "text": lambda body: body.insert_text("x", location="End"),
+    "text of two lines": lambda body: body.insert_text("x\ny", location="End"),
+    "text in its place": lambda body: body.insert_text("x", location="Replace"),
+    "two lines in its place": lambda body: body.insert_text("x\ny", location="Replace"),
+    "the paragraph's text": lambda body: setattr(body.paragraphs[0], "text", "x\ny"),
+    "the paragraph's range": lambda body: body.paragraphs[0].get_range("Content").insert_text("x\ny", location="Replace"),
+    "two lines in the paragraph": lambda body: body.paragraphs[0].insert_text("x\ny", location="End"),
+}
+REFUSED = [name for name in EDITS if "insert" in name or "beside" in name]
+
+
+def _edited(name: str, edit: str, tracked: bool) -> tuple[str, str, int, str]:
+    package, control = _load(name)
+    if tracked:
+        package.change_tracking_mode = "TrackAll"
+    body = package.body.tables[0].rows[1].cells[0].body if name.startswith("tc-") else control.body()
+    node = control.xml_mapping.resolved_node
+    try:
+        EDITS[edit](body)
+    except BindingError as error:
+        return error.code, control.docx4j_text, len(control.paragraphs), node.text
+    return "", control.docx4j_text, len(control.paragraphs), node.text
+
+
+@pytest.mark.parametrize("tracked", [False, True])
+@pytest.mark.parametrize("edit", EDITS)
+def test_an_edit_in_a_bound_cell_does_what_it_does_in_a_bound_block_control(edit: str, tracked: bool) -> None:
+    cell = _edited("tc-one", edit, tracked)
+    assert cell == _edited("block-one", edit, tracked)
+    code, text, paragraphs, node = cell
+    assert paragraphs == 1, "Word repairs a file with a second one there"
+    if edit in REFUSED:
+        assert (code, text, node) == ("binding.one_paragraph", "OLD1", "NEWVALUE"), "refused before anything changed"
+    else:
+        assert code == "" and node == text != "OLD1", "Word shows the node's text, so it has the edit"
+
+
+def test_a_cells_value_reaches_the_data() -> None:
+    """``value`` and ``values`` changed the text alone, which Word replaces with the node's when it opens the file."""
+    package, control = _load("tc-two")
+    [table] = package.body.tables
+    table.rows[1].cells[0].value = "typed"
+    assert control.xml_mapping.resolved_node.text == control.docx4j_text == "typed"
+    table.values = [["a", "b"], ["c", "d"], ["e", "f"]]
+    assert table.values == [["a", "b"], ["c", "d"], ["e", "f"]]
+    assert control.xml_mapping.resolved_node.text == "c" and len(control.paragraphs) == 1
+
+
+def test_a_replace_across_two_paragraphs_writes_its_text_to_the_data() -> None:
+    """The node had a line feed alone, written between the two cuts; in a bound block control too, in 0.2.0."""
+    package, control = _load("tc-two")
+    first, last = control.paragraphs
+    first.get_range("Content").expand_to(last.get_range("Content")).insert_text("typed", location="Replace")
+    assert control.docx4j_text == control.xml_mapping.resolved_node.text == "typed"
+    package, control = _load("tc-two")
+    first, last = control.paragraphs
+    first.get_range("Content").expand_to(last.get_range("Content")).delete()
+    assert control.docx4j_text == control.xml_mapping.resolved_node.text == ""
+
+
+@pytest.mark.parametrize("kind", ["none", "rich"])
+def test_a_bound_cell_control_is_plain_text(kind: str) -> None:
+    """Word's save gives one ``w:text``, untyped or ``w:richText``; ``describe`` says the same, the part read or not."""
+    package, control = _load(f"tc-one-{kind}")
+    unread = load(FIXTURES / f"tc-one-{kind}.docx").custom_xml_parts.describe()
+    assert control.type == "PlainText" and not control.is_multi_line
+    for described in (unread, package.custom_xml_parts.describe()):
+        assert [binding["kind"] for binding in described.to_dict()["bindings"]] == ["PlainText"]
+    assert _load("tr-pair-none")[1].type == "RichText", "a row's isn't read as any one value"
+
+
+def test_a_cell_of_two_paragraphs_takes_no_mapping() -> None:
+    package, control = _load("tc-two")
+    mapping = control.xml_mapping
+    xpath, prefixes, part = mapping.xpath, mapping.prefix_mappings, mapping.resolved_part
+    mapping.delete()
+    with pytest.raises(BindingError) as refused:
+        control.xml_mapping.set_mapping(xpath, prefixes, part)
+    assert refused.value.code == "binding.one_paragraph" and not control.xml_mapping.is_mapped
+    control.paragraphs[1].delete()
+    control.xml_mapping.set_mapping(xpath, prefixes, part)
+    assert control.xml_mapping.is_mapped
+
+
+def test_an_unbound_cell_control_takes_paragraphs_as_before() -> None:
+    package, control = _load("tc-one")
+    control.xml_mapping.delete()
+    cell = package.body.tables[0].rows[1].cells[0]
+    cell.insert_paragraph("x")
+    cell.insert_text("y\nz")
+    assert len(control.paragraphs) == 3
+
+
+PROMPTED: dict[str, Any] = {
+    "Replace": lambda cell: cell.body.paragraphs[0].insert_text("typed", location="Replace"),
+    "End": lambda cell: cell.body.paragraphs[0].insert_text("typed", location="End"),
+    "text": lambda cell: setattr(cell.body.paragraphs[0], "text", "typed"),
+    "splice": lambda cell: cell.body.paragraphs[0].splice(0, 0, "typed"),
+    "value": lambda cell: setattr(cell, "value", "typed"),
+    "body": lambda cell: cell.insert_text("typed", location="Replace"),
+}
+
+
+@pytest.mark.parametrize("tracked", [False, True])
+@pytest.mark.parametrize("route", PROMPTED)
+def test_text_in_a_bound_cell_replaces_its_prompt(route: str, tracked: bool) -> None:
+    """The flag stayed on and the node empty, so Word showed the prompt again and the text was lost."""
+    package, control = _load("tc-empty-plc")
+    if tracked:
+        package.change_tracking_mode = "TrackAll"
+    PROMPTED[route](package.body.tables[0].rows[1].cells[0])
+    assert not control.is_showing_placeholder
+    assert control.docx4j_text == control.xml_mapping.resolved_node.text == "typed"
+    assert len(control.paragraphs) == 1 and package.misplaced() == []
 
 
 # -- a row, and several cells -----------------------------------------------------------------------

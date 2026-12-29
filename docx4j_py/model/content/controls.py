@@ -62,11 +62,13 @@ from docx4j_py.model.values import effective, integer, is_on, on_off
 from docx4j_py.traversal import element_name, run_items_of, text_of
 from docx4j_py.wml import (
     CTSdtCell,
+    CTSdtContentCell,
     CTSdtRow,
     P,
     SdtBlock,
     SdtContentBlock,
     SdtRun,
+    Tc,
     el,
     to_xml,
 )
@@ -83,6 +85,7 @@ __all__ = [
     "ContentControl",
     "ContentControlForm",
     "block_control_of",
+    "bound_cell_control_of",
     "cells_of_control",
     "control_view_of",
     "controls_in",
@@ -91,6 +94,7 @@ __all__ = [
     "holds_one_paragraph",
     "is_bound_block_control",
     "is_bound_cell_control",
+    "is_value_control",
     "one_paragraph_error",
     "other_blocks_of",
     "paragraph_lines_of",
@@ -325,12 +329,13 @@ class ContentControl:
 
         A block control bound by ``w:dataBinding``, untyped or ``w:richText``,
         reads ``"PlainText"``, as Office JS reports it (CR-014 section 3.5a, Q9;
-        core-ts's H4, check 56: on open Word gives one a ``<w:text/>``). The
+        core-ts's H4, check 56: on open Word gives one a ``<w:text/>``), and so
+        does one round a table cell, which Word's save makes the same (CR-049). The
         file is left as it is: :func:`~docx4j_py.wml.sdt.sdt_kind_of` still
         reads the element, and anything deciding what a control *is* reads that.
         """
         kind = sdt_kind_of(self.sdt_pr)
-        return "PlainText" if kind == "RichText" and is_bound_block_control(self) else kind
+        return "PlainText" if kind == "RichText" and is_value_control(self) else kind
 
     @property
     def tag(self) -> str:
@@ -1125,8 +1130,8 @@ class ContentControl:
         return inner
 
     def _first_paragraph(self) -> Paragraph:
-        """A block control's first paragraph, made where its content holds none (core-ts ``firstParagraph``)."""
-        content = self.content
+        """A block or cell control's first paragraph, made where its content holds none (core-ts ``firstParagraph``)."""
+        content = self.content if self.form != "cell" else _first_cell_items(self)
         first = next((item for item in content if isinstance(item, P)), None)
         if first is None:
             first = P(content=ChildList([]))
@@ -1139,7 +1144,7 @@ class ContentControl:
     def _take_placeholder_runs(self, form: str) -> _Taken:
         """The placeholder's runs taken out of the content (core-ts ``takePlaceholderRuns``).
 
-        A run-level control's, or a block control's paragraphs', the first
+        A run-level control's, or a block or cell control's paragraphs', the first
         paragraph kept, emptied, and any other going. What held them is kept,
         for Word's filler to go into (:meth:`_show_filler`).
         """
@@ -1156,7 +1161,7 @@ class ContentControl:
             holder = run_items_of(owner)
             assert holder is not None  # a w:sdtContent's own list
             return _Taken(take(holder), holder, owner)
-        content = self.content
+        content = self.content if form != "cell" else _first_cell_items(self)
         paragraphs = [item for item in content if isinstance(item, P)]
         runs = [run for paragraph in paragraphs for run in take(paragraph.content)]
         for paragraph in paragraphs[1:]:
@@ -1694,7 +1699,7 @@ class ContentControl:
     def is_multi_line(self) -> bool:
         """``w:text/@w:multiLine``: whether a plain-text control takes newlines.
 
-        False for a bound block control with no type or ``w:richText``, which
+        False for a bound block or cell control with no type or ``w:richText``, which
         :attr:`type` reads as plain text: single-line, since Word gives one a
         ``<w:text/>`` on open (CR-014 section 3.5a).
         """
@@ -2127,8 +2132,8 @@ def is_bound_cell_control(control: ContentControl) -> bool:
     Word round ``cr049-w0`` (CR-049 section 7.1): Word opens a cell control with
     a ``w:dataBinding`` silently while its cell holds one paragraph, and repairs
     one holding more, whatever the control's type: untyped, ``w:text`` or
-    ``w:richText``, its save makes it ``w:text``. The binding pass reads this;
-    the block writers and :attr:`ContentControl.type` don't.
+    ``w:richText``, its save makes it ``w:text``. So everything held to one
+    paragraph at block level is here (:func:`is_value_control`).
     """
     from docx4j_py.model.customxml.bindings import is_container
 
@@ -2139,6 +2144,11 @@ def is_bound_cell_control(control: ContentControl) -> bool:
     if sdt_kind_of(control.sdt_pr) not in ("RichText", "PlainText"):
         return False
     return not is_container(control) and not _node_holds_flat_opc(control)
+
+
+def is_value_control(control: ContentControl) -> bool:
+    """Whether Word holds a control to one paragraph and reads it as plain text: a bound block or cell one. Extension."""
+    return is_bound_block_control(control) or is_bound_cell_control(control)
 
 
 def cells_of_control(control: ContentControl) -> list[Any]:
@@ -2179,8 +2189,25 @@ def other_blocks_of(control: ContentControl) -> list[Any]:
     return [item for item in items if item is not first and _is_block_item(item)]
 
 
+def bound_cell_control_of(holder: Any, body: Body) -> ContentControl | None:
+    """The control with a ``w:dataBinding``, of any kind, round the one cell `holder` is, or None. Extension."""
+    content = getattr(holder, "parent", None) if isinstance(holder, Tc) else None
+    sdt = getattr(content, "parent", None) if isinstance(content, CTSdtContentCell) else None
+    if not isinstance(sdt, CTSdtCell) or sdt_property(sdt.sdt_pr, "dataBinding", W_NS) is None:
+        return None
+    control = control_view_of(sdt, body) or ContentControl(sdt, [sdt], body)
+    return control if len(cells_of_control(control)) == 1 else None
+
+
 def value_control_of(holder: Any, body: Body) -> ContentControl | None:
-    """The bound block control whose ``w:sdtContent`` `holder` is, or None (:func:`is_bound_block_control`). Extension."""
+    """The bound control Word holds to one paragraph that `holder`'s blocks are in, or None (:func:`is_value_control`). Extension.
+
+    `holder` is a block control's ``w:sdtContent``, or the ``w:tc`` a cell
+    control is round (CR-049).
+    """
+    if isinstance(holder, Tc):
+        control = bound_cell_control_of(holder, body)
+        return control if control is not None and is_bound_cell_control(control) else None
     sdt = getattr(holder, "parent", None) if isinstance(holder, SdtContentBlock) else None
     if not isinstance(sdt, SdtBlock):
         return None
@@ -2214,7 +2241,7 @@ def refuse_second_block(
     word_error: str | None = None,
     operation: str | None = None,
 ) -> None:
-    """Refuse, before anything changes, a write that would leave a bound block control holding anything but one paragraph.
+    """Refuse, before anything changes, a write that would leave a bound block or cell control holding more than one paragraph.
 
     CR-014 section 3.2, core-ts's ``assertControlHolds`` (``6285dfa``): the one
     helper every block writer answers to. `holder` is what the blocks would go
@@ -2222,13 +2249,14 @@ def refuse_second_block(
     will do, for a caller that hasn't built them yet) and `replacing` a block
     the write takes away after. A holder that is no such control's
     ``w:sdtContent`` passes, and so does a write that leaves one paragraph: into
-    an empty control, or in place of its paragraph. Word can't open such a file,
-    and its repair loses the extra blocks (check 56's four files).
+    an empty control, or in place of its paragraph. Word can't open such a file
+    without repairing it, which loses the extra blocks (check 56's four files;
+    a cell's, CR-049 section 7.1).
 
     Raises:
         BindingError: ``binding.one_paragraph``.
     """
-    if not isinstance(holder, SdtContentBlock) or value_control_of(holder, body) is None:
+    if value_control_of(holder, body) is None:
         return
     blocks = [item for item in (*container, *elements) if item is not replacing and _is_block_item(item)]
     if len(blocks) == 1 and isinstance(blocks[0], P):
@@ -2246,14 +2274,14 @@ def plain_text_lines_of(control: ContentControl) -> str | None:
     not, block or run, is multi-line where ``w:multiLine`` is set and single-line
     where not (CR-013 section 11, item 2 of the review's four); a bound block
     control Word reads as plain text (:func:`is_bound_block_control`) is
-    single-line, since Word gives one with no type or ``w:richText`` a
+    single-line, and so is a cell's, since Word gives one with no type or ``w:richText`` a
     ``<w:text/>`` on open (check 56; H4), as :attr:`ContentControl.type` and
     :attr:`ContentControl.is_multi_line` read it (CR-014 section 3.5a).
     """
     text = sdt_property(control.sdt_pr, "text", W_NS)
     if text is not None:
         return "multi" if on_off(effective(text, "multi_line")) else "single"
-    return "single" if is_bound_block_control(control) else None
+    return "single" if is_value_control(control) else None
 
 
 def block_control_of(paragraph: Paragraph) -> ContentControl | None:
@@ -2270,7 +2298,7 @@ def block_control_of(paragraph: Paragraph) -> ContentControl | None:
 
 
 def paragraph_lines_of(paragraph: Paragraph) -> str | None:
-    """How the block control holding a paragraph directly takes lines: :func:`plain_text_lines_of`'s, or None. Extension.
+    """How the block or bound cell control holding a paragraph directly takes lines: :func:`plain_text_lines_of`'s, or None. Extension.
 
     Where it answers, a ``\\n`` or ``\\r`` written into the paragraph makes no
     paragraph (CR-013 section 11): a ``w:br`` in a multi-line control, and in a
@@ -2278,6 +2306,8 @@ def paragraph_lines_of(paragraph: Paragraph) -> str | None:
     it (F3).
     """
     control = block_control_of(paragraph)
+    if control is None:  # a bound cell's paragraph; an unbound cell control's lines are the cell's own
+        control = value_control_of(getattr(paragraph.element, "parent", None), paragraph.parent_body)
     return plain_text_lines_of(control) if control is not None else None
 
 
@@ -2304,13 +2334,17 @@ def _node_holds_flat_opc(control: ContentControl) -> bool:
 
 
 def holds_one_paragraph(control: ContentControl) -> bool:
-    """Whether a block control holds one paragraph, or no block at all (core-ts ``holdsOneParagraph``; CR-019 section 4.5).
+    """Whether a block control, or the one cell a cell control is round, holds one paragraph or no block at all.
+
+    core-ts ``holdsOneParagraph``; CR-019 section 4.5.
 
     A block is a paragraph, a table, a block control, custom XML, an
     ``w:altChunk`` or a kept ``mc:AlternateContent``; a bookmark or another
     marker beside the paragraph is none.
     """
-    blocks = [item for item in control.content if _is_block_item(item)]
+    cells = cells_of_control(control)
+    items = cells[0].content if len(cells) == 1 else control.content
+    blocks = [item for item in items if _is_block_item(item)]
     return not blocks or (len(blocks) == 1 and isinstance(blocks[0], P))
 
 

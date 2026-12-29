@@ -200,7 +200,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `cr047-c`): complete.
 - **CR-049** (every bound content control bound, as docx4j's binders do; `apply_bindings` raised on one round a cell or a row):
   decided 2026-12-29 (Q1 to Q4 as recommended); Phase A's row and cell part done 2026-12-29 (section 10). A bound cell
-  (`controls.is_bound_cell_control`) is cut to its first paragraph, holding the value; a control bound round a row, or round
+  (`controls.is_bound_cell_control`) is cut to its first paragraph, holding the value, and the editing calls hold it to
+  one as at block level (`is_value_control`, `value_control_of`), each write reaching the node; a control bound round a row, or round
   several cells, is left alone both ways (`bound_row`, `bound_cells`) with a warning, since Word repairs any file with one (round
   `cr049-w0`). Branches of a kept `mc:AlternateContent` and text boxes wait for Word round `cr049-w1`.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of

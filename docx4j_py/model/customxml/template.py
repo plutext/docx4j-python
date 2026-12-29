@@ -505,7 +505,7 @@ def _kind_of(pr: Any) -> str:
 def _reads_as_plain_text(pr: Any, binding: Any, value: str | None) -> bool:
     """:attr:`ContentControl.type`'s reading, with lxml: a block control bound by ``w:dataBinding`` Word reads as plain text.
 
-    :func:`~docx4j_py.model.content.controls.is_bound_block_control` over the
+    :func:`~docx4j_py.model.content.controls.is_value_control` over the
     bytes, so that ``describe()`` says the same of a part read and of one not
     (CR-014 section 3.5a).
     """
@@ -514,12 +514,22 @@ def _reads_as_plain_text(pr: Any, binding: Any, value: str | None) -> bool:
     content = sdt.find(f"{_W}sdtContent") if sdt is not None else None
     if binding.tag != f"{_W}dataBinding" or content is None or holder is None:
         return False
-    if holder.tag in (f"{_W}p", f"{_W}tr", f"{_W}tbl"):
-        return False  # a run-, cell- or row-level control
-    if any(child.tag in (f"{_W}r", f"{_W}tc", f"{_W}tr") for child in content):
-        return False  # a run-level control held at block level, or a row or cell one
-    if content.find(f".//{_W}sdt") is not None or content.find(f"{_W}tbl") is not None:
+    if content.find(f".//{_W}sdt") is not None:
         return False  # a container
+    cells = content.findall(f"{_W}tc")
+    if cells:
+        return len(cells) == 1 and _holds_no_package(value)  # a cell-level one, round one cell (CR-049)
+    if holder.tag in (f"{_W}p", f"{_W}tr", f"{_W}tbl"):
+        return False  # a run- or row-level control
+    if any(child.tag in (f"{_W}r", f"{_W}tr") for child in content):
+        return False  # a run-level control held at block level, or a row one
+    if content.find(f"{_W}tbl") is not None:
+        return False  # a container
+    return _holds_no_package(value)
+
+
+def _holds_no_package(value: str | None) -> bool:
+    """Whether a node holds a value and not a flat OPC package, Word's rich-text binding."""
     return not value or not (FLAT_OPC_NS in value or "pkg:package" in value)
 
 

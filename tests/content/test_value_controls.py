@@ -697,8 +697,8 @@ def test_a_block_control_holding_a_table_stays_a_container():
     assert blocks_of(control) == ["tbl", "p"]
 
 
-def test_a_row_or_cell_control_keeps_the_first_paragraph_rule():
-    """Section 3.4: the block writers and ``type`` leave a cell control as it was."""
+def test_a_bound_cell_control_is_a_value_control_too():
+    """Section 3.4 left a cell control as it was, unmeasured; CR-049 measured it (section 10)."""
     package = create_package()
     package.body.insert_xml(
         f'<w:tbl xmlns:w="{W}"><w:tblPr/><w:tblGrid><w:gridCol w:w="100"/></w:tblGrid><w:tr><w:sdt><w:sdtPr><w:id w:val="3"/>'
@@ -710,8 +710,8 @@ def test_a_row_or_cell_control_keeps_the_first_paragraph_rule():
     control.put_property(el.dataBinding(xpath=XPATH, prefix_mappings=MAPPINGS, store_item_id=part.id))
     assert control.form == "cell"
     assert not is_bound_block_control(control)
-    assert control.type == "RichText"
-    assert value_control_of(control.element, package.body) is None
+    assert control.type == "PlainText"
+    assert value_control_of(control.element.sdt_content.content[0], package.body) == control
     # but the binder holds it to one, since Word does (CR-049)
     [entry] = package.custom_xml_parts.apply_bindings().applied
     assert [note.code for note in entry.notes] == ["binding.blocks_removed"] and control.docx4j_text == "v"

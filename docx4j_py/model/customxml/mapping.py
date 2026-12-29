@@ -281,15 +281,19 @@ class XmlMapping:
 
 
     def _refuse_second_block(self) -> None:
-        """A block control of a value kind holding more than one paragraph takes no ``w:dataBinding`` (CR-014 section 3.3)."""
+        """A block or cell control of a value kind holding more than one paragraph takes no ``w:dataBinding`` (CR-014 section 3.3; CR-049)."""
         from docx4j_py.model.content.controls import (
+            cells_of_control,
             holds_one_paragraph,
             one_paragraph_error,
         )
 
         control = self.control
-        if control.form != "block" or sdt_kind_of(control.sdt_pr) not in ("RichText", "PlainText"):
+        if sdt_kind_of(control.sdt_pr) not in ("RichText", "PlainText"):
             return
+        one_cell = control.form == "cell" and len(cells_of_control(control)) == 1
+        if control.form != "block" and not one_cell:
+            return  # a run's holds no block; a row, or several cells, is another fault (CR-049 Q2)
         if not holds_one_paragraph(control):
             raise one_paragraph_error(
                 "xml_mapping.set_mapping",

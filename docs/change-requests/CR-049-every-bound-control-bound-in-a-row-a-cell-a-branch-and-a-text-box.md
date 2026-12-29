@@ -389,16 +389,33 @@ warning on the change report and one WARNING logged for the pass, on `docx4j_py.
   showing its old text, that would have put the old text over the data.
 - **An edit in such a row** no longer writes the node, and the change report says so. Word will show the node's value.
 
-**Not changed, and open** (each was unmeasured when CR-014 was written, and the round now has the evidence):
-- `ContentControl.type` still reads `RichText` for a bound untyped cell control, where Word's save makes it `w:text`.
-- The block writers still let a second paragraph into a bound cell, which Word then repairs. CR-014 refuses it at block level
-  (`refuse_second_block`).
+**The editing calls hold a bound cell to one paragraph too** (the user's "yes to all", 2026-12-29, to "Shall I stop our editing
+calls adding a second paragraph to a bound cell, and report an untyped bound cell as plain text?"). CR-014 left the cell level
+out as unmeasured. `is_value_control` is now a bound block or cell control, and what CR-014 does for the first it does for both:
+- `insert_paragraph`, `insert_table`, `insert_xml`, `insert_markdown`, `insert_content_control` and a paragraph split are refused
+  in the cell before anything changes (`binding.one_paragraph`), and so is `set_mapping` on a cell of more than one paragraph.
+- A line feed in text written there makes no paragraph.
+- `ContentControl.type` reads `PlainText`, and `describe()` says the same of a part read and of one not.
+- An unbound cell control takes any content, as before.
 
-**Tests.** `tests/content/test_bound_cells.py`, 59, over the round's 30 cell and row inputs: each cell holds what Word showed, in
-one paragraph; each row is unchanged. On the old code 55 fail. An empty node differs from Word's save by decision: the control's
+**Edits that never reached the data, found while building it.** All three are in 0.2.0, and the first two in 0.1.0, each run to check. Word shows a bound cell's node when it opens the
+file, so each of these was lost there:
+- `cell.value = ...`, `row.values = ...` and `table.values = ...`, and `insert_text(..., location="Replace")` on the cell or its
+  body, changed the text and not the node.
+- **Text written into a bound cell showing its prompt** left `w:showingPlcHdr` on and the node empty, by every route. It now
+  replaces the prompt, as in a block control (CR-019 section 4.2), for a bound cell control of any kind. An unbound one's flag is
+  still left to its cell's writes, as CR-019 has it.
+- **A replace or delete across a bound control's two paragraphs** wrote a line feed to the node, at block level too: the node was
+  written after each cut and not after the whole edit (`delete_span`, `Range._replace`).
+
+**Open:** `set_mapping` still binds a control round a row or several cells, which makes a file Word repairs.
+
+**Tests.** `tests/content/test_bound_cells.py`, 109, over the round's 30 cell and row inputs: each cell holds what Word showed, in
+one paragraph; each row is unchanged. Sixteen edits are each made in a bound cell and in a bound block control, tracked and
+untracked, and must come out the same. On `0.2.0`'s code 55 of the binder's 59 fail, and 47 of the 50 added with the editing calls. An empty node differs from Word's save by decision: the control's
 placeholder, by CR-019.
 
-**The whole suite:** 14,695 passed, 8 skipped, 6 xfailed, 2 failed: the known `test_office_js_subset.py`, and
+**The whole suite,** the editing calls included: 14,759 passed, 8 skipped, 6 xfailed, 2 failed: the known `test_office_js_subset.py`, and
 `test_performance.py`'s ten-percent timing check, which passes when run on its own.
 
 **Word round `cr049-w1`** (`out/cr049-w1/build.py`, 26 files, each run twice; the user's go): the control in each branch of a

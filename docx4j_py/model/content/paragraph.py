@@ -240,7 +240,7 @@ class Paragraph:
     @text.setter
     def text(self, value: str) -> None:
         value = drop_unwritable(value)
-        placeholder = self._placeholder_control
+        placeholder = self._placeholder_to_write
         if placeholder is not None:
             # in a block control showing its placeholder, the text in the placeholder's place (CR-019
             # section 4.2); one paragraph, as the setter writes one (E2)
@@ -293,6 +293,23 @@ class Paragraph:
 
         control = block_control_of(self)
         return control if control is not None and control.shows_placeholder_content else None
+
+    @property
+    def _placeholder_to_write(self) -> Any:
+        """The control showing its placeholder that a text write into this paragraph is, or None.
+
+        :attr:`_placeholder_control`, and a bound control round this
+        paragraph's cell, whose node would not take the text while the flag is
+        on, so that Word would show the prompt again (CR-049 section 10). An
+        unbound cell control's flag is left to its cell's own writes (CR-019).
+        """
+        control = self._placeholder_control
+        if control is not None or isinstance(getattr(self.element, "parent", None), SdtContentBlock):
+            return control
+        from docx4j_py.model.content.controls import bound_cell_control_of
+
+        control = bound_cell_control_of(getattr(self.element, "parent", None), self.parent_body)
+        return control if control is not None and control.is_showing_placeholder else None
 
     def _bound_controls_at(self, start: int, end: int, *, ancestors_only: bool = False) -> list[Any]:
         """The controls bound by ``w:dataBinding`` that ``[start, end]`` is in (core-ts ``boundControlsAt``).
@@ -1304,7 +1321,7 @@ class Paragraph:
             Phase B).
         """
         with recording(self.parent_body, "insert_text") as change:
-            placeholder = self._placeholder_control if location in ("Start", "End", "Replace") else None
+            placeholder = self._placeholder_to_write if location in ("Start", "End", "Replace") else None
             if placeholder is not None:
                 # in a block control showing its placeholder the text takes the placeholder's place,
                 # wherever it is put (CR-019 section 4.2; core-ts check 63 cases 7 to 9 and 33 to 35,
@@ -2046,7 +2063,7 @@ class Paragraph:
         """
         text = drop_unwritable(text)
         # text into a block control showing its placeholder takes the placeholder's place (CR-019 section 4.2)
-        placeholder = self._placeholder_control if text else None
+        placeholder = self._placeholder_to_write if text else None
         if placeholder is not None:
             return placeholder._write_placeholder(text, breaks=breaks)
         # every text write into a bound control writes its node, after the edit and outside the tracked
@@ -2109,7 +2126,7 @@ class Paragraph:
         )
         from docx4j_py.model.content.tracking import Revision, copy_r_pr
 
-        placeholder = self._placeholder_control
+        placeholder = self._placeholder_to_write
         if placeholder is not None:
             return placeholder._write_placeholder(text)
         length = len(self.text)

@@ -1288,6 +1288,7 @@ class Range:
             first_paragraph, last_paragraph, start, end = place_replacement(landing, first, text)
             out = Range(first_paragraph, start, end, end_paragraph=last_paragraph)
             self._cover(out, fresh=True)
+            first_paragraph.write_bound_nodes()  # the text went in by no splice
             change.touched(first_paragraph, last_paragraph)
             change.text(after=text)
             return out

@@ -1067,6 +1067,10 @@ class TableCell:
         tracked change, and the new paragraph inserted, so that Reject All gives
         the cell back (CR-016 Q11, core-ts's setter at ``222cc20``); 0.1.0
         removed it untracked.
+
+        **In a cell a bound content control is round** the text goes in place of
+        its paragraph's and into the custom XML, since Word shows what is there
+        (CR-049).
         """
         return self.text
 
@@ -1076,9 +1080,14 @@ class TableCell:
         with recording(self._parent_body, "set_value") as change:
             change.text(before=self.text)
             body = self.body
-            # its own paragraph ends the cell, so the cell's last one goes too (CR-016 Phase A)
-            body._clear_content(keep_cell_end=False)
-            body.insert_paragraph(text)
+            from docx4j_py.model.content.controls import value_control_of
+
+            if body.paragraphs and value_control_of(self.element, body) is not None:
+                body.insert_text(text, location="Replace")
+            else:
+                # its own paragraph ends the cell, so the cell's last one goes too (CR-016 Phase A)
+                body._clear_content(keep_cell_end=False)
+                body.insert_paragraph(text)
             change.touched(self.address)
             change.text(after=text)
 
