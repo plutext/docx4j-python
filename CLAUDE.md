@@ -216,8 +216,9 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   a view's properties are made by `revisions/props.py`'s `rejected_p_pr` and `rejected_r_pr`, never touching the document's,
   and the agreement test compares labels and Markdown too. B (labels) done 2026-12-29 (section 11): `list_labels` on by
   default in the text model and, as a parameter, every Markdown exporter; a font bullet `•`; a paragraph whose mark is deleted
-  counted by nothing where changes are shown (`Emulator.standing_number`, `is_mark_deleted`), `list_item` included; a label in a
-  Markdown table cell, a departure from docx4j; the conformance adapter turns labels off until D. C (struck text, CR-029's Phase
+  not counted by `list_item`, as Word's `ListString` (`Emulator.standing_number`, `is_mark_deleted`), but still counted by the
+  `markup` view, REQ-510's rule for it being withdrawn until a Word round (section 11.2); a label in a
+  Markdown table cell; the conformance adapter turns labels off until D. C (struck text, CR-029's Phase
   D with it) and D (the suite re-pinned at docx4j 17.3.10) are proposed, for 0.3.0.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D

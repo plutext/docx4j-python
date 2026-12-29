@@ -860,7 +860,7 @@ class _WmlToMarkdown:
 
         A numbered or bulleted one begins with its label (REQ-510), a cell
         having no list items, and one with no text is its label: a column Word
-        numbers. docx4j writes no label here (CR-052 section 11.3).
+        numbers (CR-052 section 11.3).
 
         A cell's alignment is its first paragraph's effective ``w:jc``, empty
         or not; GFM aligns a column, from its header cell's, so a body cell's
@@ -878,8 +878,7 @@ class _WmlToMarkdown:
                 sink.node(md.HtmlInline("<br>"))
             first = False
             if labelled:
-                label = b.list_label.replace("\t", " ")
-                sink.text(label.rstrip() if _is_empty(b) else label, False, False, False)
+                sink.text(b.list_label.replace("\t", " "), False, False, False)
             self._runs(b, sink)
 
     # -- charts -------------------------------------------------------------------

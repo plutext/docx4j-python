@@ -468,9 +468,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
-- **A numbered paragraph whose mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). In
-  `extract(view="markup")`, `list_item.list_string` and `sibling_index`, deleting the second of three items now gives 1, 1, 2, as
-  Word shows with tracked changes visible. It gave 1, 2, 3. 0.2.0 has the defect.
+- **A list item whose paragraph mark is tracked as deleted is no longer counted** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md) Phase B). In
+  `list_item.list_string` and `sibling_index`, deleting the second of three items now gives 1, 1, 2, as Word's own `ListString`
+  does. It gave 1, 2, 3. 0.2.0 has the defect. `extract(view="markup")` still counts it.
 - **A list that overrides a level has that level's bullet font and suffix in its label** (the same Phase B). They were taken from
   the level it replaces.
 - **A document protection password in ISO's form is kept when the settings part is saved**

@@ -1170,10 +1170,11 @@ def invalidate_labels(package: Any) -> None:
 def is_mark_deleted(p_pr: Any) -> bool:
     """Whether a paragraph's mark is tracked as deleted, or is a move's source. docx4j ``Emulator.isMarkDeleted``.
 
-    Word, showing the change, doesn't count such a paragraph: its
-    ``ListString`` is the number the list stands at, and the next paragraph has
-    the number it will have once the change is accepted (docx4j's
-    ``clause-numbers`` probe, case T).
+    Word's ``ListString`` doesn't count such a paragraph: it is the number the
+    list stands at, and the next paragraph's is the one it will have once the
+    change is accepted (docx4j's ``clause-numbers`` probe, case T). What Word
+    prints beside a deleted paragraph is another number, not yet measured, so
+    the text model's ``markup`` view doesn't use this (CR-052 section 11.2).
     """
     r_pr = getattr(p_pr, "r_pr", None)
     return r_pr is not None and (r_pr.del_value is not None or r_pr.move_from is not None)

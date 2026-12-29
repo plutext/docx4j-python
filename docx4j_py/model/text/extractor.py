@@ -95,7 +95,6 @@ from docx4j_py.child import (
     wildcard_child_name,
 )
 from docx4j_py.model.listnumbering.default_definition import NUMBERING_PART_NAME, DefaultNumberingResolver
-from docx4j_py.model.listnumbering.emulator import is_mark_deleted
 from docx4j_py.model.revisions import dates as revision_dates
 from docx4j_py.model.revisions import trees as rtrees
 from docx4j_py.model.revisions.props import rejected_p_pr, rejected_r_pr
@@ -1344,12 +1343,9 @@ class Extractor:
 
     def _count(self, p: Any, story: _Story) -> Any:
         try:
-            emulator = self._counting_emulator()
-            p_pr = self._p_pr_of(p)
-            if self.view == "markup" and not self.resolved and is_mark_deleted(p_pr):
-                # gone in the accepted view, so not counted: it shows the number its list stands at (REQ-510)
-                return emulator.standing_number(p_pr, story.state)
-            return emulator.number(p_pr, story.state)
+            # markup counts a paragraph whose mark is deleted as any other, until Word's printed count is known
+            # (CR-052 section 11.2)
+            return self._counting_emulator().number(self._p_pr_of(p), story.state)
         except Exception:  # noqa: BLE001 - not counted
             return None
 

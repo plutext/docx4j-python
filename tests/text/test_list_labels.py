@@ -1,4 +1,4 @@
-"""List labels in the text by default, as Word shows them. CR-052 Phase B, WD REQ-510.
+"""List labels in the text by default. CR-052 Phase B, WD REQ-510.
 
 docx4j's ``ListLabelsAndStruckTest`` where Phase B's (its document, ``fixtures/list-labels/``), and Word's own
 ``ListString`` of docx4j's clause-numbers probe, tracked changes shown (``cn-1-word-labels.tsv``).
@@ -117,8 +117,9 @@ def test_every_number_of_the_probe_is_words() -> None:
     assert {name: ours[name].list_string for name in word} == {**word, "N1": "\u2022"}
 
 
-def test_the_markup_view_has_words_numbers() -> None:
-    """The text model's labels in the view that shows the changes, cells included."""
+def test_the_markup_view_has_words_numbers_but_after_a_deleted_mark() -> None:
+    """The text model's labels in the view that shows the changes, cells included. List T has a deleted mark, T2, which
+    is still counted there: what Word prints isn't settled (CR-052 section 11.2)."""
     found: dict[str, str] = {}
 
     def collect(blocks: list) -> None:
@@ -131,13 +132,13 @@ def test_the_markup_view_has_words_numbers() -> None:
 
     collect(extract(load(FIXTURES / "cn-1-labels.docx"), view="markup").blocks)
     # Word's ListString is empty for N5, whose w:numFmt is none: no label
-    assert found == {name: label for name, label in {**_word_labels(), "N1": "\u2022"}.items() if label}
+    assert found == {name: label for name, label in {**_word_labels(), "N1": "\u2022", "T2": "2.", "T4": "3."}.items() if label}
 
 
-def test_a_paragraph_whose_mark_is_deleted_is_not_counted() -> None:
-    """It shows the number the list stands at, and the next the number it will have."""
+def test_a_list_item_whose_mark_is_deleted_is_not_counted() -> None:
+    """``list_string`` as Word's ``ListString``: the number the list stands at, and the next the number it will have."""
     package = _package(NUMBERED, _item("one"), _item("two", mark=DELETED), _item("three"))
-    assert plain_text(extract(package, view="markup")) == "1.\tone\n1.\ttwo\n2.\tthree\n"
+    assert plain_text(extract(package, view="markup")) == "1.\tone\n2.\ttwo\n3.\tthree\n"
     assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\ttwothree\n"
     assert plain_text(extract(package, view="original")) == "1.\tone\n2.\ttwo\n3.\tthree\n"
     items = [p.list_item for p in package.body.paragraphs]
@@ -146,7 +147,7 @@ def test_a_paragraph_whose_mark_is_deleted_is_not_counted() -> None:
 
 
 def test_a_moved_paragraph_is_counted_where_it_goes() -> None:
-    """Its source is as a deleted paragraph; what is counted has the number it will have once the move is accepted."""
+    """Its source is as a deleted paragraph; the others have the number they will have once the move is accepted."""
 
     def moved(way: str, range_id: int) -> str:
         num_pr = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
@@ -162,14 +163,14 @@ def test_a_moved_paragraph_is_counted_where_it_goes() -> None:
     package = _package(
         NUMBERED, _item("one"), moved("moveFrom", 1), ending("moveFrom", 1, "three"), moved("moveTo", 2), ending("moveTo", 2, "four")
     )
-    assert plain_text(extract(package, view="markup")) == "1.\tone\n1.\t{--two--}\n2.\tthree\n3.\t{++two++}\n4.\tfour\n"
+    assert [p.list_item.list_string for p in package.body.paragraphs] == ["1.", "1.", "2.", "3.", "4."]
     assert plain_text(extract(package, view="accepted")) == "1.\tone\n2.\tthree\n3.\ttwo\n4.\tfour\n"
 
 
 def test_a_deleted_first_item_shows_the_lists_first_number() -> None:
     """Before the list has a count, its first; unmeasured in Word, as docx4j."""
     package = _package(NUMBERED, _item("gone", mark=DELETED), _item("one"))
-    assert plain_text(extract(package, view="markup")) == "1.\tgone\n1.\tone\n"
+    assert [p.list_item.list_string for p in package.body.paragraphs] == ["1.", "1."]
 
 
 def test_asking_for_the_standing_number_counts_nothing() -> None:
@@ -228,7 +229,7 @@ def _table(values: list[list[str]], numbered: str) -> tuple[Any, Any]:
 
 
 def test_a_numbered_paragraph_in_a_table_has_its_label_in_markdown() -> None:
-    """A cell has no list items, so the label is text (REQ-510); docx4j leaves it out (CR-052 section 11.3)."""
+    """A cell has no list items, so the label is text (REQ-510; CR-052 section 11.3)."""
     package, table = _table([["cell", "plain"], ["cell", "plain"]], "cell")
     assert package.to_markdown().endswith("|3. cell|plain|\n|---|---|\n|4. cell|plain|\n")
     # the table read alone has the document's numbers, not its own
@@ -239,7 +240,7 @@ def test_a_numbered_paragraph_in_a_table_has_its_label_in_markdown() -> None:
 def test_a_column_word_numbers_keeps_its_numbers() -> None:
     """Cells with a number and no text: the number is all they show."""
     package, _ = _table([["", "first"], ["", "second"]], "")
-    assert package.to_markdown().endswith("|3.|first|\n|---|---|\n|4.|second|\n")
+    assert package.to_markdown().endswith("|3. |first|\n|---|---|\n|4. |second|\n")
     assert package.to_markdown(list_labels=False).endswith("||first|\n|---|---|\n||second|\n")
 
 
