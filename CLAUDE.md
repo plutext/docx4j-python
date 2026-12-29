@@ -205,7 +205,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   Word-checked (round `cr051-a2`): a built-in style is the document's own by its `w:name` (any case, up to a comma) and type,
   never by its id (a German Normal is `Standard`), so a route that needs one takes the id `own_style_id`, `ensure_style` or
   `define_built_in` returns and never writes the English id itself; `fit_definition` points an added style's `basedOn`,
-  `link` and `next` at the document's own. Q4 decided in part 2026-12-29 (section 13): `ensure_style` adds a linked style with
+  `link` and `next` at the document's own; two ids of one built-in name are one style to a list (`Emulator.is_same_style`, section 12.2). Q4 decided in part 2026-12-29 (section 13): `ensure_style` adds a linked style with
   its partner (Heading 1 with Heading 1 Char), its Word check (round `cr051-q4`) prepared, not run. 0 (a Word round for Q6's rule), B (docx4j's three files, 17.3.9's pair kept) and
   C (the Word check) are proposed.
 

@@ -14,4 +14,5 @@ Eight inputs of the Word round `styleids-w1` (2026-12-29, Word 16.0.20326.20440)
 | `p4-another-type` | a character style named "heading 2" |
 | `q1-dangling-base` | a List Bullet based on `Normal`, which nothing defines: Word draws it in Arial 10 pt |
 | `q2-base-mapped` | a List Bullet based on `Standard`: Word draws it in Courier New 14 pt |
+| `g2-list-copied` | round `styleids-w3`'s, copied the same way: List Bullet under two ids, `Aufzhlungszeichen` and `ListBullet`, the list's level naming the first. Word bullets both |
 | `q4-id-taken` | a custom style "My Heading" of id `Heading2`, and heading 2 under `Heading21` |

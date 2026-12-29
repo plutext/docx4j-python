@@ -494,7 +494,8 @@ class Emulator:
         a paragraph. The level's owner is :meth:`level_style_id` (docx4j
         ``d9acdf5e2``, REQ-510); a paragraph naming no style is in the default
         paragraph style, which can own a level. The style itself or any style
-        it is based on counts as the level's own.
+        it is based on counts as the level's own, and so does another of the
+        same built-in name (:meth:`is_same_style`).
         """
         linked = self.level_style_id(num_id, ilvl)
         if not linked:
@@ -509,7 +510,7 @@ class Emulator:
         current: str | None = style_id
         while current is not None and current not in seen:
             seen.add(current)
-            if linked == current:
+            if self.is_same_style(linked, current):
                 return False
             if resolver is not None:
                 style = resolver.get_style(current)
@@ -522,6 +523,20 @@ class Emulator:
                 entry = styles.get(current) if styles is not None else None
                 current = None if entry is None else entry.based_on
         return True
+
+    def is_same_style(self, id1: str, id2: str) -> bool:
+        """Whether two style ids are one style to Word. docx4j ``PropertyResolver.isSameStyle`` (``a7cf54ad5``).
+
+        The same id, or two styles of one type and ``w:name``, neither custom,
+        which Word merges (round ``styleids-w1``): it draws the bullet of both,
+        where the list's level names only one (round ``styleids-w3``, g2).
+        """
+        if id1 == id2:
+            return True
+        a, b = self.styles.get(id1), self.styles.get(id2)
+        if a is None or b is None or not a.name or not b.name:
+            return False
+        return a.kind == b.kind and a.name.lower() == b.name.lower()
 
     # -- resolution --------------------------------------------------------
 
@@ -1022,15 +1037,19 @@ def _read_styles(package: Any) -> tuple[dict[str, StyleNumbering], str | None]:
         if based_on_element is not None:
             based_on = based_on_element.get(_w("val"))
         default = on_off(style.get(_w("default")), default=False)
-        styles[style_id] = StyleNumbering(style_id, based_on, num_id, ilvl, default, ind, kind=kind)
         name_element = style.find(_w("name"))
+        name = None if name_element is None else name_element.get(_w("val"))
+        custom = on_off(style.get(_w("customStyle")), default=False)
+        styles[style_id] = StyleNumbering(
+            style_id, based_on, num_id, ilvl, default, ind, kind=kind, name=None if custom else name
+        )
         facts.append(
             (
                 style_id,
                 style.get(_w("type")),
                 default,
-                on_off(style.get(_w("customStyle")), default=False),
-                None if name_element is None else name_element.get(_w("val")),
+                custom,
+                name,
             )
         )
     return styles, default_paragraph_style_id_among(facts)

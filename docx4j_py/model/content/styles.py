@@ -463,16 +463,17 @@ def _own_id(facts: list[_Fact], style_id: str) -> str | None:
     custom itself. **The id is never evidence**, as it isn't for Word: a German
     document's Normal is ``Standard``, and a style of id ``Normal`` with another
     name is not Normal. Of two with one name the last, which is the definition
-    Word keeps. A linked character style is found through its paragraph
+    Word keeps; one whose name goes on after a comma only where there is no
+    other, since Word doesn't read that one as the built-in. A linked character style is found through its paragraph
     style's ``w:link``, its name being in the document's language
     (``Überschrift 2 Zchn``). A style with no ``w:name`` has only its id to go by.
     """
     entry = _BY_ID.get(style_id.lower())
     if entry is None:
         return None
-    for fact in reversed(facts):
-        if _is_entry(entry, fact.kind, fact.name, fact.custom):
-            return fact.style_id
+    named = [f for f in reversed(facts) if _is_entry(entry, f.kind, f.name, f.custom)]
+    if named:
+        return next((f.style_id for f in named if "," not in f.name), named[0].style_id)
     if _is_linked_char(entry):
         partner = _own_id(facts, entry.style_id[: -len("Char")])
         link = next((fact.link for fact in facts if fact.style_id == partner), "")

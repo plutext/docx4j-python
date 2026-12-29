@@ -27,6 +27,7 @@ from docx4j_py.model.content.styles import (
     find_own_style_id,
     own_style_id,
 )
+from docx4j_py.model.text import TextOptions, extract
 from docx4j_py.model.values import effective, on_off
 from docx4j_py.traversal import element_name, iter_nodes
 
@@ -346,6 +347,51 @@ def test_a_base_whose_id_is_another_style_s_is_dropped() -> None:
 )
 def test_the_name_in_any_case_before_a_comma_and_of_the_same_type(probe: str, style_id: str, own: str | None) -> None:
     assert find_own_style_id(_load(probe), style_id) == own
+
+
+@pytest.mark.parametrize("aliased_last", [True, False])
+def test_a_name_with_a_comma_is_used_only_where_there_is_no_other(aliased_last: bool) -> None:
+    """Word reads "heading 2,h2" as a custom style (p3), so a "heading 2" in the document is the one, wherever it stands."""
+    package = _load("b0-german")
+    styles = package.style_definitions_part.contents.style
+    aliased = wml(f'<w:style {W} w:type="paragraph" w:styleId="X2"><w:name w:val="heading 2,h2"/></w:style>', wrapper="styles")
+    styles.insert(len(styles) if aliased_last else 0, aliased)
+    assert find_own_style_id(package, "Heading2") == "berschrift2"
+    assert find_own_style_id(_again(package), "Heading2") == "berschrift2"
+
+
+def test_the_later_of_two_of_one_name_is_used() -> None:
+    """The definition Word keeps for both (t1 to t3)."""
+    package = _load("b0-german")
+    second = wml(f'<w:style {W} w:type="paragraph" w:styleId="Zweite"><w:name w:val="heading 2"/></w:style>', wrapper="styles")
+    package.style_definitions_part.contents.style.append(second)
+    assert find_own_style_id(package, "Heading2") == "Zweite"
+
+
+@pytest.mark.parametrize("typed", [False, True])
+def test_two_ids_of_one_name_are_one_style_to_a_list(typed: bool) -> None:
+    """The level names ``Aufzhlungszeichen``; Word bullets ``ListBullet``, of the same name, too (round ``styleids-w3``, g2)."""
+    package = _load("g2-list-copied")
+    if typed:
+        assert package.style_definitions_part.contents
+    blocks = [b for b in extract(package, TextOptions(list_labels=True)).blocks if b.numbering is not None or "bullet" in b.text]
+    assert [(b.style, b.list_label) for b in blocks] == [
+        ("Aufzhlungszeichen", "\uf0b7\t"),
+        ("ListBullet", "\uf0b7\t"),
+        ("Aufzhlungszeichen", "\uf0b7\t"),
+    ]
+
+
+@pytest.mark.parametrize("change", ["custom", "name"])
+def test_two_styles_that_are_not_one_to_word_stay_two_to_a_list(change: str) -> None:
+    package = _load("g2-list-copied")
+    [copy] = [s for s in _styles(package.style_definitions_part) if s.style_id == "ListBullet"]
+    if change == "custom":
+        copy.custom_style = True
+    else:
+        copy.name.val = "My Bullet"
+    blocks = {b.style: b.list_label for b in extract(package, TextOptions(list_labels=True)).blocks if "bullet" in b.text}
+    assert blocks == {"Aufzhlungszeichen": "\uf0b7\t", "ListBullet": None}
 
 
 def test_a_custom_style_of_the_name_is_not_the_built_in() -> None:

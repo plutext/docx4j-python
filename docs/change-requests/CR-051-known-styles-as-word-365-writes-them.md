@@ -411,6 +411,27 @@ What else it showed:
 - **Word drops a `w:link` that names nothing**: heading 3's, Body Text's and the added heading 2's, whose Char styles aren't
   added. That is Q4.
 
+### 12.2 docx4j's version of the rule, compared (2026-12-29)
+
+docx4j pushed its half the same day (`c983ea346` and `a7cf54ad5`, for 17.3.10). Two of its cases were wrong here:
+
+- **A name with a comma is used only where there is no other.** In a document with both "heading 2" and a later
+  "heading 2,h2", `_own_id` answered the second, which Word doesn't read as its heading 2 (p3). It now answers the first.
+- **Two ids of one name are one style to a list.** docx4j's `activateStyle` can leave a document with List Bullet under two
+  ids, and the list's level names one of them. Word bullets both (round `styleids-w3`, g2, docx4j's). This package read the
+  other as having no bullet, in the text model and the list readers. `Emulator.is_same_style`, docx4j's
+  `PropertyResolver.isSameStyle`, takes two styles of one type and `w:name`, neither custom, as one. A reading only: it
+  changes no file.
+
+One case differs, and is left. For a built-in that is its type's default, such as Normal, docx4j also takes the document's own default
+of that type, whatever its name. Here the name decides, so in a document whose default style isn't named Normal, an added
+heading's `w:basedOn` names nothing. That belongs with the open half of Q4. docx4j's guard against a copy based on itself has no
+counterpart, since this package never copies a document's style under a second id.
+
+**Tests:** seven more in `tests/content/test_own_styles.py` (48 in all), three of which fail on the old code, over g2, copied
+to `tests/fixtures/style-ids/`. The whole suite: 14,228 passed, 8 skipped, 6 xfailed,
+1 failed, the known `test_office_js_subset.py` one.
+
 ## 13. Q4's linked style: implementation notes (2026-12-29)
 
 On the user's "add the linked character style". `ensure_style` (`model/content/styles.py`) now adds a linked style with its

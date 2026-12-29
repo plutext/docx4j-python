@@ -481,6 +481,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
     link of a heading added alone.
   - A style whose id is a built-in's but whose name isn't, such as `Heading1` named "My Heading One", is no longer taken
     for the built-in, as Word doesn't take it.
+  - In a document holding one list style under two ids, a paragraph on either reads with its bullet or number, as Word
+    draws it (docx4j `a7cf54ad5`). The one the list doesn't name read as having none.
 - **A style set in a document with no styles part is no longer lost**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md) Phase C, section
   [14](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#14-phase-c-implementation-notes-2026-12-29)).

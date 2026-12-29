@@ -377,6 +377,9 @@ class StyleNumbering:
     """``w:type``: ``paragraph``, or ``numbering`` for a numbering style, which
     the map holds too; only a paragraph style can own a level
     (:meth:`Emulator.level_style_id`)."""
+    name: str | None = None
+    """``w:name``, and None for a custom style's, which Word never merges
+    with another (:meth:`Emulator.is_same_style`)."""
 
 
 class ListLevel:
