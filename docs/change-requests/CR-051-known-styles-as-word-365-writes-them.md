@@ -2,8 +2,9 @@
 
 **Status:** Proposed 2026-12-29, on the user's "write a CR porting docx4j's CR-103". **Phase A done 2026-12-29** (section
 11), on the user's "build CR-051 Phase A", which decides Q3. **Q6 decided 2026-12-29: as Word does**, which adds Phase 0,
-a Word round. Phases 0, B and C are proposed; Q1, Q2, Q4 (its recommendation revised 2026-12-29) and Q5 (section 8) are
-the user's.
+a Word round. **Q5 decided 2026-12-29: as recommended**, after a second opinion the user asked for. Phases A2 (section
+3.1, a second defect in released versions), 0, B and C are proposed; Q1, Q2 and Q4 (its recommendation revised
+2026-12-29) are the user's.
 
 **Depends on:**
 - docx4j CR-103, done 2026-12-23 (`d517fc0d3`, on its origin at `edd8d90cd`): the three files and the list rule.
@@ -64,6 +65,23 @@ What an added style reads as in `samples/2010-sample1.docx` (Calibri 11 pt, the 
 
 The last column is the file's definition copied as it stands. Under Q6, Heading 3 would be 12 pt there, as in Word.
 
+### 1.3 An added style is based on nothing where the document has ids of its own (found 2026-12-29)
+
+A definition is added with the style ids `KnownStyles.xml` uses. Word in other languages writes other ids: a German document's
+Normal has the id `Standard`, and its Normal Table `NormaleTabelle`. There `w:basedOn w:val="Normal"` names nothing.
+
+Measured on docx4j's `numPicBullet-word2019-pict.docx`, a German Word document, with its Normal set to 18 pt:
+
+| Paragraph set to | Size read | Why |
+|---|---|---|
+| Quote, which the document defines as `Zitat` | 18 pt | based on the document's Normal |
+| List Bullet, added | 12 pt | based on nothing |
+| Body Text, added | 12 pt | based on nothing |
+
+0.1.0 and 0.2.0 add the definition the same way. Word's save then drops the `basedOn` (round `cr047-c`). A Table Grid added
+there has its margins today, because 17.3.9's definition states them. Word 365's states none, so Phase B without this fix
+would leave a table with no margins in every such document.
+
 ## 2. What docx4j did
 
 Its CR-103 has the Word rounds (ks1 to ks4, build 16.0.20326.20440). All three files come from one Word save.
@@ -90,6 +108,12 @@ means the document's own list:
 
 A style the document already defines is still never touched, so a document saved with the defect keeps it.
 
+### 3.1 Phase A2: an added style is based on the document's own styles
+
+The ids in an added definition's `w:basedOn`, `w:link` and `w:next` are replaced by the document's id for the style of that
+name, matched as Word matches a built-in: by its stored name, a custom style not counting. Where the document has no such
+style, the id is left as it is, which is what happens today, until Q4 is decided.
+
 ## 4. Phase B: the files
 
 1. **The resources.** The three files are copied as docx4j has them; they are already UTF-8. All three parse here with
@@ -97,6 +121,8 @@ A style the document already defines is still never touched, so a document saved
 2. **The list styles.** A style whose numId is in `KnownNumbering.xml` gets a copy of that list at the next free ids, in
    place of Phase A's list made from docx4j's default bullets. That also covers the three list styles (1 / 1.1 / 1.1.1,
    1 / a / i, Article / Section), which Phase A's rule leaves with no list. The copy keeps its `w:styleLink` and level links.
+   The list is found by the style its level names (`w:pStyle`, `w:styleLink`), never by number, as core-ts does
+   (`21f6540`): 17.3.9's headings name numId 3, which in `KnownNumbering.xml` is Article / Section.
 3. **Reading the file.** It is 876 KB against 78 KB. Typed whole, it takes 263 ms on first use against 16 ms. So it's read
    with lxml (11 ms) and indexed by id, and only a definition asked for is parsed typed. The wheel grows by about 24 KB
    for this file.
@@ -117,8 +143,10 @@ Each is a test of the old look. The slow suite and the acceptance documents were
 
 ## 5. Where the new definitions meet other work
 
-- **A table style's cell margins (Q5).** 17.3.9's Table Grid states 108 twips. Word 365's table styles state none and take
-  them from Normal Table. In a document with no Normal Table, Word then gives them 0.
+- **A table style's cell margins (Q5, decided).** 17.3.9's Table Grid states 108 twips. Word 365's table styles state none
+  and take them from Normal Table. In a document with no Normal Table, Word then gives them 0. So an added table style is
+  based on the document's Normal Table, whatever its id (section 3.1). Where there is none, 108 left and right and 0 top and
+  bottom are written into the added definition, and its `w:basedOn` is removed.
 - **Documents with other defaults (Q6, decided: as Word does).** Section 5.1.
 - **CR-047 Phase C** holds either way. The part it adds takes only the definition, never the file's `docDefaults`.
 - **The language policy.** The new `styles.xml` states `en-US`, as today's does. `create_package(language=...)` is that
@@ -158,15 +186,19 @@ CR-002 section 12.3.
 
 ## 7. Phases
 
+- **Phase A.** Section 3, with tests over a document that has its own lists 1 to 5. No Word check of its own: Phase C
+  covers it. It can go in the next release without Phase B.
+- **Phase A2.** Section 3.1, with tests over a German Word document. Like Phase A it changes no style's look in an English
+  document, and can go in the next release without Phase B.
 - **Phase 0, a Word round** (`cr051-0`), on the user's word. ks2's method, Word writing every built-in, over documents with
   10 pt and 14 pt defaults, other spacing, no defaults, and a Normal with a size of its own. It fixes section 5.1's rule.
-- **Phase A.** Section 3, with tests over a document that has its own lists 1 to 5. No Word check of its own: Phase B's
-  covers it. It can go in the next release without Phase B.
-- **Phase B, after Phase 0.** Section 4: the files, the lists, the style table, the fitting and the old pair, then the tests, readme examples and user
-  docs that hold the old look, and a CHANGELOG entry that says new documents look different and how to get the old look.
+- **Phase B, after Phase 0.** Section 4: the files, the lists, the style table, the fitting and the old pair, then the
+  tests, readme examples and user docs that hold the old look, and a CHANGELOG entry that says new documents look different
+  and how to get the old look.
 - **Phase C, the Word check**, on the user's word. The rebuilt acceptance documents, and a round `cr051-c`: a new document
   using the headings, Title, Subtitle, Quote and Caption; each of the 13 list styles in a document with lists 1 to 5 of its
-  own; and the seven modern table styles.
+  own; and the seven modern table styles. For Q5, Table Grid with its margins stated and no `basedOn`, over no Normal Table
+  and over wcs02, where the id `TableNormal` is a custom style's. For section 3.1, a list and a table added to a German document.
 
 ## 8. Questions for the user
 
@@ -201,12 +233,22 @@ left out the linked style, Normal and Default Paragraph Font, which wasn't from 
 takes them from Normal Table. Without one, Word gives the table margins of 0, with its text against the border (`grid365`,
 CR-047 section 14.5). Today's Table Grid states 108 twips, and Word draws them (`grid`).
 - (a) Add the style as Word wrote it. A Markdown table added to such a document would lose its margins.
-- (b) Where the document has no Normal Table, write Normal Table's margins (108 left and right, 0 top and bottom) into the
-  definition being added.
+- (b) Write Normal Table's margins into the definition being added, and remove its `w:basedOn`.
 - (c) Add Normal Table too, as docx4j does. That changes the margins of the document's own unstyled tables, from 10 to 108.
+- (d) Add Normal Table, and write onto each existing table the margins it has today. This is what Word's save does: in 15 of
+  the 16 test cases with no Normal Table and an unstyled table, it wrote 10 left and right onto the table.
 
-**Recommended: (b)**, which keeps what this package writes today. *(Revised 2026-12-29: before the round this recommended
-(a).)* Whichever is chosen, the resolver should read 0 there. It reads none today.
+**Decided 2026-12-29: (b) ("Q5 as recommended").** The user asked why not as Word does, and had a Fable agent consider it.
+It chose (b) too, at about 80% confidence:
+- (d) is what Word does on opening and saving a whole document, which CR-047 Q8 already declined for an edit. Both draw the
+  same, and Word does it itself at its next save.
+- (d) changes tables nobody edited, and a table missed in a header or a text box would move. Adding Normal Table would also
+  give a base to any table style with a dangling `basedOn="TableNormal"`, as Pandoc's has. (The agent reasoned this from the
+  files and didn't test it.)
+- **The `w:basedOn` goes**, which was the agent's correction. Word drops it anyway, and in 5 of the 195 fixtures with no
+  Normal Table the id `TableNormal` is another style's, whose margins the added style would take.
+
+The resolver should read 0 for a table style that states no margins over no Normal Table. It reads none today.
 
 **Q6. Adjust Heading 3 and the TOC and Index indents to the document's defaults, as Word does?** Recommended: no, as
 docx4j. **Decided 2026-12-29: yes ("Q6 as Word does").** Section 5.1 has the rule, which covers 32 styles, more than the

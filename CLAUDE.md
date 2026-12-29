@@ -200,8 +200,10 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new
   list, a heading none, Subtitle's level and TOC Heading's numId 0 kept). Q6 decided 2026-12-29: a definition
-  is fitted to the document's defaults as Word does (section 5.1). 0 (a Word round for that rule), B (docx4j's three files,
-  17.3.9's pair kept) and C (the Word check) are proposed.
+  is fitted to the document's defaults as Word does (section 5.1). Q5 decided 2026-12-29: with no Normal Table,
+  the cell margins go into the added table style, without its `basedOn`. A2 (an added style's `basedOn`, `link` and `next` pointed at
+  the document's own ids, by name), 0 (a Word round for Q6's rule), B (docx4j's three files, 17.3.9's pair kept) and C (the
+  Word check) are proposed.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.
