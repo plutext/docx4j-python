@@ -82,6 +82,11 @@ Measured on docx4j's `numPicBullet-word2019-pict.docx`, a German Word document, 
 there has its margins today, because 17.3.9's definition states them. Word 365's states none, so Phase B without this fix
 would leave a table with no margins in every such document.
 
+**A second style of the same name.** `paragraph.style = "Heading 2"`, a list and a Markdown import find the document's own
+style by its name. `paragraph.style_built_in = "Heading2"` looks for the English id only, and in the same document adds a
+second "heading 2" beside `berschrift2`. docx4j's `activateStyle` does this too, and adds a second default Normal and Normal
+Table with it (measured by the docx4j session, 2026-12-29).
+
 ## 2. What docx4j did
 
 Its CR-103 has the Word rounds (ks1 to ks4, build 16.0.20326.20440). All three files come from one Word save.
@@ -112,7 +117,16 @@ A style the document already defines is still never touched, so a document saved
 
 The ids in an added definition's `w:basedOn`, `w:link` and `w:next` are replaced by the document's id for the style of that
 name, matched as Word matches a built-in: by its stored name, a custom style not counting. Where the document has no such
-style, the id is left as it is, which is what happens today, until Q4 is decided.
+style, the id is left as it is, which is what happens today, until Q4 is decided. A built-in style asked for by its English
+id is looked for by name first too, so that no route adds a second one.
+
+**What Word has been measured on** (docx4j's rounds `normal-default` and `style-fallbacks`): the name decides and the id does
+not (wnd04, wnd05), a custom style of the name isn't the built-in (wcs02, wcs03, wnd02), and where the English id is another
+style's, Word's save uses a new one, `TableNormal1`.
+
+**Not measured:** a name in another case (Pandoc writes "Caption"), a name with a comma or `w:aliases`, two styles with one
+built-in name, and a built-in name on a style of another type. docx4j is considering the same fix, and asked for one rule. A
+shared Word round could settle these; it needs the user's word.
 
 ## 4. Phase B: the files
 
