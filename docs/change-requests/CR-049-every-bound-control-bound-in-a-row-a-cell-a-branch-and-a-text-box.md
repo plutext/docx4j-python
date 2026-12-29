@@ -11,7 +11,7 @@ paragraph, and repairs a bound cell of more and every bound row. **Q1 to Q4 deci
 B, the Word check, passed the same day** (round `cr049-b`). **A bound control round a whole table is cut to one cell, as docx4j
 writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 and 12), Word-checked the same day (round
 `cr049-c`). **Complete, 2026-12-29. Amended 2026-12-30** (section 13): what a control round a row, several cells or a larger table
-gives goes by the load's repair mode, and by default nothing is cut.
+gives goes by the load's repair mode, and by default nothing is cut. Word-checked the same day (round `cr049-d`).
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -643,9 +643,18 @@ back; and checks that no other shape of the two rounds is read or changed at the
 
 **The whole suite:** 15,155 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
 
-**The Word check** of what `word` and `all` save is round `cr049-d` (`out/cr049-d/build.py`): built 2026-12-30, 40 files of these,
-10 of section 13.2's and 5 of shapes nobody has run in Word (a table of one cell with a paragraph after it, and before it; and a
-plain-text control bound by `w15:dataBinding` round a row, two cells and a table), 110 jobs and the control set. **Not run: it waits for the user's word.**
+**The Word check, round `cr049-d`: passed** (2026-12-30, asked for by the user in the portfolio's session; Word 16.0.20326.20440;
+`out/cr049-d/build.py`, 55 files, each run twice and alike, and the control set). The 40 files `word` and `all` saved, with one in a
+header and a date's, all opened silently, their text as expected (`out/cr014-nc/read_results.py`). In Word's own save of them:
+- **`all`:** the control that is no longer bound goes from round several cells, and one round two rows gets a table of its own. The text stays.
+- **`word`:** a table's control goes inside the cell, as in round `cr049-c`, and the empty value shows five spaces.
+
+**Five shapes nobody had run,** all repaired by Word:
+- **A table of one cell with a paragraph beside it:** Word keeps the **last** block with the value, a paragraph after the table, the
+  table after a paragraph. This package keeps the first (section 12). **Open, the user's:** to leave it alone and read it as stored, as
+  docx4j does and the portfolio's draft policy has it.
+- **A `w:text` control bound by `w15:dataBinding`** round a row, two cells or a table of four: as for `w:dataBinding`, the value alone in
+  one cell. This package reads it as stored in every mode.
 
 ### 13.1 A control round other controls: round `cr014-nc` (2026-12-30)
 
@@ -675,7 +684,9 @@ rule 8) has the contents read, flagged, and both of those calls refused. Nothing
 
 18 files (`out/cr014-cb/build.py`), each a value over one unticked and one ticked box, all opened silently. **Word ticks for exactly
 `true` or `1`.** It unticks for `false`, `0`, `on`, `On`, `off`, `yes`, `no`, `True`, `TRUE`, ` true `, `2`, `-1`, `maybe` and an empty
-value. `true` with a line feed before and after left each box as it was stored; `cr049-d` has ten more of that kind.
+value. **`true` with nothing but line feeds beside it,** before, after or both, leaves each box as it was stored (round `cr049-d`, ten files
+more). `1`, `false` and `maybe` with line feeds, a line feed alone, `true` with spaces and line feeds, with a tab, or with a space after it
+all untick.
 
 The text model reads a check box so already, but for the line feed. `apply_bindings` ticks for `on` and `yes`, and for `true` in any
 case or between spaces, which Word then unticks. **Open, the user's:** to tick as Word does.
