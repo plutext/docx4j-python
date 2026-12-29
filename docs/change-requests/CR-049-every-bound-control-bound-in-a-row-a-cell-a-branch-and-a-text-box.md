@@ -326,10 +326,10 @@ silently. 23 were repaired ("Word found unreadable content", answered Yes). None
 | a cell, two paragraphs | repaired | one paragraph of the value, with the **last** paragraph's properties |
 | the same, the first already holding the value and the second empty | silently | the same |
 | a cell holding a table and a paragraph | repaired | one paragraph, the table gone; unchanged where the table held the value |
-| two cells | repaired | one cell, the control inside it; where the first held the value, both cells and no control |
-| a row, of one cell or more, in all 11 shapes | repaired | one row of **one cell** holding the value: the other cells and their text are gone; both kept where nothing had to change |
-| two rows | repaired | the **last** row, one cell, the control inside it; where the first cell held the value, both rows kept, in a table of their own |
-| a 2 x 2 table | repaired | the last row, one cell, the control inside it; kept whole where the first cell held the value |
+| two cells | repaired | one cell, the control inside it; where the first held the value and the second was empty, both cells and no control |
+| a row, of one cell or more, in all 11 shapes | repaired | one row of **one cell** holding the value: the other cells and their text are gone; both kept where the first held the value and the second was empty |
+| two rows | repaired | the **last** row, one cell, the control inside it; where the first cell held the value and the rest were empty, both rows kept, in a table of their own |
+| a 2 x 2 table | repaired | the last row, one cell, the control inside it; kept whole where the first cell held the value and the rest were empty |
 | a table of one cell (docx4j's result) | silently | the control moved inside the cell |
 | a block of two paragraphs (check 56's) | repaired | one paragraph, the last one's properties |
 | an empty node, no placeholder flag | as its shape | five spaces under `w:showingPlcHdr` |
@@ -444,6 +444,12 @@ one Word repairs, in three ways, now closed:
 leaves it, skipped as `container` or `rich_text`, and doesn't say that Word will repair the file. docx4j (`0e2af61d4`, its
 CR-106) cuts the table to one cell holding the value, which Word opens silently, and leaves a row or several cells alone as here.
 `set_mapping` already refuses one (`binding.one_paragraph`).
+- **Not measured** (the user's question, 2026-12-29): a first cell already holding the value with **text in the others**. In every
+  file whose cells Word kept, the others were empty. So Word may compare the whole of what the control shows with the node, and cut
+  such a table to one cell, or compare the first cell alone, and keep the rest.
+- **Round `cr049-w2`** (`out/cr049-w2/build.py`, 12 files, each run twice; built, not run) has it for a table, a row, two rows and
+  two cells, with the shapes round a table no round had: one cell of old text, a table and a paragraph, merged cells, and a
+  plain-text control with no binding round a table or two cells.
 
 **Tests.** `tests/content/test_bound_cells.py`, 120, over the round's 30 cell and row inputs: each cell holds what Word showed, in
 one paragraph; each row is unchanged. Sixteen edits are each made in a bound cell and in a bound block control, tracked and
