@@ -18,7 +18,7 @@ in the face and at the size this package reads. One finding, **Q8** (section 13,
 styles part, Word reads a style `ensure_style` names but can't define as Normal, and its save drops it. **Q8 decided
 2026-12-23: (b)** (section 13), once the portfolio's language policy was settled (its L4): `ensure_style` adds a
 styles part holding only the styles it adds. **Phase C built 2026-12-29** (section 14), on the user's "yes, build Phase
-C and prepare the Word check". Its Word check, round `cr047-c`, is prepared and not staged: it waits for the user's word.
+C and prepare the Word check". Its Word check, round `cr047-c`, passed 2026-12-29 (section 14.5): **complete**.
 
 **Depends on:** docx4j CR-085 phase 1, done 2026-12-13 at `605cf60dd` on `VERSION_17_3_9`, local and unpushed (commits
 `ab4ea1dfa` the rule, `bcd226ab7` the cell margins, `9a4eba48d` activating a style, `77d96dad5` a paragraph with no
@@ -769,7 +769,7 @@ same before and after (17 artefacts, 0 differ): none is made from a package with
 ### 14.4 The Word check, prepared: round `cr047-c`
 
 Built by `out/cr047-c/build.py` into `out/cr047-c/round/`, 22 jobs (11 cases, each run twice) and the control set.
-**Nothing is on the bridge**: staging it waits for the user's word.
+It was staged and run on the user's "yes to both" (2026-12-29); section 14.5 has the results.
 
 | Case | What it holds |
 |---|---|
@@ -785,3 +785,20 @@ Built by `out/cr047-c/build.py` into `out/cr047-c/round/`, 22 jobs (11 cases, ea
 `read_results.py` expects each job to open silently, Word's save to keep and define every style named, each edited word
 to be drawn as this package reads it, and every other word as in the source's job. It reports the cell margins without
 judging them. Run over round `cr047-b`'s files, made before this phase, it flags the lost headings as it should.
+
+### 14.5 The Word check, run: passed (2026-12-29)
+
+Word 16.0.20326.20440, through the bridge. All 24 jobs opened silently, both controls matched, and each case's two runs
+have the same word boxes. Results: `~/claude-scratch-archive/python/cr047-c-results/`.
+
+- **Every style is kept.** Word's save has each style name on the text it was put on, and a definition with the formatting
+  written. Only the cached colours differ: Word rewrites a theme colour's `w:val` from the theme (`365F91` to `0F4761`),
+  as it does in any document.
+- **The styled text is drawn as this package reads it:** Heading 1 in Aptos Display 14 pt and Heading 2 in 13 pt, both bold,
+  in the document that is `document.xml` alone too; the code in Consolas 10 pt. List Paragraph is numbered 1. and 2., and
+  List Bullet has its bullet. `carried`, which lost its heading in round `cr047-b`, keeps it.
+- **Everything else is drawn as in the untouched document**, in the same face and at the same height. In `comment` the
+  whole page is drawn smaller, to fit the comment beside it, so there only the faces were compared.
+- **Table Grid as this package adds it** has 108-twip margins in Word, as read here.
+- **`grid365`, for CR-051:** Word 365's Table Grid over no Normal Table has **no cell margins at all**. Word's save states 0
+  on all four sides, and the text is drawn against the border. A table with no style has 10 twips there.

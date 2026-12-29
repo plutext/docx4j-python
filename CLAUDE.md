@@ -194,8 +194,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   2026-12-23. Q8 (section 13): with no styles part, Word reads the style `ensure_style` names as Normal and drops it.
   Decided 2026-12-23 as (b), after the portfolio's language policy (`docs/language_policy_across_ports.md`, L4: an added
   part states no language): a styles part holding only the styles `ensure_style` adds, with no defaults and no language
-  (`_add_styles_part`; CR-002 section 12.3 item 14). Phase C built 2026-12-29 (section 14); its Word check, round
-  `cr047-c`, is prepared in `out/cr047-c/` and waits for the user's word.
+  (`_add_styles_part`; CR-002 section 12.3 item 14). Phase C done 2026-12-29 (section 14), Word-checked (round
+  `cr047-c`): complete.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new

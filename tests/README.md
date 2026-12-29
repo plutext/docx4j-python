@@ -880,6 +880,13 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > keeps every `w:sz` this package wrote over the edited paragraphs and adds none, and Word draws each edited word in the
 > face and at the size this package reads (`out/cr047-b/read_results.py`). The finding (CR-047 Q8): in wdd01, with no
 > styles part, Word reads the `Heading1` that `ensure_style` named as Normal and drops it on save.
+>
+> **2026-12-29, CR-047 Phase C (11 cases in `out/cr047-c/`, built with `26b0380`'s code, staged as
+> `bridge/staging/cr047-c/`): passed** (CR-047 section 14.5; Word 16.0.20326.20440, through the bridge, run twice, 22 jobs
+> and the control; the user: "yes to both"). All 24 runs silent. In a document with no styles part, Word's save keeps every
+> style this package added, its PDF draws each in the face and at the size read, and the rest is drawn as in the untouched
+> document (`out/cr047-c/read_results.py`). Measured for CR-051: Word 365's Table Grid over no Normal Table has cell margins
+> of 0.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

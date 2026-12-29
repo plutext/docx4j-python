@@ -6,7 +6,7 @@
 
 **Depends on:**
 - docx4j CR-103, done 2026-12-23 (`d517fc0d3`, on its origin at `edd8d90cd`): the three files and the list rule.
-- Phase B: round `cr047-c` (CR-047 section 14.4), whose `grid365` case answers Q5. It is prepared and not yet run.
+- Phase B: round `cr047-c` (CR-047 section 14.5), passed 2026-12-29. Its `grid365` case is Q5's evidence.
 - Phase A depends on nothing.
 
 ## 0. Summary
@@ -113,8 +113,8 @@ Each is a test of the old look. The slow suite and the acceptance documents were
 
 ## 5. Where the new definitions meet other work
 
-- **Table Grid's cell margins (Q5).** 17.3.9's Table Grid states 108 twips. Word 365's states none and takes them from
-  Normal Table. In a document with no Normal Table, this package then reads no cell margins.
+- **A table style's cell margins (Q5).** 17.3.9's Table Grid states 108 twips. Word 365's table styles state none and take
+  them from Normal Table. In a document with no Normal Table, Word then gives them 0.
 - **Documents with other defaults (Q6).** Word adjusts a few definitions to the document's defaults when it writes them:
   in an 11 pt document, Heading 3 states 12 pt and each TOC and Index level is indented 220 twips, not 240. docx4j copies
   the 12 pt form everywhere. There Heading 3 reads 11 pt, as it does today.
@@ -159,8 +159,16 @@ Text First Indent on Body Text, Comment Subject on Comment Text and so on), and 
 **Recommended: add the `basedOn` chain, but never Normal, Normal Table, Default Paragraph Font or No List.** Adding Normal
 Table would change the cell margins of every table with no style. The linked style stays out, as now.
 
-**Q5. Table Grid where the document has no Normal Table.** **Recommended: add Word 365's definition as it stands, and make
-the resolver read the margins as `grid365` shows Word does.** To be confirmed once that round has run.
+**Q5. A table style where the document has no Normal Table.** None of Word 365's 246 table styles states cell margins; each
+takes them from Normal Table. Without one, Word gives the table margins of 0, with its text against the border (`grid365`,
+CR-047 section 14.5). Today's Table Grid states 108 twips, and Word draws them (`grid`).
+- (a) Add the style as Word wrote it. A Markdown table added to such a document would lose its margins.
+- (b) Where the document has no Normal Table, write Normal Table's margins (108 left and right, 0 top and bottom) into the
+  definition being added.
+- (c) Add Normal Table too, as docx4j does. That changes the margins of the document's own unstyled tables, from 10 to 108.
+
+**Recommended: (b)**, which keeps what this package writes today. *(Revised 2026-12-29: before the round this recommended
+(a).)* Whichever is chosen, the resolver should read 0 there. It reads none today.
 
 **Q6. Adjust Heading 3 and the TOC and Index indents to the document's defaults, as Word does?** **Recommended: no, as
 docx4j.** Heading 3's size in an 11 pt document stays what it is today, and an indent differs by 1 pt a level.
@@ -203,4 +211,5 @@ same before and after (17 artefacts, 0 differ).
 acceptance documents 5, 6 and 11 hold, which passed in Word (CR-003 section 20.9). Phase C covers a document with lists.
 
 **The other engines.** docx4j fixed this in CR-103. docx4j-core-ts never had it, because it drops every known style's
-`w:numPr`, so a List Bullet it adds has no bullet. The user calls that an issue, and core-ts has been told (2026-12-29).
+`w:numPr`, so a List Bullet it adds has no bullet. The user calls that an issue. core-ts has confirmed it, and
+that an added TOC Heading is numbered where the document's Heading 1 is (2026-12-29).
