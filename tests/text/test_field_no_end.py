@@ -242,6 +242,19 @@ def test_what_follows_a_computed_field_that_ends_in_a_simple_field_is_read() -> 
     assert _text(body, fields="update") == "q shown b\n"
 
 
+@pytest.mark.parametrize("separate", [True, False])
+@pytest.mark.parametrize("outer", ["PAGE", "= 4+4", "SEQ y", "TOC \\o", "SET b"])
+def test_nothing_after_an_end_in_a_simple_field_is_lost(outer: str, separate: bool) -> None:
+    """docx4j's 40 shapes (its ``Fs2.java``, 2026-12-31): the rest of the story was lost in those round a field it doesn't read."""
+    for inner in ("TOC \\o", "= 1+2", "SEQ x", "AUTHOR"):
+        begun = BEGIN + _code(outer) + (SEPARATE + _run("9") if separate else "")
+        body = _p(_run("before "), begun, _simple(inner, _run("inner"), END), _run(" after")) + _p(_run("second"))
+        for options in ({}, {"toc": False}, {"toc": True}, {"fields": "update"}, {"toc": True, "fields": "update"}):
+            text = _text(body, **options)
+            assert text.startswith("before "), (inner, options)
+            assert text.endswith(" after\nsecond\n"), (inner, options)
+
+
 def test_a_wildcard_read_through_a_typed_copy() -> None:
     """A branch's ``w:moveTo`` is a wildcard tree, read through a typed copy: the pairing meets the copy the reading does."""
     moved = f"<w:moveTo {TRACKED}>{BEGIN}{_code('PAGE')}{SEPARATE}{_run('1')}</w:moveTo>"

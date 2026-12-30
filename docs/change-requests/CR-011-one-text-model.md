@@ -2130,10 +2130,13 @@ An `end` or a `separate` alone goes too. A `w:instrText` in the result of a fiel
 
 ### 20.3 A field that begins or ends in a `w:fldSimple` whose content isn't read
 
-Found by comparing random documents, here and in both siblings. A `w:fldSimple`'s content isn't read where it is a table of contents left
+Found by comparing random documents with docx4j-core-ts, which loses the text too. A `w:fldSimple`'s content isn't read where it is a table of contents left
 out, or where its result was computed. An `end` in it was then never met, so the field it closes stayed open and hid the rest of the story.
-Such content is now passed over for its field characters (`Extractor._pass_by`). So the text is the same whatever `toc` and `fields` say. Word
-hasn't been seen to write such a file. docx4j and docx4j-core-ts still lose the text there.
+Such content is now passed over for its field characters (`Extractor._pass_by`). So what follows is read whatever `toc` and `fields`
+say. Word hasn't been seen to write such a file: docx4j's session found none in 3,132 real documents. It reproduced the loss in docx4j at
+`c107a79c3` for an `end` inside a `w:fldSimple` where the field round it is a table of contents left out, a computed field, a SET, or one with
+no `separate` round a table of contents left out; its fix there waits until after 17.3.10. Its 40 shapes lose nothing here (a test), nor do 504
+near them, in 36,288 readings.
 
 ### 20.4 What was checked
 
