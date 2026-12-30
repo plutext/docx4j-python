@@ -768,7 +768,9 @@ one cell or a table of one cell. Everything below reads these two.
 7. **No call makes one.** `set_mapping` refuses a control that holds another (`binding.nested_control`), and one of a list, a date or a
    check box holding two paragraphs, which only a text control's was refused for. A new content control inside a linked one is refused on
    every route: `insert_content_control` on a range, a point or a paragraph, `insert_xml` and `insert_ooxml`. A repeating section takes
-   one as before, and so does a control whose node holds a whole document.
+   one as before, and so does a control whose node holds a whole document. As first built, `set_mapping` took an untyped
+   `w15:dataBinding` whatever its node held; it goes by the node since, as the inserts do and as core-ts's does (the portfolio's note of the
+   same day): to plain text, Word drops the inner control without a prompt (`w15-para`).
 
 ### 15.2 The exception, the user's
 

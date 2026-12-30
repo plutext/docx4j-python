@@ -501,6 +501,18 @@ def test_a_linked_document_and_a_repeating_section_take_one() -> None:
     assert len(package.body.content_controls) == 2
 
 
+def test_a_rich_text_w15_link_is_taken_only_to_a_whole_document() -> None:
+    """To plain text, Word drops the inner control and says nothing (``w15-para``; docx4j-core-ts's rule too)."""
+    data = f"<a><v>VALUE</v><w>{escape(_flat_opc('NEW'))}</w></a>"
+    package = document(control(p(r("a "), control(r("in"), "")), "/a/w", prefix="w15"), data)
+    mapping = package.body.content_controls[0].xml_mapping
+    [part] = [part for part in package.custom_xml_parts.items if part.get_xml().startswith("<a")]
+    _refused(lambda: mapping.set_mapping("/a/v", "", part))
+    _refused(lambda: mapping.set_mapping_by_node(part.select_single_node("/a/v")))
+    assert mapping.xpath == "/a/w"
+    assert mapping.set_mapping("/a/w", "", part) and mapping.set_mapping_by_node(part.select_single_node("/a/w"))
+
+
 def test_a_control_that_holds_another_takes_no_link() -> None:
     for body in (control(p(r("a"), control(r("in"), "")), ""), p(control(r("a") + control(r("in"), ""), "")), control(LINKED, "")):
         package = document(body)

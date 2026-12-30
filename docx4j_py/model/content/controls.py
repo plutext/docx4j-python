@@ -108,6 +108,7 @@ __all__ = [
     "is_bound_block_control",
     "is_bound_cell_control",
     "is_bound_to_one_cell",
+    "is_flat_opc",
     "is_value_control",
     "node_holds_flat_opc",
     "one_paragraph_error",
@@ -2723,7 +2724,11 @@ def node_holds_flat_opc(control: ContentControl) -> bool:
         node = control.xml_mapping.resolved_node
     except Exception:  # noqa: BLE001 - an unusable binding is no package
         return False
-    text = getattr(node, "text", None) if node is not None else None
+    return is_flat_opc(getattr(node, "text", None) if node is not None else None)
+
+
+def is_flat_opc(text: str | None) -> bool:
+    """Whether a node's text is a flat OPC package, a whole document. Extension."""
     return bool(text) and (FLAT_OPC_NS in text or "pkg:package" in text)
 
 

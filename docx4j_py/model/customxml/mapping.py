@@ -164,9 +164,10 @@ class XmlMapping:
             for candidate in [part] if part is not None else self._candidates():
                 if candidate is None:
                     continue
-                if candidate.select_single_node(xpath, prefix_mappings) is None:
+                node = candidate.select_single_node(xpath, prefix_mappings)
+                if node is None:
                     continue
-                self._write(xpath, prefix_mappings or "", candidate.id)
+                self._write(xpath, prefix_mappings or "", candidate.id, node.text)
                 change.touched(self.control.address)
                 change.text(after=xpath)
                 return True
@@ -187,7 +188,7 @@ class XmlMapping:
                 canonical = canonical_xpath_of((node.element, node.attribute))
             else:
                 canonical = canonical_xpath_of(node.element)
-            self._write(canonical.xpath, canonical.prefix_mappings, node.owner_part.id)
+            self._write(canonical.xpath, canonical.prefix_mappings, node.owner_part.id, node.text)
             change.touched(self.control.address)
             change.text(after=canonical.xpath)
             return True
@@ -243,8 +244,8 @@ class XmlMapping:
         out.extend(part for part in rest if part.built_in)
         return out
 
-    def _write(self, xpath: str, prefix_mappings: str, store_item_id: str) -> None:
-        """Write the binding, in the namespace the control already uses.
+    def _write(self, xpath: str, prefix_mappings: str, store_item_id: str, value: str) -> None:
+        """Write the binding, in the namespace the control already uses; `value` is what its node holds.
 
         A control Word bound with ``w15:dataBinding`` --- a repeating section, a
         rich-text control bound to a container --- keeps that spelling, because
@@ -275,7 +276,7 @@ class XmlMapping:
         if namespace == W_NS:
             self._refuse_rows_and_cells()
             self._refuse_second_block()
-        self._refuse_inner_controls(namespace)
+        self._refuse_inner_controls(namespace, value)
         self.control.remove_property("dataBinding", (W_NS, W15_NS))
         if namespace == W15_NS:
             from docx4j_py.model.content.compatibility import warn_below
@@ -338,23 +339,27 @@ class XmlMapping:
                 hint="reduce the control to one paragraph first, or leave it unbound",
             )
 
-    def _refuse_inner_controls(self, namespace: str) -> None:
+    def _refuse_inner_controls(self, namespace: str, value: str) -> None:
         """A control of a value kind that holds another takes no binding: Word repairs the file, and deletes the inner one.
 
         The policy's rule 8 (CR-049 section 15; round ``cr014-nc``). Word
-        2013's rich-text binding, a ``w15:dataBinding`` with no type, takes one:
-        its node may hold a whole document.
+        2013's rich-text binding, a ``w15:dataBinding`` with no type, takes one
+        where its node holds a whole document. Where that holds plain text, Word
+        opens the file silently and the inner control is gone (``w15-para``).
         """
+        from docx4j_py.model.content.controls import is_flat_opc
         from docx4j_py.model.content.errors import BindingError
         from docx4j_py.model.customxml.places import VALUE_KINDS, holds_a_control
 
         control = self.control
         kind = sdt_kind_of(control.sdt_pr)
-        if kind not in VALUE_KINDS or (namespace == W15_NS and kind == "RichText") or not holds_a_control(control.element):
+        if kind not in VALUE_KINDS or not holds_a_control(control.element):
+            return
+        if namespace == W15_NS and kind == "RichText" and is_flat_opc(value):
             return
         raise BindingError(
             "xml_mapping.set_mapping refused: the control holds another content control. Word reads a bound control as "
-            "plain text, so it finds such a file damaged, and deletes the inner one",
+            "plain text, so the inner one is gone when it opens the file",
             code="binding.nested_control",
             hint="bind the controls inside it instead",
         )
