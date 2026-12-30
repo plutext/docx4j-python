@@ -840,4 +840,8 @@ longer bound holds bound ones, round a cell, a row or a table.
 2. **`repair="word"` is wrong for `w15r-block`:** it takes the outer control away and gives the inner value, where Word keeps the outer control and its value.
 3. **`repair="word"` leaves the other shapes in the table's first and third rows as stored,** since nobody had measured them. It could now follow Word: the value as displayed,
    in one place. Joining what follows to the value is Word damaging the document, and would not be followed.
-4. **The default** reads each of them as stored, with `sdt.binding_differs`, and saves it as it was. The source already had the fault.
+4. **Two paragraphs by `w15:dataBinding`** (15.4's `block-two-w15` and `block-same-w15`): both modes would leave one paragraph holding the value, as they do by
+   `w:dataBinding`. Saved as they are, Word joins the next paragraph to the value.
+5. **The default** reads each of them as stored, with `sdt.binding_differs`, and saves it as it was. The source already had the fault.
+
+The portfolio session has points 1 and 4 in its policy (2026-12-30). Building any of it is the user's decision.
