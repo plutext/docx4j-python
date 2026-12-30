@@ -2135,7 +2135,7 @@ out, or where its result was computed. An `end` in it was then never met, so the
 Such content is now passed over for its field characters (`Extractor._pass_by`). So what follows is read whatever `toc` and `fields`
 say. Word hasn't been seen to write such a file: docx4j's session found none in 3,132 real documents. It reproduced the loss in docx4j at
 `c107a79c3` for an `end` inside a `w:fldSimple` where the field round it is a table of contents left out, a computed field, a SET, or one with
-no `separate` round a table of contents left out; its fix there waits until after 17.3.10. Its 40 shapes lose nothing here (a test), nor do 504
+no `separate` round a table of contents left out; fixed there the same day (`dda8617fd`). Its 40 shapes lose nothing here (a test), nor do 504
 near them, in 36,288 readings.
 
 ### 20.4 What was checked
@@ -2189,7 +2189,8 @@ against its copy: of 1,500, 1,074 had a wrong accepted view and 234 a wrong orig
 inserted fields: of the 1,740 real documents and fixtures of 20.4, none changes.
 
 **Elsewhere.** docx4j-core-ts at `f3481d8` has the same fault in every case but the text box's (its own reading of these files), and
-docx4j's `Lister` reads the same way as ours did; not run there.
+docx4j had it in six of the eleven files; fixed there the same day (`13d714914`, its CR-046 section 14, `InsertedFieldViewTest`), after
+which no view of 4,000 documents from this generator differs there from its copy.
 
 **Left.** `Body.get_text(view="original")`, in Office JS's characters, still has an inserted field's plain result, which Reject All takes. It goes
 run by run and knows no field as one insertion. Word's `getReviewedText` hasn't been asked about it.
