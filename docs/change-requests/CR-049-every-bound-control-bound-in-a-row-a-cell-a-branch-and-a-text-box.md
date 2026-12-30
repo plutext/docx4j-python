@@ -14,7 +14,8 @@ writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 
 gives goes by the load's repair mode, and by default nothing is cut. Word-checked the same day (round `cr049-d`), and **five fixes
 that followed from it done the same day** (section 14). **The portfolio's settled policy built the same day** (section 15): controls
 inside a linked one, nested tables, several paragraphs, the repairs before each fill and save, and the calls that made such a file
-refused. Its Word check, round `cr049-e`, is prepared and not run.
+refused. **Its Word check, round `cr049-e`, passed the same day** (section 15.6); what it showed of shapes nobody had run leaves four points,
+proposed (section 15.7).
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -791,7 +792,8 @@ whose OpenDoPE tag says its value is XHTML or a Word document, which was filled 
 - **A `w:richText` control at run level,** or bound by `w15:dataBinding`, is read by its value and not filled (CR-014 section 13.3, O6). docx4j
   and core-ts skip it too. Under `repair="word"` one round other controls is given the value, as Word gives it (`run-rich`).
 - **A cell control's prompt** is text to the text model under `placeholders=False` too, where a paragraph's or a run's isn't. docx4j is the same.
-- **Bookmarks and comment ranges** in the paragraph a fill writes still go (308bcca's finding); Word hasn't been run on it.
+- **Bookmarks and comment ranges** in the paragraph a fill writes still go (308bcca's finding). Word drops one on part of the text too, but keeps a bookmark
+  round all of it, or with one end outside the control, moving its ends out of the paragraph (15.6).
 - **A file saved with a control left because Word keeps it,** its inner values changed by the fill, is a new file to Word, which goes by the
   text in it: the text is no longer the value, and its repair would cut it. The same holds of any control this package leaves alone.
 - **In `block-two-w15` and `block-same-w15`** Word runs the next paragraph into the control. This package doesn't.
@@ -809,12 +811,33 @@ after it (15.2's and 15.4's apart), and a file saved after a repair needed no ot
 250 of the new and changed tests fail on the code before. **The whole suite:** 15,887 passed, 8 skipped, 6 xfailed, 1 failed, the known
 `test_office_js_subset.py`. Regeneration is byte identical.
 
-### 15.6 The Word check, round `cr049-e`: prepared, not run
+### 15.6 The Word check, round `cr049-e`: passed
 
-`out/cr049-e/build.py`, 70 files, each run twice, and the control set. **51 are this package's own saves**, which Word should open
-silently with the text of `out/cr049-e/expected.tsv`: what `word`, `all` and a fill now save for the shapes above. `all`'s are new to Word,
-a control no longer bound with bound ones left inside it, round a cell, a row or a table.
+Approved by the user and run 2026-12-30 (Word 365, through the bridge, each file twice, both runs alike, the control set as before).
+`out/cr049-e/build.py`, 70 files. **All 51 of this package's own saves opened silently, and Word's save of each reads as
+`out/cr049-e/expected.tsv` says**, in both runs: what `word`, `all` and a fill save for the shapes above, `all`'s among them, where a control no
+longer bound holds bound ones, round a cell, a row or a table.
 
-**19 are shapes nobody has run,** unrepaired: a date, a list or a check box round a row, a table or another control; an untyped
-`w15:dataBinding` round a row, cells, tables and controls, and over an empty node; a row whose first cell holds the value, or a prompt, with a picture or
-a label beside it; and a bookmark or a comment inside a control whose value is stale (15.4). It needs the user's approval.
+**The 19 shapes nobody had run,** unrepaired:
+
+| What is round what | Word opens the file | What is left |
+|---|---|---|
+| a date, a list or a check box round a row; a date round a table; a date or a list round another control | after a repair | one place holding the value as displayed (`29 December 2026`, the item's text, a ticked box); the rest is deleted |
+| a row whose first cell holds the value, a picture beside it (`same-picture`); one whose first cell shows the prompt over an empty value, a label beside it (`same-label`) | after a repair | everything, picture and label included: 15.1 item 3's condition is right |
+| an untyped `w15:dataBinding` to plain text, round a row, several cells or a table | **silently** | the value alone; **the rest is deleted, and what follows is joined to it**, the next row's first cell (`NEWVALUELASTA`) or the next paragraph (`NEWVALUEAfter.`) |
+| the same, round a cell holding a table (`w15r-nested`), or round another control only (`w15r-block`) | **silently** | the outer value; the nested table or the inner control is gone |
+| the same, over an empty node (`w15r-empty`, `w15r-empty-plc`) | silently | five spaces under the placeholder flag, the old text and the old prompt gone |
+| a bookmark round all of a plain-text control's text (`mark-inside`) | after a repair | the bookmark, its start now before the control and its end after the control's paragraph |
+| a bookmark on part of the text (`mark-round`), a comment on part of it (`mark-comment`) | after a repair | neither: the comment goes too |
+| a bookmark that starts in the control and ends after it (`mark-out`) | silently | the bookmark, its start now before the control |
+
+### 15.7 What the round shows is still wrong here: proposed, not built
+
+1. **`repair="all"` leaves an untyped `w15:dataBinding` round more than one value (15.1 item 4), and Word then deletes the content without a
+   prompt.** It was left as Word's own rich-text binding, but it is that only where its node holds a document. The portfolio's proposal: take the link
+   off one of these shapes where its node holds plain text, whatever the type. What that saves is measured: `all-w15-row`,
+   `all-w15-cells` and `all-w15-tbl` are the same files with no link, and Word opens them silently and keeps every cell. One round a single paragraph or cell keeps its link.
+2. **`repair="word"` is wrong for `w15r-block`:** it takes the outer control away and gives the inner value, where Word keeps the outer control and its value.
+3. **`repair="word"` leaves the other shapes in the table's first and third rows as stored,** since nobody had measured them. It could now follow Word: the value as displayed,
+   in one place. Joining what follows to the value is Word damaging the document, and would not be followed.
+4. **The default** reads each of them as stored, with `sdt.binding_differs`, and saves it as it was. The source already had the fault.

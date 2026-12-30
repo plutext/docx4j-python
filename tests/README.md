@@ -929,6 +929,10 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > passed** (Word 16.0.20326.20440, through the bridge, run twice, 110 jobs and the control set). What `LoadOptions(repair="word")` and
 > `"all"` save of the shapes Word repairs: all 40 opened silently with the expected text. The other 15 are measurements: ten check box
 > values and five shapes nobody had run in Word (sections 13 and 13.2).
+>
+> **2026-12-30, CR-049 section 15 (70 files in `out/cr049-e/`, built with `b6678af`'s code): passed** (Word 365, through the
+> bridge, run twice, 140 jobs and the control set). What `LoadOptions(repair="word")`, `"all"` and a fill save under the portfolio's policy on
+> linked controls: all 51 opened silently with the expected text. The other 19 are measurements (section 15.6).
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown
