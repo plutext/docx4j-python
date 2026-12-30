@@ -178,6 +178,15 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   round a table row, several cells or a table of several, whose stored text is still given: see `LoadOptions(repair=...)` below.
   **`bindings="surface"` gives the stored text.**
   `Paragraph.text`, `get_text()` and `ContentControl.text` still read what the document holds, until `apply_bindings()`.
+- **Formatting read in a table cell takes the table style's in** ([CR-008](docs/change-requests/CR-008-table-conditions-in-the-resolver.md) section 4.3), its
+  conditional formats (the first row, a band, a corner cell) among them, as Word draws it and as docx4j reads it. In 0.2.0 such a paragraph read as though it stood outside
+  the table. What changes, in a cell whose table style formats text:
+  - `Font`'s reads, so a header row its table style makes bold reads `font.bold` True, and one the paragraph's style makes bold too reads False, since the two cancel;
+  - `Paragraph.alignment`, its indents and spacing, `effective_p_pr` and `effective_paragraph_mark_r_pr`;
+  - the size, in a document below compatibility mode 15, where the table's size stands over a 12 pt paragraph style's ([MS-DOCX]'s exception, as Word applies it).
+
+  `Paragraph.cell_context` says which conditional formats a paragraph is under. The property resolver's three effective reads take a `cell_context`, and
+  `RunFontSelector` does. A `direct=True` read is as it was, and so is every write.
 - **A bound content control round more than one value's place keeps all its text**, unless you ask for Word's repair
   ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) sections 13 to 15). That is one round a table row, several cells, a table of several, a table and a paragraph, a cell that holds a
   table, or other content controls. Such a control is bound to one value. Word reports the file as damaged, and its repair keeps the

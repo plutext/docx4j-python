@@ -590,3 +590,124 @@ def test_the_cheap_context_reads_no_rows_where_they_cannot_matter(monkeypatch: p
     spaced, lines = (table.element.content[0].content[0].content[0] for table in package.body.tables)
     assert resolver.get_effective_ppr(spaced.p_pr, resolver.text_context_of(spaced)).spacing.after == 0
     assert resolver.text_context_of(lines) is None
+
+
+# ---------------------------------------------------------------- Phase B: who reads in the cell
+
+HEADED = styles(
+    '<w:style w:type="table" w:styleId="Headed"><w:name w:val="Headed"/><w:pPr><w:spacing w:after="0"/></w:pPr>'
+    '<w:rPr><w:sz w:val="32"/></w:rPr><w:tblStylePr w:type="firstRow"><w:pPr><w:jc w:val="center"/></w:pPr>'
+    '<w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:b/><w:color w:val="FF0000"/></w:rPr></w:tblStylePr></w:style>',
+    '<w:style w:type="paragraph" w:styleId="Strong1"><w:name w:val="Strong 1"/><w:rPr><w:b/></w:rPr></w:style>',
+    defaults='<w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="24"/>',
+).replace("<w:pPrDefault/>", '<w:pPrDefault><w:pPr><w:spacing w:after="160"/></w:pPr></w:pPrDefault>')
+HEADED_BODY = (
+    p("before")
+    + tbl(
+        tr(tc(p("Region") + f"<w:p><w:r><w:t>Total</w:t></w:r>{BOX}</w:p>"), tc(p("both", '<w:pStyle w:val="Strong1"/>'))),
+        tr(tc(p("North")), tc(p("12"))),
+        style="Headed",
+        look=ROW_LOOK,
+    )
+    + p("after")
+)
+
+
+@pytest.fixture
+def headed() -> Any:
+    return document(HEADED_BODY, HEADED)
+
+
+def _named(package: Any, text: str) -> Any:
+    return next(paragraph for paragraph in package.body.paragraphs if paragraph.text.startswith(text))
+
+
+def test_a_header_cell_reads_its_table_styles_formatting(headed: Any) -> None:
+    font = _named(headed, "Region").font
+    assert (font.bold, font.size, font.color, font.name) == (True, 16.0, "#FF0000", "Georgia")
+    font = _named(headed, "North").font
+    assert (font.bold, font.size, font.color, font.name) == (False, 16.0, "#000000", "Arial")
+    font = _named(headed, "before").font
+    assert (font.bold, font.size, font.color, font.name) == (False, 12.0, "#000000", "Arial")
+    assert _named(headed, "both").font.bold is False, "the table style's bold and the paragraph style's cancel"
+
+
+def test_the_direct_read_and_the_writes_are_direct(headed: Any) -> None:
+    region = _named(headed, "Region")
+    assert region.get_font(direct=True).bold is None or region.get_font(direct=True).bold is False
+    region.font.italic = True
+    r_pr = region.element.content[0].r_pr
+    assert is_on(r_pr.i) and r_pr.b is None and r_pr.sz is None
+
+
+def test_the_paragraphs_own_getters_read_in_the_cell(headed: Any) -> None:
+    region, north, before = (_named(headed, text) for text in ("Region", "North", "before"))
+    assert [q.alignment for q in (region, north, before)] == ["Centered", "Unknown", "Unknown"]
+    assert [q.space_after for q in (region, north, before)] == [0.0, 0.0, 8.0]
+    assert is_on(region.effective_paragraph_mark_r_pr.b) and north.effective_paragraph_mark_r_pr.b is None
+    assert region.cell_context.conditions == {"firstRow"} and before.cell_context is None
+
+
+def test_a_text_box_in_a_header_cell_is_outside_the_table(headed: Any) -> None:
+    from docx4j_py.model.table import TableContextTracker
+
+    resolver = headed.get_property_resolver()
+    boxed = {
+        _own_text(paragraph): context
+        for paragraph, context in TableContextTracker(resolver).paragraphs(headed.main_document_part.contents.body)
+    }
+    assert boxed["in the box"] is None and boxed["Total"].conditions == {"firstRow"}
+
+
+def test_a_range_across_cells_reads_each_in_its_own(headed: Any) -> None:
+    span = _named(headed, "Region").get_range().expand_to(_named(headed, "North").get_range())
+    assert span.font.bold is None and span.font.size == 16.0 and span.font.color == ""
+
+
+def test_the_run_font_selector_takes_the_context(headed: Any) -> None:
+    selector, resolver = headed.get_run_font_selector(), headed.get_property_resolver()
+    element = _named(headed, "Region").element
+    context = resolver.cell_context_of(element)
+    assert selector.document_font_for(element.p_pr, None, ord("a")) == "Arial"
+    assert selector.document_font_for(element.p_pr, None, ord("a"), cell_context=context) == "Georgia"
+    [span] = selector.spans(element.p_pr, None, "abc", cell_context=context)
+    assert (span.document_font, span.bold) == ("Georgia", True)
+
+
+def test_text_replaced_across_paragraphs_keeps_the_look_it_had_in_the_cell() -> None:
+    """The first replaced character's look (``look_of``), read in the cell.
+
+    Regular in the first paragraph, whose style's bold cancels the table's;
+    the text lands in the second, which the table makes bold, so regular is
+    written on it.
+    """
+    package = document(
+        tbl(tr(tc(p("lead", '<w:pStyle w:val="Strong1"/>') + p("Region"))), style="Headed", look=ROW_LOOK, columns=1), HEADED
+    )
+    lead, region = package.body.paragraphs
+    assert (lead.font.bold, region.font.bold) == (False, True)
+    [start], [end] = lead.search("ad"), region.search("Reg")
+    start.expand_to(end).insert_text("NEW", location="Replace")
+    runs = {_text(run): run for paragraph in package.body.paragraphs for run in paragraph.element.content if type(run).__name__ == "R"}
+    assert not is_on(runs["NEW"].r_pr.b) and runs["NEW"].r_pr.b is not None
+    assert runs["NEW"].r_pr.sz is None, "16 pt from the table in both"
+
+
+def _text(run: Any) -> str:
+    return "".join(item.value or "" for item in run.content if type(item).__name__ == "RT")
+
+
+def test_a_font_write_goes_only_where_the_cell_does_not_read_it_already(headed: Any) -> None:
+    """``format_span``'s rule: no ``w:b`` on a run its table style makes bold already."""
+    span = _named(headed, "Region").get_range().expand_to(_named(headed, "North").get_range())
+    span.font.bold = True
+    region, north = (_named(headed, text).element.content[0].r_pr for text in ("Region", "North"))
+    assert (region is None or region.b is None) and is_on(north.b)
+    assert span.font.bold is True
+
+
+def test_reading_leaves_the_parts_alone(headed: Any) -> None:
+    for paragraph in headed.body.paragraphs:
+        paragraph.font.to_dict(), paragraph.alignment
+    assert not headed.style_definitions_part.is_unmarshalled
+    assert not headed.document_settings_part.is_unmarshalled

@@ -103,6 +103,7 @@ class TableContext:
     """What a table's paragraphs need to know about it. Made by the resolver's ``table_context(tbl)``."""
 
     __slots__ = (
+        "_asked",
         "_cells",
         "_col_count",
         "_contexts",
@@ -148,7 +149,9 @@ class TableContext:
         self.col_band_size: int = col_band_size(stating("tbl_style_col_band_size"))
 
         self._rows: list[Any] = [row for tbl in tables for row in _rows_of(tbl)]
-        self._index: dict[int, int] = {id(row): i for i, row in enumerate(self._rows)}
+        #: Each row's index by its identity, made at the second row asked about: one paragraph's context asks about one.
+        self._index: dict[int, int] | None = None
+        self._asked: tuple[Any, int] | None = None
         #: Each row's cells once read, by the row's identity: the cell's first grid column and its span.
         self._cells: dict[int, dict[int, tuple[int, int]]] = {}
         self._col_count: int | None = None
@@ -175,6 +178,16 @@ class TableContext:
 
     def row_index_of(self, tr: Any) -> int:
         """A row's index in the table, or -1 for one it doesn't hold."""
+        if self._index is not None:
+            return self._index.get(id(tr), -1)
+        if self._asked is None:
+            try:
+                self._asked = tr, list(map(id, self._rows)).index(id(tr))
+            except ValueError:
+                self._asked = tr, -1
+        if self._asked[0] is tr:
+            return self._asked[1]
+        self._index = dict(zip(map(id, self._rows), range(len(self._rows)), strict=True))
         return self._index.get(id(tr), -1)
 
     def _columns_of(self, tr: Any) -> dict[int, tuple[int, int]]:
@@ -258,10 +271,12 @@ def _typed(items: Any, wanted: type, others: tuple[type, ...]) -> Iterator[Any]:
             yield from _typed(block_items(item), wanted, others)
 
 
-def _rows_of(tbl: Any) -> Iterator[Any]:
+def _rows_of(tbl: Any) -> Iterable[Any]:
     from docx4j_py.wml import P, Tbl, Tc, Tr
 
-    return _typed(tbl.content, Tr, (Tbl, Tc, P))
+    items = tbl.content or ()
+    # every row its own, as in most tables: no need to look into each (one paragraph's context reads them all)
+    return items if set(map(type, items)) == {Tr} else _typed(items, Tr, (Tbl, Tc, P))
 
 
 def _cells_of(tr: Any) -> Iterator[Any]:

@@ -1070,24 +1070,47 @@ class Paragraph:
             return runs
         return [run for run in runs_of(self.element) if in_showing_placeholder(run)]
 
-    def resolution_context(self) -> tuple[Any, Any]:
-        """The package's property resolver and this paragraph's ``w:pPr``.
+    @property
+    def cell_context(self) -> Any:
+        """Where in a table the paragraph is, as far as its formatting goes, or None outside one. Extension.
 
-        ``(None, None)`` where there is no package --- a detached body --- so
-        that every view over it reads direct formatting and nothing raises.
+        A :class:`~docx4j_py.model.table.context.CellContext`: the table style
+        the table resolves to, and the conditional formats (the first row, a
+        band, a corner cell) the paragraph is under. docx4j-core-ts
+        ``Paragraph.cellContext``; CR-008. Each read reads the table's rows.
         """
-        return resolver_of(self.parent_body.package), self.element.p_pr
+        resolver = resolver_of(self.parent_body.package)
+        return None if resolver is None else resolver.cell_context_of(self.element)
+
+    def _text_context(self, resolver: Any) -> Any:
+        """The context the effective reads resolve with (:meth:`PropertyResolver.text_context_of`)."""
+        return resolver.text_context_of(self.element)
+
+    def resolution_context(self) -> tuple[Any, Any, Any]:
+        """The package's property resolver, this paragraph's ``w:pPr``, and its table context or None (CR-008).
+
+        ``(None, None, None)`` where there is no package --- a detached body
+        --- so that every view over it reads direct formatting and nothing raises.
+        """
+        resolver = resolver_of(self.parent_body.package)
+        if resolver is None:
+            return None, self.element.p_pr, None
+        return resolver, self.element.p_pr, self._text_context(resolver)
 
     @property
     def effective_p_pr(self) -> Any:
         """The ``w:pPr`` which actually applies, or the paragraph's own.
+
+        In a table cell the table style's properties and its conditional
+        formats' are in it, beneath the paragraph style's (CR-008), as in every
+        getter over it: :attr:`alignment`, the indents and the spacing.
 
         The resolved object is **shared and cached** by the resolver when the
         paragraph states no direct formatting: copy it before changing it.
         """
         resolver = resolver_of(self.parent_body.package)
         p_pr = self.element.p_pr
-        return p_pr if resolver is None else resolver.get_effective_ppr(p_pr)
+        return p_pr if resolver is None else resolver.get_effective_ppr(p_pr, self._text_context(resolver))
 
     @property
     def effective_paragraph_mark_r_pr(self) -> Any:
@@ -1096,7 +1119,7 @@ class Paragraph:
         p_pr = self.element.p_pr
         if resolver is None:
             return getattr(p_pr, "r_pr", None)
-        return resolver.get_effective_paragraph_mark_rpr(p_pr)
+        return resolver.get_effective_paragraph_mark_rpr(p_pr, self._text_context(resolver))
 
     def font_tracking(self) -> Any:
         """What :class:`Font` needs to record ``w:rPrChange``, or None (section 3.8).

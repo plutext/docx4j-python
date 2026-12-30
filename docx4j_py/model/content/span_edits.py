@@ -835,14 +835,20 @@ class FirstCharacter:
     r_pr: Any
     p_pr: Any
     element: Any
+    #: Its paragraph's place in a table, or None (CR-008).
+    cell_context: Any = None
 
 
 def first_character_of(span: Range) -> FirstCharacter:
     """The character at a range's start: its run's properties, or its paragraph's mark's where the range starts at the mark."""
+    from docx4j_py.model.property_resolver import resolver_of
+
     paragraph = span.paragraph
     segment = next((s for s in paragraph.segments() if s.start <= span.start < s.end and not s.math), None)
     r_pr = getattr(segment.run, "r_pr", None) if segment is not None else _mark_r_pr_of(paragraph.element)
-    return FirstCharacter(r_pr, paragraph.element.p_pr, paragraph.element)
+    resolver = resolver_of(paragraph.parent_body.package)
+    cell = None if resolver is None else resolver.text_context_of(paragraph.element)
+    return FirstCharacter(r_pr, paragraph.element.p_pr, paragraph.element, cell)
 
 
 def _mark_r_pr_of(element: Any) -> Any:
@@ -919,8 +925,8 @@ def look_of(first: FirstCharacter, into: Paragraph) -> Any:
     # the same paragraph properties (a range within one paragraph): its own properties give it its look
     if resolver is None or first.p_pr is into.element.p_pr:
         return direct
-    was = resolver.get_effective_rpr(first.r_pr, first.p_pr)
-    now = resolver.get_effective_rpr(first.r_pr, into.element.p_pr)
+    was = resolver.get_effective_rpr(first.r_pr, first.p_pr, first.cell_context)
+    now = resolver.get_effective_rpr(first.r_pr, into.element.p_pr, resolver.text_context_of(into.element))
     out = direct if direct is not None else RPr()
     for field in dataclasses.fields(RPr):
         name = field.name
@@ -1137,15 +1143,17 @@ def format_span(pieces: list[FontPiece], options: dict[str, Any]) -> None:
         if piece.start < piece.end:
             paragraph.split_runs_around(piece.start, piece.end)
 
-        def effective(r_pr: Any, resolver: Any = resolver, p_pr: Any = p_pr) -> Any:
-            return resolver.get_effective_rpr(r_pr, p_pr) if resolver is not None else r_pr
+        cell = None if resolver is None else resolver.text_context_of(paragraph.element)
+
+        def effective(r_pr: Any, resolver: Any = resolver, p_pr: Any = p_pr, cell: Any = cell) -> Any:
+            return resolver.get_effective_rpr(r_pr, p_pr, cell) if resolver is not None else r_pr
 
         runs = [run for run in piece.runs() if not _reads(effective(getattr(run, "r_pr", None)), options)]
         if runs:
             Font(lambda runs=runs: runs, tracking=paragraph.font_tracking)._write(**options)
         if piece.holds_mark:
             mark = (
-                resolver.get_effective_paragraph_mark_rpr(p_pr)
+                resolver.get_effective_paragraph_mark_rpr(p_pr, cell)
                 if resolver is not None
                 else getattr(p_pr, "r_pr", None)
             )

@@ -7,6 +7,7 @@ text, or the runs a :class:`~docx4j_py.model.content.Range` covers.
 **Reads report every run in scope**, as Office JS does (CR-016 Phase B; core-ts
 ``Font.mts`` at ``222cc20``, its CR-002 section 59, held to Word 365 by core-ts
 checks 52 and 53): each run's *effective* formatting --- the document defaults,
+in a table cell its table style's and that style's conditional formats' (CR-008),
 the paragraph style's run properties, the run's character style and then its
 direct formatting, resolved by CR-002 Phase B's
 :class:`~docx4j_py.model.property_resolver.PropertyResolver` (CR-002 section
@@ -129,13 +130,13 @@ def mark_run_properties(paragraph: Any) -> Any:
     return RPr(**{name: getattr(mark, name, None) for name in _RPR_FIELDS})
 
 
-def _reading(r_pr: Any, resolver: Any, p_pr: Any, selector: Any) -> dict[str, Any]:
+def _reading(r_pr: Any, resolver: Any, p_pr: Any, cell_context: Any, selector: Any) -> dict[str, Any]:
     """One run's reading: its effective properties where there is a resolver, else its own (CR-016 Phase B)."""
     if resolver is None:
         out = read_run_options(r_pr)
         out.update(_theme_attributes(getattr(r_pr, "color", None)))
         return out
-    effective = resolver.get_effective_rpr(r_pr, p_pr)
+    effective = resolver.get_effective_rpr(r_pr, p_pr, cell_context)
     out = read_run_options(effective)
     # The reads the effective w:rPr cannot answer on its own: a run whose face
     # comes from the theme has a w:asciiTheme and no w:ascii, so the name is the
@@ -217,7 +218,7 @@ class Font:
         scope: str = "",
         record: Any = None,
         tracking: Callable[[], Any] | None = None,
-        context: Callable[[], tuple[Any, Any]] | None = None,
+        context: Callable[[], tuple[Any, Any, Any]] | None = None,
         direct: bool = False,
         guard: Callable[[], None] | None = None,
         reads: Callable[[], list[Any]] | None = None,
@@ -243,9 +244,10 @@ class Font:
                 returns one, each run's properties as they stand are recorded in
                 ``w:rPrChange`` before the write (CR-003 section 3.8).
             context: called on every read; returns
-                ``(property_resolver, w:pPr)`` --- the resolver of the package
-                this font's runs are in and the ``w:pPr`` of the paragraph they
-                are in --- or ``(None, None)`` where there is no package to
+                ``(property_resolver, w:pPr, cell_context)`` --- the resolver of
+                the package this font's runs are in, the ``w:pPr`` of the
+                paragraph they are in, and that paragraph's place in a table or
+                None --- the resolver None where there is no package to
                 resolve against. None for a font that never resolves.
             direct: read the runs' own ``w:rPr`` and not the effective one.
             guard: called before every write, before anything is split or
@@ -288,9 +290,9 @@ class Font:
         selector are found once; a ``w:rPr`` object met twice (None, a run with
         no properties) is read once.
         """
-        resolver = p_pr = selector = None
+        resolver = p_pr = cell_context = selector = None
         if not direct and self._context is not None:
-            resolver, p_pr = self._context()
+            resolver, p_pr, cell_context = self._context()
             if resolver is not None:
                 selector = self._selector(resolver)
         out: list[dict[str, Any]] = []
@@ -298,7 +300,7 @@ class Font:
         for r_pr in properties:
             found = seen.get(id(r_pr))
             if found is None:
-                found = _reading(r_pr, resolver, p_pr, selector)
+                found = _reading(r_pr, resolver, p_pr, cell_context, selector)
                 seen[id(r_pr)] = found
             out.append(found)
         return out

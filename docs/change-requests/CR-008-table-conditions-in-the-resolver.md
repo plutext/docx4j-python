@@ -264,7 +264,8 @@ in every case. `Paragraph.text` keeps the stored case under a table style's `w:c
 
 - **`RunFontSelector`** (`model/fonts/run_font_selector.py`): a `cell_context` beside the `p_pr` it already takes, so the font decided for a run in a cell follows the table style's `w:rFonts`,
   bold and italic.
-- **The content API**: `Paragraph.effective_p_pr` and `effective_paragraph_mark_r_pr`, and `Font`'s effective reads (`font.py`, `_reading`), pass `resolver.cell_context_of(p)`; `describe()`
+- **The content API**: `Paragraph.effective_p_pr` (and so `alignment`, the indents and the spacing, which read it) and `effective_paragraph_mark_r_pr`, and `Font`'s effective reads (`font.py`, `_reading`),
+  pass the paragraph's context; `Paragraph.cell_context` is new, core-ts's; `describe()`
   and anything else reading through those views follow. `span_edits.py` compares effective formatting before and after a join (its four calls) and takes the context too, as core-ts's does.
 - **`DefaultNumberingResolver`** (`model/text/trees.py`, CR-034) stands in for the resolver and takes the same argument.
 
@@ -273,7 +274,7 @@ in every case. `Paragraph.text` keeps the stored case under a table style's `w:c
 - **`fonts_in_use`**, which this CR listed until 2026-12-30. It is the port of `MainDocumentPart.fontsInUse()`, a walk for names, which in docx4j takes no context. What docx4j moved to
   the tracker is `FontsAnalysis`'s usage walk, for embedding fonts in a PDF, which has no port here. core-ts's CR-007 section 6 found the same.
 - **The numbering `Emulator`**: it resolves a style id.
-- **`Paragraph.alignment` and the python-docx facade's `Font`**: they report direct formatting.
+- **The python-docx facade's `Font`**, and every `direct=True` read: they report direct formatting. (Until it was built this named `Paragraph.alignment` too, which reads the effective one.)
 - Writes stay direct.
 
 **These are changes of answers in a released package** (0.1.0 and 0.2.0). They go in `CHANGELOG.md` with section 2.2's rule.

@@ -376,12 +376,12 @@ class RunFontSelector:
                 return r_fonts.h_ansi
         return self.default_font
 
-    def _effective_r_pr(self, p_pr: Any, r_pr: Any, r_pr_is_effective: bool) -> Any:
+    def _effective_r_pr(self, p_pr: Any, r_pr: Any, r_pr_is_effective: bool, cell_context: Any = None) -> Any:
         """The run's effective properties, never None."""
         from docx4j_py.wml import RPr
 
         if not r_pr_is_effective and self.resolver is not None:
-            return self.resolver.get_effective_rpr(r_pr, p_pr) or RPr()
+            return self.resolver.get_effective_rpr(r_pr, p_pr, cell_context) or RPr()
         return r_pr if r_pr is not None else RPr()
 
     def _r_fonts_of(self, r_pr: Any) -> Any:
@@ -485,7 +485,12 @@ class RunFontSelector:
         )
 
     def document_font_for(
-        self, p_pr: Any, r_pr: Any, code_point: int, r_pr_is_effective: bool = False
+        self,
+        p_pr: Any,
+        r_pr: Any,
+        code_point: int,
+        r_pr_is_effective: bool = False,
+        cell_context: Any = None,
     ) -> str:
         """The document font for one code point in a run with these properties.
 
@@ -493,13 +498,22 @@ class RunFontSelector:
         complex-script font where ``w:cs`` or ``w:rtl`` is on and names one, the
         ascii font under the preamble rule, else the font the character-range
         table gives the code point. Never None: the document default at least.
+
+        `cell_context` is the paragraph's place in a table, for a run in one
+        (``resolver.cell_context_of``; CR-008): the table style may name its
+        font, and its bold or italic goes with it. docx4j's walk passes it.
         """
-        effective = self._effective_r_pr(p_pr, r_pr, r_pr_is_effective)
+        effective = self._effective_r_pr(p_pr, r_pr, r_pr_is_effective, cell_context)
         answer = self._font_of(self._slots_of(p_pr, effective), code_point)
         return answer if answer is not None else self.default_font
 
     def spans(
-        self, p_pr: Any, r_pr: Any, text: str | None, r_pr_is_effective: bool = False
+        self,
+        p_pr: Any,
+        r_pr: Any,
+        text: str | None,
+        r_pr_is_effective: bool = False,
+        cell_context: Any = None,
     ) -> list[FontSpan]:
         """The run's text folded into maximal stretches of one document font.
 
@@ -510,13 +524,13 @@ class RunFontSelector:
         Asian font of the word before it, and the ASCII letters after an accented
         one stayed in the hAnsi font). ``bold``, ``italic``, ``cs`` and ``rtl``
         are the effective run properties' and are the same for every span of a
-        run.
+        run. `cell_context` as in :meth:`document_font_for`.
         """
         out: list[FontSpan] = []
         if not text:
             return out
 
-        effective = self._effective_r_pr(p_pr, r_pr, r_pr_is_effective)
+        effective = self._effective_r_pr(p_pr, r_pr, r_pr_is_effective, cell_context)
         bold = is_on(effective.b)
         italic = is_on(effective.i)
         cs = is_on(effective.cs)
