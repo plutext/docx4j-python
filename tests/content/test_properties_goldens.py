@@ -8,7 +8,9 @@ Every golden of ``../docx4j-core-ts/test/golden/`` whose fixture is here, over
 * per paragraph of every story: ``effectivePPr`` and ``paragraphMarkRPr``;
 * per run: ``effectiveRPr``;
 * ``tables``: the effective table style and whether the chain reaches the
-  default table style.
+  default table style, and the table's context: its look, its band sizes, and
+  the conditions of each row and cell (CR-008);
+* per paragraph and run in a cell: the same properties resolved in it (CR-008).
 
 Everything is compared **as an object tree**: docx4j marshalled its answers
 with its own prefixes, so both sides go through one unmarshal and ours through
@@ -43,6 +45,8 @@ from goldens import (
 )
 
 from docx4j_py import load
+from docx4j_py.model.table import TableContextTracker, conditions
+from docx4j_py.model.table.context import _cells_of, _rows_of
 from docx4j_py.openpackaging.load import LoadOptions
 from docx4j_py.wml import Tbl
 
@@ -70,6 +74,9 @@ def test_the_styles_resolve_as_docx4j_resolves_them(
     assert resolver.default_paragraph_style_id == styles["defaultParagraphStyleId"], (
         f"{golden.stem}: default paragraph style"
     )
+    assert (
+        resolver.applies_table_style_size_jc_exception() == styles["appliesTableStyleSizeJcException"]
+    ), f"{golden.stem}: [MS-DOCX]'s exception"
     check.same(
         resolver.get_document_default_ppr(),
         styles["documentDefaults"]["pPr"],
@@ -157,6 +164,59 @@ def test_every_paragraph_and_run_resolves_as_docx4j_resolves_it(
 
 
 @each_golden
+def test_every_paragraph_and_run_in_a_cell_resolves_in_it_as_docx4j_resolves_it(
+    golden: Path, request: pytest.FixtureRequest
+) -> None:
+    """The ``cell`` of every paragraph in a table, and its runs' ``effectiveRPrInCell`` (CR-008, docx4j CR-030).
+
+    By each of the three ways to a context: the tracker's, the parent pointers'
+    and the cheap one, which must resolve to the same.
+    """
+    package, resolver, recorded = _resolver(golden)
+    check = Comparisons(request.node.originalname, golden)
+
+    for key, recorded_story in recorded["stories"].items():
+        root, _part = story(package, key)
+        tracker = TableContextTracker(resolver)
+        found = [pair for item in (root if isinstance(root, list) else [root]) for pair in tracker.paragraphs(item)]
+        expected = recorded_story["paragraphs"]
+        assert len(found) == len(expected)
+        for (paragraph, context), want in zip(found, expected, strict=True):
+            where = f"{golden.stem}/{key}[{want['index']}] {want['text']!r} in its cell"
+            by_parents = resolver.cell_context_of(paragraph)
+            cheap = resolver.text_context_of(paragraph)
+            p_pr = paragraph.p_pr
+            if want.get("cell") is None:
+                assert (context, by_parents, cheap) == (None, None, None), where
+                continue
+            cell = want["cell"]
+            assert context is not None and by_parents is not None, where
+            assert context.key == by_parents.key and context.conditions == by_parents.conditions, where
+            assert context.table_style_id == cell["tableStyleId"], where
+            assert conditions.key(context.conditions) == cell["conditions"], where
+            assert [conditions.condition_of(e) for e in context.text_conditions] == cell["textConditions"], where
+            assert context.formats_text == cell["formatsText"], where
+            for each in (context, cheap):
+                check.same(
+                    resolver.get_effective_ppr(p_pr, each), cell["effectivePPr"], f"{where}: effectivePPr", name=W_PPR
+                )
+                check.same(
+                    resolver.get_effective_paragraph_mark_rpr(p_pr, each),
+                    cell["paragraphMarkRPr"],
+                    f"{where}: paragraphMarkRPr",
+                    name=W_RPR,
+                )
+                for index, (run, run_want) in enumerate(zip(runs_of(paragraph), want["runs"], strict=True)):
+                    check.same(
+                        resolver.get_effective_rpr(run.r_pr, p_pr, each),
+                        run_want["effectiveRPrInCell"],
+                        f"{where} run {index}: effectiveRPr",
+                        name=W_RPR,
+                    )
+    check.finish()
+
+
+@each_golden
 def test_every_table_resolves_as_docx4j_resolves_it(
     golden: Path, request: pytest.FixtureRequest
 ) -> None:
@@ -180,6 +240,7 @@ def test_every_table_resolves_as_docx4j_resolves_it(
         assert resolver.reaches_default_table_style(tbl_pr) == want[
             "reachesDefaultTableStyle"
         ], f"{where}: reachesDefaultTableStyle"
+        _same_context(resolver.table_context(table), table, want["context"], where)
     check.finish()
 
 
@@ -201,3 +262,34 @@ def _tables_of(root: Any) -> list[Any]:
 
     collect(root, 0)
     return out
+
+
+def _same_context(context: Any, table: Any, want: dict[str, Any], where: str) -> None:
+    """A table's context against the golden's: its style, look, band sizes and shape, and each row's and cell's conditions."""
+    look = context.look
+    assert {
+        "tableStyleId": context.table_style_id,
+        "namesStyle": context.names_style,
+        "look": {
+            "firstRow": look.first_row,
+            "lastRow": look.last_row,
+            "firstColumn": look.first_column,
+            "lastColumn": look.last_column,
+            "hBand": look.h_band,
+            "vBand": look.v_band,
+        },
+        "rowBandSize": context.row_band_size,
+        "colBandSize": context.col_band_size,
+        "rowCount": context.row_count,
+        "colCount": context.col_count,
+        "rows": [
+            {
+                "conditions": conditions.key(context.row_conditions(tr)),
+                "cells": [
+                    {"conditions": conditions.key(cell.conditions), "formatsText": cell.formats_text}
+                    for cell in (context.for_cell(tr, tc) for tc in _cells_of(tr))
+                ],
+            }
+            for tr in _rows_of(table)
+        ],
+    } == want, where

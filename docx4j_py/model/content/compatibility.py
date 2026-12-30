@@ -43,8 +43,13 @@ from __future__ import annotations
 from enum import IntEnum
 from typing import Any, Literal
 
+from docx4j_py.model.compatibility_options import (
+    COMPAT_URI,
+    COMPATIBILITY_SETTING,
+    DEFAULT_MODE,
+    CompatibilityOptions,
+)
 from docx4j_py.model.content.errors import ContentError
-from docx4j_py.namespaces import WML_NS
 
 __all__ = [
     "COMPATIBILITY_MODES",
@@ -83,14 +88,8 @@ COMPATIBILITY_MODES: tuple[int, ...] = tuple(int(mode) for mode in Compatibility
 #: What a signature takes: the number, or the enum member beside it.
 CompatibilityModeValue = Literal[11, 12, 14, 15]
 
-#: The ``w:uri`` every one of Word's own compatibility settings carries.
-COMPAT_URI = "http://schemas.microsoft.com/office/word"
-
-#: The ``w:name`` of the one this module is about.
-COMPATIBILITY_SETTING = "compatibilityMode"
-
 #: What Word assumes a document with no setting to be: Word 2007.
-DEFAULT_COMPATIBILITY_MODE = int(CompatibilityMode.WORD_2007)
+DEFAULT_COMPATIBILITY_MODE = DEFAULT_MODE
 
 #: What a document this library creates declares: Word 2013 and later. The
 #: whole ``w:compat`` that goes with it is the engine's ``NEW_DOCUMENT_COMPAT``
@@ -101,13 +100,6 @@ NEW_DOCUMENT_MODE = int(CompatibilityMode.WORD_2013)
 
 #: What each mode is called, for the warning's message.
 WORD_VERSIONS: dict[int, str] = {11: "2003", 12: "2007", 14: "2010", 15: "2013"}
-
-_W = f"{{{WML_NS}}}"
-
-
-def _w(name: str) -> str:
-    return f"{_W}{name}"
-
 
 # ---------------------------------------------------------------------------
 # reading, without unmarshalling
@@ -124,43 +116,12 @@ def mode_of(package: Any) -> int:
     cached = getattr(package, "_compatibility_mode", None)
     if cached is not None:
         return int(cached)
-    mode = _read_mode(package)
+    mode = CompatibilityOptions.of(package).mode
     try:
         package._compatibility_mode = mode
     except AttributeError:  # pragma: no cover - a package-like object with no slot
         pass
     return mode
-
-
-def _read_mode(package: Any) -> int:
-    """The declared mode as the file has it, through the tree or through lxml."""
-    part = getattr(package, "document_settings_part", None)
-    if part is None:
-        return DEFAULT_COMPATIBILITY_MODE
-    if getattr(part, "is_unmarshalled", False):
-        setting = _setting_in_tree(part.contents, COMPATIBILITY_SETTING)
-        value = getattr(setting, "val", None) if setting is not None else None
-        return _as_mode(value)
-    from docx4j_py.model.content.describe import _root
-
-    root = _root(part)
-    if root is None:
-        return DEFAULT_COMPATIBILITY_MODE
-    compat = root.find(_w("compat"))
-    if compat is None:
-        return DEFAULT_COMPATIBILITY_MODE
-    for node in compat.findall(_w("compatSetting")):
-        if node.get(_w("name")) == COMPATIBILITY_SETTING and node.get(_w("uri")) == COMPAT_URI:
-            return _as_mode(node.get(_w("val")))
-    return DEFAULT_COMPATIBILITY_MODE
-
-
-def _as_mode(value: Any) -> int:
-    """A ``w:val`` as an int, or the default for one that is not a number."""
-    try:
-        return int(str(value))
-    except (TypeError, ValueError):
-        return DEFAULT_COMPATIBILITY_MODE
 
 
 def compat_settings_of(settings: Any) -> list[Any]:
@@ -223,6 +184,9 @@ def set_mode(package: Any, value: Any) -> list[str]:
     else:
         setting.val = str(mode)
     _remember(package, mode)
+    resolver = getattr(package, "_property_resolver", None)
+    if resolver is not None:
+        resolver.refresh()  # below mode 15 a table style's size stands over Normal's (CR-008 section 3.4)
     return [str(part.part_name)]
 
 

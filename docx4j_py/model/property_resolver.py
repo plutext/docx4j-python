@@ -11,6 +11,21 @@ and Word's::
                                  reaches it, or the table resolves to no style)
                                  (+) the chain above it (+) tblPr
 
+and, for a paragraph in a table cell, whose ``cell_context`` the caller hands in
+(CR-008; :meth:`PropertyResolver.cell_context_of`)::
+
+    effective_ppr(direct, ctx) = docDefaults.pPr (+) table(ctx).pPr (+) chain_ppr(style) (+) direct
+    effective_rpr(direct, pPr, ctx) = docDefaults.rPr (+) table(ctx).rPr
+                                 (+ a level) chain_rpr(style) (+ a level) chain_rpr(rStyle) (+) direct
+    table(ctx)                 = the table style's own pPr / rPr, then the conditional
+                                 formats the cell is under, in ECMA-376-1 17.7.6's order
+
+"a level" being where the twelve toggle properties combine rather than override
+(17.7.3): a table style's bold and a paragraph style's bold make regular text.
+Below compatibility mode 15 [MS-DOCX]'s size and justification exception comes on
+top (:meth:`PropertyResolver.applies_table_style_size_jc_exception`). Without a
+context the answer is the one outside a table.
+
 where ``docDefaults`` is what ``w:docDefaults`` states, and Word's own defaults
 where it states no ``w:rPrDefault`` or no ``w:pPrDefault``
 (:class:`~docx4j_py.model.document_defaults.DocumentDefaults`, CR-047);
@@ -22,8 +37,7 @@ the ``w:default="1"`` paragraph style, else the one named Normal
 style's ``w:basedOn`` chain merged root-first *without* the document defaults,
 cached per style id. The merging itself is
 :mod:`docx4j_py.model.style_util`, driven by the property catalogue. Numbering
-level indents are folded in per layer; table styles are not applied to
-paragraphs here (the resolver is handed a ``w:pPr`` and does not know the table).
+level indents are folded in per layer.
 
 **Colours** (CR-009 Phase B, docx4j CR-034). A resolved colour's ``w:themeColor``
 (or a shading's ``w:themeFill``) is what Word draws, the value beside it a cache
@@ -51,21 +65,24 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from docx4j_py.model.color import ThemeColors, WordColors
+from docx4j_py.model.compatibility_options import CompatibilityOptions
 from docx4j_py.model.style_util import (
+    apply_ppr,
     apply_ppr_base,
     apply_rpr,
     apply_style,
     apply_style_level,
     apply_tbl_pr,
+    apply_toggles,
     has_direct_formatting_ppr,
     has_direct_formatting_rpr,
     is_cyclic,
 )
-from docx4j_py.model.values import effective, is_on, on_off
+from docx4j_py.model.values import effective, integer, is_on, on_off
 
 __all__ = [
     "WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS",
@@ -205,12 +222,16 @@ class PropertyResolver:
     """
 
     __slots__ = (
+        "_any_table_vanish",
+        "_any_table_vanish_count",
         "_any_vanish",
         "_any_vanish_count",
         "_built_in_normal_table_seen",
         "_chain_ppr",
         "_chain_rpr",
         "_character_level_rpr",
+        "_composed_ppr",
+        "_composed_rpr",
         "_default_character_style_id",
         "_default_table_style_id",
         "_document_default_ppr",
@@ -227,6 +248,9 @@ class PropertyResolver:
         "_states_size",
         "_styles",
         "_styles_are_private",
+        "_table_style_chains",
+        "_table_style_size_jc_exception",
+        "_table_style_vanish",
         "_theme_colors",
         "_vanish",
         "default_paragraph_style_id",
@@ -244,6 +268,13 @@ class PropertyResolver:
         self._character_level_rpr: dict[str, Any] = {}
         self._effective_ppr_by_style: dict[str, Any] = {}
         self._effective_rpr_by_style: dict[str, Any] = {}
+        #: Each table style's chain merged, by id (:meth:`get_table_style_chain`), and whether it states ``w:vanish``.
+        self._table_style_chains: dict[str, Any] = {}
+        self._table_style_vanish: dict[str, bool] = {}
+        #: A paragraph style over a table's formatting, document defaults included, by style and ``CellContext.key``.
+        self._composed_ppr: dict[tuple[str | None, Any], Any] = {}
+        self._composed_rpr: dict[tuple[str | None, Any], Any] = {}
+        self._table_style_size_jc_exception = False
         self._live_styles: dict[str, Any] = {}
         self._missing_logged: set[str] = set()
         #: The ids a ``w:pStyle`` named that are no paragraph style, so as to log each once.
@@ -260,6 +291,9 @@ class PropertyResolver:
         #: Whether any style or the document defaults state ``w:vanish``; None: not known yet.
         self._any_vanish: bool | None = None
         self._any_vanish_count = -1
+        #: The same of the table styles, their conditional formats among them (:meth:`vanished_in_cell`).
+        self._any_table_vanish: bool | None = None
+        self._any_table_vanish_count = -1
         self.default_paragraph_style_id: str | None = None
         self._default_character_style_id: str | None = None
         self._default_table_style_id: str | None = None
@@ -339,6 +373,13 @@ class PropertyResolver:
 
         self._numbering_indents = None
 
+        # [MS-DOCX] overrideTableStyleFontSizeAndJustification. Word applies the exception below mode 15 where the
+        # setting isn't on, a document stating no mode being mode 12, and never in mode 15 (docx4j CR-030's T5, T6)
+        compatibility = CompatibilityOptions.of(self._package)
+        self._table_style_size_jc_exception = compatibility.mode < 15 and not compatibility.setting(
+            "overrideTableStyleFontSizeAndJustification", False
+        )
+
     def _scan_styles(self) -> None:
         """(Re)read the styles part into the live map. A style with no id is skipped.
 
@@ -369,11 +410,16 @@ class PropertyResolver:
         self._character_level_rpr.clear()
         self._effective_ppr_by_style.clear()
         self._effective_rpr_by_style.clear()
+        self._table_style_chains.clear()
+        self._table_style_vanish.clear()
+        self._composed_ppr.clear()
+        self._composed_rpr.clear()
         self._missing_logged.clear()
         self._not_paragraph_style_logged.clear()
         self._not_table_style_logged.clear()
         self._vanish.clear()
         self._any_vanish = None
+        self._any_table_vanish = None
         self._read_source()
         self._init()
         return self
@@ -522,9 +568,10 @@ class PropertyResolver:
 
         A stated ``w:rPrDefault`` with a ``w:sz``, or Word's 12 pt where the
         package states no ``w:rPrDefault`` (Word's save writes them as the
-        ``w:docDefaults``; docx4j counts them as stated, unmeasured). Recorded
-        for [MS-DOCX]'s table-style size exception, which CR-008 ports and this
-        package has not built (CR-047 Q5).
+        ``w:docDefaults``; docx4j counts them as stated, unmeasured). What
+        [MS-DOCX]'s table-style size exception goes by (CR-008 section 3.4,
+        CR-047 Q5): it gives a cell the document defaults' size only where they
+        state one.
         """
         return self._states_size
 
@@ -705,7 +752,7 @@ class PropertyResolver:
 
     # -- paragraphs --------------------------------------------------------
 
-    def get_effective_ppr(self, p_pr_or_style_id: Any) -> Any:
+    def get_effective_ppr(self, p_pr_or_style_id: Any, cell_context: Any = None) -> Any:
         """The paragraph properties which actually apply.
 
         Given a paragraph's own ``w:pPr``: the document defaults, the paragraph
@@ -721,14 +768,26 @@ class PropertyResolver:
         carried as ``w:pPr/w:rPr`` but is not a run's formatting
         (:meth:`get_effective_paragraph_mark_rpr`).
 
+        `cell_context` says where in a table the paragraph is
+        (:meth:`cell_context_of`; CR-008): the table style's paragraph
+        properties, and its conditional formats', then stand between the
+        document defaults and the paragraph's style. None, for a paragraph in no
+        table, is the answer without one.
+
         What is returned is a live, cached object when the paragraph states no
         direct formatting: copy it before changing it.
         """
         from docx4j_py.child import deep_copy
 
+        composes = self.composes(cell_context)
         if p_pr_or_style_id is None or isinstance(p_pr_or_style_id, str):
+            if composes:
+                return self._composed_ppr_of(self.paragraph_style_id_for(p_pr_or_style_id), cell_context)
             return self._effective_ppr_of_style(p_pr_or_style_id)
-        resolved = self._effective_ppr_of_style(self._paragraph_style_of(p_pr_or_style_id))
+        style_id = self._paragraph_style_of(p_pr_or_style_id)
+        resolved = (
+            self._composed_ppr_of(style_id, cell_context) if composes else self._effective_ppr_of_style(style_id)
+        )
         if not has_direct_formatting_ppr(p_pr_or_style_id):
             return resolved
         effective = deep_copy(resolved)
@@ -750,7 +809,7 @@ class PropertyResolver:
 
     # -- runs --------------------------------------------------------------
 
-    def get_effective_rpr(self, r_pr_or_style_id: Any, p_pr: Any = None) -> Any:
+    def get_effective_rpr(self, r_pr_or_style_id: Any, p_pr: Any = None, cell_context: Any = None) -> Any:
         """The run properties which apply.
 
         Given a run's own ``w:rPr`` and the ``w:pPr`` of the paragraph it is in:
@@ -762,26 +821,41 @@ class PropertyResolver:
         style, the run properties of its paragraphs; for a character style, what
         it contributes with nothing under it. None where no such style exists.
 
+        `cell_context` says where in a table the paragraph is
+        (:meth:`cell_context_of`; CR-008): the table style's run properties, and
+        its conditional formats', are then a level beneath the paragraph
+        style's. It says nothing about a style on its own, and isn't read there.
+
         The paragraph mark's ``w:rPr`` is never applied to a run; for the mark
         itself see :meth:`get_effective_paragraph_mark_rpr`.
         """
-        from docx4j_py.child import deep_copy
-        from docx4j_py.wml import RPr
 
         if isinstance(r_pr_or_style_id, str):
             return self._effective_rpr_of_style(r_pr_or_style_id)
-        effective = deep_copy(self._document_default_rpr)
-        apply_rpr(self.get_chain_rpr(self._paragraph_style_of(p_pr)), effective, RPr)
+        effective = self._paragraph_rpr(p_pr, cell_context)
         self._apply_character_style_and_direct(r_pr_or_style_id, effective)
         return effective
 
+    def _paragraph_rpr(self, p_pr: Any, cell_context: Any) -> Any:
+        """What a paragraph gives its runs and its mark: the defaults, its table's formatting and its style's. A copy."""
+        from docx4j_py.child import deep_copy
+        from docx4j_py.wml import RPr
+
+        style_id = self._paragraph_style_of(p_pr)
+        if self.composes(cell_context):
+            return deep_copy(self._composed_rpr_of(style_id, cell_context))
+        effective = deep_copy(self._document_default_rpr)
+        apply_rpr(self.get_chain_rpr(style_id), effective, RPr)
+        return effective
+
     def is_vanished_by_styles(self, paragraph_style_id: str | None, run_style_id: str | None) -> bool:
-        """Whether a run with no ``w:vanish`` of its own is hidden by its styles.
+        """Whether a run with no ``w:vanish`` of its own is hidden by its styles, outside a table.
 
         The effective ``w:vanish`` of its paragraph style (None: the default
-        paragraph style) and its character style, the table style left out, as
+        paragraph style) and its character style, as
         the text model's hidden rule has it (WD REQ-507;
-        ``model/text/extractor.py``'s ``_run``). What ``Paragraph.text`` leaves
+        ``model/text/extractor.py``'s ``_run``). In a cell whose table style
+        states ``w:vanish``, :meth:`vanished_in_cell` answers instead. What ``Paragraph.text`` leaves
         out, as Office JS does (CR-013 Phase A; docx4j-core-ts
         ``PropertyResolver.isVanishedByStyles`` at ``9307bdb``, check 48b case
         20). Cached per pair; a pair naming a style the part lacks is not
@@ -864,18 +938,15 @@ class PropertyResolver:
         if has_direct_formatting_rpr(r_pr):
             apply_rpr(r_pr, effective, RPr)
 
-    def get_effective_paragraph_mark_rpr(self, p_pr: Any) -> Any:
+    def get_effective_paragraph_mark_rpr(self, p_pr: Any, cell_context: Any = None) -> Any:
         """The run properties of the paragraph mark.
 
         Document defaults, the paragraph style's run properties, the mark's
         character style, then the ``w:pPr``'s own ``w:rPr``. What sizes an empty
-        paragraph, and what a list label starts from.
+        paragraph, and what a list label starts from. `cell_context` as in
+        :meth:`get_effective_rpr`.
         """
-        from docx4j_py.child import deep_copy
-        from docx4j_py.wml import RPr
-
-        effective = deep_copy(self._document_default_rpr)
-        apply_rpr(self.get_chain_rpr(self._paragraph_style_of(p_pr)), effective, RPr)
+        effective = self._paragraph_rpr(p_pr, cell_context)
         mark = getattr(p_pr, "r_pr", None)
         if mark is not None:
             self._apply_mark_rpr(mark, effective)
@@ -905,6 +976,241 @@ class PropertyResolver:
     def has_direct_rpr_formatting(self, r_pr: Any) -> bool:
         """Whether the run states any formatting of its own. docx4j ``hasDirectRPrFormatting``."""
         return has_direct_formatting_rpr(r_pr)
+
+    # -- a paragraph's table (CR-008, docx4j CR-030) -------------------------
+
+    def table_context(self, tbl: Any) -> Any:
+        """A table's :class:`~docx4j_py.model.table.context.TableContext`. docx4j ``tableContext``.
+
+        For the paragraphs in it: build one a table and hold it while walking
+        the table. The resolver keeps none, since it reads the table's content.
+        `tbl` may be a list of ``w:tbl`` read as one table.
+        """
+        from docx4j_py.model.table.context import TableContext
+
+        return TableContext(tbl, self)
+
+    def cell_context_of(self, p: Any, p_pr: Any = None) -> Any:
+        """The :class:`~docx4j_py.model.table.context.CellContext` of one paragraph, or None. docx4j ``cellContextOf``.
+
+        By its parent pointers (:func:`~docx4j_py.model.table.context.enclosing_cell_of`):
+        None for a paragraph in no table, and for one in a text box or a note,
+        which take nothing of the table they are anchored in. `p_pr` stands for
+        the paragraph's own ``w:pPr``, for a caller reading another view of it.
+
+        Each call reads the table's rows. That is right for "what formatting
+        does this paragraph have"; to resolve every paragraph of a story, use a
+        :class:`~docx4j_py.model.table.tracker.TableContextTracker`.
+        """
+        from docx4j_py.model.table.context import enclosing_cell_of
+
+        found = enclosing_cell_of(p)
+        if found is None:
+            return None
+        tbl, tr, tc = found
+        return self.table_context(tbl).for_paragraph(tr, tc, p.p_pr if p_pr is None else p_pr)
+
+    def text_context_of(self, p: Any, p_pr: Any = None) -> Any:
+        """:meth:`cell_context_of` for resolving with, at the least cost: None where the table can change nothing. Extension.
+
+        A table whose style formats no text, or formats it under no condition,
+        costs a climb of the parent pointers and no reading of its rows. What is
+        resolved with it is what :meth:`cell_context_of`'s gives; don't read its
+        ``conditions``, which are empty where the rows weren't read.
+        """
+        from docx4j_py.model.table.conditions import formats_text
+        from docx4j_py.model.table.context import CellContext, enclosing_cell_of
+
+        found = enclosing_cell_of(p)
+        if found is None:
+            return None
+        tbl, tr, tc = found
+        style_id = self.get_table_style_id_of(tbl.tbl_pr)
+        chain = self.get_table_style_chain(style_id)
+        if not any(formats_text(entry) for entry in chain.tbl_style_pr or ()):
+            return CellContext(style_id, chain) if formats_text(chain) else None
+        return self.table_context(tbl).for_paragraph(tr, tc, p.p_pr if p_pr is None else p_pr)
+
+    def get_table_style_chain(self, style_id: str | None) -> Any:
+        """A table style's ``w:basedOn`` chain merged root first, its conditional formats merged per condition.
+
+        docx4j ``getTableStyleChain``: what the style gives its tables'
+        paragraphs. The walk ends below a style Word reads as its built-in
+        Normal Table, which gives text nothing whatever it states; every other
+        style applies as written. An empty table style for None, for a missing
+        style, and for a chain that is the built-in alone. A live, cached
+        object: read it, and copy it before changing it.
+        """
+        if style_id is None:
+            return _empty_table_style()
+        cached = self._table_style_chains.get(style_id)
+        if cached is not None:
+            return cached
+        merged = _empty_table_style()
+        for layer in self._table_chain_above_built_in(style_id):
+            apply_style(layer, merged)
+        if self._live_style(style_id) is not None:
+            self._table_style_chains[style_id] = merged
+        return merged
+
+    def applies_table_style_size_jc_exception(self) -> bool:
+        """Whether [MS-DOCX]'s ``overrideTableStyleFontSizeAndJustification`` exception applies to this document.
+
+        docx4j ``appliesTableStyleSizeJcException``. Below compatibility mode 15
+        with the setting not on (a document stating no mode, one with no
+        settings part and a resolver over a styles tree alone are mode 12), a
+        paragraph in a table takes the table level's size, or justification,
+        where its style is the default paragraph style or states none of its
+        own, and resolves to 12 pt, or left. Never in mode 15. Read once a
+        :meth:`refresh`; setting ``pkg.compatibility_mode`` refreshes.
+        """
+        return self._table_style_size_jc_exception
+
+    def composes(self, cell_context: Any) -> bool:
+        """Whether a context changes anything: resolving with one that doesn't is resolving without it.
+
+        Where the table style gives this paragraph text formatting, or, under
+        the size exception, formats text anywhere.
+        """
+        return cell_context is not None and (
+            cell_context.formats_text
+            or (self._table_style_size_jc_exception and cell_context.style_formats_text)
+        )
+
+    def _composed_ppr_of(self, style_id: str | None, context: Any) -> Any:
+        """A paragraph style over a table's formatting: docx4j ``composedPPr``. Cached; live."""
+        from docx4j_py.child import deep_copy
+
+        key = (style_id, context.key)
+        composed = self._composed_ppr.get(key)
+        if composed is not None:
+            return composed
+        table_level = apply_ppr(context.table_style.p_pr, None)
+        for entry in context.text_conditions:
+            table_level = apply_ppr(entry.p_pr, table_level)
+        composed = deep_copy(self._document_default_ppr)
+        apply_ppr(table_level, composed)
+        self._apply_ppr_layer(self.get_chain_ppr(style_id), composed)
+        if (
+            self._table_style_size_jc_exception
+            and table_level is not None
+            and table_level.jc is not None
+            and self._gives_way(style_id, size=False)
+        ):
+            composed.jc = deep_copy(table_level.jc)
+        self._composed_ppr[key] = composed
+        return composed
+
+    def _composed_rpr_of(self, style_id: str | None, context: Any) -> Any:
+        """:meth:`_composed_ppr_of` for the run properties, the toggles combined: docx4j ``composedRPr``. Cached; live."""
+        from docx4j_py.child import deep_copy
+        from docx4j_py.wml import RPr
+
+        key = (style_id, context.key)
+        composed = self._composed_rpr.get(key)
+        if composed is not None:
+            return composed
+        own = apply_rpr(context.table_style.r_pr, None, RPr)
+        for entry in context.text_conditions:
+            own = apply_rpr(entry.r_pr, own, RPr)
+        table_level = deep_copy(self._document_default_rpr)
+        apply_rpr(own, table_level, RPr)
+        paragraph_level = self.get_chain_rpr(style_id)
+        composed = deep_copy(table_level)
+        apply_rpr(paragraph_level, composed, RPr)
+        # the table style and the paragraph style are two levels: the toggles combine across them (17.7.3)
+        apply_toggles(paragraph_level, table_level, self._document_default_rpr, composed)
+        # The exception's size is the table style's own, else the document defaults' where they state one, and it
+        # applies wherever the style formats text at all (docx4j 900b6a212, probes table-style-size-trigger-a and -b)
+        if (
+            self._table_style_size_jc_exception
+            and context.style_formats_text
+            and table_level.sz is not None
+            and (self._states_size or (own is not None and own.sz is not None))
+            and self._gives_way(style_id, size=True)
+        ):
+            composed.sz = deep_copy(table_level.sz)
+        self._composed_rpr[key] = composed
+        return composed
+
+    def _gives_way(self, style_id: str | None, *, size: bool) -> bool:
+        """Whether a paragraph style's size, or justification, gives way to the table's under the exception.
+
+        docx4j ``paragraphStyleGivesWay``: the default paragraph style's, or
+        that of one stating none of its own, where it resolves to 12 pt, or
+        left. With no style at all the document defaults are what it resolves to.
+        """
+        style = self._live_style(style_id)
+        if style is not None and style_id != self.default_paragraph_style_id:
+            if getattr(style.r_pr if size else style.p_pr, "sz" if size else "jc", None) is not None:
+                return False
+        if size:
+            effective = self._document_default_rpr if style_id is None else self._effective_rpr_of_style(style_id)
+            return integer(getattr(getattr(effective, "sz", None), "val", None)) == 24
+        value = getattr(getattr(self._effective_ppr_of_style(style_id), "jc", None), "val", None)
+        return getattr(value, "value", value) == "left"
+
+    def vanished_in_cell(self, p: Any, p_pr: Any = None) -> Callable[[str | None], bool] | None:
+        """In a cell whose table style states ``w:vanish``: whether a run with none of its own is hidden, by its style id.
+
+        docx4j-core-ts ``vanishedInCell`` (CR-008 section 3.3, WD REQ-507): the
+        table style is a level beneath the paragraph style and the toggles
+        combine, so two that both hide show the text. Word's Office JS leaves
+        out what it hides (core-ts's check 82). None for a paragraph in no cell,
+        and in one whose table style, its conditional formats among them, states
+        no ``w:vanish``: :meth:`is_vanished_by_styles` answers there. `p_pr`
+        stands for the paragraph's own ``w:pPr``, for a caller reading another
+        view of it.
+        """
+        from docx4j_py.model.table.context import enclosing_cell_of
+
+        if not self._any_table_style_states_vanish():
+            return None
+        found = enclosing_cell_of(p)
+        if found is None:
+            return None
+        tbl, tr, tc = found
+        if not self._table_style_states_vanish(self.get_table_style_id_of(tbl.tbl_pr)):
+            return None
+        own = p.p_pr if p_pr is None else p_pr
+        return self._vanished_under(own, self.table_context(tbl).for_paragraph(tr, tc, own))
+
+    def _vanished_under(self, p_pr: Any, context: Any) -> Callable[[str | None], bool]:
+        from docx4j_py.wml import CtPprBasePStyle, PPr, RPr, RStyle
+
+        p_style = getattr(p_pr, "p_style", None)
+        styled = None if p_style is None else PPr(p_style=CtPprBasePStyle(val=p_style.val))
+        answers: dict[str | None, bool] = {}
+
+        def hidden(run_style_id: str | None) -> bool:
+            found = answers.get(run_style_id)
+            if found is None:
+                r_pr = None if run_style_id is None else RPr(r_style=RStyle(val=run_style_id))
+                found = answers[run_style_id] = is_on(self.get_effective_rpr(r_pr, styled, context).vanish)
+            return found
+
+        return hidden
+
+    def _any_table_style_states_vanish(self) -> bool:
+        """Whether any table style hides text under any condition: the common answer, no, once for the document."""
+        count = self._style_count()
+        if self._any_table_vanish is None or self._any_table_vanish_count != count:
+            styles = () if self._styles is None else self._styles.style or ()
+            self._any_table_vanish = any(
+                _style_kind(style) == "table" and _states_table_vanish(style) for style in styles if style is not None
+            )
+            self._any_table_vanish_count = count
+        return self._any_table_vanish
+
+    def _table_style_states_vanish(self, style_id: str | None) -> bool:
+        """Whether a table style's merged chain states ``w:vanish``, of its own or in a conditional format; cached."""
+        if style_id is None:
+            return False
+        states = self._table_style_vanish.get(style_id)
+        if states is None:
+            states = _states_table_vanish(self.get_table_style_chain(style_id))
+            self._table_style_vanish[style_id] = states
+        return states
 
     # -- tables ------------------------------------------------------------
 
@@ -1143,6 +1449,14 @@ class PropertyResolver:
 def _holds_built_in_normal_table(entries: Iterable[Any]) -> bool:
     """Whether these styles hold a table style Word reads as its built-in Normal Table."""
     return any(_style_kind(style) == "table" and is_built_in_normal_table(style) for style in entries)
+
+
+def _states_table_vanish(style: Any) -> bool:
+    """Whether a table style states ``w:vanish``, in its own ``w:rPr`` or a conditional format's."""
+    return any(
+        getattr(getattr(holder, "r_pr", None), "vanish", None) is not None
+        for holder in (style, *(style.tbl_style_pr or ()))
+    )
 
 
 def _twips(value: int) -> Any:

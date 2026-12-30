@@ -621,6 +621,9 @@ includes `settings.xml` and `webSettings.xml` (which the `CT_StylePaneFilter` pa
     nothing (the resolver has no tree to add to). A docx4j parity test of "a style activated in
     a package with no styles part" would differ.
 
+15. **A `w:cnfStyle` cache is believed, where Word goes by the position** (CR-008 decision 3, 2026-12-30). docx4j and docx4j-core-ts do
+    the same, so this departs from Word and not from them. It shows only where a stale cache is left on a row, a cell or a paragraph.
+
 Two behaviours that *look* like departures and are not: `AddPartBehaviour.RENAME_IF_NAME_EXISTS`
 turns `image1.png` into `image12.png` rather than `image2.png` (docx4j's own arithmetic, pinned by
 a test), and `ContentTypeManager.add_content_type` writes an `Override` for a PNG or a GIF
@@ -1178,7 +1181,7 @@ order nor the class a member happens to be is part of the contract.
    and `w:tblDescription`, which docx4j's hand-written pair neither counts nor carries. Likewise
    `w:start` / `w:end` on `w:tblCellMar` and the `w:tcBorders` members follow the Java's lists,
    not the schema's, although the generated classes carry them.
-6. **Table conditional formatting stays out**, as docx4j's own `table-conditions` CR has it.
+6. **Table conditional formatting stays out**, as docx4j's own `table-conditions` CR has it. **Built 2026-12-30, by CR-008:** the resolver takes a paragraph's table context.
    `apply_tbl_style_pr_list` merges a style's `w:tblStylePr` per condition, because
    `apply(Style, Style)` does; nothing applies a condition to a cell.
 7. **The colour merge rules are docx4j 17.3.3's, ahead of the goldens** (2026-10-12,
@@ -1474,7 +1477,7 @@ The suite is **1,942 tests**, all passing, with one skip (the corpus round trip 
   and one dependency: a library that can read a font file's cmap, panose and advances.
   `add_mapper_substitutes` is the hook, `FontRegistry` the seam and
   `register_line_metrics_alias` the record they plug into, so none of the code here changes.
-* **Table conditional formatting**: `w:tblStylePr` is merged per condition but no condition is
+* (Built 2026-12-30, by CR-008.) **Table conditional formatting**: `w:tblStylePr` is merged per condition but no condition is
   applied to a cell. docx4j's own `table-conditions` CR is where that is settled.
 * **`PhysicalFonts.discover`** over installed fonts, which the same dependency unlocks.
 * **The `<scriptSubstitutes>` and `<widthFactors>` blocks of `font-substitutes.xml`**, which serve
