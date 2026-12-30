@@ -521,6 +521,12 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A field with no end no longer hides the text after it** ([CR-011](docs/change-requests/CR-011-one-text-model.md) section
+  [20](docs/change-requests/CR-011-one-text-model.md#20-a-complex-field-with-no-end-is-no-field-2026-12-31); docx4j `9b5305623`). Where a complex
+  field's `begin` had no `end`, the rest of the body, the header or the note was missing from the text and the Markdown, with no warning.
+  Word has no field there and shows all of it as text, the field's code included, and so does this now. The field isn't computed and is no
+  link. A field code outside every field, or in a field's result, is text too, as in Word. `Paragraph.text` and `Body.text` had the text
+  after such a field already, and still leave its code out. 0.2.0 has the defect.
 - **Text a table style hides is left out, and text it shows is read** ([CR-008](docs/change-requests/CR-008-table-conditions-in-the-resolver.md) section 11.1), as Word
   reads it. A table style can hide text (`w:vanish`), its own or a header row's, a band's or a corner's, and hiding twice, by the table style and by the paragraph's, shows it. 0.2.0 left the table out,
   so it had both the wrong way round: it read text Word hides, and it left out text Word shows. What changes: `Paragraph.text` and every reader over it (`Body.text`, `Table.values`, `search`, ranges and their

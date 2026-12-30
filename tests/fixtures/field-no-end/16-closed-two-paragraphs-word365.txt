@@ -1,0 +1,4 @@
+﻿before 9
+more same
+AFTER1
+sum 4 AFTER2

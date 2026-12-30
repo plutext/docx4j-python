@@ -14,7 +14,8 @@ What is held (CR-030 section 5):
 
 * each probe reads as Word's save of it, by that comparison and in plain text;
   ``br2-3`` with its bare ``w:instrText`` read as ``w:t`` (Q6, docx4j's D6),
-  and its header's plain text pinned as that difference;
+  which the save keeps and the text model reads as the text Word shows
+  (CR-011 section 20);
 * the records: each part's ``br.outside_run`` warning, its counts and message,
   ``package.warnings``, the log, nothing left in ``part.skipped``, and no
   warning on any of Word's saves;
@@ -63,7 +64,7 @@ SAMPLES = ROOT / "samples"
 
 #: The thirteen probes, as docx4j names them.
 PROBES = sorted(path.stem for path in FIXTURES.glob("*.docx") if not path.stem.endswith("-word365"))
-#: The one probe whose reading differs from Word's save by Q6 (docx4j's D6) alone.
+#: The one probe whose markup differs from Word's save by Q6 (docx4j's D6) alone.
 BARE_INSTR_TEXT = "br2-3-instrtext-bare-header"
 #: The rest, which read exactly as Word's saves.
 SAME_AS_WORD = [stem for stem in PROBES if stem != BARE_INSTR_TEXT]
@@ -253,13 +254,10 @@ def test_the_bare_instr_text_is_a_field_code_its_text_and_breaks_whole():
     assert as_text == tokens(load(word(BARE_INSTR_TEXT)))
 
 
-def test_the_bare_instr_texts_header_differs_in_plain_text_by_q6_alone():
-    """The field code is hidden, so the header's plain text is its two breaks and its end; Word's shows the lines."""
-    assert story_text(load(source(BARE_INSTR_TEXT))) == "\n\n\nI2 body text; the case is in the header\n"
-    assert (
-        story_text(load(word(BARE_INSTR_TEXT)))
-        == " \n I2 line one \n I2 line two \nI2 body text; the case is in the header\n"
-    )
+def test_the_bare_instr_texts_header_reads_as_word_shows_it():
+    """In no field's code, it is text to the text model, as docx4j's since ``9b5305623`` (CR-011 section 20)."""
+    shown = " \n I2 line one \n I2 line two \nI2 body text; the case is in the header\n"
+    assert story_text(load(source(BARE_INSTR_TEXT))) == story_text(load(word(BARE_INSTR_TEXT))) == shown
 
 
 def test_the_run_properties_are_words():

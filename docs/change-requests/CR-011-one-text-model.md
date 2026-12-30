@@ -41,7 +41,8 @@ parity goldens and acceptance unchanged. **Its Word check of two saves passed on
 user: "Word-check __tmp/python-cr011f/ passes"; 16.7): **Phase F done**. Its section 15 item 2
 (the characters stay this package's) was **superseded on 2026-10-23** (the user: "...we should do
 that here too"): Office JS's characters, a paragraph mark `\r` and a `w:br` U+000B, as core-ts
-measured them, are adopted as a phase of CR-013.
+measured them, are adopted as a phase of CR-013. **Amended 2026-12-31** (section 20): a complex field with no `end` is no field, as
+in Word, and hides nothing.
 **Depends on:** docx4j CR-046 phases 0 to 3, done 2026-10-18 (`c0c72ecef`, `65a527d47`,
 `f71cdd299`, `8da15bb8c`, `608e40023`, `187e5a367`, `f59828e62`, `d9acdf5e2` on `VERSION_17_3_4`;
 from `608e40023` on unpushed, so the local clone is the oracle); the specification
@@ -2097,3 +2098,60 @@ holding `abcd` and `x` followed by two U+1F600 is 4 wide. It fails on the old `_
 character in a grid cell, so none moves; `tests/text` passes, 1,354. `omml_to_latex`'s `_utf16_length(text) == 1` stays
 as it is: it is Java's `length() == 1`, a branch condition that chooses a bare character, not a count the
 specification states.
+
+## 20. A complex field with no end is no field (2026-12-31)
+
+The port of docx4j `9b5305623` (its CR-046 section 13) and docx4j-core-ts `e28c4dc` (its CR-012 section 36.9), at the user's word
+("do the 2 fixes"). A `begin` whose story holds no `end` for it left the field open to the end of the story, so the rest was read as its
+code, or as the stored result of a computed field or of a table of contents left out, and was missing from the text and the Markdown with
+nothing said. A HYPERLINK made a link of it. 0.2.0 has the defect.
+
+### 20.1 What Word does
+
+docx4j-core-ts's Word round `core-ts-field-no-end` (2026-12-30, Word 16.0.20326.20440): 16 shapes, each run twice, all opened silently. Word
+has no field there. It drops the field characters and keeps the rest as text, the code included, and saves it so: `before  = 1+1 9 same`.
+An `end` or a `separate` alone goes too. A `w:instrText` in the result of a field that has its end is text (shape 10).
+
+### 20.2 The rule, as built
+
+- **The pairing.** Each `end` closes the last `begin` still open, in one story, over the runs the view reads. What is open where the story
+  ends has no end: it isn't computed, is no link, hides nothing and has no `TextField`. An `end` tracked as deleted ends nothing in the
+  accepted view, and its field in the original.
+- **The code.** A `w:instrText` in no field's code is text, hidden where its run is. `field_codes` doesn't change that. The exception is
+  code that is some field's in the document as stored: a field deleted in part under tracking leaves such code in the accepted view. Word
+  hasn't been asked about it, and it isn't shown, as before.
+- **Content read on its own** (`extract(paragraph)`) is looked up in the whole story it is in, through its parents, but only for a field
+  it doesn't end itself.
+- **Where.** `model/text/field_ends.py`: `FieldEnds`, one for each story, made with it and paired when its first field is met; `_Pairing`,
+  an `Extractor` that walks a story for its field characters alone; `story_items_of`. A `_Pairing` shares the reading's plan, options and
+  typed copies, since a field character is known by identity.
+- **A `w:instrText` after its field's `separate`** goes to the field's result, where it was added to its instruction: CR-026 section 4.2's
+  item 2, done here.
+
+### 20.3 A field that begins or ends in a `w:fldSimple` whose content isn't read
+
+Found by comparing random documents, here and in both siblings. A `w:fldSimple`'s content isn't read where it is a table of contents left
+out, or where its result was computed. An `end` in it was then never met, so the field it closes stayed open and hid the rest of the story.
+Such content is now passed over for its field characters (`Extractor._pass_by`). So the text is the same whatever `toc` and `fields` say. Word
+hasn't been seen to write such a file. docx4j and docx4j-core-ts still lose the text there.
+
+### 20.4 What was checked
+
+- The 16 files read as Word's text save of each, character for character, a cell to a line (`tests/fixtures/field-no-end/`).
+- docx4j's `FieldWithNoEndTest`, but for its list numbers and its inspector, which this package doesn't have.
+- 5,000 random documents, tracked, hidden, nested and in text boxes, nine readings of each, against docx4j-core-ts at `f3481d8`
+  (`out/field-no-end/fuzz.py`): one document differs, for 20.5's first item. Two of CR-026's rules, not built here, were taken out of the
+  comparison: a nested field's result as part of the outer instruction (emulated), and hidden code (not generated).
+- 400 random documents with simple fields, against the same with each `w:fldSimple` taken off its content (`unwrap2.py`): no difference.
+- Before and after, five readings each, over 1,782 files, real documents and fixtures, 1,740 of which can be read: no real one changes.
+- Cost: a document of 6,000 whole fields takes 400 ms where it took 354; with no `end`, 387.
+- docx4j's `br2-3`, a `w:instrText` near no field in a header, now has Word's text (CR-030 Q6). A save still writes it as it was.
+
+### 20.5 Left
+
+- **Found, and not touched: deleted text in a text box inside an inserted field** is still in the accepted view. Word's form of a field
+  inserted under tracking is one change, and the plan doesn't look for others inside its span; Accept All lists again and finds them, so its
+  copy is right. docx4j-core-ts's view is right too. A fault against REQ-406, older than this change.
+- **A warning, `field.no_end`.** docx4j-core-ts gives one, at the paragraph the field begins in. docx4j has none yet. Not added here: the user's to decide.
+- **`Paragraph.text` and `Body.text`** lose nothing after such a field, but leave its code out, as they do any field's. Word's Office JS
+  hasn't been asked, and edits go by those characters, so it would be a change of its own. docx4j-core-ts leaves it so too.

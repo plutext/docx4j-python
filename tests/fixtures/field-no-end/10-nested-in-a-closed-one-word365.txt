@@ -1,0 +1,3 @@
+﻿before  IF 1 =  1  "yes" "no" OLDIF same
+AFTER1
+sum 4 AFTER2

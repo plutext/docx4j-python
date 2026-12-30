@@ -49,7 +49,9 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
 - **CR-010** (tracked changes as Word resolves them, `model/revisions/`): complete, 2026-10-21.
 - **CR-011** (one text model, `model/text/`): Phases A to D implemented, 2026-10-21. E, the HTML
   reader, is proposed. Its fork change (stage 10) was released in docx4j-xsdata 26.2.2
-  (2026-10-22).
+  (2026-10-22). Section 20 (2026-12-31, docx4j CR-046 section 13): a complex field with no `end` in its story, as the view
+  leaves it, is no field: its code and what follows it are text (`text/field_ends.py`, which pairs a story's field characters
+  when its first field is met). A walk that passes content by must still meet its field characters (`Extractor._pass_by`).
 - **CR-012** (`mc:AlternateContent` kept at every level, its branches typed): decided 2026-10-21;
   Phases A and A2 (docx4j CR-051 phases 1 and 2) implemented and Word-checked; B (docx4j's 62
   root elements typed in a branch) and C (VML in the model, typed wherever it stands, with the
@@ -366,7 +368,7 @@ hand-written files are exactly those in `codegen/clean.py`'s `KEEP`, listed by p
   CR-010's `model/revisions/` (the tracked-changes engine: `tracked_changes`, `accept_all`,
   `reject_all`, `report`) and CR-011's text model:
   `model/text/` (`extract`, `TextOptions`, `TextResult`, `plain_text`, `markdown`, the
-  commonmark-java renderer port, `link_targets.py`, docx4j's link allowlist), with Phase C's `model/chart/` (a chart as a table and a
+  commonmark-java renderer port, `link_targets.py`, docx4j's link allowlist, `field_ends.py`, which fields have no end), with Phase C's `model/chart/` (a chart as a table and a
   description), `model/math/` (OMML to LaTeX), `model/fields/` (field formatting switches; since CR-025
   docx4j's `FieldInstruction`, `FieldContext` and the evaluators by name) and
   `model/java_text.py` (Java's `DecimalFormat` and `SimpleDateFormat`, for those two); CR-009's

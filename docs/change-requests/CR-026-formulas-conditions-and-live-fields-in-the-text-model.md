@@ -83,7 +83,7 @@ Each evaluator is ported from docx4j at the 17.3.5 tag into `model/fields/`, one
 The walk takes docx4j's six changes (section 3), all in Phase A; only the node and the story's part wait for Phase B:
 
 1. a nested field's result, computed else stored, is appended to the outer's instruction as an operand (`as_operand`);
-2. a `w:instrText` after a field's separate is its stored result (Word's form for a nested field's result);
+2. a `w:instrText` after a field's separate is its stored result (Word's form for a nested field's result); done 2026-12-31, with fields that have no end (CR-011 section 20);
 3. text inside an outer field's code belongs to the innermost separated field there, as its stored result;
 4. a `w:cr` or `w:br` in a field's code is a newline of its instruction (D29), in every mode;
 5. a SET's stored result is never shown, in every mode and in both forms (REQ-505). A `w:fldSimple` SET's content is read for its bookmarks and not its text, and its `TextField` result is "" as the complex form's is, or None with `field.no_result` where it has no content (`4b066a369`; at the tag the simple form showed its value under `fields: cached`);

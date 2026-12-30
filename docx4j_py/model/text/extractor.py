@@ -300,10 +300,13 @@ class _Field:
         "previous_floor",
         "result",
         "separated",
+        "simple",
         "toc",
     )
 
-    def __init__(self) -> None:
+    def __init__(self, *, simple: bool = False) -> None:
+        #: A ``w:fldSimple``'s result being read: no field character is its own.
+        self.simple = simple
         self.instr = ""
         self.result = ""
         self.separated = False
@@ -391,6 +394,7 @@ class _Story:
 
     __slots__ = (
         "cell",
+        "field_ends",
         "fields",
         "kind",
         "note_id",
@@ -402,6 +406,7 @@ class _Story:
         "sections",
         "state",
         "table_depth",
+        "whole",
     )
 
     def __init__(self, kind: str, prefix: str, part: Any, state: Any) -> None:
@@ -410,6 +415,10 @@ class _Story:
         self.part = part
         #: Open complex fields; [0] is the innermost.
         self.fields: list[_Field] = []
+        #: Which of its fields have no end (:mod:`~docx4j_py.model.text.field_ends`), from the first items it is read from.
+        self.field_ends: Any = None
+        #: For content read on its own, the items of the story it is in, where a field's end is looked for; else None.
+        self.whole: list | None = None
         #: What was anchored since the last flush (text boxes, WordArt, charts,
         #: SmartArt, embedded packages), to follow its anchor (or its table).
         self.pending: list[_Anchored] = []
@@ -1051,12 +1060,16 @@ class Extractor:
         Addressed ``content`` by default; a story part's own prefix (``body``,
         ``header:rId4``) for a part's reading, docx4j's ``Texts.of(Part)``.
         There is no first reading under ``fields: update``: a REF is computed
-        only when its bookmark comes before it.
+        only when its bookmark comes before it. A field that ends further on in
+        its story has its end.
         """
+        from docx4j_py.model.text.field_ends import story_items_of
+
         out: list[TextBlock] = []
         comments: dict[str, TextComment] = {}
         state = self.context.numbering_states.for_part(part) if part is not None else self.context.numbering_states.main
         story = _Story(kind, prefix, part, state)
+        story.whole = story_items_of(content)
         items = rtrees.block_items(content)
         if items is None and getattr(content, "body", None) is not None:
             items = content.body.content  # a w:document
@@ -1157,6 +1170,10 @@ class Extractor:
         self._taken_out_past_the_end(story, items, prefix)
         if not items:
             return
+        if story.field_ends is None:
+            from docx4j_py.model.text.field_ends import FieldEnds
+
+            story.field_ends = FieldEnds(self, story, items, story.whole)
         p_class, tbl_class = rtrees.cls("P"), rtrees.cls("Tbl")
         resolved = self._resolved_in(story, items)
         i = 0
@@ -1654,6 +1671,9 @@ class Extractor:
             fields = story.fields
             kind = _v(_attr(item, "fldCharType")) if is_any_element(item) else _v(getattr(item, "fld_char_type", None))
             if kind == "begin":
+                if story.field_ends.has_none(item):
+                    # no field, as Word reads it; nor has any open round it an end, so that its separate finds none open
+                    return
                 f = _Field()
                 f.locked = _written(item, "fld_lock", "fldLock")
                 f.ff_data = _ff_data(item)
@@ -1665,7 +1685,7 @@ class Extractor:
                     para.merge_floor = len(para.block.runs)
                 fields.insert(0, f)
             elif kind == "separate":
-                if fields:
+                if fields and not fields[0].simple:
                     f = fields[0]
                     f.separated = True
                     f.link = field_hyperlink_target(f.instr)
@@ -1678,7 +1698,7 @@ class Extractor:
                     if value is not None:
                         self._text(para, value, hidden, state)
                         f.computed = value  # the cached result that follows is not read
-            elif kind == "end" and fields:
+            elif kind == "end" and fields and not fields[0].simple:
                 f = fields.pop(0)
                 # a field inside a computed field's cached result is not read, nor recorded
                 if _suppressed(story):
@@ -1704,8 +1724,17 @@ class Extractor:
             value = item.text if is_any_element(item) else getattr(item, "value", None)
             if not value:
                 return
+            if not _in_code(story) and story.field_ends.is_text(item):
+                # Word shows it: the code of a field with no end, or one in a field's result
+                self._text(para, value, hidden, state, (r, item))
+                return
             if story.fields:
-                story.fields[0].instr += value
+                # after the separate, the stored result (Word writes a nested field's result as w:instrText)
+                f = story.fields[0]
+                if f.separated:
+                    f.result += value
+                else:
+                    f.instr += value
             if self.options.field_codes and not _suppressed(story):
                 self._add_text(para, value, "FIELD_CODE", hidden, state)
             return
@@ -1887,11 +1916,14 @@ class Extractor:
 
     def _simple_field(self, field_: Any, para: _Paragraph, state: _RunState) -> None:
         story = para.story
+        content = getattr(field_, "content", None)
         if _suppressed(story):
+            self._pass_by(content, para, state, None)
             return
         instr = getattr(field_, "instr", None) or ""
         if not self.options.toc and is_toc_field(instr):
             para.toc = True  # a table of contents left out (D12)
+            self._pass_by(content, para, state, "")
             return
         if self.options.field_codes and not _in_code(story):
             self._add_text(para, instr, "FIELD_CODE", False, state)
@@ -1906,23 +1938,44 @@ class Extractor:
             if value is not None:
                 self._text(para, value, False, state)
                 para.block.fields.append(TextField(instr, value, True))
+                self._pass_by(content, para, state, value)
                 return
         before = len(para.block.runs)
-        capture = _Field()
+        capture = _Field(simple=True)
         capture.separated = True
         capture.link = field_hyperlink_target(instr)
-        story.fields.append(capture)
-        try:
-            self.runs(getattr(field_, "content", None), para, state)
-        finally:
-            for k in range(len(story.fields) - 1, -1, -1):
-                if story.fields[k] is capture:
-                    del story.fields[k]
-                    break
+        self._read_into(capture, content, para, state)
         has_result = capture.result != "" or len(para.block.runs) > before
         para.block.fields.append(TextField(instr, capture.result if has_result else None))
         if not has_result:
             self.warn(TextWarning(TextWarning.FIELD_NO_RESULT, para.block.address))
+
+    def _read_into(self, capture: _Field, content: list | None, para: _Paragraph, state: _RunState) -> None:
+        """A simple field's content, read as its result."""
+        fields = para.story.fields
+        fields.append(capture)
+        try:
+            self.runs(content, para, state)
+        finally:
+            for k in range(len(fields) - 1, -1, -1):
+                if fields[k] is capture:
+                    del fields[k]
+                    break
+
+    def _pass_by(self, content: list | None, para: _Paragraph, state: _RunState, computed: str | None) -> None:
+        """A simple field's content that is not read: a table of contents left out, a stored result where one was computed.
+
+        A complex field that begins or ends in it, its other end outside, is
+        still begun or ended there. Left open, it would hide the rest of the
+        story (CR-011 section 20.3). `computed` is what the simple field shows
+        in place of its content; None where it is a complex field round it that
+        hides it, and what follows that field's end is read.
+        """
+        if content and para.story.field_ends.crossed(content, para, state):
+            capture = _Field(simple=True)
+            capture.separated = True
+            capture.computed = computed
+            self._read_into(capture, content, para, state)
 
     def _hyperlink_target(self, link: Any, story: _Story) -> str | None:
         """A ``w:hyperlink``'s target: its relationship's target, then ``#`` and its anchor."""
