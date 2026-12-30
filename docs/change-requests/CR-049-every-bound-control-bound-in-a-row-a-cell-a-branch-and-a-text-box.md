@@ -15,7 +15,7 @@ gives goes by the load's repair mode, and by default nothing is cut. Word-checke
 that followed from it done the same day** (section 14). **The portfolio's settled policy built the same day** (section 15): controls
 inside a linked one, nested tables, several paragraphs, the repairs before each fill and save, and the calls that made such a file
 refused. **Its Word check, round `cr049-e`, passed the same day** (section 15.6); what it showed of shapes nobody had run is
-built, on the user's word (section 15.7), and not yet Word-checked.
+built, on the user's word (section 15.7), and Word-checked the same day (round `cr049-f`, passed).
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -850,7 +850,12 @@ The messages say "as Word does", since Word cuts some of these with no repair.
 and changed tests fail on the code before. 2,800 generated documents in each mode: none raised, and the text before a fill was the text after it. The whole suite:
 15,980 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
 
-**Not Word-checked:** what these repairs save. Most of it is a shape Word has opened silently (`all-w15-row`, `-cells` and `-tbl` are 1's; `tc-one-date`, `tc-one-w15` and `block-one-w15` most of 3's and 4's). New to Word are a date, a list, a check box or an untyped
-`w15:dataBinding` round a table of one cell, which 3 leaves. The bridge was on hold when this was built; a round needs the user's approval.
+**Word-checked 2026-12-30: round `cr049-f`, passed** (on the user's "yes"; Word 16.0.20326.20440, through the bridge; `out/cr049-f/`, 22 files, each run twice and alike, and the control set). Only what was new to Word was run.
+What `cr049-e` had opened silently in the same shape wasn't run again.
+
+- **Our saves, 10, all opened silently with the text saved.** `word` mode's date, list, check box and untyped `w15:dataBinding` round a row, cut to one cell, and round a table of one cell; `all` mode's `w15r-block` and `same-label`. In its
+  own save Word puts the control round a table of one cell inside the cell, and brings `w15r-block`'s inner control up to date.
+- **Twelve unrepaired inputs**: a date, a list and a check box round the places point 3 had follow `w:text` unmeasured. **Word repaired all 12, as it does the `w:text` ones**: the value as displayed, in one place, and round another control and
+  nothing else, the inner control with its own value. `repair="word"` reads each as Word's save does, so nothing changed here. They are `tests/fixtures/binding-cr049-f/`, held by `test_linked_places.py`.
 
 **Seen and left:** a control bound by `w:dataBinding` whose tag says it holds XHTML has its paragraphs cut to one with the raw markup in it, by `all` as by `word`. Word does so. `all` might rather keep them.

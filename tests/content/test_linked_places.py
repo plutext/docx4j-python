@@ -9,8 +9,8 @@ before a fill is the text read after it, for every file and mode** (rule 6).
 
 What Word 365 did is rounds ``cr014-nc``'s (controls in controls) and
 docx4j-core-ts's ``core-ts-bound-kinds``'s (lists, dates, check boxes and
-``w15:dataBinding``), and ``cr049-e``'s (those round rows, cells, tables and
-controls): each folder's ``word.tsv`` has the text of Word's own save.
+``w15:dataBinding``), and ``cr049-e``'s and ``cr049-f``'s (those round rows,
+cells, tables and controls): each folder's ``word.tsv`` has the text of Word's own save.
 """
 
 from __future__ import annotations
@@ -46,7 +46,9 @@ def _rows(folder: str) -> dict[str, tuple[str, str]]:
     return {name: (opened, json.loads(text)) for name, opened, text in (line.split("\t") for line in lines)}
 
 
-NESTED, KINDS, NEW = _rows("binding-cr014-nc"), _rows("binding-kinds"), _rows("binding-cr049-e")
+NESTED, KINDS, LATER = _rows("binding-cr014-nc"), _rows("binding-kinds"), _rows("binding-cr049-f")
+#: The shapes nobody had run: round ``cr049-e``'s, and the 12 ``cr049-f`` ran after it.
+NEW = _rows("binding-cr049-e") | LATER
 #: Word runs the next paragraph into a block control a ``w15:dataBinding`` left with one paragraph of two.
 SWALLOWED = {"block-two-w15", "block-same-w15"}
 #: And round a row, several cells or a table: the next row's first cell, or the next paragraph. Each with this package's text.
@@ -60,7 +62,7 @@ EVERY = [
     path
     for folder in (
         *("binding-cr014-nc", "binding-kinds", "binding-cr049", "binding-cr049-w1", "binding-cr049-w2", "binding-cr049-d"),
-        "binding-cr049-e",
+        *("binding-cr049-e", "binding-cr049-f"),
     )
     for path in sorted((FIXTURES / folder).glob("*.docx"))
 ]
@@ -77,7 +79,8 @@ def _again(package: Any, repair: str = "refuse") -> Any:
 
 
 def _load(name: str, repair: str = "refuse") -> Any:
-    folder = "binding-cr014-nc" if name in NESTED else "binding-kinds" if name in KINDS else "binding-cr049-e"
+    folder = "binding-cr049-f" if name in LATER else "binding-cr049-e"
+    folder = "binding-cr014-nc" if name in NESTED else "binding-kinds" if name in KINDS else folder
     return load(FIXTURES / folder / f"{name}.docx", options=LoadOptions(repair=repair))
 
 

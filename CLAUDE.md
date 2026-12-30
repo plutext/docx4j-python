@@ -233,7 +233,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   linked one (`binding.nested_control`). A node holding a whole document is never written over (0.2.0 did, both ways). The user's
   exception: one whose only inner controls state OpenDoPE's structure is read by its value, and never filled or repaired. **Rule 6 is the
   test for any change here**: the text read before a fill is the text after it. Word round `cr049-e` passed the same day (15.6);
-  15.7 (built the same day, what it saves not yet Word-checked): Word deletes the content of an untyped `w15:dataBinding` to plain text round any of
+  15.7 (built the same day, Word-checked: round `cr049-f`): Word deletes the content of an untyped `w15:dataBinding` to plain text round any of
   those without a prompt, so `all` takes that link off too, and `word` gives the value; a node that isn't there leaves it alone.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an

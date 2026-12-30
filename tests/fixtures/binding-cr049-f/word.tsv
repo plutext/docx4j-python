@@ -1,0 +1,13 @@
+shape	opened	text
+check-block	repaired	"Before new-check-block.\nINNERNEW\nAfter.\n"
+check-cells	repaired	"Before new-check-cells.\n[table: listed format]\nHEADA: ☒\nHEADA: LASTA; HEADB: LASTB\nAfter.\n"
+check-nested	repaired	"Before new-check-nested.\nHEADA\tHEADB\n☒\tRIGHT\nLASTA\tLASTB\nAfter.\n"
+check-para	repaired	"Before new-check-para.\n☒\nAfter.\n"
+check-tbl	repaired	"Before new-check-tbl.\n☒\nAfter.\n"
+date-block	repaired	"Before new-date-block.\nINNERNEW\nAfter.\n"
+date-cells	repaired	"Before new-date-cells.\n[table: listed format]\nHEADA: 29 December 2026\nHEADA: LASTA; HEADB: LASTB\nAfter.\n"
+date-nested	repaired	"Before new-date-nested.\nHEADA\tHEADB\n29 December 2026\tRIGHT\nLASTA\tLASTB\nAfter.\n"
+list-block	repaired	"Before new-list-block.\nINNERNEW\nAfter.\n"
+list-cells	repaired	"Before new-list-cells.\n[table: listed format]\nHEADA: Shown\nHEADA: LASTA; HEADB: LASTB\nAfter.\n"
+list-nested	repaired	"Before new-list-nested.\nHEADA\tHEADB\nShown\tRIGHT\nLASTA\tLASTB\nAfter.\n"
+list-tbl	repaired	"Before new-list-tbl.\nShown\nAfter.\n"
