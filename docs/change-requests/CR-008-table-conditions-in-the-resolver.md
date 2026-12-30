@@ -3,8 +3,8 @@
 **Status:** Proposed 2026-10-04, on docx4j CR-030's hand-off (its section 9). **Amended 2026-12-30 after a review against docx4j's
 current code** (the user: "have fable review CR-008 in light of current docx4j code", then "amend CR-008 with these four
 recommendations"). Section 9 has the four decisions, section 10 what the review found. The fourth was measured in Word
-the same day (the user: "measure it"; round `cr008-w1`, section 6.3). Nothing is built but section 2.1's name rule, which CR-047 brought.
-Not scheduled: building it is the user's decision.
+the same day (the user: "measure it"; round `cr008-w1`, section 6.3). **Being built** (the user, 2026-12-30): Phases A0, A and B are done; Phase C's code is
+written, and its tests and records remain (section 11).
 Earlier amendments: 2026-10-04 for CR-030's D11 (section 3.1), 2026-12-23 by CR-047 (sections 2.1 and 3.4), 2026-12-29 for docx4j CR-088 part 2
 (section 3.1).
 **Depends on:** nothing that is not done.
@@ -400,3 +400,25 @@ By Claude Fable, read-only, against docx4j `4f78b9c15` (`VERSION_17_3_10`), docx
 | nothing on `vanished_in_cell`, a context over several `w:tbl`, `DefaultNumberingResolver`, `span_edits.py`, or a phase for the text | added | 3.2, 3.3, 4, 7 |
 
 **Not checked:** the review ran no Java and no TypeScript, so docx4j's and core-ts's answers above are from their code, their goldens and their recorded Word rounds; and nothing was timed.
+
+## 11. As built (2026-12-30), and what remains
+
+**Done.** A0 `cdb9d8b`, A `818ebea`, B `e321e20`. Zero differences on the 61 goldens with a fixture here, the 16 in-context ones among them (576 paragraphs in cells, 577 runs, each by three ways to a context). Differences from the sections above:
+- **Conditions are their schema names** (`"firstRow"`), in a `frozenset`, where docx4j has an enumeration.
+- **`TableContext` reads a row's cells when that row is asked about**, and every row's only where the look has the last column on. `resolver.text_context_of(p)` is new: `cell_context_of`'s answer for
+  resolving with, None where the table style can change nothing, and no rows read where only its own properties count. 10,000 font reads in a 2,000-row table take 1.7 s, against 0.5 s with no table style.
+- **`resolver.composes(context)`** is public; the text model asks it.
+- **`TableContextTracker(resolver).paragraphs(root)`** is an iterator, where docx4j's is a callback to extend.
+- **`get_effective_table_style`** still merges the chain's layers itself; it doesn't copy the cached chain.
+- **The mode and the setting** are read by `model/compatibility_options.py` (docx4j's `CompatibilityOptions`, its reading of settings); `content/compatibility.py` is over it, and setting `pkg.compatibility_mode` refreshes the resolver.
+- **`_states_vanish`** is unchanged: `vanished_in_cell` is asked first, with a fast path of its own over the table styles.
+- **In the `original` view** the text model reads a paragraph's `w:cnfStyle` from what `w:pPrChange` recorded, as core-ts does and docx4j doesn't. A tracked change of the **table's** own properties (`w:tblPrChange`) isn't followed.
+
+**Phase C, its code** (this section's commit): the extractor's `_CellFrame`, carried by the walk; `hidden_runs_of` asks `vanished_in_cell`. Over Word's own answers (core-ts's check 82, three files) `Paragraph.text` is Word's in every case,
+and so is the text model.
+
+**What remains of Phase C:**
+1. Fixtures, copied unedited with checksums: docx4j's `styles/toggle-w1/` (2 files), core-ts's `test/check82/`, and `out/cr008-w1/round/`'s 27 with what Word drew (section 6.3's table).
+2. Tests: `ToggleWordTest`'s hidden cases, `TableContextTextTest` (its capitals case waits for CR-029), check 82 for `Paragraph.text` and the text model, `cr008-w1` in each view, `office_offset`, search and an edit in such a cell,
+   and a table with conditions and no tracked row in `test_agreement.py`.
+3. The whole suite, `codegen/generate.sh --check`, and `CHANGELOG.md`, `tests/README.md`, `CLAUDE.md`'s CR-008 and CR-029 lines, the readmes where they show an effective read, this Status, the index, and the registry (through the portfolio).

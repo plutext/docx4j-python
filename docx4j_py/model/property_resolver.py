@@ -107,6 +107,9 @@ WORD_DEFAULT_CELL_MARGIN_TWIPS = 108
 #: style in a package with no built-in Normal Table, or no styles part (CR-047, docx4j CR-085).
 WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS = 10
 
+#: "Not given", where None means something: a paragraph with no ``w:pPr`` in the view read, or one in no table.
+_UNSET: Any = object()
+
 _HEADING_NAME = re.compile(r"^heading ([1-9])$", re.IGNORECASE)
 _HEADING_STYLE = "Heading"
 
@@ -990,7 +993,7 @@ class PropertyResolver:
 
         return TableContext(tbl, self)
 
-    def cell_context_of(self, p: Any, p_pr: Any = None) -> Any:
+    def cell_context_of(self, p: Any, p_pr: Any = _UNSET) -> Any:
         """The :class:`~docx4j_py.model.table.context.CellContext` of one paragraph, or None. docx4j ``cellContextOf``.
 
         By its parent pointers (:func:`~docx4j_py.model.table.context.enclosing_cell_of`):
@@ -1008,9 +1011,9 @@ class PropertyResolver:
         if found is None:
             return None
         tbl, tr, tc = found
-        return self.table_context(tbl).for_paragraph(tr, tc, p.p_pr if p_pr is None else p_pr)
+        return self.table_context(tbl).for_paragraph(tr, tc, p.p_pr if p_pr is _UNSET else p_pr)
 
-    def text_context_of(self, p: Any, p_pr: Any = None) -> Any:
+    def text_context_of(self, p: Any, p_pr: Any = _UNSET) -> Any:
         """:meth:`cell_context_of` for resolving with, at the least cost: None where the table can change nothing. Extension.
 
         A table whose style formats no text, or formats it under no condition,
@@ -1029,7 +1032,7 @@ class PropertyResolver:
         chain = self.get_table_style_chain(style_id)
         if not any(formats_text(entry) for entry in chain.tbl_style_pr or ()):
             return CellContext(style_id, chain) if formats_text(chain) else None
-        return self.table_context(tbl).for_paragraph(tr, tc, p.p_pr if p_pr is None else p_pr)
+        return self.table_context(tbl).for_paragraph(tr, tc, p.p_pr if p_pr is _UNSET else p_pr)
 
     def get_table_style_chain(self, style_id: str | None) -> Any:
         """A table style's ``w:basedOn`` chain merged root first, its conditional formats merged per condition.
@@ -1150,7 +1153,9 @@ class PropertyResolver:
         value = getattr(getattr(self._effective_ppr_of_style(style_id), "jc", None), "val", None)
         return getattr(value, "value", value) == "left"
 
-    def vanished_in_cell(self, p: Any, p_pr: Any = None) -> Callable[[str | None], bool] | None:
+    def vanished_in_cell(
+        self, p: Any, p_pr: Any = _UNSET, cell_context: Any = _UNSET
+    ) -> Callable[[str | None], bool] | None:
         """In a cell whose table style states ``w:vanish``: whether a run with none of its own is hidden, by its style id.
 
         docx4j-core-ts ``vanishedInCell`` (CR-008 section 3.3, WD REQ-507): the
@@ -1160,19 +1165,22 @@ class PropertyResolver:
         and in one whose table style, its conditional formats among them, states
         no ``w:vanish``: :meth:`is_vanished_by_styles` answers there. `p_pr`
         stands for the paragraph's own ``w:pPr``, for a caller reading another
-        view of it.
+        view of it, and `cell_context` for its context, for a walk that knows it.
         """
         from docx4j_py.model.table.context import enclosing_cell_of
 
         if not self._any_table_style_states_vanish():
             return None
+        if cell_context is not _UNSET:
+            own = p.p_pr if p_pr is _UNSET else p_pr
+            return self._vanished_under(own, cell_context) if self.composes(cell_context) else None
         found = enclosing_cell_of(p)
         if found is None:
             return None
         tbl, tr, tc = found
         if not self._table_style_states_vanish(self.get_table_style_id_of(tbl.tbl_pr)):
             return None
-        own = p.p_pr if p_pr is None else p_pr
+        own = p.p_pr if p_pr is _UNSET else p_pr
         return self._vanished_under(own, self.table_context(tbl).for_paragraph(tr, tc, own))
 
     def _vanished_under(self, p_pr: Any, context: Any) -> Callable[[str | None], bool]:

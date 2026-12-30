@@ -258,7 +258,7 @@ def _is_monospace(font: str | None) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def _office_spans(p: Any, view: str, resolver: Any = None) -> dict[int, tuple[int, int]]:
+def _office_spans(p: Any, view: str, resolver: Any = None, cell: Any = None) -> dict[int, tuple[int, int]]:
     """Each run item's place in the content API's ``Paragraph.get_text(view=)``: ``id`` -> (offset, length).
 
     In Office JS's characters, hidden runs left out by the same rule and the
@@ -273,7 +273,7 @@ def _office_spans(p: Any, view: str, resolver: Any = None) -> dict[int, tuple[in
         segments = segments_of(
             p,
             view="original" if view == "original" else "accepted",
-            hidden=hidden_runs_of(resolver, p, view=view),
+            hidden=hidden_runs_of(resolver, p, view=view, cell_context=cell),
         )
     except Exception:  # noqa: BLE001 - no offsets, not no text
         return {}
@@ -356,10 +356,41 @@ class _RunState:
 _PLAIN = _RunState(None, False, False)
 
 
+class _CellFrame:
+    """Where a story's walk is in a table, so that a run is read in its cell, as Word reads it. docx4j ``Extractor.CellFrame``.
+
+    CR-008 section 4.1: the table, the row and the cell, and the table's context,
+    built when a paragraph first asks. A text box, a note or a comment in a cell
+    is a story of its own, which starts with no frame.
+    """
+
+    __slots__ = ("_context", "_resolver", "_tbl", "tc", "tr")
+
+    def __init__(self, tbl: Any, resolver: Any) -> None:
+        self._tbl = tbl
+        self._resolver = resolver
+        self._context: Any = None
+        self.tr: Any = None
+        self.tc: Any = None
+
+    def of(self, p_pr: Any) -> Any:
+        """The context of a paragraph with these properties, or None: no styles, or a table that changes nothing."""
+        if self._resolver is None or self.tr is None or self.tc is None:
+            return None
+        try:
+            if self._context is None:
+                self._context = self._resolver.table_context(self._tbl)
+            found = self._context.for_paragraph(self.tr, self.tc, p_pr)
+            return found if self._resolver.composes(found) else None
+        except Exception:  # noqa: BLE001 - not resolved: read as outside the table
+            return None
+
+
 class _Story:
     """The walk of one story."""
 
     __slots__ = (
+        "cell",
         "fields",
         "kind",
         "note_id",
@@ -383,6 +414,8 @@ class _Story:
         #: SmartArt, embedded packages), to follow its anchor (or its table).
         self.pending: list[_Anchored] = []
         self.table_depth = 0
+        #: Where the walk is in the table it is in (:class:`_CellFrame`), or None.
+        self.cell: _CellFrame | None = None
         #: The sections ended so far (the main story only).
         self.sections: list[Any] | None = None
         self.note_type: str | None = None
@@ -400,6 +433,7 @@ class _Paragraph:
         "address",
         "block",
         "boxes",
+        "cell",
         "charts",
         "display_math",
         "format",
@@ -417,7 +451,9 @@ class _Paragraph:
         "view",
     )
 
-    def __init__(self, block: TextBlock, p: Any, address: str, story: _Story, view: str) -> None:
+    def __init__(self, block: TextBlock, p: Any, address: str, story: _Story, view: str, cell: Any = None) -> None:
+        #: Its place in a table, for the resolver (CR-008), or None.
+        self.cell = cell
         self.block = block
         self.p = p
         self.address = address
@@ -449,7 +485,7 @@ class _Paragraph:
 
     def office_span(self, item: Any, resolver: Any = None) -> tuple[int, int] | None:
         if self._office is None:
-            self._office = _office_spans(self.p, self.view, resolver)
+            self._office = _office_spans(self.p, self.view, resolver, self.cell)
         return self._office.get(id(item))
 
 
@@ -1235,7 +1271,7 @@ class Extractor:
         toc = False
         for p, address in zip(chain, addresses, strict=True):
             block.revisions += _mark_revisions(p)
-            para = _Paragraph(block, p, address, story, self.view)
+            para = _Paragraph(block, p, address, story, self.view, self._cell_of(p, story))
             starts_in_toc = _in_toc(story)
             if bound is None:
                 self.runs(p.content, para, state)
@@ -1249,7 +1285,7 @@ class Extractor:
             open_bookmark.paragraph_ended = True
         block.monospace = monospace is True
         self._properties(block, last)
-        mark_hidden = self._is_hidden_mark(p_pr)
+        mark_hidden = self._is_hidden_mark(p_pr, self._cell_of(last, story))
         any_visible = any(not r.hidden for r in block.runs)
         hidden_paragraph = mark_hidden and not any_visible
         if hidden_paragraph and not self.options.hidden:
@@ -1393,10 +1429,12 @@ class Extractor:
         block.section = len(story.sections) if story.sections is not None else 0
         block.source = tbl
         story.table_depth += 1
+        outer, story.cell = story.cell, _CellFrame(tbl, self.resolver)
         try:
             self._rows(tbl.content, address, story, block, state)
         finally:
             story.table_depth -= 1
+            story.cell = outer
         if block.rows:
             sink.append(block)  # a table left with no rows goes (CR-043)
         self._flush_outside_table(story, sink)
@@ -1428,6 +1466,8 @@ class Extractor:
                             row_state = state.with_revision(_revision(tr_pr.ins, "INSERTION"), False)
                         if tr_pr.del_value is not None:
                             row_state = state.with_revision(_revision(tr_pr.del_value, "DELETION"), False)
+                if story.cell is not None:
+                    story.cell.tr = item
                 self._cells(item.content, address, story, row, row_state)
                 table.rows.append(row)
             elif is_alternate_content(item):
@@ -1483,6 +1523,8 @@ class Extractor:
                             cell_state = state.with_revision(_revision(marker, "INSERTION"), False)
                         elif local == "cellDel":
                             cell_state = state.with_revision(_revision(marker, "DELETION"), False)
+                if story.cell is not None:
+                    story.cell.tc = item
                 bound, self._bound_cell = self._bound_cell, None  # its own, not a nested table's cells'
                 if bound is None:
                     self.blocks(item.content, address, story, cell.blocks, cell_state)
@@ -1580,8 +1622,8 @@ class Extractor:
     def _run(self, r: Any, para: _Paragraph, state: _RunState) -> None:
         r_pr = self._r_pr_of(r)
         r_style = _r_style(r_pr)
-        paragraph = self._style_rpr_of(None, para.p_style)
-        styles = paragraph if r_style is None else self._style_rpr_of(r_style, para.p_style)
+        paragraph = self._style_rpr_of(None, para.p_style, para.cell)
+        styles = paragraph if r_style is None else self._style_rpr_of(r_style, para.p_style, para.cell)
         # hidden text (REQ-507): the run's own w:vanish, else its styles'
         own = r_pr.vanish if r_pr is not None else None
         hidden = _on(own) if own is not None else (styles is not None and _on(styles.vanish))
@@ -2574,11 +2616,20 @@ class Extractor:
 
     # -- hidden text (REQ-507) and formatting ----------------------------------------
 
-    def _style_rpr_of(self, r_style: str | None, p_style: str | None) -> Any:
-        """The effective run properties of a paragraph style and a character style, cached; None without styles."""
+    def _cell_of(self, p: Any, story: _Story) -> Any:
+        """A paragraph's place in its story's table, for the resolver (CR-008), or None where that changes nothing."""
+        return None if story.cell is None else story.cell.of(self._p_pr_of(p))
+
+    def _style_rpr_of(self, r_style: str | None, p_style: str | None, cell: Any = None) -> Any:
+        """The effective run properties of a paragraph style and a character style, in a cell or not, cached.
+
+        None without styles. `cell` is the paragraph's place in a table
+        (:meth:`_cell_of`), whose style is a level beneath the paragraph's
+        (docx4j ``Extractor.styleRPr`` since 17.3.8, ``99112e16c``).
+        """
         if self.resolver is None:
             return None
-        key = (p_style, r_style)
+        key = (p_style, r_style, None if cell is None else cell.key)
         if key in self._style_rpr:
             return self._style_rpr[key]
         effective = None
@@ -2587,14 +2638,14 @@ class Extractor:
 
             r_pr = wml.RPr(r_style=wml.RStyle(val=r_style)) if r_style is not None else None
             pp = wml.PPr(p_style=wml.CtPprBasePStyle(val=p_style)) if p_style is not None else None
-            effective = self.resolver.get_effective_rpr(r_pr, pp)
+            effective = self.resolver.get_effective_rpr(r_pr, pp, cell)
         except Exception:  # noqa: BLE001 - not resolved
             effective = None
         self._style_rpr[key] = effective
         return effective
 
-    def _is_hidden_mark(self, p_pr: Any) -> bool:
-        """Whether the paragraph mark is hidden: its own ``w:vanish``, else its styles', cached by the two style ids."""
+    def _is_hidden_mark(self, p_pr: Any, cell: Any = None) -> bool:
+        """Whether the paragraph mark is hidden: its own ``w:vanish``, else its styles', its table's too in a cell. Cached."""
         mark = getattr(p_pr, "r_pr", None) if p_pr is not None else None
         own = getattr(mark, "vanish", None) if mark is not None else None
         if own is not None:
@@ -2603,7 +2654,7 @@ class Extractor:
             return False
         p_style = _v(getattr(getattr(p_pr, "p_style", None), "val", None)) if p_pr is not None else None
         r_style = _v(getattr(getattr(mark, "r_style", None), "val", None)) if mark is not None else None
-        key = ("mark", p_style, r_style)
+        key = ("mark", p_style, r_style, None if cell is None else cell.key)
         found = self._style_rpr.get(key)
         if found is None:
             try:
@@ -2613,7 +2664,7 @@ class Extractor:
                     p_style=wml.CtPprBasePStyle(val=p_style) if p_style is not None else None,
                     r_pr=wml.ParaRPr(r_style=wml.RStyle(val=r_style)) if r_style is not None else None,
                 )
-                found = _on(getattr(self.resolver.get_effective_paragraph_mark_rpr(pp), "vanish", None))
+                found = _on(getattr(self.resolver.get_effective_paragraph_mark_rpr(pp, cell), "vanish", None))
             except Exception:  # noqa: BLE001 - not resolved
                 found = False
             self._style_rpr[key] = found

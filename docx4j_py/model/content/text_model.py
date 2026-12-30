@@ -1190,12 +1190,17 @@ def placeholder_control_of(run: Any, paragraph: Any) -> Any | None:
     return None
 
 
-def hidden_runs_of(resolver: Any, paragraph: Any, *, view: str = "accepted") -> Callable[[Any], bool]:
+def hidden_runs_of(
+    resolver: Any, paragraph: Any, *, view: str = "accepted", **known: Any
+) -> Callable[[Any], bool]:
     """Which of a paragraph's runs are hidden, as the text model's rule has it (CR-013 Phase A).
 
     WD REQ-507, ``model/text/extractor.py``'s ``_run``: a run's own
     ``w:vanish``, else its paragraph style's and character style's
-    (:meth:`~docx4j_py.model.property_resolver.PropertyResolver.is_vanished_by_styles`).
+    (:meth:`~docx4j_py.model.property_resolver.PropertyResolver.is_vanished_by_styles`)
+    and, in a table cell, its table style's beneath them, the toggles combined
+    (:meth:`~docx4j_py.model.property_resolver.PropertyResolver.vanished_in_cell`;
+    CR-008 decision 1, core-ts check 82).
     Office JS's text leaves such a run out in every view (docx4j-core-ts check
     48b, ``hiddenRunsOf`` at ``9307bdb``). Without a resolver only a run's own
     ``w:vanish`` counts.
@@ -1213,6 +1218,9 @@ def hidden_runs_of(resolver: Any, paragraph: Any, *, view: str = "accepted") -> 
     what ``w:rPrChange`` and ``w:pPrChange`` recorded, as Reject All leaves
     them (WD REQ-408, CR-052 section 3.3). Office JS has no such view: every
     reader of its text takes the default.
+
+    `known` is ``cell_context=``, the paragraph's place in a table where a walk
+    knows it, None included; left out, it is found by the parent pointers.
     """
     from docx4j_py.model.revisions.props import rejected_r_pr
 
@@ -1225,6 +1233,8 @@ def hidden_runs_of(resolver: Any, paragraph: Any, *, view: str = "accepted") -> 
     value = getattr(style, "val", None) if style is not None else None
     p_style = getattr(value, "value", value)
     above: list[bool] = []
+    #: ``vanished_in_cell``'s answer, asked at the first run that needs it.
+    in_cell: list[Callable[[str | None], bool] | None] = []
 
     def placeholder(run: Any) -> bool:
         current = getattr(run, "parent", None)
@@ -1252,7 +1262,12 @@ def hidden_runs_of(resolver: Any, paragraph: Any, *, view: str = "accepted") -> 
         if resolver is None:
             return False
         r_style = getattr(getattr(r_pr, "r_style", None), "val", None) if r_pr is not None else None
-        return resolver.is_vanished_by_styles(p_style, getattr(r_style, "value", r_style))
+        r_style = getattr(r_style, "value", r_style)
+        if not in_cell:
+            in_cell.append(resolver.vanished_in_cell(paragraph, p_pr, **known))
+        if in_cell[0] is not None:
+            return in_cell[0](r_style)
+        return resolver.is_vanished_by_styles(p_style, r_style)
 
     return hidden
 
