@@ -1,10 +1,10 @@
-"""A kept ``mc:AlternateContent`` branch's children typed: CR-012 Phase B, docx4j's 61 roots.
+"""A kept ``mc:AlternateContent`` branch's children typed: CR-012 Phase B, docx4j's 62 roots.
 
     .venv-fork/bin/python -m pytest tests/openpackaging/test_mce_typed.py -q
 
 JAXB binds a lax wildcard's child by its ``@XmlRootElement`` class, so in
 docx4j a ``w:drawing`` in an ``mc:Choice`` is a ``Drawing``. This model typed a
-wildcard's child by its global elements only, and 61 WordprocessingML names
+wildcard's child by its global elements only, and 62 WordprocessingML names
 that are roots in docx4j are not global here. Phase B gives them to the fork
 parser's branch hook (``docx4j_py.runtime.branch_child_class``), from a table
 derived from docx4j's own classes (``codegen/names/root_elements.json``),
@@ -12,9 +12,9 @@ generated into ``docx4j_py.el_index.ROOT_ELEMENTS``.
 
 What is held (CR-012 section 5, Phase B):
 
-* the table: derived, generated and registered alike, 61 names, ``w:sdtContent``
+* the table: derived, generated and registered alike, 62 names, ``w:sdtContent``
   left out (Q3), each the class the ``el`` table builds;
-* each of the 61 resolves through the parser to its class;
+* each of the 62 resolves through the parser to its class;
 * the hook's three steps (section 4.2 item 1): (a) in a branch, the container's
   binding, which beats (b) the root class, in any other lax wildcard and in a
   branch whose container does not take the name, and (c) None, the lookup by
@@ -115,7 +115,8 @@ def choice(ac: AlternateContent) -> list:
 def test_the_table_is_derived_generated_and_registered_alike():
     """root_elements.json (derive_names.py) is el_index.ROOT_ELEMENTS (generate_el.py) is the runtime's."""
     assert TABLE["namespace"] == _W
-    assert len(TABLE["roots"]) == 61
+    # 61, and w:numFmt since docx4j's CR-088 part 3 (CR-033 section 17)
+    assert len(TABLE["roots"]) == 62
     assert sorted(ROOT_ELEMENTS) == sorted(w(local) for local in TABLE["roots"])
     for local, entry in TABLE["roots"].items():
         assert ROOT_ELEMENTS[w(local)] == f"docx4j_py.wml.{entry['class']}"
@@ -124,13 +125,13 @@ def test_the_table_is_derived_generated_and_registered_alike():
 
 
 def test_the_table_leaves_sdt_content_out_and_keeps_sdt_pr():
-    """Q3: w:sdtContent has four classes; w:sdtPr is the 62nd root, annotated spaced in the schema copy."""
+    """Q3: w:sdtContent has four classes; w:sdtPr is the 63rd root, annotated spaced in the schema copy."""
     assert w("sdtContent") not in ROOT_ELEMENTS
     assert "sdtContent" in TABLE["left_out"]
     assert ROOT_ELEMENTS[w("sdtPr")] == "docx4j_py.wml.SdtPr"
     assert TABLE["cross_check"] == {
         "schema": "schemas/wml/wml.xsd",
-        "annotated_and_not_global": 62,
+        "annotated_and_not_global": 63,
         "agree": True,
     }
 
@@ -291,8 +292,8 @@ def test_the_element_names_are_a_function_naming_every_class_the_hook_can_give()
     for cls in (SdtBlock, SdtRun, CTSdtRow, CTSdtCell):
         assert names[cls] == w("sdt")
     assert names[Tr] == w("tr") and names[Tc] == w("tc")
-    # 4 w:sdt classes, Tr, the 61 roots (Tc among them) and the 47 other bindings
-    assert len(names) == 4 + 1 + 61 + 47
+    # 4 w:sdt classes, Tr, the 62 roots (Tc among them) and the 47 other bindings
+    assert len(names) == 4 + 1 + 62 + 47
     assert set(names.values()) <= runtime.wildcard_names()
 
 

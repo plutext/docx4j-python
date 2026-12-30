@@ -453,6 +453,35 @@ other class, module or `el` entry changes.
 
 **Retires** at the next refresh past docx4j's `56c8370a4`.
 
+## 11. A list's custom number format: `CT_NumFmt`, `NumberFormat` and `CT_Lvl` (CR-033 section 17)
+
+`wml/wml.xsd`, four marked places. ISO/IEC 29500 gives `w:numFmt` a `w:format` attribute and its type three more values,
+`custom`, `bahtText` and `dollarText`. Word writes a custom format inside an `mc:AlternateContent` in the `w:lvl`. docx4j's
+copy at `46c727bf8` has none of these. The patch is docx4j `6ccfaaa53`'s (its CR-088 part 3, 2026-12-29), with one
+departure:
+
+- `NumberFormat` (line ~5440) takes the three values;
+- `CT_NumFmt` (line ~10679) takes `w:format`, and docx4j's `annox` annotation making it a root, which is what the cross-check of
+  `codegen/names/root_elements.json` reads (two places);
+- `CT_Lvl` (line ~13190) admits one `mc:AlternateContent` after `w:numFmt`. **docx4j has a choice of the two; here each is
+  optional.** The generator makes a choice one compound field, which would take `Lvl.num_fmt` away. The classes are then
+  docx4j's (`getNumFmt()` and `getAlternateContent()`), and the language is wider by a level holding both.
+
+**Why.** The element and the attribute were skipped at load, so a changed numbering part holding one was refused with
+`SaveLossError`, and its labels were numbered in decimal (section 17).
+
+**Not a refresh**, for patch 8's reason.
+
+**The language.** Everything added is optional, so every document the old types accepted they still accept. lxml's report
+over `wml/wml.xsd` is the one it was (the chartex QName).
+
+**Regeneration:** `NumberFormat` gains `BAHT_TEXT`, `DOLLAR_TEXT` and `CUSTOM`; `NumFmt` gains `format` (`str`); `Lvl` gains
+`alternate_content` (`AlternateContent`) after `num_fmt`. `el_index.ROOT_ELEMENTS` gains `w:numFmt`, so one in a branch is a
+`NumFmt`. No other class, module or `el` entry changes.
+
+**Retires** at the next refresh past docx4j's `6ccfaaa53`, but for `CT_Lvl`'s: keep that one as it is here, or `Lvl.num_fmt`
+goes.
+
 ## For the next refresh: keep `mc:AlternateContent` out of `EG_RPrBase` (CR-042 Q2)
 
 **Not a patch yet**: nothing in this copy changes. A note for whoever next refreshes `wml/wml.xsd` past docx4j's

@@ -34,6 +34,7 @@ from docx4j_py.model.listnumbering.definitions import (
     NumberingState,
     NumberingStates,
     StyleNumbering,
+    num_fmt_of,
     read_definitions,
 )
 from docx4j_py.model.listnumbering.emulator import (
@@ -50,9 +51,15 @@ from docx4j_py.model.listnumbering.emulator import (
     labels_for,
     states_for,
 )
-from docx4j_py.model.listnumbering.formats import FORMATS, format_value, register
+from docx4j_py.model.listnumbering.formats import (
+    CUSTOM_FORMATS,
+    FORMATS,
+    format_value,
+    register,
+)
 
 __all__ = [
+    "CUSTOM_FORMATS",
     "FORMATS",
     "LEVELS",
     "AbstractListNumberingDefinition",
@@ -75,6 +82,7 @@ __all__ = [
     "invalidate_styles",
     "is_mark_deleted",
     "labels_for",
+    "num_fmt_of",
     "read_definitions",
     "register",
     "states_for",

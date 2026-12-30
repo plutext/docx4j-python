@@ -177,7 +177,7 @@ def parser_config(
     container the ``mc:AlternateContent`` stands in binds one
     (:func:`branch_child_class`), as docx4j's ``McBranchSdt`` binds it; and
     since CR-012 Phase A2 a ``w:tr`` or ``w:tc`` there too, as docx4j binds
-    them by name. Since CR-012 Phase B the hook is asked about docx4j's 61
+    them by name. Since CR-012 Phase B the hook is asked about docx4j's 62
     WordprocessingML root elements as well (:func:`wildcard_names`): in a
     branch each is bound as its container binds it, and in any other lax
     wildcard, or a branch whose container does not take it, as its root
@@ -455,7 +455,7 @@ _root_classes: dict[str, type] | None = None
 def wildcard_names() -> frozenset[str]:
     """Every name the parser asks :func:`branch_child_class` about: the fork's ``wildcard_class_for``.
 
-    :data:`BRANCH_CHILD_NAMES` and, since CR-012 Phase B, the 61 root elements
+    :data:`BRANCH_CHILD_NAMES` and, since CR-012 Phase B, the 62 root elements
     of ``docx4j_py.el_index.ROOT_ELEMENTS``: docx4j's WordprocessingML
     ``@XmlRootElement`` names that this model does not declare globally,
     derived from docx4j's own classes (``codegen/names/root_elements.json``).

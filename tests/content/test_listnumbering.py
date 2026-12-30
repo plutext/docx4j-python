@@ -72,8 +72,8 @@ def test_a_format_that_cannot_say_the_value_falls_back_to_decimal():
 def test_an_unknown_numFmt_falls_back_to_decimal(caplog):
     # docx4j ships twenty-nine formats and CR-002 Phase B ported all of them
     # (section 15.2), so the fall-back needs a w:numFmt no library registers ---
-    # one of the counting styles docx4j leaves to ``register`` (Japanese here)
-    assert format_value("japaneseCounting", 5) == "5"
+    # one of the counting styles docx4j leaves to ``register`` (Japanese legal here)
+    assert format_value("japaneseLegal", 5) == "5"
 
 
 @pytest.mark.parametrize(
@@ -120,10 +120,11 @@ def test_the_exotic_formats_fall_back_where_they_cannot_say_the_value():
     assert format_value("cardinalText", -1) == "-1"
 
 
-def test_the_registry_is_docx4js_twenty_nine():
+def test_the_registry_is_docx4js_thirty():
+    """The twenty-nine of CR-002 section 15.2, and ``japaneseCounting`` (docx4j 936cc3ccb, CR-033 section 17)."""
     from docx4j_py.model.listnumbering.formats import registered_formats
 
-    assert len(registered_formats()) == 29
+    assert len(registered_formats()) == 30
 
 
 # ---------------------------------------------------------------------------

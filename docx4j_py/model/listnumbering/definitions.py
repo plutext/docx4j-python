@@ -50,6 +50,7 @@ __all__ = [
     "NumberingStates",
     "StyleNumbering",
     "decimal",
+    "num_fmt_of",
     "read_definitions",
 ]
 
@@ -57,6 +58,7 @@ __all__ = [
 LEVELS = 9
 
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_ALTERNATE_CONTENT = "{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent"
 
 
 def _w(local: str) -> str:
@@ -69,6 +71,45 @@ def _val(element: Any, local: str) -> str | None:
         return None
     child = element.find(_w(local))
     return None if child is None else child.get(_w("val"))
+
+
+def _num_fmt_element(lvl: Any) -> Any:
+    """The ``w:numFmt`` Word reads from a ``w:lvl`` (lxml). docx4j ``ListLevel.numFmt``.
+
+    Its own, else the one in the branch Word takes of its
+    ``mc:AlternateContent``, which Word writes round a custom format
+    (docx4j CR-088 part 3; CR-033 section 17).
+    """
+    own = lvl.find(_w("numFmt"))
+    if own is not None:
+        return own
+    alternate = lvl.find(_ALTERNATE_CONTENT)
+    if alternate is None:
+        return None
+    from docx4j_py.openpackaging.mc_load_mode import branch_taken
+
+    branch = branch_taken(alternate)
+    return None if branch is None else branch.find(_w("numFmt"))
+
+
+def num_fmt_of(lvl: Any) -> Any:
+    """The typed ``w:numFmt`` Word reads from a typed ``w:lvl``, or None where it states none. docx4j ``ListLevel.numFmt``.
+
+    ``Lvl.num_fmt`` is None for a level holding a custom format as Word writes
+    it: the level holds an ``mc:AlternateContent`` instead
+    (``Lvl.alternate_content``), whose ``mc:Choice`` holds the custom format and
+    whose ``mc:Fallback`` holds ``decimal``. This gives the one in the branch
+    Word takes. To set another format on such a level, clear the other:
+    ``lvl.alternate_content = None``.
+    """
+    if lvl.num_fmt is not None:
+        return lvl.num_fmt
+    if lvl.alternate_content is None:
+        return None
+    from docx4j_py.child import mce_branch, mce_branch_content
+    from docx4j_py.wml import NumFmt
+
+    return next((item for item in mce_branch_content(mce_branch(lvl.alternate_content)) if isinstance(item, NumFmt)), None)
 
 
 def _int(text: str | None) -> int | None:
@@ -394,6 +435,7 @@ class ListLevel:
         "_models",
         "abstract_element",
         "abstract_num_id",
+        "custom_format",
         "font",
         "has_start_override",
         "id",
@@ -427,6 +469,9 @@ class ListLevel:
         self.level_text: str | None = None
         self.font: str | None = None
         self.num_fmt: str | None = None
+        #: The ``w:numFmt``'s ``w:format`` where :attr:`num_fmt` is ``custom``,
+        #: ``"001, 002, 003, ..."``; None where it states none.
+        self.custom_format: str | None = None
         self.is_bullet = False
         self.is_lgl = False
         self.p_style: str | None = None
@@ -454,9 +499,11 @@ class ListLevel:
         fonts = None if r_pr is None else r_pr.find(_w("rFonts"))
         if fonts is not None and fonts.get(_w("hAnsi")):
             self.font = fonts.get(_w("hAnsi"))
-        num_fmt = _val(element, "numFmt")
+        stated = _num_fmt_element(element)
+        num_fmt = None if stated is None else stated.get(_w("val"))
         if num_fmt is not None:
             self.num_fmt = num_fmt
+            self.custom_format = stated.get(_w("format"))
             self.is_bullet = num_fmt == "bullet"
         p_style = _val(element, "pStyle")
         if p_style is not None:
@@ -614,7 +661,7 @@ class ListLevel:
 
     def current_value_formatted(self, state: NumberingState, where: str | None = None) -> str:
         """The count at this level, in this level's ``w:numFmt``."""
-        return format_value(self.num_fmt, self.counter(state).value, where)
+        return format_value(self.num_fmt, self.counter(state).value, where, self.custom_format)
 
     def current_value_unformatted(self, state: NumberingState) -> str:
         """The count at this level, as a decimal (what ``w:isLgl`` shows)."""

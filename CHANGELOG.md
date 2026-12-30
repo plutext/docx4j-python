@@ -585,7 +585,7 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `spin_count`.
 - **A save no longer says Word would drop a `w:` attribute that Word knows** (CR-033 section 15). The save gate took any
   `w:` attribute missing from the model for one Word doesn't know, wrote the part without it and listed it on
-  `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:numFmt`'s `w:format`, now counts as lost: a
+  `last_save.dropped`. An attribute ISO/IEC 29500 declares, such as `w:objectEmbed`'s `w:drawAspect`, now counts as lost: a
   changed part holding one raises `SaveLossError`, unless `pkg.check_loss_on_save = False`.
 - **The original view reads the formatting the document had** ([CR-052](docs/change-requests/CR-052-the-original-views-formatting-list-labels-and-struck-text.md)
   Phase A; WD REQ-408, docx4j `0a0b8e703`). Where formatting was changed with tracking on, `extract(view="original")`,
@@ -632,6 +632,17 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   0.1.0 and 0.2.0 drop them from a part they write anew, and since the save gate (unreleased) such a save was refused.
   `CTCnf` gains the twelve, `first_row` to `last_row_last_column`, and an effective `w:pPr` or `w:tcPr` carries either
   form whole.
+- **A list can be added to a document that has a custom number format, and its labels are Word's**
+  ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md), section
+  [17](docs/change-requests/CR-033-what-a-save-writes.md#17-a-lists-custom-number-format-2026-12-31); docx4j CR-088 part 3,
+  `6ccfaaa53`). Word can number a list `001, 002, 003, ...` or in Greek numerals, which this package didn't model. Adding a list
+  to such a document was refused with `SaveLossError` (the save gate is unreleased; 0.2.0 saves it with the number format
+  gone), and the labels read `1.` where Word shows `001.`. The format is now kept, and `list_string`, the text and the exports
+  number it as Word does. Word draws a custom format it doesn't know in decimal, and so does this.
+  - `Lvl` gains `alternate_content`, where Word puts a custom format, `NumFmt` gains `format`, and `NumberFormat` gains `CUSTOM`,
+    `BAHT_TEXT` and `DOLLAR_TEXT`. `Lvl.num_fmt` is None for such a level: `num_fmt_of(lvl)`, in
+    `docx4j_py.model.listnumbering`, gives the format Word reads.
+  - A list in the `japaneseCounting` format is numbered 一, 二, 三, as in Word. It was 1, 2, 3 (docx4j `936cc3ccb`).
 - **A language written as a hex code no longer stops the fonts being read** (CR-047 section 15.3). With
   `<w:themeFontLang w:val="0409"/>`, `Font.name` and `fonts_in_use()` raised `TypeError`. 0.2.0 has the defect.
 - **`fonts_in_use()` counts the default paragraph style's font where a `w:pStyle` names no paragraph style**

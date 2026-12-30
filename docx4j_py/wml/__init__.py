@@ -2688,6 +2688,9 @@ class NumberFormat(Enum):
     THAI_LETTERS = "thaiLetters"
     THAI_NUMBERS = "thaiNumbers"
     THAI_COUNTING = "thaiCounting"
+    BAHT_TEXT = "bahtText"
+    DOLLAR_TEXT = "dollarText"
+    CUSTOM = "custom"
 
 
 @dataclass(slots=True, kw_only=True)
@@ -7348,6 +7351,13 @@ class NumFmt(Child):
         name = "CT_NumFmt"
 
     val: None | NumberFormat = field(
+        default=None,
+        metadata={
+            "type": "Attribute",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    format: None | str = field(
         default=None,
         metadata={
             "type": "Attribute",
@@ -14512,6 +14522,14 @@ class Lvl(Child):
             "name": "numFmt",
             "type": "Element",
             "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
+    alternate_content: None | AlternateContent = field(
+        default=None,
+        metadata={
+            "name": "AlternateContent",
+            "type": "Element",
+            "namespace": "http://schemas.openxmlformats.org/markup-compatibility/2006",
         },
     )
     lvl_restart: None | CtLvlLvlRestart = field(

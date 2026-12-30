@@ -9,7 +9,7 @@ this package now reads its children as Word does (CR-039 section 9.13). **Phase 
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
 section 13). **Phase E closed, not built, 2026-11-12** (the user: "keep refuse; close Phase E"; section 4.7): D10's count found
-the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9); and section 16: `w:cnfStyle`'s twelve attributes are modelled (schema patch 10), so that a changed part holding them is no longer refused. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9); and section 16: `w:cnfStyle`'s twelve attributes are modelled (schema patch 10), so that a changed part holding them is no longer refused. **Amended 2026-12-31** (section 17): a list's custom number format is modelled (schema patch 11) and numbered as Word numbers it, so that a list can be added to a document holding one. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -816,7 +816,7 @@ model lacks, so a later patch that binds one takes it off.
 | Where ISO has it | The names |
 |---|---|
 | `w:cnfStyle` (off the list since section 16) | `evenHBand`, `evenVBand`, `firstRowFirstColumn`, `firstRowLastColumn`, `lastRowFirstColumn`, `lastRowLastColumn`, `oddHBand`, `oddVBand` |
-| `w:numFmt` | `format` |
+| `w:numFmt` (off the list since section 17) | `format` |
 | `w:objectEmbed`, `w:objectLink` | `drawAspect`, `fieldCodes`, `lockedField`, `progId`, `shapeId`, `updateMode` |
 | `w:charset`, `w:document`, `w:optimizeForBrowser` | `characterSet`, `conformance` (kept by the root's wildcard), `target` |
 
@@ -834,7 +834,7 @@ section 16.*
 **The tests.** `tests/openpackaging/test_protection_passwords.py`, after docx4j's `IsoPasswordAttributesTest`: both
 elements, in ISO's form, the 1st edition's and both together, kept through a changed settings part, normalised or not,
 with nothing dropped or lost; the four typed; a strict load and a strict fragment taking them. `test_save_gate.py` gains
-two 1b rows (`w:cnfStyle/@w:oddHBand`, gone since section 16, and `w:numFmt/@w:format`) and the list's check. Each fails without its fix.
+two 1b rows (`w:cnfStyle/@w:oddHBand`, gone since section 16, and `w:numFmt/@w:format`, `@w:drawAspect` in its place since section 17) and the list's check. Each fails without its fix.
 
 **No Word check was run.** The settings part is saved with the source's attributes and values, which the tests compare.
 
@@ -882,7 +882,7 @@ in a `w:lvl`. At most 1,138 of the portfolio's 3,242,806 documents have a custom
 2026-12-29; docx4j CR-088 section 2's 2,098 is of levels, not documents). The model has no place for the element there, so the
 load skips it and the gate calls it lost. A text edit saves, since the numbering part isn't changed. An edit that
 changes the numbering part, such as a Markdown list, is refused (measured on Word's save of p05). It is docx4j CR-088's
-part 3, being built there.
+part 3, being built there. *Done on 2026-12-31: section 17.*
 
 **No Word check of this package's saves was run.** Each `w:cnfStyle` is written with the source's attributes, and Word
 opened docx4j's saves of the same shapes silently (round `cr088-w3`).
@@ -890,3 +890,67 @@ opened docx4j's saves of the same shapes silently (round `cr088-w3`).
 **The gates.** `generate.sh --check` byte identical; the corpus round trip clean, 50 of 50 parts; the fast suite 12,013
 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py::test_the_script_would_write_what_is_committed`;
 the slow suite 2,120 passed, 1 skipped.
+
+## 17. A list's custom number format (2026-12-31)
+
+Section 16's finding, fixed on the user's "yes" (2026-12-30). The port of docx4j CR-088 part 3, `6ccfaaa53`, with
+`936cc3ccb` (`japaneseCounting`), both pushed there and in its 17.3.10.
+
+**What was wrong.** Word can number a list `001, 002, 003, ...`, or in Greek numerals, by a `w:numFmt w:val="custom"` whose
+`w:format` holds that text. It writes it in an `mc:AlternateContent` in the `w:lvl`: a Choice `Requires="w14"` with the custom
+format, and a Fallback with `decimal`. The model had no place for the element there, for the attribute, or for the value.
+- **An edit that changed the numbering part was refused** (`SaveLossError`): adding a list, by Markdown or
+  `start_new_list`, or changing a level's indent. A text edit saved, the part being copied. 0.2.0 has no gate, and writes such a
+  part without the number format.
+- **The labels were plain decimal**, `1.` where Word shows `001.`, in `list_string`, the text model and every export.
+- At most 1,138 of the portfolio's 3,242,806 documents have such a format (0.04%). By format, in documents: `α, β, γ, ...` 932,
+  `001, 002, 003, ...` 74, the Turkish alphabet 55, the Bulgarian 32, the other Greek and padded ones 44. Many define the
+  level and never use it (docx4j CR-088's sample).
+
+**What landed.**
+- **Schema patch 11** (`schemas/PATCHES.md`): `Lvl.alternate_content`, `NumFmt.format`, `NumberFormat.CUSTOM`, `BAHT_TEXT` and
+  `DOLLAR_TEXT`. `w:numFmt` is docx4j's 62nd root element in a branch (`root_elements.json`, derived again), so the two branches'
+  are typed. Both are kept, in either load mode. `mce_preprocess` leaves the Choice's, bare, which Word reads alike.
+- **`ListLevel`** reads the `w:numFmt` Word reads: the level's own, else that of the branch Word takes. `custom_format` is its
+  `w:format`. `num_fmt_of(lvl)` (`model/listnumbering`) is the same for a typed `w:lvl`, docx4j's `ListLevel.numFmt`.
+- **`CUSTOM_FORMATS`** (`formats.py`), docx4j's `CustomNumberFormats`: zero-padded to two, three, four and five digits; Greek
+  numerals, small and capital; the Turkish and Bulgarian alphabets; and the CJK one, which is also the built-in
+  `japaneseCounting`, decimal until now. Word knows a format by its whole text, and draws any other in decimal, however plain
+  (`a, b, c, ...`), not as the Fallback has it. So does this, with one warning a format, for a hundred formats at most.
+- **`set_level_numbering` and `set_level_bullet`** clear the `mc:AlternateContent`, or the level would hold two formats.
+- `w:format` leaves `ISO_W_ATTRIBUTES`, which now holds nine names.
+
+**Changed for a caller.** `Lvl.num_fmt` is still None for a level in Word's form, as it was; `num_fmt_of` gives the one that
+counts. `ListLevel.num_fmt` and the text model's `numbering.format` are `custom` there, where they were None.
+
+**Departures from docx4j.** `CT_Lvl` has the two as optional elements, not a choice (patch 11). There is no
+`numbering.custom_format` report, docx4j's being its PDF and HTML output's; here it is the log. The anonymiser's half has no
+counterpart.
+
+**Held to Word.** `tests/fixtures/custom-num-fmt/word-labels.tsv` holds 705 labels in 20 formats, read from Word's own text and
+PDFs of docx4j's rounds `cr088-w1` to `w4`, and every one is this package's. Over all of the rounds' files, `w5`'s included,
+1,190 of 1,190 numbered paragraphs have Word's label (`out/cr088/word.py`).
+
+**The tests** are `tests/content/test_custom_number_formats.py`, 47, after docx4j's `CustomNumberFormatTest` and over its
+three documents: the labels; both forms kept through an edit, in both load modes, normalised or not, under a strict load; an
+overriding level in either form; the branch Word takes; three ways of changing the lists; the setters; the text.
+
+**Still refused.**
+- A second `mc:AlternateContent` in one level, or one beside the custom format: listed in `part.skipped`, and the gate's. The
+  count found none.
+- **The same element round a `w:numFmt` that isn't a level's**: a section's or the settings' `w:footnotePr` or `w:endnotePr`. A
+  bare custom format is kept there. In Word's form it is skipped, so in a section it stops any edit of the document. Whether
+  Word writes it there is neither measured nor counted: docx4j's count is of levels. docx4j takes the Fallback there.
+
+**Found, and not touched: a level with no `w:start`.** This package and docx4j number it from 1. ECMA-376 Part 1 section
+17.9.25 says 0, and Word's save of a level starting at 0 leaves `w:start` out (round `cr088-w4`, j03, whose list Word drew
+`000.`, `001.`, `002.`), so its own file would be numbered one too high here. Word hasn't been asked to draw one, so nothing is
+changed. It is the three packages' question.
+
+**No Word check of this package's saves was run.** Word opened docx4j's saves of the same shapes silently, with the same
+labels (round `cr088-w5`). A round of six files, `cr033-l`, is built (`out/cr033-l/build.py`) and waits on the user's word:
+four of this package's saves, and an input for each of the two open questions above (a level with no `w:start`; a section's
+footnotes in a custom format).
+
+**The gates.** `generate.sh --check` byte identical; the corpus round trip clean, 50 of 50 parts; the whole suite 16,383
+passed, 8 skipped, 7 xfailed, 1 failed, the known `test_office_js_subset.py::test_the_script_would_write_what_is_committed`.

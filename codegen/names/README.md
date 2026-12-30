@@ -34,9 +34,10 @@ and no table.
 
 ## Files
 
-61 files besides `wml_overrides.json` and `root_elements.json`, 1522 type entries and 568
-element entries in total, since CR-012 Phase C (2026-10-22) added the five VML tables (92 types
-and 49 elements; their rows are at the end of the table). Before it, 56 files, 1430 type entries
+61 files besides `wml_overrides.json` and `root_elements.json`, 1523 type entries and 569
+element entries in total, derived again on 2026-12-31 from docx4j's build of 2026-12-29 (CR-033 section 17), which adds
+`CT_StylePaneFilter` and the element `numFmt` to `wml.json`. CR-012 Phase C (2026-10-22) had added the five VML tables
+(92 types and 49 elements; their rows are at the end of the table). Before it, 56 files, 1430 type entries
 and 519 element entries, recounted on 2026-10-14, when docx4j CR-040 (`28bdf831c`) added
 `CT_BinSize` and `CT_BinCount` to the chartex table (CR-001 section 14.12). The table below has
 not been recounted, apart from those rows.
@@ -90,7 +91,7 @@ not been recounted, apart from those rows.
 | `thememl_2012_main.json` | `http://schemas.microsoft.com/office/thememl/2012/main` | `org.docx4j.com.microsoft.schemas.office.thememl.x2012.main` | 1 | 1 |
 | `w14.json` | `http://schemas.microsoft.com/office/word/2010/wordml` | `org.docx4j.w14` | 53 | 33 |
 | `w15.json` | `http://schemas.microsoft.com/office/word/2012/wordml` | `org.docx4j.w15` | 9 | 13 |
-| `wml.json` | `http://schemas.openxmlformats.org/wordprocessingml/2006/main` | `org.docx4j.wml` | 301 | 175 |
+| `wml.json` | `http://schemas.openxmlformats.org/wordprocessingml/2006/main` | `org.docx4j.wml` | 302 | 177 |
 | `word_2006_wordml.json` | `http://schemas.microsoft.com/office/word/2006/wordml` | `org.docx4j.com.microsoft.schemas.office.word.x2006.wordml` | 16 | 2 |
 | `word_2010_wordprocessing_canvas.json` | `http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas` | `org.docx4j.com.microsoft.schemas.office.word.x2010.wordprocessingCanvas` | 1 | 1 |
 | `word_2010_wordprocessing_drawing.json` | `http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing` | `org.docx4j.com.microsoft.schemas.office.word.x2010.wordprocessingDrawing` | 4 | 2 |
@@ -455,7 +456,7 @@ there is no docx4j class name to record: `String` (106), `BigInteger` (18), `byt
 
 CR-012 Phase B. JAXB binds a lax wildcard's child by its `@XmlRootElement` classes and its
 unscoped `ObjectFactory` `@XmlElementDecl`s, so in docx4j a `w:drawing` inside an `mc:Choice` is a
-`Drawing`. This model types a wildcard's child by its global element declarations only, and 61
+`Drawing`. This model types a wildcard's child by its global element declarations only, and 62
 WordprocessingML names that are roots in docx4j are not global here. This file lists them, and
 `codegen/generate_el.py` writes it into the generated `docx4j_py/el_index.py` as `ROOT_ELEMENTS`
 (qualified name to class path), which `docx4j_py/runtime.py`'s branch hook and the serialiser's
@@ -468,11 +469,11 @@ element names read.
   top-level classes, so this pass has its own, which tracks the enclosing classes by indentation),
   and every `@XmlElementDecl` with no `scope`;
 * those in the WordprocessingML namespace that the schema copy does not declare globally (a
-  top-level `xsd:element` of `wml/wml.xsd`, 37 of them) are the missing ones: 62;
+  top-level `xsd:element` of `wml/wml.xsd`, 37 of them) are the missing ones: 63;
 * a name several docx4j classes claim as their root is left out: `w:sdtContent`, whose four
   classes a name alone cannot choose among (CR-012 Q3), as `w:sdt`'s four would be if `w:sdt`
   were not global here;
-* each of the 61 left takes the class the `el` table (`codegen/el_tables/wml.json`) names for it:
+* each of the 62 left takes the class the `el` table (`codegen/el_tables/wml.json`) names for it:
   `Drawing`, `Pict`, `RT` for `w:t`, `RTab` for `w:tab`, `PHyperlink` for `w:hyperlink` (the
   table's `overrides.defaults`), `CtPprBaseSpacing` for `w:spacing`, and so on. The `docx4j` key
   of each entry is docx4j's class, qualified by its enclosing classes.
@@ -480,7 +481,7 @@ element names read.
 **The cross-check.** The schema copy carries docx4j's own `annox:annotate`
 `@XmlRootElement(name="...")` customisations, from which XJC made those root classes. The names
 annotated in `wml/wml.xsd` that are not global must be exactly the names the rule finds, or the
-run stops with both lists. They are, 62 and 62. `w:sdtPr` is among them: its annotation is written
+run stops with both lists. They are, 63 and 63 (`w:numFmt` since docx4j's CR-088 part 3). `w:sdtPr` is among them: its annotation is written
 `@XmlRootElement(name = "sdtPr")`, spaced, which CR-012 section 2's first count did not match.
 
 **Provenance.** The XJC output is a build in docx4j's checkout, not a commit, so the file records
@@ -500,7 +501,7 @@ in a branch. Phase B is WordprocessingML's.
 
 The five VML namespaces' tables are derived like every other, from the same XJC build, which is
 not a commit: `org.docx4j.vml`'s newest source file was written at 2026-10-20 14:11:44 +11:00,
-the build Phase B's `root_elements.json` records (`xjc_built`), and it carries docx4j CR-048's
+the build Phase B's `root_elements.json` recorded (`xjc_built`) until it was derived again on 2026-12-31, and it carries docx4j CR-048's
 `anchorId` and `gfxdata` on the shape types (`CTRect.java`), so the build postdates `acd0defc9`.
 What ties the tables to a commit is **the cross-check** against the schema copy's `vml/` files,
 which are docx4j's at `2853b7280` (`schemas/PATCHES.md`). `derive_names.py`'s `cross_check_vml`

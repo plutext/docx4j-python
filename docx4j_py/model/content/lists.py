@@ -584,6 +584,7 @@ class List:
             lvl = self._writable_level(level, change)
             lvl.num_fmt = el.numFmt(val=num_fmt)
             lvl.num_fmt.parent = lvl
+            lvl.alternate_content = None  # the custom format it replaces, in Word's form (CR-033 section 17)
             text = format_string
             if text is None and num_fmt == "none":
                 # Word's "None" writes an empty w:lvlText beside the w:numFmt:
@@ -641,6 +642,7 @@ class List:
             lvl = self._writable_level(level, change)
             lvl.num_fmt = el.numFmt(val="bullet")
             lvl.num_fmt.parent = lvl
+            lvl.alternate_content = None  # as set_level_numbering
             lvl.lvl_text = el.lvlText(val=glyph)
             lvl.lvl_text.parent = lvl
             if font:

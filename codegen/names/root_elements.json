@@ -2,10 +2,10 @@
   "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
   "generated_by": "codegen/derive_names.py",
   "note": "docx4j's WordprocessingML root elements (its @XmlRootElement classes and unscoped ObjectFactory @XmlElementDecls) whose name this model does not declare globally, each with the class the el table names for it (CR-012 Phase B). codegen/generate_el.py writes it into docx4j_py/el_index.py as ROOT_ELEMENTS. Not a ClassNames table: no types or elements key. Output; never hand-edited.",
-  "xjc_built": "2026-10-20T14:11:44+11:00",
+  "xjc_built": "2026-12-29T10:17:11+11:00",
   "cross_check": {
     "schema": "schemas/wml/wml.xsd",
-    "annotated_and_not_global": 62,
+    "annotated_and_not_global": 63,
     "agree": true
   },
   "left_out": {
@@ -144,6 +144,10 @@
     "num": {
       "docx4j": "Numbering.Num",
       "class": "NumberingNum"
+    },
+    "numFmt": {
+      "docx4j": "NumFmt",
+      "class": "NumFmt"
     },
     "numPicBullet": {
       "docx4j": "Numbering.NumPicBullet",

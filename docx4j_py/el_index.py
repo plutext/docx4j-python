@@ -199,6 +199,7 @@ ROOT_ELEMENTS: dict[str, str] = {
     "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}monthShort": "docx4j_py.wml.RMonthShort",
     "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}noBreakHyphen": "docx4j_py.wml.RNoBreakHyphen",
     "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}num": "docx4j_py.wml.NumberingNum",
+    "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}numFmt": "docx4j_py.wml.NumFmt",
     "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}numPicBullet": "docx4j_py.wml.NumberingNumPicBullet",
     "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}numPr": "docx4j_py.wml.CtPprBaseNumPr",
     "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}outlineLvl": "docx4j_py.wml.CtPprBaseOutlineLvl",

@@ -51,7 +51,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   reader, is proposed. Its fork change (stage 10) was released in docx4j-xsdata 26.2.2
   (2026-10-22).
 - **CR-012** (`mc:AlternateContent` kept at every level, its branches typed): decided 2026-10-21;
-  Phases A and A2 (docx4j CR-051 phases 1 and 2) implemented and Word-checked; B (docx4j's 61
+  Phases A and A2 (docx4j CR-051 phases 1 and 2) implemented and Word-checked; B (docx4j's 62
   root elements typed in a branch) and C (VML in the model, typed wherever it stands, with the
   `w:object` order fix) implemented and Word-checked 2026-10-22. Its fork changes (stages 11 and
   12) were released with CR-011's in docx4j-xsdata 26.2.2.
@@ -577,7 +577,7 @@ CR-002 section 12.3.
   re-declares every prefix that `mc:Ignorable` names.
 - MCE is lossless by default: every branch of `mc:AlternateContent` is kept, and traversal takes
   `mce="resolve"` (the default), `"all"` or `"none"`. Since CR-012 Phase B a branch's children are
-  typed where docx4j types them: docx4j's 61 WordprocessingML root elements (`w:drawing`,
+  typed where docx4j types them: docx4j's 62 WordprocessingML root elements (`w:drawing`,
   `w:pict`, `w:t`, `w:tbl` and the rest), bound in a branch as the container holding the element
   binds them, elsewhere in a lax wildcard as their root class, through the fork's stage 11 hooks
   (`runtime.branch_child_class` and the serialiser's `element_names`); any other name stays a
@@ -605,6 +605,10 @@ CR-002 section 12.3.
   value the merge replaced is CR-039's `TakenAsWord`. `read_xml()` and `insert_ooxml`'s fragment route
   resolve it too; `wml(...)` refuses it, the model having no place for it; `mce_preprocess` resolves it
   as before. One in `w:pPr`, `w:tblPr`, `w:trPr`, `w:tcPr` or `w:sectPr` is unmeasured and still skipped.
+- `mc:AlternateContent` in a `w:lvl`, Word's form of a custom number format (CR-033 section 17, docx4j CR-088 part 3): both
+  branches kept, typed, as `Lvl.alternate_content`, so `Lvl.num_fmt` is None there. Read a level's format with
+  `num_fmt_of(lvl)` or `ListLevel.num_fmt` and `custom_format`, and clear `alternate_content` when setting another. Word knows a
+  custom format by its whole text (`formats.CUSTOM_FORMATS`) and draws any other in decimal.
 - `tests/openpackaging/test_round_trip.py` and `tests/test_roundtrip.py` hold these over the
   16-document corpus in `samples/` (docx4j fixtures, Apache-2.0). The known chart and
   spreadsheet-drawing `mc:AlternateContent` gap (CR-002 section 12.5) is pinned so that closing it

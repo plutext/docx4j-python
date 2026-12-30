@@ -5437,6 +5437,23 @@ PRINCIPLES:
 					<xsd:documentation>Thai Counting System</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
+			<!-- docx4j-python: as docx4j 6ccfaaa53 (CR-088 part 3) has it: these three are in ISO/IEC 29500, not in
+			     ECMA-376 1st edition (PATCHES.md section 11) -->
+			<xsd:enumeration value="bahtText">
+				<xsd:annotation>
+					<xsd:documentation>Baht Text</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="dollarText">
+				<xsd:annotation>
+					<xsd:documentation>Dollar Text</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="custom">
+				<xsd:annotation>
+					<xsd:documentation>Custom Defined Number Format</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="ST_PageOrientation">
@@ -10663,11 +10680,19 @@ PRINCIPLES:
 		<xsd:annotation>
 			<xsd:appinfo>
 				<jaxb:class name="NumFmt"/>
+				<!-- docx4j-python: as docx4j 6ccfaaa53, so that one in a w:lvl's mc:AlternateContent is typed -->
+				<annox:annotate target="class">@jakarta.xml.bind.annotation.XmlRootElement(name="numFmt")</annox:annotate>
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:attribute name="val" type="NumberFormat" use="required">
 			<xsd:annotation>
 				<xsd:documentation>Numbering Format Type</xsd:documentation>
+			</xsd:annotation>
+		</xsd:attribute>
+		<!-- docx4j-python: as docx4j 6ccfaaa53: in ISO/IEC 29500, not in ECMA-376 1st edition -->
+		<xsd:attribute name="format" type="ST_String" use="optional">
+			<xsd:annotation>
+				<xsd:documentation>Custom Defined Number Format, for w:val custom</xsd:documentation>
 			</xsd:annotation>
 		</xsd:attribute>
 	</xsd:complexType>
@@ -13167,6 +13192,11 @@ PRINCIPLES:
 					<xsd:documentation>Numbering Format</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<!-- docx4j-python: Word writes mc:AlternateContent here for a custom format (a Choice Requires="w14" holding
+			     w:numFmt w:val="custom" w:format="...", a Fallback holding w:numFmt w:val="decimal"); admitted so that the
+			     load keeps both branches, as docx4j 6ccfaaa53 (CR-088 part 3) does. docx4j has a choice of the two; here each
+			     is optional, so that Lvl.num_fmt stays a field of its own (PATCHES.md section 11) -->
+			<xsd:element ref="mc:AlternateContent" minOccurs="0" />
 			<xsd:element name="lvlRestart" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>Restart Numbering Level

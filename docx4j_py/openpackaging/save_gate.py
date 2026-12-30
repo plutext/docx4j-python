@@ -118,8 +118,6 @@ class Gate:
 #: leaves this list (``test_save_gate.py`` holds that).
 ISO_W_ATTRIBUTES = frozenset(
     {
-        # w:numFmt's custom format
-        "format",
         # w:objectEmbed's and w:objectLink's
         "drawAspect",
         "fieldCodes",

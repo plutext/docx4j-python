@@ -1053,7 +1053,8 @@ def _definition_lines(variable: str, listing: Any, kind: str, notes: list[str]) 
             else:
                 word = _NUMBERING_BACK.get(str(fmt or ""))
                 if word is None:
-                    notes.append(f"level {ilvl}'s w:numFmt {fmt!r}")
+                    custom = f" ({level.custom_format!r})" if level.custom_format is not None else ""
+                    notes.append(f"level {ilvl}'s w:numFmt {fmt!r}{custom}")
                 else:
                     arguments = [str(ilvl), _quote(word)]
                     if text is not None:

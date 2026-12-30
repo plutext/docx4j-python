@@ -8,6 +8,8 @@ left the rest for Phase B. **All twenty-nine docx4j ships are here** (section
 and cardinal-text families, ``hex``, Chicago's ``* † ‡ §``, ``numberInDash``,
 the full-width, Thai and Devanagari digit families, the Russian, Arabic and Thai
 alphabets, ``hebrew1``, the two Chinese counting sets and the enclosed circles.
+Since CR-033 section 17 ``japaneseCounting`` is here too, and :data:`CUSTOM_FORMATS`,
+the ones ``w:numFmt w:val="custom"`` names in its ``w:format`` (docx4j CR-088 part 3).
 
 Still **fail-soft**, which is docx4j's rule and Word's behaviour: a ``w:numFmt``
 with no formatter, or a value a formatter cannot express (a Roman numeral above
@@ -18,7 +20,8 @@ fail-soft --- they raise ``ValueError``, as docx4j's throw
 
 :func:`format_value` is docx4j's ``getCurrentValueFormatted``; :func:`register`
 adds or replaces one, which is how the counting styles docx4j does not ship
-(Japanese, Korean, Vietnamese and most of the ideographic ones) would arrive.
+(Korean, Vietnamese, most of the Japanese and most of the ideographic ones)
+would arrive.
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ from collections.abc import Callable
 
 __all__ = [
     "BULLET_LABEL",
+    "CUSTOM_FORMATS",
     "FORMATS",
     "format_value",
     "formatter_for",
@@ -77,13 +81,18 @@ def _roman(value: int) -> str:
     return "".join(out)
 
 
-def _alphabet(letters: str) -> Callable[[int], str]:
-    """docx4j ``NumberFormatAlphabet``: a, b, ... z, aa, bb, ... after the end."""
+def _alphabet(letters: str, max_repeats: int = 0) -> Callable[[int], str]:
+    """docx4j ``NumberFormatAlphabet``: a, b, ... z, aa, bb, ... after the end.
+
+    `max_repeats` is how often a letter is repeated before the count starts again; 0 for no limit.
+    """
 
     def format_it(value: int) -> str:
         if value < 1:
             raise ValueError(f"no letter for {value}")
         size = len(letters)
+        if max_repeats:
+            value = (value - 1) % (size * max_repeats) + 1
         letter = letters[(value - 1) % size]
         return letter * ((value - 1) // size + 1)
 
@@ -114,16 +123,21 @@ def register(num_fmt: str, formatter: Callable[[int], str]) -> None:
     FORMATS[num_fmt] = formatter
 
 
-def format_value(num_fmt: str | None, value: int, where: str | None = None) -> str:
+def format_value(num_fmt: str | None, value: int, where: str | None = None, custom_format: str | None = None) -> str:
     """A count as its label, the decimal one where the format cannot say it.
 
     Args:
         num_fmt: the level's ``w:numFmt``; ``None`` means decimal.
         value: the count.
         where: ``"numId 3 ilvl 0"``, named in the one-time warning.
+        custom_format: the ``w:numFmt``'s ``w:format``, read where `num_fmt` is
+            ``custom``: one of :data:`CUSTOM_FORMATS`, else the label is
+            decimal, as Word draws it.
     """
     if num_fmt is None:
         return str(value)
+    if str(num_fmt) == "custom":
+        return _custom_value(value, where, custom_format)
     formatter = FORMATS.get(str(num_fmt))
     if formatter is None:
         _warn_once(str(num_fmt), f"no formatter for w:numFmt {num_fmt}; decimal labels used", where)
@@ -136,6 +150,29 @@ def format_value(num_fmt: str | None, value: int, where: str | None = None) -> s
             f"w:numFmt {num_fmt} cannot express {value} ({error}); decimal label used",
             where,
         )
+        return str(value)
+
+
+#: How many custom formats are warned about: a ``w:format`` can be any text (docx4j's own limit).
+_MAX_CUSTOM_WARNED = 100
+
+
+def _custom_value(value: int, where: str | None, custom_format: str | None) -> str:
+    """A count in a custom format. docx4j ``getCurrentValueFormatted(NumberFormat, String, int, String)``."""
+    formatter = None if custom_format is None else CUSTOM_FORMATS.get(custom_format)
+    if formatter is None:
+        detail = "no w:format" if custom_format is None else f"w:format {custom_format!r}"
+        if sum(1 for name in warned if name.startswith("custom, ")) < _MAX_CUSTOM_WARNED:
+            _warn_once(
+                f"custom, {detail}",
+                f"custom w:numFmt with {detail}, which Word doesn't know either; decimal labels used",
+                where,
+            )
+        return str(value)
+    try:
+        return formatter(value)
+    except ValueError as error:
+        _warn_once("custom", f"custom w:numFmt {custom_format!r} cannot express {value} ({error}); decimal label used", where)
         return str(value)
 
 
@@ -377,6 +414,56 @@ _CHINESE_UPPER = _chinese(
     ("", "\u4e07", "\u4ebf"),
 )  # fmt: skip
 
+#: docx4j ``NumberFormatJapaneseCounting.DIGITS``: 1 to 9.
+_JAPANESE = "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d"
+
+
+def _japanese_counting(value: int) -> str:
+    """docx4j ``NumberFormatJapaneseCounting``: 10 is one character, 11 two, 10000 two, and no zeros.
+
+    A one is written before the ten thousands' character, and before the
+    thousands' only after it. Word's, measured to 32766 (docx4j CR-088, round
+    ``cr088-w4``).
+    """
+    if value < 1 or value > 99999:
+        raise ValueError(f"no Japanese counting label for {value}")
+    out = f"{_JAPANESE[value // 10000 - 1]}\u4e07" if value >= 10000 else ""
+    for size, unit in ((1000, "\u5343"), (100, "\u767e"), (10, "\u5341")):
+        digit = value // size % 10
+        if digit == 0:
+            continue
+        if digit > 1 or (size == 1000 and value >= 10000):
+            out += _JAPANESE[digit - 1]
+        out += unit
+    return out + (_JAPANESE[value % 10 - 1] if value % 10 else "")
+
+
+def _greek(units: str, tens: str, hundreds: str) -> Callable[[int], str]:
+    """docx4j ``NumberFormatGreek``: Greek numerals, 6 two letters, the thousands a comma and their unit.
+
+    After 9999 Word starts again (measured, docx4j CR-088, rounds ``cr088-w2`` to ``w4``).
+    """
+    places = tuple(tuple(names.split(" ")) for names in (units, tens, hundreds))
+
+    def format_it(value: int) -> str:
+        if value < 1:
+            raise ValueError(f"no Greek numeral for {value}")
+        rest = (value - 1) % 9999 + 1
+        out = f",{places[0][rest // 1000 - 1]}" if rest >= 1000 else ""
+        for size, names in ((100, places[2]), (10, places[1]), (1, places[0])):
+            digit = rest // size % 10
+            if digit:
+                out += names[digit - 1]
+        return out
+
+    return format_it
+
+
+def _zero_padded(width: int) -> Callable[[int], str]:
+    """docx4j ``CustomNumberFormats.ZeroPadded``: 001 to 099, 100 to 999, 1000."""
+    return lambda value: str(value).rjust(width, "0")
+
+
 FORMATS.update(
     {
         "ordinal": _ordinal,
@@ -411,6 +498,7 @@ FORMATS.update(
             "\u0e29\u0e2a\u0e2b\u0e2c\u0e2d\u0e2e"
         ),
         "hebrew1": _hebrew1,
+        "japaneseCounting": _japanese_counting,
         # the two counting sets are the same in Chinese; docx4j registers both
         "chineseCounting": _CHINESE_LOWER,
         "chineseCountingThousand": _CHINESE_LOWER,
@@ -421,6 +509,40 @@ FORMATS.update(
         "decimalEnclosedCircleChinese": _decimal_enclosed_circle,
     }
 )
+
+
+#: ``w:numFmt w:val="custom"``'s ``w:format`` -> the label for a count. docx4j ``CustomNumberFormats``.
+#:
+#: Word knows a custom format by its whole string, and these are the ones it was
+#: seen to know (docx4j CR-088 phase 0, Word rounds ``cr088-w1`` to ``w4``). It
+#: draws any other, however plain (``a, b, c, ...``), in decimal.
+CUSTOM_FORMATS: dict[str, Callable[[int], str]] = {
+    "01, 02, 03, ...": _zero_padded(2),
+    "001, 002, 003, ...": _zero_padded(3),
+    "0001, 0002, 0003, ...": _zero_padded(4),
+    "00001, 00002, 00003, ...": _zero_padded(5),
+    # Greek numerals, not the alphabet: 6 is two letters
+    "\u03b1, \u03b2, \u03b3, ...": _greek(
+        "\u03b1 \u03b2 \u03b3 \u03b4 \u03b5 \u03c3\u03c4 \u03b6 \u03b7 \u03b8",
+        "\u03b9 \u03ba \u03bb \u03bc \u03bd \u03be \u03bf \u03c0 \u03df",
+        "\u03c1 \u03c3 \u03c4 \u03c5 \u03c6 \u03c7 \u03c8 \u03c9 \u03e1",
+    ),
+    "\u0391, \u0392, \u0393, ...": _greek(
+        "\u0391 \u0392 \u0393 \u0394 \u0395 \u03a3\u03a4 \u0396 \u0397 \u0398",
+        "\u0399 \u039a \u039b \u039c \u039d \u039e \u039f \u03a0 \u03de",
+        "\u03a1 \u03a3 \u03a4 \u03a5 \u03a6 \u03a7 \u03a8 \u03a9 \u03e0",
+    ),
+    # the Turkish alphabet, though the format's own third letter isn't in it
+    "a, \u00e7, \u011d, ...": _alphabet("abc\u00e7defg\u011fh\u0131ijklmno\u00f6prs\u015ftu\u00fcvyz", 30),
+    "A, \u00c7, \u011c, ...": _alphabet("ABC\u00c7DEFG\u011eHI\u0130JKLMNO\u00d6PRS\u015eTU\u00dcVYZ", 30),
+    # the Bulgarian alphabet, less its soft sign
+    "\u0430, \u0439, \u043a, ...": _alphabet(
+        "\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u0439\u043a\u043b\u043c\u043d\u043e"
+        "\u043f\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044a\u044e\u044f",
+        30,
+    ),
+    "\u4e00, \u4e8c, \u4e09, ...": _japanese_counting,
+}
 
 
 def formatter_for(num_fmt: str | None) -> Callable[[int], str] | None:
