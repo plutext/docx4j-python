@@ -17,8 +17,17 @@ instead:
   opens silently round a table (``unbound-tbl-rich``), where it repairs a
   plain-text one bound or not.
 
-**Several paragraphs** by ``w:dataBinding`` are one value's lines, and both modes
-leave one paragraph holding it. By ``w15:dataBinding`` Word opens them silently.
+**By a** ``w15:dataBinding`` **with no type,** Word 2013's rich-text binding, Word
+opens such a file silently, and deletes all but the value just the same where
+the node holds plain text (round ``cr049-e``, the ``w15r-`` files). So both modes
+act on one too, unless its node holds a whole document, or isn't there to say.
+Word also joins to the value what follows the control, the next row's first cell
+or the next paragraph, which is damage and isn't followed.
+
+**Several paragraphs** are one value's lines, and both modes leave one paragraph
+holding it. By ``w15:dataBinding`` Word opens them silently, joining the next
+paragraph to the one it keeps (``block-two-w15``); one whose OpenDoPE tag says it
+holds XHTML or a Word document isn't cut.
 
 **Where Word keeps everything** --- what is stored is the value already, an empty
 value while the placeholder shows, or a binding to the element holding the
@@ -35,9 +44,9 @@ save writes the repair. What was done is a :class:`BoundControlRepaired` on
 ``package.warnings``.
 
 Left alone in every mode: a control whose node holds a whole document; under
-``"word"`` one whose value the package lacks, a date, a list or a check box
-round more than paragraphs (nobody has measured those), and one whose only inner
-controls state OpenDoPE structure, a condition this package doesn't decide.
+``"word"`` one whose value the package lacks, a check box whose value Word leaves
+alone, and one whose only inner controls state OpenDoPE structure, a condition
+this package doesn't decide.
 OpenDoPE's ``od:RptPosCon`` is never one: its binding is a condition.
 """
 
@@ -65,6 +74,7 @@ from docx4j_py.model.customxml.places import (
     TABLE,
     holds_a_control,
     holds_only_controls,
+    is_document_link,
     shape_of,
     value_link,
 )
@@ -162,16 +172,16 @@ class BoundControlRepaired:
         if self.repair == "own":
             return "the binding dropped and everything in it kept, this package's own repair"
         if self._was_taken_away:
-            return "it was taken from round the controls it held, as Word's repair does"
+            return "it was taken from round the controls it held, as Word does"
         if self.is_left:
-            return "what it holds kept, being that value, as Word's repair does"
+            return "what it holds kept, being that value, as Word does"
         if not self.cells_removed:
-            return "the value put in its one cell, as Word's repair does"
+            return "the value put in its one cell, as Word does"
         s = "" if self.cells_removed == 1 else "s"
         lost = ", with the text in them" if self.text_removed else ""
         return (
             f"cut to one cell or paragraph holding it, {self.cells_removed} other cell{s} or block{s} removed{lost}, "
-            "as Word's repair does"
+            "as Word does"
         )
 
     def _signature(self) -> str:
@@ -216,7 +226,9 @@ class BoundControlRepaired:
 
 
 def _needs_repair(control: ContentControl) -> str | None:
-    """What a control linked to one value is round that Word repairs, or None."""
+    """What a control linked to one value is round that Word cuts to the value, by a repair or silently; or None."""
+    from docx4j_py.model.text.bound_values import holds_rich_content
+
     link = value_link(control.sdt_pr)
     if link is None or node_holds_flat_opc(control):
         return None
@@ -225,7 +237,9 @@ def _needs_repair(control: ContentControl) -> str | None:
         return shape
     if holds_a_control(control.element):
         return None  # OpenDoPE's structure alone: the condition is not this package's to decide
-    return PARAGRAPHS if link == "w" and other_blocks_of(control) else None
+    if link == "w15" and holds_rich_content(getattr(sdt_property(control.sdt_pr, "tag", W_NS), "val", None)):
+        return None  # XHTML's paragraphs, or a Word document's, are no one value's lines
+    return PARAGRAPHS if other_blocks_of(control) else None
 
 
 def _value_of(control: ContentControl) -> str | None:
@@ -364,17 +378,16 @@ def _repair_as_word(control: ContentControl, shape: str) -> BoundControlRepaired
         return None
     if shape == PARAGRAPHS:
         return _one_paragraph(control, value)
-    if sdt_kind_of(control.sdt_pr) not in ("RichText", "PlainText"):
-        return None  # a date, a list or a check box round more than paragraphs: unmeasured
-    if value_link(control.sdt_pr) == "w15" and sdt_kind_of(control.sdt_pr) == "RichText" and shape != CONTROLS:
-        return None  # and so is a rich-text control of Word 2013's round rows and cells
+    shown = value if sdt_kind_of(control.sdt_pr) in ("RichText", "PlainText") else _shown(control, value)
+    if shown is None:
+        return None  # a check box Word leaves alone
     if holds_a_control(control.element) and not holds_a_control(control.element, structure_counts=False):
         return None  # a row or a table holding a condition nobody has decided
     xpath = control.xml_mapping.xpath
-    if holds_only_controls(control.element):
+    if holds_only_controls(control.element) and not is_document_link(control.sdt_pr):  # that one Word keeps (``w15r-block``)
         inner = _take_away(control)
         return BoundControlRepaired("", None, xpath, "word", True, element=inner, _was_taken_away=True)
-    if _stored_text(control) == _one_line(value) or _is_bound_to_a_parent(control):
+    if _stored_text(control) == _one_line(shown) or _is_bound_to_a_parent(control):
         return _keep_as_word(control, shape, xpath)
     count, text, moved = 0, False, False
     if shape in (ROW, CELLS, TABLE):
@@ -476,14 +489,15 @@ def _repair_our_way(control: ContentControl, shape: str) -> BoundControlRepaired
     """This package's repair: the binding gone, and a type that is one value with it, and everything kept.
 
     Several paragraphs are one value's lines, and keep one. A
-    ``w15:dataBinding`` with no type is Word's rich-text binding, which it opens
-    silently, and is left.
+    ``w15:dataBinding`` with no type goes too, since its node holds plain text
+    here (:func:`_needs_repair`) and Word deletes the rest without a prompt
+    (``w15r-row``); where there is no node to say so, it is left.
     """
     pr = control.sdt_pr
     value = _value_of(control)
     if shape == PARAGRAPHS:
         return None if value is None else _one_paragraph(control, value)
-    if value_link(pr) == "w15" and sdt_kind_of(pr) == "RichText":
+    if value is None and is_document_link(pr):
         return None
     shown = _shown(control, value) if value is not None else None
     differs = shown is not None and _one_line(shown) != _stored_text(control)
@@ -491,6 +505,22 @@ def _repair_our_way(control: ContentControl, shape: str) -> BoundControlRepaired
     for name, namespace in (("dataBinding", (W_NS, W15_NS)), *_VALUE_TYPES):
         control.remove_property(name, namespace)
     return BoundControlRepaired("", None, xpath, "own", differs, element=control.element)
+
+
+def _links_a_document(part: Any, binding: Any) -> bool:
+    """Whether a ``w15:dataBinding``, an element of the part's XML, selects a node holding a whole document."""
+    from docx4j_py.model.content.controls import is_flat_opc
+    from docx4j_py.model.customxml.parts import custom_xml_parts_of
+    from docx4j_py.model.customxml.store_items import resolve
+
+    given = {name.rpartition("}")[2]: value for name, value in binding.attrib.items()}
+    xpath, prefixes = given.get("xpath") or "", given.get("prefixMappings") or ""
+    try:
+        store = resolve(custom_xml_parts_of(part.package), given.get("storeItemID") or "", xpath, prefixes)
+        node = store.select_single_node(xpath, prefixes) if store is not None and xpath else None
+    except (BindingError, Docx4JException):
+        return False
+    return node is not None and is_flat_opc(node.text)
 
 
 def _may_hold_one(part: Any) -> bool:
@@ -510,8 +540,10 @@ def _may_hold_one(part: Any) -> bool:
         if content is None or pr is None:
             continue
         binding = pr.find(f"{w}dataBinding")
-        if binding is None and pr.find(f"{{{W15_NS}}}dataBinding") is None:
-            continue
+        if binding is None:
+            binding = pr.find(f"{{{W15_NS}}}dataBinding")
+            if binding is None or _links_a_document(part, binding):
+                continue  # what a document holds is its own; a control in it is looked at by itself
         tag = pr.find(f"{w}tag")
         if tag is not None and "od:RptPosCon" in (tag.get(f"{w}val") or ""):
             continue
@@ -523,8 +555,8 @@ def _may_hold_one(part: Any) -> bool:
         beside = sum(1 for child in content if child.tag in (f"{w}p", f"{w}tbl"))
         if content.find(f"{w}tr") is not None or len(cells) > 1 or (cells and beside > 1):
             return True
-        # a second block in its one place, a paragraph's by w:dataBinding alone, or a table in a cell
+        # a second block in its one place, or a table in a cell
         held = [child.tag for child in (cells[0] if cells else content) if child.tag in (f"{w}p", f"{w}tbl")]
-        if (len(held) > 1 and binding is not None) or (cells and f"{w}tbl" in held):
+        if len(held) > 1 or (cells and f"{w}tbl" in held):
             return True
     return False

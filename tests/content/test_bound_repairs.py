@@ -28,7 +28,7 @@ from docx4j_py.model.text.result import TextWarning
 from docx4j_py.openpackaging.exceptions import Docx4JException
 from docx4j_py.wml import CTSdtCell, el
 from docx4j_py.wml.builders import p
-from docx4j_py.wml.sdt import W_NS, sdt_kind_of, sdt_property
+from docx4j_py.wml.sdt import W15_NS, W_NS, sdt_kind_of, sdt_property
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 WORD = {
@@ -214,14 +214,17 @@ def test_all_mode_drops_the_binding_and_keeps_every_cell(name: str) -> None:
     assert package.custom_xml_parts.apply_bindings().bound == 0
 
 
-def test_all_mode_takes_a_type_that_is_one_value() -> None:
-    """A date round several cells: nobody has measured Word's repair, so only ``all`` touches it."""
+def test_a_type_that_is_one_value() -> None:
+    """A date round several cells: ``word`` gives its value as it is displayed, as Word does round a row (``date-row``)."""
     package = _load("tr-pair", "refuse")
     [control] = package.body.content_controls
     control.remove_property("text", W_NS)
     control.put_property(el.date())
     data = _bytes(package)
-    assert load(io.BytesIO(data), options=LoadOptions(repair="word")).warnings == []
+    as_word = load(io.BytesIO(data), options=LoadOptions(repair="word"))
+    [record], [control] = as_word.warnings, as_word.body.content_controls
+    assert record.repair == "word" and record.text_removed and control.xml_mapping.is_mapped
+    assert sdt_kind_of(control.sdt_pr) == "DatePicker" and "OLD" not in _read(as_word)[0]
     repaired = load(io.BytesIO(data), options=LoadOptions(repair="all"))
     [control] = repaired.body.content_controls
     assert sdt_kind_of(control.sdt_pr) == "RichText" and not control.xml_mapping.is_mapped
@@ -246,11 +249,15 @@ def test_one_word_keeps_as_it_is(name: str) -> None:
     assert to_xml(controls[0].element) == to_xml(controls[1].element) and _read(plain)[:2] == _read(package)[:2]
 
 
-def test_a_rich_text_w15_binding_round_cells_is_left() -> None:
-    """Word 2013's rich-text binding, which it opens silently; nobody has measured one round rows or cells."""
+def test_a_rich_text_w15_binding_with_no_node_is_left() -> None:
+    """Nothing says its node holds plain text; one that does is repaired in both modes (section 15.7, ``test_linked_places.py``)."""
     for repair in ("word", "all"):
         package = _load("w15-tbl", "refuse")
-        package.body.content_controls[0].remove_property("text", W_NS)
+        [control] = package.body.content_controls
+        control.remove_property("text", W_NS)
+        bytes_of_plain = _bytes(package)
+        assert load(io.BytesIO(bytes_of_plain), options=LoadOptions(repair=repair)).warnings != []
+        sdt_property(control.sdt_pr, "dataBinding", W15_NS).xpath = "/nowhere"
         repaired = load(io.BytesIO(_bytes(package)), options=LoadOptions(repair=repair))
         assert repaired.warnings == [] and repaired.body.content_controls[0].xml_mapping.is_mapped
 
@@ -433,7 +440,7 @@ def test_a_strict_load_is_as_lazy_as_before() -> None:
 
 def test_a_row_of_one_cell_loses_nothing() -> None:
     [record] = _load("tr-single", "word").warnings
-    assert record.differs and record.cells_removed == 0 and "the value put in its one cell, as Word's repair does" in record.message
+    assert record.differs and record.cells_removed == 0 and "the value put in its one cell, as Word does" in record.message
     package = _load("tr-single", "refuse")
     package.load_options = LoadOptions(repair="word")
     [entry] = package.custom_xml_parts.apply_bindings().applied
@@ -455,4 +462,4 @@ def test_the_record_is_json_ready() -> None:
         "breaks_signature": False,
         "message": record.message,
     }
-    assert "3 other cells or blocks removed, with the text in them, as Word's repair does" in str(record) and "element" not in repr(record)
+    assert "3 other cells or blocks removed, with the text in them, as Word does" in str(record) and "element" not in repr(record)

@@ -187,7 +187,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - **`LoadOptions(repair="word")`** follows Word's repair: one cell or paragraph holding the value. Where the value is what the
     control holds already, which Word keeps, only empty cells and paragraphs go.
   - **`LoadOptions(repair="all")`** drops the binding and keeps everything, so that Word has nothing to repair. Several paragraphs in
-    one bound control become one holding the value, as under `"word"`.
+    one bound control become one holding the value, as under `"word"`. A control whose link is dropped no longer follows the data.
+  - Both modes treat Word 2013's rich-text link (`w15:dataBinding`) the same way where it points to plain text. Word opens such a file
+    with no warning, and deletes everything but the value. A control linked to a whole document is left alone.
 
   The two repairs are made when the package is loaded, and again before each `apply_bindings()` and each save, by the data it holds
   then. Each is recorded as `BoundControlRepaired` (`binding.repaired`) on `package.warnings`, and says so where the package is signed,

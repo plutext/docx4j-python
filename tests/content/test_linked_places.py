@@ -9,7 +9,8 @@ before a fill is the text read after it, for every file and mode** (rule 6).
 
 What Word 365 did is rounds ``cr014-nc``'s (controls in controls) and
 docx4j-core-ts's ``core-ts-bound-kinds``'s (lists, dates, check boxes and
-``w15:dataBinding``): each folder's ``word.tsv`` has the text of Word's own save.
+``w15:dataBinding``), and ``cr049-e``'s (those round rows, cells, tables and
+controls): each folder's ``word.tsv`` has the text of Word's own save.
 """
 
 from __future__ import annotations
@@ -45,13 +46,22 @@ def _rows(folder: str) -> dict[str, tuple[str, str]]:
     return {name: (opened, json.loads(text)) for name, opened, text in (line.split("\t") for line in lines)}
 
 
-NESTED, KINDS = _rows("binding-cr014-nc"), _rows("binding-kinds")
+NESTED, KINDS, NEW = _rows("binding-cr014-nc"), _rows("binding-kinds"), _rows("binding-cr049-e")
 #: Word runs the next paragraph into a block control a ``w15:dataBinding`` left with one paragraph of two.
 SWALLOWED = {"block-two-w15", "block-same-w15"}
+#: And round a row, several cells or a table: the next row's first cell, or the next paragraph. Each with this package's text.
+JOINED = {
+    "w15r-row": "Before new-w15r-row.\n[table: listed format]\nHEADA: NEWVALUE\nHEADA: LASTA; HEADB: LASTB\nAfter.\n",
+    "w15r-cells": "Before new-w15r-cells.\n[table: listed format]\nHEADA: NEWVALUE\nHEADA: LASTA; HEADB: LASTB\nAfter.\n",
+    "w15r-tbl": "Before new-w15r-tbl.\nNEWVALUE\nAfter.\n",
+}
 #: Each measured file: the rounds', and the binding probes'.
 EVERY = [
     path
-    for folder in ("binding-cr014-nc", "binding-kinds", "binding-cr049", "binding-cr049-w1", "binding-cr049-w2", "binding-cr049-d")
+    for folder in (
+        *("binding-cr014-nc", "binding-kinds", "binding-cr049", "binding-cr049-w1", "binding-cr049-w2", "binding-cr049-d"),
+        "binding-cr049-e",
+    )
     for path in sorted((FIXTURES / folder).glob("*.docx"))
 ]
 
@@ -67,7 +77,7 @@ def _again(package: Any, repair: str = "refuse") -> Any:
 
 
 def _load(name: str, repair: str = "refuse") -> Any:
-    folder = "binding-cr014-nc" if name in NESTED else "binding-kinds"
+    folder = "binding-cr014-nc" if name in NESTED else "binding-kinds" if name in KINDS else "binding-cr049-e"
     return load(FIXTURES / folder / f"{name}.docx", options=LoadOptions(repair=repair))
 
 
@@ -82,10 +92,15 @@ def _kinds(package: Any) -> list[str]:
 # -- as Word has them ------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", [name for name in (*NESTED, *KINDS) if name not in SWALLOWED])
+#: Over an empty node Word writes five spaces for the prompt; this package reads the empty value, or the prompt it stores.
+EMPTY = {"w15r-empty", "w15r-empty-plc"}
+
+
+@pytest.mark.parametrize("name", [name for name in (*NESTED, *KINDS, *NEW) if name not in SWALLOWED | EMPTY])
 def test_word_mode_reads_what_words_save_holds(name: str) -> None:
     package = _load(name, "word")
-    _opened, text = (NESTED | KINDS)[name]
+    _opened, text = (NESTED | KINDS | NEW)[name]
+    text = JOINED.get(name, text)
     assert _text(package) == text == _text(_again(package))
     package.custom_xml_parts.apply_bindings()  # which Word's opening does
     assert _text(package, bindings="surface") == text and _again(package, "word").misplaced() == []
@@ -118,6 +133,35 @@ def test_the_text_before_a_fill_is_the_text_after_it(path: Path, repair: str) ->
     if repair != "refuse":  # and nothing is left for the mode to repair, but what Word keeps
         assert all(record.is_left for record in _again(package, repair).warnings if record.repair == "word")
         assert repair == "word" or _again(package, repair).warnings == []
+
+
+@pytest.mark.parametrize("name", [name for name in NEW if not name.startswith(("w15r-empty", "mark-"))])
+def test_all_mode_keeps_all_of_each_new_shape(name: str) -> None:
+    """Point 1 of section 15.7: by ``w15:dataBinding`` too, where Word deletes all but the value without a prompt."""
+    plain, package = _load(name), _load(name, "all")
+    assert _text(package) == _text(plain) and _text(_again(package)) == _text(plain)
+    [record] = [record for record in package.warnings if record.repair == "own"]
+    outer = package.body.content_controls[0]
+    assert record.element is outer.element and not outer.xml_mapping.is_mapped and sdt_kind_of(outer.sdt_pr) == "RichText"
+    package.custom_xml_parts.apply_bindings()
+    assert _text(package, bindings="surface") == _text(plain) and _again(package, "all").warnings == []
+
+
+def test_word_keeps_a_w15_control_round_another_and_its_value() -> None:
+    """``w15r-block``: a ``w:dataBinding``'s is taken away and the inner one kept (``block-none``); this one stays, with its value."""
+    package = _load("w15r-block", "word")
+    [record], [outer] = package.warnings, package.body.content_controls
+    assert record.shape == "controls" and not record.is_left and outer.text == "OUTERNEW" and outer.xml_mapping.is_mapped
+
+
+@pytest.mark.parametrize("name", sorted(SWALLOWED))
+@pytest.mark.parametrize("repair", ["word", "all"])
+def test_two_paragraphs_by_w15_become_one(name: str, repair: str) -> None:
+    """One value's lines, as by ``w:dataBinding``: Word joins the next paragraph to the one it keeps, so a save leaves it none to join."""
+    package = _load(name, repair)
+    [record], [control] = package.warnings, package.body.content_controls
+    assert record.shape == "paragraphs" and record.repair == "word" and control.xml_mapping.is_mapped
+    assert len(control.paragraphs) == 1 and _text(package) == _text(_load(name)) and _again(package, repair).warnings == []
 
 
 # -- other controls inside -------------------------------------------------------------------------
@@ -154,9 +198,6 @@ def test_all_mode_drops_the_outer_link_and_keeps_everything(name: str) -> None:
     plain, package = _load(name), _load(name, "all")
     assert _text(package) == _text(plain)
     outer = package.body.content_controls[0]
-    if name == "w15-para":  # Word's rich-text binding, which it opens silently
-        assert package.warnings == [] and outer.xml_mapping.is_mapped
-        return
     [record] = package.warnings
     assert record.repair == "own" and extract(package).metadata["repaired"] == "own"
     assert not outer.xml_mapping.is_mapped and sdt_kind_of(outer.sdt_pr) == "RichText"
@@ -388,13 +429,15 @@ def test_a_dry_run_records_its_repair_on_the_trial() -> None:
 
 
 def test_a_part_with_nothing_to_repair_is_saved_byte_for_byte() -> None:
-    body = control(p(r("VALUE"))) + control(tbl((p(r("VALUE")),))) + control(p(r("a")) + p(r("b")), prefix="w15") + p(control(r("x")))
-    data = _bytes(document(body))
+    """A linked document's two paragraphs and its table with it, which are no one value's (Word 2013's rich-text binding)."""
+    linked = control(p(r("a")) + tbl((p(r("b")), p(r("c")))) + p(r("d")), "/a/d", prefix="w15")
+    body = control(p(r("VALUE"))) + control(tbl((p(r("VALUE")),))) + linked + p(control(r("x")))
+    data = _bytes(document(body, f"<a><v>VALUE</v><d>{escape(_flat_opc('NEW'))}</d></a>"))
     for repair in ("word", "all"):
         package = load(io.BytesIO(data), options=LoadOptions(repair=repair))
         saved = _bytes(package)
-        name = "word/document.xml"
-        assert zipfile.ZipFile(io.BytesIO(saved)).read(name) == zipfile.ZipFile(io.BytesIO(data)).read(name)
+        before, after = zipfile.ZipFile(io.BytesIO(data)), zipfile.ZipFile(io.BytesIO(saved))
+        assert all(after.read(name) == before.read(name) for name in ("word/document.xml", "customXml/item1.xml"))
         assert package.main_document_part._contents is None
 
 

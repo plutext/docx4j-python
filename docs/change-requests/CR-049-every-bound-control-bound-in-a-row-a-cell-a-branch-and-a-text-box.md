@@ -14,8 +14,8 @@ writes it** (the user's "yes", 2026-12-29, after round `cr049-w2`; sections 7.3 
 gives goes by the load's repair mode, and by default nothing is cut. Word-checked the same day (round `cr049-d`), and **five fixes
 that followed from it done the same day** (section 14). **The portfolio's settled policy built the same day** (section 15): controls
 inside a linked one, nested tables, several paragraphs, the repairs before each fill and save, and the calls that made such a file
-refused. **Its Word check, round `cr049-e`, passed the same day** (section 15.6); what it showed of shapes nobody had run leaves four points,
-proposed (section 15.7).
+refused. **Its Word check, round `cr049-e`, passed the same day** (section 15.6); what it showed of shapes nobody had run is
+built, on the user's word (section 15.7), and not yet Word-checked.
 
 **Depends on:**
 - **Building:** nothing. docx4j's two binders (`BindingTraverserNonXSLT`, the default, and `bind.xslt`, at
@@ -751,14 +751,12 @@ one cell or a table of one cell. Everything below reads these two.
    inside by their own values. A `w15:dataBinding` whose node holds plain text gives that text, as Word shows it (`w15-alone`), and an
    empty node nothing.
 3. **`repair="word"`** gives the outer value alone for all of them. The outer control goes where it holds nothing but other controls
-   (`block-none`). A list, a date or a check box is repaired round several paragraphs only, the rest being unmeasured, and so is an
-   untyped `w15:dataBinding` round other controls only. **Where Word keeps everything** (the text is the value already, an empty
+   (`block-none`), but for an untyped `w15:dataBinding`'s, which Word keeps (15.7). **Where Word keeps everything** (the text is the value already, an empty
    value under a prompt, or the binding is to the element holding the inner ones' nodes), the control is cut to one place only if nothing
    but empty paragraphs goes, and otherwise left, binding and all: `same-tr-pair`, `same-tr-rows` and `same-tc-cells` are cut,
    `tr-empty-plc`, with labels in it, isn't.
-4. **`repair="all"`** drops the outer binding and its type for each, a `w15:dataBinding` on a value type included. A `w15:dataBinding`
-   with no type is Word's own rich-text binding, and stays.
-5. **Several paragraphs by `w:dataBinding`** become one holding the value, in both modes, recorded as `repaired: word`. A cell of
+4. **`repair="all"`** drops the outer binding and its type for each, by `w15:dataBinding` too (one with no type since 15.7).
+5. **Several paragraphs** become one holding the value, in both modes, recorded as `repaired: word`. A cell of
    two whose text is the value already is left, since Word opens it silently (`same-tc-two`).
 6. **When.** `repair_bound_controls` runs at the load, before each `apply_bindings()`, and before each save's check. Before a fill or a save
    it goes by the data the package holds then. A part never read is looked at as XML first (`_may_hold_one`), so that one with nothing to
@@ -796,7 +794,7 @@ whose OpenDoPE tag says its value is XHTML or a Word document, which was filled 
   round all of it, or with one end outside the control, moving its ends out of the paragraph (15.6).
 - **A file saved with a control left because Word keeps it,** its inner values changed by the fill, is a new file to Word, which goes by the
   text in it: the text is no longer the value, and its repair would cut it. The same holds of any control this package leaves alone.
-- **In `block-two-w15` and `block-same-w15`** Word runs the next paragraph into the control. This package doesn't.
+- **What Word joins to a `w15:dataBinding`'s value**, the next paragraph or the next row's first cell (`block-two-w15`, `w15r-row`): this package doesn't.
 
 ### 15.5 Tests
 
@@ -831,17 +829,28 @@ longer bound holds bound ones, round a cell, a row or a table.
 | a bookmark on part of the text (`mark-round`), a comment on part of it (`mark-comment`) | after a repair | neither: the comment goes too |
 | a bookmark that starts in the control and ends after it (`mark-out`) | silently | the bookmark, its start now before the control |
 
-### 15.7 What the round shows is still wrong here: proposed, not built
+### 15.7 What the round showed was still wrong here: built 2026-12-30
 
-1. **`repair="all"` leaves an untyped `w15:dataBinding` round more than one value (15.1 item 4), and Word then deletes the content without a
-   prompt.** It was left as Word's own rich-text binding, but it is that only where its node holds a document. The portfolio's proposal: take the link
-   off one of these shapes where its node holds plain text, whatever the type. What that saves is measured: `all-w15-row`,
-   `all-w15-cells` and `all-w15-tbl` are the same files with no link, and Word opens them silently and keeps every cell. One round a single paragraph or cell keeps its link.
-2. **`repair="word"` is wrong for `w15r-block`:** it takes the outer control away and gives the inner value, where Word keeps the outer control and its value.
-3. **`repair="word"` leaves the other shapes in the table's first and third rows as stored,** since nobody had measured them. It could now follow Word: the value as displayed,
-   in one place. Joining what follows to the value is Word damaging the document, and would not be followed.
-4. **Two paragraphs by `w15:dataBinding`** (15.4's `block-two-w15` and `block-same-w15`): both modes would leave one paragraph holding the value, as they do by
-   `w:dataBinding`. Saved as they are, Word joins the next paragraph to the value.
-5. **The default** reads each of them as stored, with `sdt.binding_differs`, and saves it as it was. The source already had the fault.
+The user, the same day: "yes, keep the check and build the repair changes" (the check is 15.1 item 7's, `e66d53b`). `model/customxml/repairs.py`:
 
-The portfolio session has points 1 and 4 in its policy (2026-12-30). Building any of it is the user's decision.
+1. **`repair="all"` takes an untyped `w15:dataBinding` off too**, round a row, several cells, a table, a cell holding a table or another control, where its node holds plain text. It was left as
+   Word's own rich-text binding, but it is that only where the node holds a document, and Word deleted the rest without a prompt. Such a control no longer follows the data. One round a single paragraph
+   or cell keeps its link, and so does one whose node holds a document. **One whose node isn't there is left**, since nothing says what it would hold.
+2. **`repair="word"` gives `w15r-block` the outer value**, the outer control kept, as Word does. A `w:dataBinding`'s outer control is still taken away (`block-none`).
+3. **`repair="word"` acts on the other shapes of 15.6's table**: an untyped `w15:dataBinding`, a date, a list and a check box round any of them are given the value as it is displayed, in one place. A date round several cells or a nested
+   table, a list or a check box round a table, and any of them round another control and nothing else weren't in the round; they follow `w:text`, as every shape that was in it does. Word joins what follows to an untyped
+   `w15:dataBinding`'s value, which is damage, and isn't followed: `w15r-row`, `w15r-cells` and `w15r-tbl` read here as Word's repair of the same shape by `w:dataBinding` does.
+4. **Two paragraphs by `w15:dataBinding`** become one holding the value, in both modes, as by `w:dataBinding` (`block-two-w15`, `block-same-w15`). One whose OpenDoPE tag says it holds XHTML or a Word document isn't cut.
+5. **The default** is as it was: each is read as stored, flagged, and saved as it was found.
+
+`_may_hold_one` asks what an untyped `w15:dataBinding` selects before the part is read, so that a file with a linked document, several paragraphs or tables of it, is still saved byte for byte.
+The messages say "as Word does", since Word cuts some of these with no repair.
+
+**Tests:** the 19 inputs are `tests/fixtures/binding-cr049-e/`. In `word` mode each reads and is saved as Word's own save reads, but for the joined text and the spaces Word writes over an empty node. 27 of the new
+and changed tests fail on the code before. 2,800 generated documents in each mode: none raised, and the text before a fill was the text after it. The whole suite:
+15,980 passed, 8 skipped, 6 xfailed, 1 failed, the known `test_office_js_subset.py`.
+
+**Not Word-checked:** what these repairs save. Most of it is a shape Word has opened silently (`all-w15-row`, `-cells` and `-tbl` are 1's; `tc-one-date`, `tc-one-w15` and `block-one-w15` most of 3's and 4's). New to Word are a date, a list, a check box or an untyped
+`w15:dataBinding` round a table of one cell, which 3 leaves. The bridge was on hold when this was built; a round needs the user's approval.
+
+**Seen and left:** a control bound by `w:dataBinding` whose tag says it holds XHTML has its paragraphs cut to one with the raw markup in it, by `all` as by `word`. Word does so. `all` might rather keep them.
