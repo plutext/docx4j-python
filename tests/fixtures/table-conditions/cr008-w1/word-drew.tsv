@@ -1,0 +1,20 @@
+file	the words of the table, as Word drew them with the markup showing
+band-del.docx	APPLE ACORN banana beech CHERRY CEDAR damson dogwood
+band-gone.docx	BANANA BEECH cherry cedar DAMSON DOGWOOD
+band-live.docx	APPLE ACORN banana beech CHERRY CEDAR damson dogwood
+col-del.docx	APPLE acorn BANANA beech CHERRY cedar DAMSON dogwood
+col-gone.docx	ACORN BEECH CEDAR DOGWOOD
+col-live.docx	APPLE acorn BANANA beech CHERRY cedar DAMSON dogwood
+first-del.docx	APPLE ACORN banana beech cherry cedar damson dogwood
+first-gone.docx	BANANA BEECH cherry cedar damson dogwood
+first-ins.docx	APPLE ACORN banana beech cherry cedar damson dogwood
+first-live.docx	APPLE ACORN banana beech cherry cedar damson dogwood
+last-del.docx	apple acorn banana beech cherry cedar DAMSON DOGWOOD
+last-gone.docx	apple acorn banana beech CHERRY CEDAR
+last-live.docx	apple acorn banana beech cherry cedar DAMSON DOGWOOD
+mid-del.docx	APPLE ACORN banana beech CHERRY CEDAR damson dogwood
+mid-gone.docx	APPLE ACORN cherry cedar DAMSON DOGWOOD
+two-del.docx	APPLE ACORN banana beech cherry cedar damson dogwood
+van-del.docx	banana beech cherry cedar damson dogwood
+van-gone.docx	cherry cedar damson dogwood
+van-live.docx	banana beech cherry cedar damson dogwood

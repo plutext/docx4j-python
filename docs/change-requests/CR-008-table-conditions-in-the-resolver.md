@@ -3,8 +3,8 @@
 **Status:** Proposed 2026-10-04, on docx4j CR-030's hand-off (its section 9). **Amended 2026-12-30 after a review against docx4j's
 current code** (the user: "have fable review CR-008 in light of current docx4j code", then "amend CR-008 with these four
 recommendations"). Section 9 has the four decisions, section 10 what the review found. The fourth was measured in Word
-the same day (the user: "measure it"; round `cr008-w1`, section 6.3). **Being built** (the user, 2026-12-30): Phases A0, A and B are done; Phase C's code is
-written, and its tests and records remain (section 11).
+the same day (the user: "measure it"; round `cr008-w1`, section 6.3). **Complete 2026-12-30** (the user's "yes" to building it, the same day):
+Phases A0, A, B and C, section 11 the notes. No Word check of its own: nothing it changes is written to a file.
 Earlier amendments: 2026-10-04 for CR-030's D11 (section 3.1), 2026-12-23 by CR-047 (sections 2.1 and 3.4), 2026-12-29 for docx4j CR-088 part 2
 (section 3.1).
 **Depends on:** nothing that is not done.
@@ -401,9 +401,9 @@ By Claude Fable, read-only, against docx4j `4f78b9c15` (`VERSION_17_3_10`), docx
 
 **Not checked:** the review ran no Java and no TypeScript, so docx4j's and core-ts's answers above are from their code, their goldens and their recorded Word rounds; and nothing was timed.
 
-## 11. As built (2026-12-30), and what remains
+## 11. As built (2026-12-30)
 
-**Done.** A0 `cdb9d8b`, A `818ebea`, B `e321e20`. Zero differences on the 61 goldens with a fixture here, the 16 in-context ones among them (576 paragraphs in cells, 577 runs, each by three ways to a context). Differences from the sections above:
+A0 `cdb9d8b`, A `818ebea`, B `e321e20`, C `c997034` (the code) and the commit of this section (its tests). Zero differences on the 61 goldens with a fixture here, the 16 in-context ones among them (576 paragraphs in cells, 577 runs, each by three ways to a context). Differences from the sections above:
 - **Conditions are their schema names** (`"firstRow"`), in a `frozenset`, where docx4j has an enumeration.
 - **`TableContext` reads a row's cells when that row is asked about**, and every row's only where the look has the last column on. `resolver.text_context_of(p)` is new: `cell_context_of`'s answer for
   resolving with, None where the table style can change nothing, and no rows read where only its own properties count. 10,000 font reads in a 2,000-row table take 1.7 s, against 0.5 s with no table style.
@@ -414,11 +414,28 @@ By Claude Fable, read-only, against docx4j `4f78b9c15` (`VERSION_17_3_10`), docx
 - **`_states_vanish`** is unchanged: `vanished_in_cell` is asked first, with a fast path of its own over the table styles.
 - **In the `original` view** the text model reads a paragraph's `w:cnfStyle` from what `w:pPrChange` recorded, as core-ts does and docx4j doesn't. A tracked change of the **table's** own properties (`w:tblPrChange`) isn't followed.
 
-**Phase C, its code** (this section's commit): the extractor's `_CellFrame`, carried by the walk; `hidden_runs_of` asks `vanished_in_cell`. Over Word's own answers (core-ts's check 82, three files) `Paragraph.text` is Word's in every case,
-and so is the text model.
+### 11.1 Phase C: the text
 
-**What remains of Phase C:**
-1. Fixtures, copied unedited with checksums: docx4j's `styles/toggle-w1/` (2 files), core-ts's `test/check82/`, and `out/cr008-w1/round/`'s 27 with what Word drew (section 6.3's table).
-2. Tests: `ToggleWordTest`'s hidden cases, `TableContextTextTest` (its capitals case waits for CR-029), check 82 for `Paragraph.text` and the text model, `cr008-w1` in each view, `office_offset`, search and an edit in such a cell,
-   and a table with conditions and no tracked row in `test_agreement.py`.
-3. The whole suite, `codegen/generate.sh --check`, and `CHANGELOG.md`, `tests/README.md`, `CLAUDE.md`'s CR-008 and CR-029 lines, the readmes where they show an effective read, this Status, the index, and the registry (through the portfolio).
+The extractor carries a `_CellFrame` (the table, the row, the cell), put back after a nested table, and a text box, a note and a comment start without one. `hidden_runs_of` asks `vanished_in_cell` at the
+first run that needs it; a walk that knows the cell passes it (`cell_context=`), so `office_offset` costs no search for the row. The caches of a style pair's look are keyed by the cell's conditions too.
+
+**Against Word, every case the same:**
+- check 82's three files: `Paragraph.text` for all 57 paragraphs, `Table.values` and `Body.text` whole, but for a row's end (`\r\n` here, CR-013's choice). The text model has the same text, each run at its `office_offset`;
+- `toggle-w1`: the 13 tokens Word hides and the 5 it shows, in the text model;
+- `cr008-w1`: 19 files, the capitals and the hidden row on the rows Word drew them on, those tracked as deleted or inserted included.
+
+**`search` doesn't find text a table style hides**, as it finds none hidden by other means (CR-013). Word's does find it, in both cases. Before this, `search` found what the table style hid.
+
+**Over random documents** (`out/cr008/fuzz.py`: nested tables, controls round text, cells and rows, kept alternatives, text boxes, stale caches, tracked text and styles):
+- the text model's walk and `Paragraph.text`, which find a paragraph's cell by different routes, agree in 200 documents and both views, about 90,000 paragraph reads, and in 120 with tracked rows, but for the text of the
+  rows a view leaves out. With one route turned off they differ in 25 documents of 30;
+- each view reads as its resolved copy (REQ-406) in all 200. With tracked rows it differs only where the style has conditional formats, and that is section 6.3's rule: Word counts the stored rows.
+  `test_so_the_accepted_view_differs_there_from_the_accepted_copy` pins it. The specification's exception is the portfolio's to put to the user.
+
+**Cost.** 5,000 cells in 1,000 rows, under a style that hides its first row: `Body.text` 0.59 s, against 0.05 s where no table style in the document says `w:vanish`; the text model 0.30 s against 0.22. `Body.text` finds each
+paragraph's row anew, so its cost grows with the square of the rows; it does so only in a document whose table styles say `w:vanish`.
+
+**A run's `bold`** in the text model is what its paragraph's own look doesn't give, as before, and that look now has the table style's in it: a header row the table style makes bold has no `**` in Markdown, and a word whose
+character style's bold cancels the table's reads as not bold.
+
+**Waits on CR-029:** capitals a table style gives, docx4j's `capsFromTheTableStyle`, an expected failure in `tests/text/test_table_conditions_text.py`. The style properties `_run` reads are the cell's already, so CR-029 Phase A has only to read them.

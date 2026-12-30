@@ -521,6 +521,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **Text a table style hides is left out, and text it shows is read** ([CR-008](docs/change-requests/CR-008-table-conditions-in-the-resolver.md) section 11.1), as Word
+  reads it. A table style can hide text (`w:vanish`), its own or a header row's, a band's or a corner's, and hiding twice, by the table style and by the paragraph's, shows it. 0.2.0 left the table out,
+  so it had both the wrong way round: it read text Word hides, and it left out text Word shows. What changes: `Paragraph.text` and every reader over it (`Body.text`, `Table.values`, `search`, ranges and their
+  offsets), and the text model (`extract`, plain text and Markdown). `TextOptions(hidden=True)` still brings hidden text in, marked as hidden.
 - **A table whose `w:tblStyle` names no table style takes the document's default table style**
   ([CR-008](docs/change-requests/CR-008-table-conditions-in-the-resolver.md) section 2.2), as Word reads it: a style the document doesn't have, or a
   paragraph, character or numbering style. `Table.style`, `effective_style_id`, `effective_table_style` and `reaches_default_table_style` follow;

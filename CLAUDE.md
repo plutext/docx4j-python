@@ -38,8 +38,10 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `docx4j-xsdata[lxml]>=26.2.5,<26.3` (since CR-031 Phase A, unreleased here) and `lxml>=6.2.1` (its security releases,
   2026-12-22, CR-031 section 14.3); `CHANGELOG.md` is the record, and `docs/pypi-readme.md`
   the PyPI page, every fence executed by `tests/test_readme.py`.
-- **CR-008** (table conditional formatting): proposed; amended 2026-12-30 after a review against docx4j 17.3.10 (its section 10). Until it is built, text a table
-  style hides is read the wrong way round (`toggle-w1`'s T09 to T12), and `Font` in a cell leaves the table style out. **CR-009** (theme colours): Phase A
+- **CR-008** (table conditional formatting; docx4j CR-030): complete 2026-12-30 (its section 11). `model/table/` says which conditional formats a cell is under, and the resolver's three
+  effective reads take a `cell_context`: `resolver.text_context_of(p)` for a caller with a paragraph, `TableContextTracker` for a walk. `Font`'s effective reads, `Paragraph.alignment`, the indents and spacing, and
+  hidden text in both text readers are read in the cell; `direct=True`, the facade's `Font` and every write are not. A new effective read of a paragraph or a run passes the context. Conditions fall by the **stored** rows
+  and cells, tracked ones included, in every view (Word round `cr008-w1`), so the accepted view of a table with a tracked row can differ from its accepted copy. A `w:cnfStyle` cache is believed, as docx4j's, where Word goes by position. **CR-009** (theme colours): Phase A
   implemented; B implemented 2026-10-24 (`model/color/`, the WordprocessingML half of docx4j's
   `org.docx4j.model.color` at `a9e0303ff`; `PropertyResolver.theme_colors` and `resolve_color`;
   `Font.color`'s effective view reads a theme colour as Word draws it, the direct view `w:val`;
@@ -352,7 +354,7 @@ hand-written files are exactly those in `codegen/clean.py`'s `KEEP`, listed by p
 - `wml/builders.py`: the `p` / `r` / `t` / `tbl` / `br` / `tab` sugar (with `wml/pictures.py`
   and `wml/sdt.py` beside it)
 - `model/`: CR-002 Phase B's resolution utilities — `property_catalogue.py`, `style_util.py`,
-  `property_resolver.py`, `listnumbering/` and `fonts/` (`RunFontSelector`, the `Mapper` family,
+  `property_resolver.py`, `compatibility_options.py` and `table/` (CR-008: a cell's conditions and context), `listnumbering/` and `fonts/` (`RunFontSelector`, the `Mapper` family,
   `FontFallback`, `fonts_in_use`) — and CR-003's content API: `model/content/` (the `Body`,
   `Paragraph`, `Range`, `Font`,
   `Table`, `TableRow`, `TableCell`, `InlinePicture`, `ContentControl`, `Comment` and
