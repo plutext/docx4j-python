@@ -512,6 +512,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **A table whose `w:tblStyle` names no table style takes the document's default table style**
+  ([CR-008](docs/change-requests/CR-008-table-conditions-in-the-resolver.md) section 2.2), as Word reads it: a style the document doesn't have, or a
+  paragraph, character or numbering style. `Table.style`, `effective_style_id`, `effective_table_style` and `reaches_default_table_style` follow;
+  `Table.style_id` still says what is written, and a save keeps it. In 0.2.0 `style` gave the missing id's name, and a paragraph style's properties applied.
 - **A document linked to a content control is no longer written over** ([CR-049](docs/change-requests/CR-049-every-bound-control-bound-in-a-row-a-cell-a-branch-and-a-text-box.md) section 15.3). Word can bind a rich-text control to a whole
   document kept in the custom XML. `apply_bindings()` put that document's raw XML in the control as text, and
   `update_from_content_controls()` replaced the document in the data with the control's plain text. Both now skip such a control

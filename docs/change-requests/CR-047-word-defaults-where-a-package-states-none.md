@@ -578,7 +578,7 @@ none asserts a default size or spacing. The 46 parity goldens pass, `PINS` uncha
    a `w:tblStyle` naming a missing style, or one of another type, as naming none, so the table takes the default table
    style (CR-089 round `cr089-ag1`). That is outside this CR. Here `get_table_style_id_of` returns the id named, so a
    missing style resolves to no style (the built-in, or the 10 twips), and a paragraph or character style's layer applies
-   as it did.
+   as it did. **Ported 2026-12-30, by CR-008 Phase A0.**
 3. **The default rule passes over a style with no `w:styleId`.** docx4j returns the first marked paragraph style even
    when it has no id, and then has no default. Here it is passed over, as `_init` passed it over before: no paragraph can
    name it.

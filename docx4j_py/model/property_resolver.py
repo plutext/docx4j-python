@@ -220,6 +220,7 @@ class PropertyResolver:
         "_live_styles",
         "_missing_logged",
         "_not_paragraph_style_logged",
+        "_not_table_style_logged",
         "_numbering_indents",
         "_package",
         "_scanned_style_count",
@@ -247,6 +248,8 @@ class PropertyResolver:
         self._missing_logged: set[str] = set()
         #: The ids a ``w:pStyle`` named that are no paragraph style, so as to log each once.
         self._not_paragraph_style_logged: set[str] = set()
+        #: The ids a ``w:tblStyle`` named that are no table style, so as to log each once.
+        self._not_table_style_logged: set[str] = set()
         self._numbering_indents: Any = None
         self._scanned_style_count = -1
         #: Whether a style Word reads as its built-in Normal Table was in the part at the last scan.
@@ -368,6 +371,7 @@ class PropertyResolver:
         self._effective_rpr_by_style.clear()
         self._missing_logged.clear()
         self._not_paragraph_style_logged.clear()
+        self._not_table_style_logged.clear()
         self._vanish.clear()
         self._any_vanish = None
         self._read_source()
@@ -908,8 +912,8 @@ class PropertyResolver:
         """The table style which applies, merged root-first, then the table's own ``w:tblPr``.
 
         docx4j ``getEffectiveTableStyle`` at ``34b1c918b`` (CR-047 sections 5.3
-        and 5.5 (B)). The table's style is its ``w:tblStyle``, else the
-        document's default table style, whatever its name
+        and 5.5 (B)). The table's style is its ``w:tblStyle`` where that names a
+        table style, else the document's default table style, whatever its name
         (:meth:`get_table_style_id_of`). Word goes by the style's **name**: a
         style Word reads as its built-in *Normal Table*
         (:func:`is_built_in_normal_table`: named so, and not custom) stands in
@@ -923,7 +927,7 @@ class PropertyResolver:
         applies as written (wcs02, wcs03, wcs05).
 
         The built-in also underlies a table which resolves to no style (it names
-        none and there is no default table style, or it names a missing one) ---
+        no table style, and there is no default one) ---
         unless the package has **no built-in Normal Table** (none of its table
         styles is one, or it has no styles part), where the cell margins are
         10 twips left and right instead
@@ -955,25 +959,45 @@ class PropertyResolver:
         """Whether Word's built-in Normal Table underlies a table. docx4j ``reachesDefaultTableStyle``.
 
         The flag :meth:`get_effective_table_style` decides by: the table's style
-        chain (its own ``w:tblStyle``, else the default table style) reaches a
+        chain (:meth:`get_table_style_id_of`) reaches a
         style Word reads as its built-in (:func:`is_built_in_normal_table`), or
-        the style is missing, or there is none. The name is docx4j's, from when
+        there is none. The name is docx4j's, from when
         the flag was decided by the default style's id; since CR-047 it is
         decided by name, as docx4j's has been since 17.3.1.
         """
         return self._built_in_table_normal_underlies(self.get_table_style_id_of(tbl_pr))
 
     def get_table_style_id_of(self, tbl_pr: Any) -> str | None:
-        """The id of the table style a table resolves to: its ``w:tblStyle``, else the default table style's.
+        """The id of the table style a table resolves to: its ``w:tblStyle`` where that names one, else the default's.
 
-        docx4j ``getTableStyleIdOf`` as at 17.3.1: the default's whatever its
-        name; None where the table names none and the document has no default.
-        A ``w:tblStyle`` naming a missing style is that id, which resolves to no
-        style (docx4j 17.3.8 reads it, and one naming a style of another type,
-        as naming none: not ported, CR-047 section 11).
+        docx4j ``getTableStyleIdOf`` as at 17.3.8 (CR-008 section 2.2): the
+        default's whatever its name; None where the table names no table style
+        and the document has no default. A ``w:tblStyle`` naming no table style
+        --- a missing style, or a paragraph, character or numbering style --- is
+        read as naming none, as Word reads it: Word's save names the default
+        table style in its place (measured, docx4j's round ``cr089-ag1``). A
+        read: the ``w:tblStyle`` stays as it stands, and a save keeps it.
         """
         style_id = getattr(getattr(tbl_pr, "tbl_style", None), "val", None)
-        return self._default_table_style_id if style_id is None else style_id
+        if style_id is None:
+            return self._default_table_style_id
+        if self.names_table_style(style_id):
+            return style_id
+        if style_id not in self._not_table_style_logged:
+            self._not_table_style_logged.add(style_id)
+            logger.warning(
+                "w:tblStyle %s names no table style; read as the default table style, as Word reads it (logged once)",
+                style_id,
+            )
+        return self._default_table_style_id
+
+    def names_table_style(self, style_id: str | None) -> bool:
+        """Whether a ``w:tblStyle`` of this id names a table style. docx4j ``namesTableStyle``.
+
+        One the styles part holds, of ``w:type="table"``; a style with no
+        ``w:type`` is a paragraph style.
+        """
+        return _style_kind(self._live_style(style_id)) == "table"
 
     def _built_in_table_normal_underlies(self, style_id: str | None) -> bool:
         if style_id is None:

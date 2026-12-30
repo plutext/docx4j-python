@@ -519,26 +519,25 @@ class Table:
 
     @property
     def effective_style_id(self) -> str:
-        """The id of the style that applies: ``w:tblStyle``, or the default's.
+        """The id of the style that applies: ``w:tblStyle`` where that names a table style, or the default's.
 
         A table naming no style resolves to the document's default table style
         --- ``TableNormal`` where the part declares none --- which is what Word
         draws it with, where :attr:`style_id` reports the empty string the
-        markup has. A table that names one resolves to that one. Read from the
+        markup has. So does one whose ``w:tblStyle`` names no table style of the
+        document's (a missing style, or a paragraph style), as Word reads it
+        (CR-008 section 2.2); :attr:`style_id` has what is written. Read from the
         resolver's ids, not from :attr:`effective_table_style`, which is the
         *merged* style: since CR-047 a default table style that isn't Word's
         built-in applies as written, and docx4j's ``apply(Style, Style)`` never
         copies a ``w:styleId``.
         """
-        direct = self.style_id
-        if direct:
-            return direct
         from docx4j_py.model.property_resolver import resolver_of
 
         resolver = resolver_of(self.parent_body.package)
         if resolver is None:
-            return ""
-        return resolver.default_table_style_id or "TableNormal"
+            return self.style_id
+        return resolver.get_table_style_id_of(self.element.tbl_pr) or "TableNormal"
 
     @property
     def style(self) -> str:
@@ -546,12 +545,11 @@ class Table:
 
         The style the table resolves to (:attr:`effective_style_id`), so a table
         naming none reports Word's *Normal Table* rather than nothing; the name
-        is read from the style's ``w:name``, whatever its id, and derived from
-        the id where nothing defines it, and **a read never unmarshals the
+        is read from the style's ``w:name``, whatever its id, and **a read never unmarshals the
         styles part** (CR-003 section 4), exactly as ``Paragraph.style``.
         Setting a built-in style the document does not define **adds** the
         definition, as on a paragraph (CR-003 section 14.9): a dangling
-        ``w:tblStyle`` renders as Table Normal.
+        ``w:tblStyle`` renders as the default table style.
         """
         style_id = self.effective_style_id
         return style_name_of(self.parent_body.package, style_id) if style_id else ""
