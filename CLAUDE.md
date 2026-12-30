@@ -38,7 +38,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `docx4j-xsdata[lxml]>=26.2.5,<26.3` (since CR-031 Phase A, unreleased here) and `lxml>=6.2.1` (its security releases,
   2026-12-22, CR-031 section 14.3); `CHANGELOG.md` is the record, and `docs/pypi-readme.md`
   the PyPI page, every fence executed by `tests/test_readme.py`.
-- **CR-008** (table conditional formatting): proposed. **CR-009** (theme colours): Phase A
+- **CR-008** (table conditional formatting): proposed; amended 2026-12-30 after a review against docx4j 17.3.10 (its section 10). Until it is built, text a table
+  style hides is read the wrong way round (`toggle-w1`'s T09 to T12), and `Font` in a cell leaves the table style out. **CR-009** (theme colours): Phase A
   implemented; B implemented 2026-10-24 (`model/color/`, the WordprocessingML half of docx4j's
   `org.docx4j.model.color` at `a9e0303ff`; `PropertyResolver.theme_colors` and `resolve_color`;
   `Font.color`'s effective view reads a theme colour as Word draws it, the direct view `w:val`;

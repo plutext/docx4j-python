@@ -1,48 +1,55 @@
 # CR-008: Table conditions in the `PropertyResolver` --- a paragraph's table context handed to the resolver, and the table style decided by name
 
-**Status:** Proposed 2026-10-04, on docx4j CR-030's hand-off (its section 9). Nothing implemented.
-Amended the same day for CR-030's D11 (docx4j `0349796f9`): a band size stated nowhere means no
-banding (section 3.1).
-Not scheduled; Jason decides. Three questions are open (section 9).
-**Amended 2026-12-23 by CR-047** (Word's defaults where a package states none, Phase A): section 2's name rule is built,
-with docx4j CR-085 phase 1b's refinement that a style named "Normal Table" is the built-in only where it isn't
-`w:customStyle` on (section 2's note); and Word's 12 pt counts as a stated size for the [MS-DOCX] exception, with docx4j's
-`77d96dad5` (section 3.4's note).
-**Depends on:** docx4j CR-030 (done 2026-10-04: commits `3577e5181`, `ecaa95c1d`, `8c387f484`,
-`446d65c5d`, `843ac12df`, and `0349796f9` for D11; shipped in docx4j 17.3.1, Maven Central 2026-10-07) and this repository's
-CR-002 Phase B (implemented, section 15), whose item 6 of section 15.1 --- "table conditional
-formatting stays out, as docx4j's own `table-conditions` CR has it" --- this CR lifts. The parity
-gate of Phase A also needs goldens which do not exist yet (section 6 and question 1).
-**Counterpart:** docx4j's
-`docs/developer/change-requests/CR-030-table-conditions-in-the-resolver.md` (section 4 the design,
-section 5 the Word probes T1 to T8 and their readings, section 6 what each phase did, section 9 the
-hand-off) and docx4j-core-ts's `CR-007-table-conditions-in-the-resolver.md` (proposed the same
-day; the same port, so the two engines stay one design).
+**Status:** Proposed 2026-10-04, on docx4j CR-030's hand-off (its section 9). **Amended 2026-12-30 after a review against docx4j's
+current code** (the user: "have fable review CR-008 in light of current docx4j code", then "amend CR-008 with these four
+recommendations"). Section 9 has the decisions, section 10 what the review found. Decisions 1 to 3 are taken; **decision 4 is being measured
+in Word** (the user, the same day: "measure it"; round `cr008-w1`, section 6.3). Nothing is built but section 2.1's name rule, which CR-047 brought.
+Not scheduled: building it is the user's decision.
+Earlier amendments: 2026-10-04 for CR-030's D11 (section 3.1), 2026-12-23 by CR-047 (sections 2.1 and 3.4), 2026-12-29 for docx4j CR-088 part 2
+(section 3.1).
+**Depends on:** nothing that is not done.
+- docx4j CR-030 (`3577e5181`, `ecaa95c1d`, `8c387f484`, `446d65c5d`, `843ac12df`, `0349796f9`; 17.3.1) and what docx4j has changed in the same code since:
+  `900b6a212` (17.3.2, section 3.4), `2c7c2707f` (17.3.8, section 2.2), `99112e16c` (17.3.8, section 4.1), `77d96dad5` and `56c8370a4` (sections 3.4 and 3.1).
+- This repository's CR-002 Phase B, whose item 6 of section 15.1, "table conditional formatting stays out", this CR lifts, and CR-047 Phase A.
+- The in-context goldens, which docx4j-core-ts committed with its CR-007 (section 6.1).
+
+Two proposed CRs touch it, and neither holds it up: CR-029 (capitals in the text model) and CR-048 (touching tables).
+**Counterparts:** docx4j's `docs/developer/change-requests/CR-030-table-conditions-in-the-resolver.md` (section 4 the design, 5 the Word probes), and
+docx4j-core-ts's `CR-007-table-conditions-in-the-resolver.md`, implemented and released in its 0.3.2 (2026-10-04), with sections 7 to 9 following docx4j since.
+**Port from docx4j's code, not from its CR-030's text**: section 4.2 there still says any style named "Normal Table" is the built-in, and it doesn't
+have section 2.2's rule.
 
 ## 1. Why
 
-CR-002 Phase B ported `PropertyResolver` as docx4j had it on 2026-09-19, and docx4j then had no
-answer to "what does the table style give this paragraph": the conditional formats were applied by
-a preprocess which rewrote the document (`ParagraphStylesInTableFix`) and again, separately, by
-the table writers. So Phase B left them out, and everything here which reports effective
-formatting --- `Paragraph`'s and `Font`'s effective reads, `RunFontSelector`, `fonts_in_use` ---
-answers for a paragraph in a table cell as though it were outside the table. A header row which
-is bold because the table style's `firstRow` says so reads as not bold. For an agent asking
-`describe()` or `font.bold` of a cell, that is a wrong answer about the commonest kind of table.
+CR-002 Phase B ported `PropertyResolver` as docx4j had it on 2026-09-19, when docx4j had no answer to "what does the table style give this
+paragraph". So everything here that reads effective formatting answers for a paragraph in a table cell as though it were outside the table. docx4j CR-030
+then moved the rule into the resolver: the caller hands it the paragraph's table context, and the resolver composes the table style's contribution
+between the document defaults and the paragraph style.
 
-docx4j CR-030 moved the rule into the resolver: the caller hands it the paragraph's table context,
-as the numbering part is already handed to it, and the resolver composes the table style's
-contribution between the document defaults and the paragraph style. It also measured, with Word,
-two rules which change answers this package already gives (section 2). This CR is the port.
+**Text comes out wrong, not only formatting.** Run 2026-12-30 on this package, whose rule is 0.2.0's too:
 
-## 2. What already disagrees with docx4j (checked 2026-10-04)
+| Case | Word | Text model and `Body.text` here |
+|---|---|---|
+| a header row hidden by its table style's `firstRow` `w:vanish` | hidden (check 82, X04a) | printed |
+| a table style's own `w:vanish` alone (T10) | hidden (round `toggle-w1`) | printed |
+| a table style and a paragraph style that both state `w:vanish` (T09), or a table style and a character style (T11) | shown: each level switches the toggle | **missing** |
+| all three (T12) | hidden | printed |
+| a header cell under a style of 16 pt whose `firstRow` is bold and red | bold, 16 pt, FF0000 (docx4j's answer) | `Font`: not bold, 12 pt, `#000000` |
 
-One thing, in code Phase B shipped. `get_effective_table_style` and `reaches_default_table_style`
-(`docx4j_py/model/property_resolver.py`) decide Word's built-in Normal Table by the default table
+So T09 to T12 come out inverted, as they did in docx4j until 17.3.8. WD 0.108 requires the first four (section 1.3's "effective property" names the table style and
+its conditional formats; REQ-507). In core-ts's 16 table goldens, docx4j's answer in context differs from its answer without for 403 paragraph marks and 407 runs.
+This package gives the answer without, exactly, so it is wrong on that many.
+
+## 2. What already disagrees with docx4j
+
+### 2.1 The table style decided by name: built by CR-047
+
+As found 2026-10-04, in code Phase B shipped. `get_effective_table_style` and `reaches_default_table_style`
+(`docx4j_py/model/property_resolver.py`) decided Word's built-in Normal Table by the default table
 style's **id**, as docx4j did until 17.3.1 (from CR-015's probe `styles-table-default`). Word goes
-by the style's **name** (CR-030 probes T1, T2 and T7), and docx4j now does:
+by the style's **name** (CR-030 probes T1, T2 and T7), and docx4j does since:
 
-| Case | docx4j at `843ac12df` (Word's reading) | This package today |
+| Case | docx4j at `843ac12df` (Word's reading) | This package until CR-047 |
 |---|---|---|
 | A table naming no style, where the `w:default` table style is not named "Normal Table" | that style as written, with nothing beneath it (T7: its margins of 300, or none) | the built-in (108 twips left and right) |
 | A chain which reaches a `w:default` style named otherwise | every style as written, no built-in | the built-in, with the default style's own layer skipped |
@@ -52,11 +59,7 @@ by the style's **name** (CR-030 probes T1, T2 and T7), and docx4j now does:
 The usual document --- default table style `TableNormal`, named "Normal Table", based on nothing
 --- gets the same answer either way, which is why docx4j-core-ts's re-check of the goldens this
 package consumes found zero differences against `843ac12df` (its CR-007 section 3; 46 fixtures,
-none with a case from the table). `Table.effective_table_style`, `reaches_default_table_style`,
-`style` and `style_built_in` (`model/content/table.py`) inherit the rule and move with it.
-
-Nothing else disagrees, because nothing else is here yet: no in-context resolution, and so no
-[MS-DOCX] exception to get wrong (section 3.4).
+none with a case from the table).
 
 **Built by CR-047 (2026-12-23).** CR-047's Phase A ported docx4j CR-085 phase 1b's `getEffectiveTableStyle`
 (`34b1c918b`), which needs this section's four rows: a table's style is its `w:tblStyle`, else the default table style
@@ -64,9 +67,22 @@ whatever its name (`get_table_style_id_of`); a style Word reads as its built-in 
 everything beneath it, and every other style applies as written. Phase 1b narrows "named Normal Table" to "named Normal
 Table and not `w:customStyle` on" (`is_built_in_normal_table`; docx4j's round `style-fallbacks`, wcs01 to wcs07), and puts
 10-twip cell margins where the built-in would underlie a package that has none. `reaches_default_table_style` is the
-built-in underlying, as docx4j's. Not built there: docx4j 17.3.8's reading of a `w:tblStyle` naming a missing style, or a
-style of another type, as naming none (CR-089 round `cr089-ag1`); such a table still takes the built-in (CR-047 section
-11). So this CR's Phase A no longer has the name rule to build; its first commit is the rest.
+built-in underlying, as docx4j's.
+
+### 2.2 A `w:tblStyle` that names no table style: not built, and released behaviour
+
+Word reads a `w:tblStyle` naming a missing style, or a style of another type, as naming none: the table takes the default table style, and Word's own save writes that
+style's id in its place (docx4j round `cr089-ag1`: a missing id, a character style, the character half of a linked pair, the default character style, Normal,
+another paragraph style and a numbering style). docx4j has it since 17.3.8 (`2c7c2707f`: `getTableStyleIdOf`, `namesTableStyle`, `TableContext.namesStyle`). Here
+(run 2026-12-30):
+
+| Case | docx4j | This package today |
+|---|---|---|
+| `w:tblStyle="Nope"`, no such style; default table style "My Default" stating 300 twips | My Default, 300 | `Nope`, the built-in underlying, 10 |
+| `w:tblStyle="Normal"`, a paragraph style; default `TableNormal` | `TableNormal`, 108 | `Normal`, no built-in, no margins |
+
+`get_table_style_id_of` gains the rule, `names_table_style(style_id)` is new (a style of `w:type="table"`; one with no `w:type` is a paragraph style), and
+`Table.effective_table_style`, `reaches_default_table_style`, `style` and `style_built_in` follow.
 
 ## 3. What is ported
 
@@ -84,15 +100,17 @@ position, gated by the look), `applicable` (a style's `w:tblStylePr` entries for
 in ECMA-376-1 17.7.6 order, `PRECEDENCE`), `formats_text`, and `key`. The writers' helpers
 (`row_conditions`, `h_band_rows`, `v_band_cols`, `conditional_tr_pr`, `conditional_tc_pr`,
 `has_tbl_header`) are ported with it although nothing here calls them yet: they are small, and
-CR-003's table views and a later layout consumer read rows and cells the same way.
+CR-003's table views read rows and cells the same way. core-ts already uses them for Office JS's `shadingColor` (its CR-002 section 67), which this package
+doesn't have.
 
 **`from_cnf` reads either form, and its corners are NE, NW, SE, SW** (added 2026-12-29; docx4j CR-088 part 2,
 `56c8370a4`, whose `TableStyleConditionsTest.cnfAttributes` is the test to port). The model holds ISO's twelve
 attributes since CR-033 section 16. The rule is docx4j's: the attributes where any is present, one that is absent being
 off; else `w:val`; and an element with neither is no cache, so the position decides. The four corner bits after
 `band2Horz` are NE, NW, SE, SW (ECMA-376 2nd edition, Part 4), where docx4j read NW, NE, SW, SE until then. Word itself
-reads neither form when it draws: it goes by position and rewrites both on save (round `cr088-w1`). So "a cache stays
-authoritative", below, is docx4j's choice and not Word's, to be looked at again when this CR is taken up.
+reads neither form when it draws: it goes by position and rewrites both on save (round `cr088-w1`). **Decided 2026-12-30 (decision 3): this package
+believes a cache, as docx4j and docx4j-core-ts do**, so that the three give one answer and the goldens hold. It is a departure from Word, recorded in CR-002 section 12.3
+when this is built, and going by position is put to all three together (section 9).
 
 **A band size stated nowhere means no banding** (CR-030 D11, docx4j `0349796f9`, after the
 hand-off; Word's probes T9 `tables-banding-merged-row` and T10 `tables-banding-band-size`). Word
@@ -100,8 +118,8 @@ bands no row of a table where neither the style chain nor the table's own `w:tbl
 `w:tblStyleRowBandSize`, whatever `w:tblLook` and the style's band conditions say; a size stated
 by the table alone is enough. So `row_band_size` and `col_band_size` return **0** where absent
 (docx4j took it as 1 until this commit), and `at_position`, `h_band_rows` and `v_band_cols` treat
-0 as no banding; a `w:cnfStyle` cache stays authoritative. The columns follow the rows' rule,
-which Word was not asked about. T10 also confirms that a row whose every cell continues a
+0 as no banding; a `w:cnfStyle` cache stays authoritative. The columns follow the rows' rule: Word was asked the same
+day, and gives the same answer (probe T11 `tables-banding-col-band-size`, docx4j `cbe42ac9f`). T10 also confirms that a row whose every cell continues a
 vertical merge still counts for the bands after it. The port is from `0349796f9`, not from the
 hand-off's `843ac12df`.
 
@@ -113,9 +131,16 @@ hand-off's `843ac12df`.
   spans, nested tables excluded). `for_paragraph(tr, tc, p_pr)` and `for_cell(tr, tc)` give a
   `CellContext`. **The resolver keeps no `TableContext`**: it is a reading of the content, the
   resolver's contract covers the styles part only, and the caller holds it while in the table.
-- **`CellContext`**, a frozen dataclass: the table style id, the conditions, the applicable
-  `w:tblStylePr` entries which format text, and a structured cache key (table style id, condition
-  set) --- a frozen value with `__eq__` and `__hash__`, never a joined string.
+  It has `names_style` (section 2.2) and `row_index_of(tr)`. Rows and cells are counted as this package's `mce="resolve"` walk gives them, one branch of a kept
+  `mc:AlternateContent`, as docx4j counts the branch it reads. A row the count doesn't hold is under no condition. Rows are the stored ones, tracked
+  or not, unless decision 4's measurement says otherwise.
+- **It can be built over several `w:tbl`**, whose rows are counted as one table's. Word joins touching tables, and core-ts's content API reads a cell in the
+  joined table (its CR-038 D7); here that is CR-048's. The text model and docx4j's model read each `w:tbl` as its own table.
+- **`CellContext`**, a frozen dataclass: the table style id, its merged chain, the conditions, the applicable `w:tblStylePr` entries which format text, and:
+  - `formats_text`: whether the style's own `w:pPr` or `w:rPr`, or one of those entries, gives this cell's text anything;
+  - `style_formats_text`: whether the style formats text anywhere, in a condition this cell isn't under too (`900b6a212`, section 3.4);
+  - a cache key of the table style id and **only the conditions which format text** (docx4j's `CellContext.Key`): a frozen value with `__eq__` and `__hash__`, never a
+    joined string.
 
 ### 3.3 The resolver
 
@@ -127,12 +152,14 @@ resolver.get_effective_ppr(p_pr, cell_context=None)
 resolver.get_effective_rpr(r_pr, p_pr=None, cell_context=None)
 resolver.get_effective_paragraph_mark_rpr(p_pr, cell_context=None)
 resolver.get_table_style_chain(style_id)
+resolver.names_table_style(style_id) -> bool
 resolver.applies_table_style_size_jc_exception() -> bool
+resolver.vanished_in_cell(p, p_pr=None) -> Callable | None
 ```
 
-Java's overloads become a keyword argument. **`cell_context=None` gives exactly today's answer**,
-and so does a context whose `formats_text()` is false; the 45 goldens Phase B holds are the proof
-that nothing moved.
+Java's overloads become a keyword argument. **`cell_context=None` gives exactly today's answer**; the 46 goldens with a fixture here are the proof that nothing
+moved. A context is composed (docx4j's `composes`) where `formats_text` holds, or, where section 3.4's exception applies to the document, where `style_formats_text`
+does. Any other context gives today's answer too.
 
     effective pPr = docDefaults.pPr + table(ctx).pPr + chain pPr(style) [+ exception] + direct
     effective rPr = docDefaults.rPr + level(table(ctx).rPr, chain rPr(style)) [+ exception]
@@ -146,15 +173,13 @@ key), and each table style's merged `w:basedOn` chain per style id; `refresh()` 
 `get_effective_table_style` keeps its contract of a new `w:style` each call by copying the cached
 chain before merging the table's own `w:tblPr` over it.
 
-**The name rule** replaces section 2's: a table's style is its `w:tblStyle` if that names one,
-else the `w:default` table style whatever its name. Walking the chain, a style *named* "Normal
-Table" contributes Word's built-in (108 twips left and right, nothing to text) in place of its own
-definition and the walk ends there; every other style applies as written, with nothing beneath
-it. The built-in also stands in for a missing style and where there is no default table style. A
-style with no `w:name` (Google Docs writes them) is not "Normal Table".
+**The table style** is section 2's: the `w:tblStyle` where it names a table style, else the `w:default` one whatever its name. Walking the chain, a style named "Normal
+Table" and not `w:customStyle` on contributes Word's built-in (108 twips left and right, nothing to text) in place of its own definition, and the walk ends there. Every other style
+applies as written. The built-in also stands in where there is no default table style. A style with no `w:name` (Google Docs writes them) is not
+"Normal Table".
 
 **`cell_context_of(p)`** climbs the parent pointers to the nearest `Tc`, then the nearest `Tr`,
-then the nearest `Tbl`, through whatever lies between (`w:sdt`, `w:customXml`, `w:smartTag`). It
+then the nearest `Tbl`, through whatever lies between (`w:sdt`, `w:customXml`, `w:smartTag`, and a kept `mc:AlternateContent` with its branch). It
 returns `None` at a story root reached first --- `CTTxbxContent`, a footnote or endnote, a
 comment, `Hdr`, `Ftr`, `Body` --- which is Word's reading: a text box anchored in a cell takes
 none of the table's formatting (T3), and neither does a note referenced from one (T8). It also
@@ -163,18 +188,28 @@ the parent on append; the case to document is a single-valued assignment before 
 `link_parents`. Each call builds a `TableContext`, a walk of the table's rows, so it is for one
 paragraph; code resolving every paragraph uses the tracker.
 
+**`vanished_in_cell(p)`** (core-ts's `vanishedInCell`, its CR-012 section 32.2) answers, for a paragraph in a cell whose table style states `w:vanish` in its own `w:rPr` or a conditional
+format's, which character styles leave a run hidden. It is None anywhere else, where `is_vanished_by_styles` answers as today. Whether a table style states one is
+cached per style, so a table that hides nothing costs one climb a paragraph and no walk of its rows. `_states_vanish`, the present fast path, looks at each style's own `w:rPr` and must
+look at its `w:tblStylePr` too, or it answers "nothing hides" for a document where only a header row's format does.
+
 **`TableContextTracker`** (`model/table/tracker.py`): what a walker composes to keep the table
-stack, with an empty stack inside `w:txbxContent`. It sits over `traversal.walk` /
-`iter_children` in the default `mce="resolve"` mode. A paragraph inside an unresolved
-`mc:AlternateContent` is not typed content here (CR-002 section 12.5) and gets no context, which
-is the existing limit of every typed read and not a new one.
+stack, with an empty stack inside a text box. It sits over `traversal.walk` /
+`iter_children` in the default `mce="resolve"` mode. Paragraphs in a kept block-, row- or cell-level `mc:AlternateContent` are typed since CR-012, and get a context.
 
 ### 3.4 The [MS-DOCX] exception
 
 `overrideTableStyleFontSizeAndJustification`: where it applies, a paragraph style which is the
 default paragraph style, or which states no size (justification) of its own, and which resolves to
-12pt (left), gives way to the table level's size (justification). Measured with Word 365 (T5, T6):
-it applies **below compatibility mode 15 where the setting is not on** --- a document stating no
+12pt (left), gives way to the table level's size (justification).
+
+**What brings the size half in was corrected after this CR was written** (docx4j `900b6a212`, 17.3.2; probes `table-normal-style-rpr12` and `table-style-size-trigger-a` and `-b`):
+- It applies wherever the table style formats text **at all** (`style_formats_text`): Table Grid's usual `w:pPr`, a colour, or a `firstRow` format, in its other rows too.
+- The size it gives is the style's own, else the document defaults'.
+- It applies only where one of those states a size (`states_size` here). Where neither does, Normal keeps its 12 pt.
+- The justification half is unchanged: the table level must state a `w:jc`.
+
+Measured with Word 365 (T5, T6): it applies **below compatibility mode 15 where the setting is not on** --- a document stating no
 `compatibilityMode` is mode 12 --- and **never in mode 15**, where Word ignores a stated 0 and
 re-saves it as 1. Read once per `refresh()`.
 
@@ -186,7 +221,8 @@ names over it.
 
 Two consequences worth stating. A document from `create_package()` declares mode 15 (CR-002
 section 12.10), so the exception never applies to a created document. And a resolver built from a
-styles tree alone, with no package, has no settings to read: question 3.
+styles tree alone, with no package, has no settings to read: it is mode 12, so the exception applies, as docx4j reads a package with no settings part
+(`CompatibilityOptions.of`, `DEFAULT_MODE`) and core-ts a source with none.
 
 **Word's 12 pt counts as a stated size** ([CR-047](CR-047-word-defaults-where-a-package-states-none.md) Q5, decided
 2026-12-22). The exception takes the document defaults' size only where they state one (docx4j's
@@ -206,27 +242,41 @@ visitor and the table writers have no counterpart here.
 
 ## 4. Who passes the context
 
-- **`RunFontSelector`** (`model/fonts/run_font_selector.py`): takes a `cell_context` beside the
-  `p_pr` it already takes and passes it to `get_effective_rpr`, so the font decided for a run in
-  a cell follows the table style's `w:rFonts`, bold and italic.
-- **`fonts_in_use`** (`model/fonts/fonts_in_use.py`): today a walk for names, which adds the
-  `w:rFonts` of every `w:tblStylePr` of each style in use whether or not a cell is under that
-  condition. docx4j's `FontsAnalysis` now walks with the tracker and resolves each run in context
-  (`843ac12df`; 38 of its 617 corpus documents change). `walk_stories` takes the tracker and the
-  spans follow.
-- **The content API**: `Paragraph`'s effective paragraph properties and mark properties
-  (`model/content/paragraph.py`) and `Font`'s effective reads (`model/content/font.py`) pass
-  `resolver.cell_context_of(p)`; a view over a paragraph resolves one paragraph at a time, which
-  is what `cell_context_of` is for. `describe()` and anything else reading through those views
-  follow. Writes stay direct, as now.
-- **Unchanged, deliberately**: the numbering `Emulator` (it resolves a style id, and docx4j's own
-  fix there, D1, was to stop synthetic ids reaching it); markdown out, which keeps ignoring table
-  styles as docx4j's does (CR-030 decision 4); the python-docx facade's tri-state `Font`, which
-  reports direct formatting as python-docx does.
+### 4.1 The text model (decision 2)
 
-This is a change of answers in a released surface (`docx4j 0.1.0`): effective reads in a table
-cell start reporting what Word shows. It goes in `CHANGELOG.md` under the next minor version, with
-the name rule.
+docx4j's `Extractor` has read a cell's runs in its table context since 17.3.8 (`99112e16c`), and `model/text/extractor.py` follows it:
+- **A frame carried by the walk** (docx4j's `CellFrame`): the table, its row and its cell, with one `TableContext` built when a paragraph first asks. Never the parent pointers, since this
+  walk reads private trees through `read_contents`. A text box, a note or a comment in a cell is a story of its own, outside the table.
+- **It reaches** hidden runs, hidden marks, and what a run shows: bold, italic, struck text, a monospaced font, `w:vertAlign`, and `w:caps`, `w:smallCaps` and their language once
+  CR-029 is built. Bold and the rest are still what the run has **beyond its paragraph's own**, now both read in the cell, so a header row bold by its table style is not marked bold in Markdown,
+  as today.
+- **It doesn't reach** a paragraph's own properties, read without the table as docx4j reads them.
+- `_style_rpr_of`'s and `_is_hidden_mark`'s caches, by style ids, hold outside a table only; in one the resolver's cache serves.
+- **Markdown** is written from the text model, so it follows. (This CR used to say it ignores table styles, as docx4j's did before its CR-046.)
+
+### 4.2 Office JS's text (decision 1)
+
+`hidden_runs_of` (`model/content/text_model.py`) asks `vanished_in_cell` first. It is the one rule behind `Paragraph.text`, `Body.text`, ranges, `search`, comments, tracked changes' offsets, every
+edit's offsets and the text model's `office_offset`, so all of them change together. Word's Office JS leaves such text out: core-ts's check 82 (round `core-ts-table-vanish`, 2026-12-01),
+in every case. `Paragraph.text` keeps the stored case under a table style's `w:caps`, as Word's does.
+
+### 4.3 Effective formatting
+
+- **`RunFontSelector`** (`model/fonts/run_font_selector.py`): a `cell_context` beside the `p_pr` it already takes, so the font decided for a run in a cell follows the table style's `w:rFonts`,
+  bold and italic.
+- **The content API**: `Paragraph.effective_p_pr` and `effective_paragraph_mark_r_pr`, and `Font`'s effective reads (`font.py`, `_reading`), pass `resolver.cell_context_of(p)`; `describe()`
+  and anything else reading through those views follow. `span_edits.py` compares effective formatting before and after a join (its four calls) and takes the context too, as core-ts's does.
+- **`DefaultNumberingResolver`** (`model/text/trees.py`, CR-034) stands in for the resolver and takes the same argument.
+
+### 4.4 Unchanged, deliberately
+
+- **`fonts_in_use`**, which this CR listed until 2026-12-30. It is the port of `MainDocumentPart.fontsInUse()`, a walk for names, which in docx4j takes no context. What docx4j moved to
+  the tracker is `FontsAnalysis`'s usage walk, for embedding fonts in a PDF, which has no port here. core-ts's CR-007 section 6 found the same.
+- **The numbering `Emulator`**: it resolves a style id.
+- **`Paragraph.alignment` and the python-docx facade's `Font`**: they report direct formatting.
+- Writes stay direct.
+
+**These are changes of answers in a released package** (0.1.0 and 0.2.0). They go in `CHANGELOG.md` with section 2.2's rule.
 
 ## 5. Where each piece lives
 
@@ -235,81 +285,100 @@ the name rule.
 | `TableStyleConditions`, `Look` | `docx4j_py/model/table/conditions.py` (new) |
 | `TableContext`, `CellContext` | `docx4j_py/model/table/context.py` (new) |
 | `TableContextTracker` | `docx4j_py/model/table/tracker.py` (new) |
-| the name rule, the chain cache, `table_context`, `cell_context_of`, the `cell_context` argument, the exception | `docx4j_py/model/property_resolver.py` |
+| section 2.2's rule, the chain cache, `table_context`, `cell_context_of`, `vanished_in_cell`, the `cell_context` argument, the exception | `docx4j_py/model/property_resolver.py` |
 | the mode and the setting, read without unmarshalling | beside the resolver; `model/content/compatibility.py` over it |
-| the callers | `model/fonts/run_font_selector.py`, `model/fonts/fonts_in_use.py`, `model/content/paragraph.py`, `model/content/font.py`, `model/content/table.py` (docstrings: "reaches the default" becomes the name rule) |
+| the callers of 4.3 | `model/fonts/run_font_selector.py`, `model/content/paragraph.py`, `model/content/font.py`, `model/content/span_edits.py`, `model/text/trees.py`, `model/content/table.py` (docstrings) |
+| the callers of 4.1 and 4.2 | `model/text/extractor.py`, `model/content/text_model.py` |
 
 No generated file, schema, name table or `el` table changes. As everywhere under `model/`, the
 generated classes are imported inside functions, never at module level.
 
 ## 6. Tests
 
-- **Nothing moves without a context.** The existing golden tests
-  (`tests/content/test_properties_goldens.py`, `test_fonts_goldens.py`,
-  `test_numbering_goldens.py`) stay at zero differences, before and after.
-- **Word's readings, as fixtures.** CR-030's probes T1 to T8 are built by
-  `docx4j-layout-fidelity`'s `Corpus.java`, and their Word readings are in CR-030 sections 5.1 and
-  5.3. The twelve `tables-*` documents are copied into `tests/fixtures/` with provenance, and a
-  test per probe asserts the measured reading: T1, T2 and T7 for the name rule (text and cell
-  margins), T3 and T8 for the story boundaries, T5 and T6 for the exception in modes 12, 14 and
-  15, with the setting on, off and absent. The two banding probes of D11 (T9, T10) join them:
-  no band size, no bands; the table's own size alone; the fully merged row counted. These hold the rules whether or not a golden exists.
-- **Units** for the condition arithmetic: `w:gridBefore`, spans, band sizes other than 1 and absent (0, no banding), the
-  look's gates, the `w:cnfStyle` caches against the position, nested tables, a row-level and a
-  cell-level `w:sdt`.
-- **Parity.** The Java harness which writes the goldens lives in `../docx4j-core-ts/test/java/`
-  and this repository consumes its output (CR-002 section 12.12). CR-030 section 9 asks that the
-  goldens gain, per table paragraph, the table style id, the condition key and the in-context
-  `pPr`, `rPr` and mark `rPr`, and core-ts's CR-007 phase 1 adds fixtures which exercise the name
-  rule. When those are committed there, `tests/content/goldens.py` reads the new entries and the
-  bar is the one Phase B set: **zero differences**. Until then the gate is the probes above
-  (question 1).
-- **Content API**: a header-row cell under a `firstRow` condition reads bold through `Font` and
-  through `describe()`; the same paragraph in a text box inside the cell does not.
-- **Cost**: `get_effective_rpr` with a context, cached, measured against Phase B's 34 us without
-  one; `cell_context_of` over a large table measured once, so the tracker's reason is a number.
+### 6.1 Parity
 
-No Word check is needed: nothing in this CR changes what is written.
+**The in-context goldens exist** (this CR said they didn't): 16 `tables-*` files in `../docx4j-core-ts/test/golden/`, harness version 4, cut from docx4j 17.3.9. They give each cell paragraph's
+`cell` (`tableStyleId`, `conditions`, `textConditions`, `formatsText`, `effectivePPr`, `paragraphMarkRPr`), each run's `effectiveRPrInCell`, each table's `context`, and
+`appliesTableStyleSizeJcException`.
+- **Copy the 15 fixtures this repository lacks** from `../docx4j-core-ts/test/fixtures/parity/` into `tests/fixtures/`, with provenance (`tables-numbered-in-cell.docx` is here). Their context-free
+  comparisons already pass (run 2026-12-30 over scratch copies), so 61 of the 62 goldens have a fixture here from then on.
+- **`tests/content/goldens.py` reads the new entries**, and the bar is Phase B's: **zero differences**, from Phase A's first commit.
+- 14 of the 16 are Word probes. `tables-conditions` and `tables-conditions-mode12` are docx4j's answers, not Word's.
 
-## 7. Phasing and effort
+### 6.2 docx4j's and core-ts's own tests, ported
 
-| Phase | What | Days |
+- `TableStyleConditionsTest` (15, `cnfAttributes` among them) and `TableContextResolutionTest` (14, `theExceptionWhereTheTableStyleFormatsTextWithoutASize` among them, a rule no golden reaches).
+- `TableContextTextTest` (4) and `ToggleWordTest`'s two files (`toggle-w1/tg1-styles.docx` and `tg2-defaults.docx`, copied unedited with checksums): Word hides T10 and T12, and shows T09 and T11.
+- Check 82's template and Word's answers (`../docx4j-core-ts/test/check82/`): `Paragraph.text` is Word's in every case of its three files.
+- Units for `w:gridBefore`, spans, band sizes other than 1 and absent, the look's gates, nested tables, a row-level and a cell-level `w:sdt`, and a kept `mc:AlternateContent` round a row and a cell.
+- **Section 2.2**: `cr089-ag1`'s seven cases.
+- **The agreement test** (`tests/text/test_agreement.py`, REQ-406) gains a document with table conditions and a tracked row, by decision 4's answer.
+- **Cost**: `get_effective_rpr` with a context, cached, against today's; `Body.text` over a large table whose style hides nothing, and one whose style does; `tests/test_performance.py` unmoved.
+
+The text conformance suite is pinned at docx4j 17.3.5, before docx4j's change, and docx4j's commit says its expected tables didn't move, so no row should. A row that does move is read, not re-pinned.
+
+### 6.3 The Word round of decision 4: `cr008-w1`
+
+`out/cr008-w1/build.py`: 27 files. One table of four rows whose style puts its first row, its last row, a band or its first column in capitals, or hides its first row, so that the page's text says which
+rows Word gives the condition to. Each comes untracked, with a row (or the first cells) tracked as deleted or inserted, and with it really gone. Word's page is read as Word opens it (54 save jobs, 16 of them of files whose settings ask for no markup) and, by an
+Office JS check that changes the view, nothing in the document, and puts the view back (18 jobs), with no markup and in the original view. Two more saves
+of one file show whether Word's own view moved.
+
+**No other Word check is needed:** nothing in this CR changes what is written.
+
+## 7. Phases
+
+| Phase | What | Held by |
 |---|---|---|
-| A | `model/table/`, the name rule, the chain cache, `table_context`, `cell_context_of`, the `cell_context` argument, the exception; the probe fixtures and the units; CR-002 section 15.1 item 6 amended | 2 to 3 |
-| B | the callers of section 4: `RunFontSelector`, `fonts_in_use`, the content API's effective reads; `CHANGELOG.md`; the readmes where they show an effective read | 1 |
+| A0 | Section 2.2's rule, alone: it corrects released behaviour and needs nothing else | `cr089-ag1`'s cases |
+| A | `model/table/`, the chain cache, `table_context`, `cell_context_of`, `vanished_in_cell`, the `cell_context` argument, the exception; the fixtures; CR-002 section 15.1 item 6 amended | the 16 goldens at zero differences, 6.2's first line |
+| B | Section 4.3's callers | content API tests: a `firstRow` header cell reads bold through `Font` and `describe()`, and the same paragraph in a text box in the cell doesn't |
+| C | Sections 4.1 and 4.2, the text: built with A and B and **released with them** (decision 2), but a commit of its own, since it has its own Word evidence and moves released text and offsets | `toggle-w1`, check 82, `TableContextTextTest`, the agreement test |
 
-The name rule (section 2) is the first commit of Phase A and stands alone: it is a correction to
-shipped behaviour and needs none of the rest. The parity gate closes whichever phase is open when
-the extended goldens arrive.
+Each phase's `CHANGELOG.md` entry goes with it; the readmes change where they show an effective read. A0 can ship before the rest.
 
 ## 8. Risks
 
-- ~~**docx4j `VERSION_17_3_1` is not pushed**, so the oracle is a local tree.~~ Closed 2026-10-08:
-  docx4j 17.3.1 is on Maven Central (2026-10-07) with the commits named above, so the hashes here
-  and in the tests' provenance stand; the strict fixtures and `ParityAccessors` are unchanged
-  by the release, so the 45 goldens of CR-002 Phase B stand too. `VERSION_17_3_2` is the next
-  development branch.
-- **The goldens are not this repository's to extend.** If core-ts's CR-007 is not scheduled, the
-  in-context parity gate stays open and the probes are the only measure. They are Word's own
-  readings, which is the stronger oracle, but they are twelve documents and not a corpus.
-- **`cell_context_of` per paragraph is quadratic over a large table.** The content API resolves
-  one paragraph per view, so `describe()` or `to_api_script` over every cell of a long table
-  would pay it. Phase B measures this; if it shows, those walkers take the tracker.
-- **Answers change under callers of 0.1.0.** They change towards Word, and only in table cells
-  and for the four cases of section 2.
+- **Released answers change.** They change towards Word, in table cells only:
+  - formatting, in any cell whose table style formats text;
+  - **sizes below mode 15**, in any table whose style formats text at all (Table Grid's usual spacing is enough) where the paragraph's style resolves to exactly 12 pt. Since CR-047 a package with no
+    `w:rPrDefault` counts as stating 12 pt;
+  - text a table style hides goes, and text whose toggles cancel appears.
+- **Offsets move** in such paragraphs: `Paragraph.text`'s, and so `search`, ranges, comments and `office_offset`. Word counts them so (decision 1).
+- **Cost.** `cell_context_of` for every paragraph of a large table is quadratic, so the text model carries a frame, and `Body.text` is gated by `vanished_in_cell`. Nothing has been timed here.
+- **`w:basedOn` chains.** docx4j cuts one at 23 levels, as Word does (`e39be3afd`); `ancestry` here stops at 32. A table style's chain inherits that. Not this CR's, and no golden reaches it.
 
-## 9. Open questions (recommendations for decision)
+## 9. Decisions
 
-1. **Wait for core-ts's CR-007 goldens, or go direct to the Java?** *Recommendation: go direct.*
-   Phase A is built against docx4j's code and Word's readings of T1 to T8, which are available
-   now; the in-context goldens are added to the parity tests when core-ts commits them. Waiting
-   ties a correction to shipped behaviour (the name rule) to another repository's schedule. The
-   alternative, if the parity bar must hold from the first commit, is to ask core-ts to land the
-   harness and golden extension first: it is Java-side work, independent of its TypeScript port.
-2. **Ship the name rule ahead of the rest?** *Recommendation: yes*, as Phase A's first commit and
-   in the next release whether or not the rest is ready. It is small, it is measured, and it
-   makes `Table.style` right for a document whose default table style has been renamed.
-3. **A resolver with no package** (`PropertyResolver(styles=...)`): does the exception apply?
-   *Recommendation: do what docx4j's `CompatibilityOptions.of(null)` does*, to be read in Phase
-   A and recorded; if the Java cannot be built without a package, treat no settings as no
-   `compatibilityMode`, which is mode 12 with the setting absent, so the exception applies.
+The three questions of 2026-10-04 are closed:
+1. *Wait for core-ts's goldens, or go direct to the Java?* Neither: the goldens exist (section 6.1).
+2. *Ship the name rule ahead?* CR-047 built it. Section 2.2's rule takes its place as Phase A0.
+3. *A resolver with no package:* mode 12, the exception applying (section 3.4).
+
+**Decided 2026-12-30** (the user: "amend CR-008 with these four recommendations"):
+1. **`Paragraph.text`, and every offset counted in it, leaves out text a table style hides**, as Word's Office JS does (section 4.2).
+2. **The text model takes the table context in this CR**, released with the rest and not left to a later one (section 4.1).
+3. **A `w:cnfStyle` cache is believed, as docx4j and docx4j-core-ts believe it**, though Word goes by position (round `cr088-w1`). The departure is recorded, and going by position is suggested to all three packages
+   together, through the portfolio.
+4. **A row tracked as deleted still counts, as docx4j counts it: being measured.** It was recommended as "follow docx4j and record it as unmeasured", and the user asked for the measurement the same day (section 6.3).
+   Writing this found what it turns on. docx4j's `TableContext` counts the stored rows in every view. In the `accepted` view the deleted row isn't shown, and after Accept All the next row *is* the first. So for a table whose
+   `firstRow` format hides text, the view and the resolved copy would differ, which **REQ-406 forbids**. If Word's answer with no markup is that the next row is the first, the count is each view's, here and in docx4j.
+
+## 10. The review of 2026-12-30
+
+By Claude Fable, read-only, against docx4j `4f78b9c15` (`VERSION_17_3_10`), docx4j-core-ts and this repository; its main findings were then checked by hand, in the code and by running them. What this CR had wrong or lacked:
+
+| Was | Is | Section |
+|---|---|---|
+| the text model and Office JS's text not mentioned; Markdown "ignores table styles as docx4j's does" | both read the table context in docx4j or core-ts since 2026-12-01, and both are inverted here | 1, 4.1, 4.2 |
+| the exception applies where the table style states a size | wherever it formats text at all, with the defaults' size | 3.4 |
+| a context whose `formats_text()` is false changes nothing | under the exception it may | 3.3 |
+| core-ts's CR-007 proposed, its goldens to come | released, 16 goldens at 17.3.9 | 6.1 |
+| a missing table style takes the built-in | the default table style, and so for a style of another type | 2.2 |
+| `fonts_in_use` a caller | not one | 4.4 |
+| the band rule for columns not asked of Word | asked, T11: the same | 3.1 |
+| a paragraph in a kept `mc:AlternateContent` gets no context | typed since CR-012, it does | 3.3 |
+| the cache key the whole condition set | only the conditions which format text | 3.2 |
+| nothing on `vanished_in_cell`, a context over several `w:tbl`, `DefaultNumberingResolver`, `span_edits.py`, or a phase for the text | added | 3.2, 3.3, 4, 7 |
+
+**Not checked:** the review ran no Java and no TypeScript, so docx4j's and core-ts's answers above are from their code, their goldens and their recorded Word rounds; and nothing was timed.
