@@ -1209,8 +1209,10 @@ def _apply_list_style(paragraph: Paragraph, touched: set[str]) -> None:
 
 
 def _blank_level(ilvl: int) -> Any:
-    """A ``w:lvl`` with Word's default indent, for a level the definition lacks."""
-    lvl = el.lvl(ilvl=ilvl, lvl_jc=el.lvlJc(val="left"))
+    """A ``w:lvl`` with Word's default indent, for a level the definition lacks, starting at 1: Word counts one stating none from 0."""
+    from docx4j_py.wml import CtLvlStart
+
+    lvl = el.lvl(ilvl=ilvl, start=CtLvlStart(val=1), lvl_jc=el.lvlJc(val="left"))
     lvl.p_pr = el.pPr(ind=el.ind(left=TWIPS_PER_LEVEL * (ilvl + 1), hanging=HANGING))
     return lvl
 

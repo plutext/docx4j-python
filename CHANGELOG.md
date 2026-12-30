@@ -527,6 +527,13 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   Word has no field there and shows all of it as text, the field's code included, and so does this now. The field isn't computed and is no
   link. A field code outside every field, or in a field's result, is text too, as in Word. `Paragraph.text` and `Body.text` had the text
   after such a field already, and still leave its code out. 0.2.0 has the defect.
+- **A list level with no `w:start` is numbered from 0, as in Word** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) section
+  [17.2](docs/change-requests/CR-033-what-a-save-writes.md#172-a-level-with-no-wstart-counts-from-0-2026-12-31); docx4j `c107a79c3`). Word leaves the
+  element out when it saves a level that starts at 0, so such a list was numbered one too high in `list_string`, the text and the Markdown. A
+  count of 0 in letters or Roman numerals has no numeral: `.`, not `0.`. If your code builds a `w:lvl` and expects 1, give it a `w:start` of 1.
+  0.2.0 has the defect.
+- **A level that `set_level_numbering()`, `set_level_bullet()` or `set_level_indents()` adds to a list starts at 1** (the same section). It
+  stated no start, so Word numbered it from 0. 0.2.0 has the defect.
 - **Text a table style hides is left out, and text it shows is read** ([CR-008](docs/change-requests/CR-008-table-conditions-in-the-resolver.md) section 11.1), as Word
   reads it. A table style can hide text (`w:vanish`), its own or a header row's, a band's or a corner's, and hiding twice, by the table style and by the paragraph's, shows it. 0.2.0 left the table out,
   so it had both the wrong way round: it read text Word hides, and it left out text Word shows. What changes: `Paragraph.text` and every reader over it (`Body.text`, `Table.values`, `search`, ranges and their

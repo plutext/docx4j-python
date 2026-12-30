@@ -492,6 +492,8 @@ def test_a_level_the_definition_lacks_is_created_by_a_setter():
     the_list.set_level_numbering(6, "Arabic")
     assert the_list.level_exists(6)
     assert [int(lvl.ilvl) for lvl in numbering.abstract_num[0].lvl] == [0, 1, 2, 3, 4, 6]
+    # it states its start: Word counts a level with none from 0 (CR-033 section 17.2)
+    assert numbering.abstract_num[0].lvl[-1].start.val == 1
 
 
 def test_a_level_outside_the_nine_is_refused():

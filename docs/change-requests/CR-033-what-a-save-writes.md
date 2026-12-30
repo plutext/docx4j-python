@@ -9,7 +9,7 @@ this package now reads its children as Word does (CR-039 section 9.13). **Phase 
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
 section 13). **Phase E closed, not built, 2026-11-12** (the user: "keep refuse; close Phase E"; section 4.7): D10's count found
-the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9); and section 16: `w:cnfStyle`'s twelve attributes are modelled (schema patch 10), so that a changed part holding them is no longer refused. **Amended 2026-12-31** (section 17): a list's custom number format is modelled (schema patch 11) and numbered as Word numbers it, so that a list can be added to a document holding one. Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9); and section 16: `w:cnfStyle`'s twelve attributes are modelled (schema patch 10), so that a changed part holding them is no longer refused. **Amended 2026-12-31** (section 17): a list's custom number format is modelled (schema patch 11) and numbered as Word numbers it, so that a list can be added to a document holding one; and a level with no `w:start` is counted from 0 (section 17.2). Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -974,14 +974,14 @@ numerals and another a bullet, and an overriding level in Word's form.
 | none, under a `w:startOverride` of 5 | `5.` |
 | an overriding `w:lvl` with none, over a level starting at 5 | `5)`; with a `w:startOverride` of 9, `9)` |
 
-This package is right on the last two rows and on a stated 0 in decimal. It is wrong on the rest: a level with none starts at 1
-here, and a count of 0 in letters or Roman numerals is drawn `0`. docx4j and core-ts have the first by reading their code.
+When the round ran, this package was right on the last two rows and on a stated 0 in decimal, and wrong on the rest: a level with none
+started at 1 here, and a count of 0 in letters or Roman numerals was drawn `0`. docx4j and core-ts had the first by reading their code.
 
-**This package writes such a level itself** (`lists._blank_level`): `set_level_numbering`, `set_level_bullet` or
-`set_level_indents` on a level the definition lacks adds a `w:lvl` with no `w:start`, which Word would number from 0. The lists
+**This package wrote such a level itself** (`lists._blank_level`): `set_level_numbering`, `set_level_bullet` or
+`set_level_indents` on a level the definition lacks added a `w:lvl` with no `w:start`, which Word numbers from 0. The lists
 `start_new_list` and a Markdown import make state one on every level.
 
-**Neither is fixed.** Changing the default is the user's to decide, for the three packages together.
+**Both are fixed**, in section 17.2.
 
 **A level the definition lacks**, used by a paragraph: Word opens it silently and draws no number, as here.
 
@@ -990,3 +990,22 @@ and is numbered from 1.
 
 **A section's footnotes in a bare custom format**: Word draws `001`, in the text and the note, and its save writes
 `w:numFmt w:val="decimal"`, in the section and in the settings part, so Word's own save loses the format.
+
+### 17.2 A level with no `w:start` counts from 0 (2026-12-31)
+
+At the user's word ("do the 2 fixes"), once docx4j had its own (`c107a79c3`, its CR-014, `LevelWithoutStartTest`).
+
+- **Reading.** `ListLevel.start_value`, `w:start` less one, is -1 for a `w:lvl` with no `w:start`, so its count begins at 0. An overriding
+  `w:lvl` with none keeps the abstract level's, and a `w:startOverride` applies, both as before. A count of 0 in `upperLetter`,
+  `lowerLetter`, `upperRoman` or `lowerRoman` has no numeral, only the level's other text (`ListLevel.current_value_formatted`).
+  `format_value` itself still answers `"0"`, as docx4j's `NumberFormatter` does. Every reader goes through these: `list_string`, the text
+  model and its Markdown, `Emulator` and `labels_for`.
+- **Writing.** The level a setter makes where the definition lacks it states `w:start` 1.
+- **Left as they were**, as in docx4j: a 0 in another alphabet, drawn `0`, and an inherited 0 under `w:isLgl`; neither is measured. A
+  `w:start` with no `w:val` counts from 1: Word repairs the file, and its new definition starts at 1.
+- **For a caller:** code that builds a `w:lvl` and expects 1 must now state it. `TextNumbering.start` is 0 for such a level.
+
+**Checked.** All 152 lines of Word's text save of `ask-start` (`tests/fixtures/list-start/`), by `list_string` and by the text model;
+docx4j's test, ported. Of 1,740 documents read before and after, two real ones change, and both now have the numbers of Word's PDF of them (docx4j's, `1.`, `2.`,
+where they had `2.`, `3.`). No Word check was run on a level a setter makes: the one change
+is the `w:start` of 1 that every level `start_new_list` writes has.

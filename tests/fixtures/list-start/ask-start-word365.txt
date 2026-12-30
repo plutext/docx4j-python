@@ -1,0 +1,152 @@
+﻿decimal start none
+0. first
+1. second
+decimal start zero
+0. first
+1. second
+decimal start one
+1. first
+2. second
+decimal start two
+2. first
+3. second
+custom start none
+000. first
+001. second
+custom start zero
+000. first
+001. second
+custom start one
+001. first
+002. second
+custom start two
+002. first
+003. second
+upperLetter start none
+ . first
+A. second
+upperLetter start zero
+ . first
+A. second
+upperLetter start one
+A. first
+B. second
+upperLetter start two
+B. first
+C. second
+lowerRoman start none
+ . first
+i. second
+lowerRoman start zero
+ . first
+i. second
+lowerRoman start one
+i. first
+ii. second
+lowerRoman start two
+ii. first
+iii. second
+lowerLetter start none
+ . first
+a. second
+lowerLetter start zero
+ . first
+a. second
+lowerLetter start one
+a. first
+b. second
+lowerLetter start two
+b. first
+c. second
+upperRoman start none
+ . first
+I. second
+upperRoman start zero
+ . first
+I. second
+upperRoman start one
+I. first
+II. second
+upperRoman start two
+II. first
+III. second
+second level start none
+1. top
+1.0. under a
+1.1. under b
+2. top again
+2.0. under c
+second level start zero
+1. top
+1.0. under a
+1.1. under b
+2. top again
+2.0. under c
+second level start one
+1. top
+1.1. under a
+1.2. under b
+2. top again
+2.1. under c
+second level start two
+1. top
+1.2. under a
+1.3. under b
+2. top again
+2.2. under c
+both levels start none
+0. top
+0.0. under a
+0.1. under b
+1. top again
+1.0. under c
+both levels start none and no top item
+0.0. under a
+0.1. under b
+1. top
+1.0. under c
+both levels start zero
+0. top
+0.0. under a
+0.1. under b
+1. top again
+1.0. under c
+both levels start zero and no top item
+0.0. under a
+0.1. under b
+1. top
+1.0. under c
+both levels start one
+1. top
+1.1. under a
+1.2. under b
+2. top again
+2.1. under c
+both levels start one and no top item
+1.1. under a
+1.2. under b
+2. top
+2.1. under c
+both levels start two
+2. top
+2.2. under a
+2.3. under b
+3. top again
+3.2. under c
+both levels start two and no top item
+2.2. under a
+2.3. under b
+3. top
+3.2. under c
+none with startOverride 5
+5. first
+6. second
+abstract start 5, override level without start
+5) first
+6) second
+abstract start 5, override level without start, startOverride 9
+9) first
+10) second
+abstract start 5, no override
+5. first
+6. second

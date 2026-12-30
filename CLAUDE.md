@@ -611,6 +611,8 @@ CR-002 section 12.3.
   branches kept, typed, as `Lvl.alternate_content`, so `Lvl.num_fmt` is None there. Read a level's format with
   `num_fmt_of(lvl)` or `ListLevel.num_fmt` and `custom_format`, and clear `alternate_content` when setting another. Word knows a
   custom format by its whole text (`formats.CUSTOM_FORMATS`) and draws any other in decimal.
+- A `w:lvl` with no `w:start` counts from 0, as Word counts it, and a count of 0 in letters or Roman numerals has no numeral
+  (CR-033 section 17.2, docx4j `c107a79c3`). So a level this package makes states its `w:start`.
 - `tests/openpackaging/test_round_trip.py` and `tests/test_roundtrip.py` hold these over the
   16-document corpus in `samples/` (docx4j fixtures, Apache-2.0). The known chart and
   spreadsheet-drawing `mc:AlternateContent` gap (CR-002 section 12.5) is pinned so that closing it

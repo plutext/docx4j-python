@@ -54,6 +54,10 @@ __all__ = [
     "read_definitions",
 ]
 
+#: The formats with no numeral for 0, where a label is the level's other text only (Word round ``cr033-l``).
+#: Other alphabets' 0 isn't measured: decimal, as docx4j's.
+_NO_ZERO = frozenset({"upperLetter", "lowerLetter", "upperRoman", "lowerRoman"})
+
 #: How many levels a list definition may have (ECMA-376: ``w:ilvl`` 0 to 8).
 LEVELS = 9
 
@@ -463,8 +467,11 @@ class ListLevel:
         self.abstract_num_id = ""
         #: The ``w:num`` an instance level belongs to; None for an abstract one.
         self.owner_num_id: str | None = None
-        #: ``w:start`` **less one**, since the first item increments it.
-        self.start_value = 0
+        #: ``w:start`` **less one**, since the first item increments it: -1 for a level
+        #: starting at 0, or stating none, which Word counts from 0 (ECMA-376 17.9.25;
+        #: round ``cr033-l``, CR-033 section 17.2). One with no value Word can read has its
+        #: file repaired by Word; it counts from 1 here.
+        self.start_value = -1 if element is None or element.find(_w("start")) is None else 0
         self.lvl_restart: int | None = None
         self.level_text: str | None = None
         self.font: str | None = None
@@ -660,8 +667,11 @@ class ListLevel:
         return shallower_ilvl <= self.lvl_restart - 1
 
     def current_value_formatted(self, state: NumberingState, where: str | None = None) -> str:
-        """The count at this level, in this level's ``w:numFmt``."""
-        return format_value(self.num_fmt, self.counter(state).value, where, self.custom_format)
+        """The count at this level, in this level's ``w:numFmt``; nothing for a 0 in letters or Roman numerals, as Word draws it."""
+        value = self.counter(state).value
+        if value == 0 and str(self.num_fmt) in _NO_ZERO:
+            return ""
+        return format_value(self.num_fmt, value, where, self.custom_format)
 
     def current_value_unformatted(self, state: NumberingState) -> str:
         """The count at this level, as a decimal (what ``w:isLgl`` shows)."""
