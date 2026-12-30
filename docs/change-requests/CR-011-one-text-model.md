@@ -42,7 +42,7 @@ user: "Word-check __tmp/python-cr011f/ passes"; 16.7): **Phase F done**. Its sec
 (the characters stay this package's) was **superseded on 2026-10-23** (the user: "...we should do
 that here too"): Office JS's characters, a paragraph mark `\r` and a `w:br` U+000B, as core-ts
 measured them, are adopted as a phase of CR-013. **Amended 2026-12-31** (section 20): a complex field with no `end` is no field, as
-in Word, and hides nothing; and (section 21) the views leave out what was deleted inside an inserted field.
+in Word, and hides nothing, with the warning `field.no_end`; and (section 21) the views leave out what was deleted inside an inserted field.
 **Depends on:** docx4j CR-046 phases 0 to 3, done 2026-10-18 (`c0c72ecef`, `65a527d47`,
 `f71cdd299`, `8da15bb8c`, `608e40023`, `187e5a367`, `f59828e62`, `d9acdf5e2` on `VERSION_17_3_4`;
 from `608e40023` on unpushed, so the local clone is the oracle); the specification
@@ -2153,9 +2153,18 @@ near them, in 36,288 readings.
 ### 20.5 Left
 
 - **Found then, and fixed since: deleted text in a text box inside an inserted field** was in the accepted view. Section 21.
-- **A warning, `field.no_end`.** docx4j-core-ts gives one, at the paragraph the field begins in. docx4j has none yet.
 - **`Paragraph.text` and `Body.text`** lose nothing after such a field, but leave its code out, as they do any field's. Word's Office JS
   hasn't been asked, and edits go by those characters, so it would be a change of its own. docx4j-core-ts leaves it so too.
+
+### 20.6 The warning, `field.no_end` (2026-12-31)
+
+At the user's word ("add the field.no_end warning after that"). The text now has a field's code where a reader may not expect it, so the
+reading says where: `TextWarning.FIELD_NO_END`, at the address of the paragraph the field begins in, once a paragraph, for a field with no
+`end` in the view read. An `end` or a `separate` alone, and a `w:instrText` near no field, raise nothing. The name and the rule are
+docx4j-core-ts's (its CR-012 section 36.9); docx4j plans it for after 17.3.10. It isn't in the WD's list of kinds (REQ-801) yet.
+
+Checked: docx4j-core-ts's test, over Word's 16 files and by the view. 3,000 random documents, 1,665 of which warn, give the same warnings
+there and here in nine readings, and the same text and blocks. None of the real documents of 20.4 warns.
 
 ## 21. What is tracked inside an inserted field, in the views (2026-12-31)
 

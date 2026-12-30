@@ -581,6 +581,9 @@ class TextWarning:
     MCE_BRANCHES_DIFFER = "mce.branches_differ"
     #: A field with no cached result (REQ-505).
     FIELD_NO_RESULT = "field.no_result"
+    #: A paragraph a field begins in that its story never ends, as the view reads it: no field, its code and what follows
+    #: read as text. Word opens such a file with no prompt and shows it so (CR-011 section 20). Once a paragraph.
+    FIELD_NO_END = "field.no_end"
     #: A data-bound control whose surface differs from its bound value (REQ-509).
     SDT_BINDING_DIFFERS = "sdt.binding_differs"
     #: An ``altChunk`` not expanded (REQ-513).

@@ -1673,6 +1673,7 @@ class Extractor:
             if kind == "begin":
                 if story.field_ends.has_none(item):
                     # no field, as Word reads it; nor has any open round it an end, so that its separate finds none open
+                    self.warn(TextWarning(TextWarning.FIELD_NO_END, para.block.address))
                     return
                 f = _Field()
                 f.locked = _written(item, "fld_lock", "fldLock")

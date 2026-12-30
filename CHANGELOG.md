@@ -158,6 +158,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   cell or an out-of-range value this session introduced. One the source file already held is saved as
   it is and listed on `package.last_save.findings`, never repaired. A refused save leaves the target
   untouched. The default is `check=False`; the test suite saves checked throughout.
+- **`TextWarning.FIELD_NO_END`** (`field.no_end`; [CR-011](docs/change-requests/CR-011-one-text-model.md) section
+  [20.6](docs/change-requests/CR-011-one-text-model.md#206-the-warning-fieldno_end-2026-12-31)): a paragraph where a field begins that never
+  ends, so that its code and what follows it are read as text (Fixed, below). Its address is that paragraph's. Once a paragraph.
 - **`TextWarning.PART_ABSENT`** (`part.absent`; [CR-034](docs/change-requests/CR-034-an-absent-or-unreadable-numbering-or-properties-part-read-as-word-reads-it.md) Phase B; WD REQ-801, 0.76): a part the reading needed
   that the package doesn't hold, where the reading supplies what it would have. Today that is the numbering part for a
   numbered paragraph, counted by Word's default definition (Changed, below). Raised once, at the first paragraph naming

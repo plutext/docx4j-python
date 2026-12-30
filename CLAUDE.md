@@ -51,7 +51,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   reader, is proposed. Its fork change (stage 10) was released in docx4j-xsdata 26.2.2
   (2026-10-22). Section 20 (2026-12-31, docx4j CR-046 section 13): a complex field with no `end` in its story, as the view
   leaves it, is no field: its code and what follows it are text (`text/field_ends.py`, which pairs a story's field characters
-  when its first field is met). A walk that passes content by must still meet its field characters
+  when its first field is met), with the warning `field.no_end`. A walk that passes content by must still meet its field characters
   (`Extractor._pass_by`). Section 21: an inserted field is one listed change, and what is tracked inside it shows only when it is
   resolved, so the views' plan is made from `Lister(after=accepted)`, never from the plain listing.
 - **CR-012** (`mc:AlternateContent` kept at every level, its branches typed): decided 2026-10-21;

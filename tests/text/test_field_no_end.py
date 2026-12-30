@@ -18,7 +18,7 @@ import pytest
 from mini_docx import NS, MiniDocx
 
 from docx4j_py import load
-from docx4j_py.model.text import extract, markdown, plain_text
+from docx4j_py.model.text import TextWarning, extract, markdown, plain_text
 
 WORD = Path(__file__).resolve().parents[1] / "fixtures" / "field-no-end"
 TRACKED = 'w:id="1" w:author="A" w:date="2025-01-01T00:00:00Z"'
@@ -304,3 +304,36 @@ def test_the_text_is_words(name: str) -> None:
     word = (WORD / f"{name}-word365.txt").read_text(encoding="utf-8-sig")
     ours = plain_text(extract(load(WORD / f"{name}.docx")))
     assert re.sub(r"\t", "\n", ours).rstrip("\n") == word.rstrip("\n")
+
+
+# -- the warning, field.no_end (section 20.6) -----------------------------------
+
+
+def _warned(target: Any, **options: Any) -> list[str | None]:
+    return [w.address for w in extract(target, options).warnings if w.kind == TextWarning.FIELD_NO_END]
+
+
+@pytest.mark.parametrize("name", sorted(f.stem for f in WORD.glob("*.docx")))
+def test_a_warning_says_where_the_field_begins(name: str) -> None:
+    """docx4j-core-ts's test: none for an ``end`` or a ``separate`` alone (12, 13), nor for a whole field (16)."""
+    number = int(name[:2])
+    expected = {12: [], 13: [], 16: [], 14: ["body/0/0/0/0"], 15: ["body/0/0/0/0"]}.get(number, ["body/0"])
+    for options in ({}, {"fields": "update"}, {"toc": False}):
+        assert _warned(load(WORD / f"{name}.docx"), **options) == expected, options
+
+
+def test_the_warning_is_once_a_paragraph_and_goes_by_the_view() -> None:
+    assert _warned(_load(SHAPES["two"][0] + REST + _p(BEGIN))) == ["body/0", "body/3"]
+    package = _load(_p(_run("A = "), BEGIN, _code("PAGE"), SEPARATE, _run("9"), _del(END)))
+    assert _warned(package) == ["body/0"]
+    assert _warned(package, view="original") == []
+    assert _warned(_load(_p(_field("PAGE", "1")) + _p(_code("PAGE")))) == []
+    # content read on its own, its field ending further on in the story
+    package = _load(_p(BEGIN, _code("PAGE"), SEPARATE, _run("1")) + _p(END))
+    assert _warned(package.body.paragraphs[0].p) == []
+
+
+def test_the_warning_as_data() -> None:
+    (warning,) = extract(_load(SHAPES["a page"][0])).warnings
+    assert warning.to_dict() == {"kind": "field.no_end", "address": "body/0", "selector": None}
+    assert str(warning) == "field.no_end at body/0"
