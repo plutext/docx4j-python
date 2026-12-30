@@ -2101,7 +2101,7 @@ specification states.
 
 ## 20. A complex field with no end is no field (2026-12-31)
 
-The port of docx4j `9b5305623` (its CR-046 section 13) and docx4j-core-ts `e28c4dc` (its CR-012 section 36.9), at the user's word
+The port of docx4j `9b5305623` (its CR-046 section 13) and docx4j-core-ts `2cd7403` (its CR-012 section 36.9), at the user's word
 ("do the 2 fixes"). A `begin` whose story holds no `end` for it left the field open to the end of the story, so the rest was read as its
 code, or as the stored result of a computed field or of a table of contents left out, and was missing from the text and the Markdown with
 nothing said. A HYPERLINK made a link of it. 0.2.0 has the defect.
