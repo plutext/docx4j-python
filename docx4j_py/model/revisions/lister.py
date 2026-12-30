@@ -216,7 +216,7 @@ class _FieldState(enum.Enum):
 class Lister:
     """Lists the changes of some stories (by default, every story of a package)."""
 
-    __slots__ = ("_islands", "_stories", "attach_twins", "package")
+    __slots__ = ("_after", "_islands", "_stories", "attach_twins", "package")
 
     def __init__(
         self,
@@ -224,6 +224,8 @@ class Lister:
         attach_twins: bool,
         stories: list[Story] | None = None,
         islands: dict[int, Island] | None = None,
+        *,
+        after: bool | None = None,
     ) -> None:
         """Build the lister.
 
@@ -238,11 +240,17 @@ class Lister:
                 the wildcard node, to take and add to: a reader that walks the
                 same boxes (the text model, CR-011) then sees the very objects
                 the listing names. None for islands of the lister's own.
+            after: for a reader that plans a resolution without making it (the
+                text model's views): list too the changes that only show once
+                an inserted field is resolved, which ``accept_all`` finds by
+                listing again, those left by accepting (True) or rejecting
+                (False) the field. None, the listing itself, for everyone else.
         """
         self.package = package
         self.attach_twins = attach_twins
         self._stories = stories
         self._islands = islands
+        self._after = after
 
     def stories(self) -> list[Story]:
         """The stories this lister walks."""
@@ -461,12 +469,14 @@ class Lister:
             at = trees.index_of(para.container, p)
             out.append(self._change(SectionT(sect_pr, _section_text(para.container, at + 1) + "\f"), para, ctx))
 
-    def _run_level(self, para: Para | None, items: list | None, out: list, ctx: _Ctx) -> None:
+    def _run_level(
+        self, para: Para | None, items: list | None, out: list, ctx: _Ctx, index: int = 0, stop: int | None = None
+    ) -> None:
+        """The changes among `items` from `index` to `stop` (exclusive), the whole list by default."""
         if not items:
             return
         r_class = trees.cls("R")
-        index = 0
-        while index < len(items):
+        while index < (len(items) if stop is None else stop):
             item = items[index]
             # an inline control or custom XML element that is itself an insertion
             inserted = self._holder_insertion_at(items, index, para, ctx)
@@ -479,6 +489,8 @@ class Lister:
             field = self._inserted_field_at(items, index, para, ctx)
             if field is not None:
                 out.append(field)
+                if self._after is not None:
+                    self._left_of_field(para, items, index, len(field.target.span), out, ctx)
                 index += len(field.target.span)
                 continue
             if trees.revision_of(item) is not None:
@@ -613,6 +625,26 @@ class Lister:
             if trees.run_items(element) is not None:
                 return None
         return None
+
+    def _left_of_field(self, para: Para | None, items: list, index: int, length: int, out: list, ctx: _Ctx) -> None:
+        """The changes that show once the inserted field at `index` is resolved (CR-011 section 21).
+
+        Accepted, its ``w:ins`` pieces are unwrapped: a deletion inside one, and
+        what is in its result, a text box or an equation, are changes of their
+        own. Rejected, its insertions and runs are gone, and an equation among
+        them stays. Listed over the list as the resolver leaves it.
+        """
+        r_class = trees.cls("R")
+        left: list[Any] = []
+        for element in items[index : index + length]:
+            if trees.revision_of(element) is Revision.INS:
+                if self._after:
+                    left.extend(trees.run_items(element) or ())
+            elif self._after or not isinstance(element, r_class):
+                left.append(element)
+        if left:
+            resolved = [*items[:index], *left, *items[index + length :]]
+            self._run_level(para, resolved, out, ctx, index, index + len(left))
 
     # -- math --------------------------------------------------------------------
 

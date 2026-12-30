@@ -42,7 +42,7 @@ user: "Word-check __tmp/python-cr011f/ passes"; 16.7): **Phase F done**. Its sec
 (the characters stay this package's) was **superseded on 2026-10-23** (the user: "...we should do
 that here too"): Office JS's characters, a paragraph mark `\r` and a `w:br` U+000B, as core-ts
 measured them, are adopted as a phase of CR-013. **Amended 2026-12-31** (section 20): a complex field with no `end` is no field, as
-in Word, and hides nothing.
+in Word, and hides nothing; and (section 21) the views leave out what was deleted inside an inserted field.
 **Depends on:** docx4j CR-046 phases 0 to 3, done 2026-10-18 (`c0c72ecef`, `65a527d47`,
 `f71cdd299`, `8da15bb8c`, `608e40023`, `187e5a367`, `f59828e62`, `d9acdf5e2` on `VERSION_17_3_4`;
 from `608e40023` on unpushed, so the local clone is the oracle); the specification
@@ -2152,9 +2152,35 @@ near them, in 36,288 readings.
 
 ### 20.5 Left
 
-- **Found, and not touched: deleted text in a text box inside an inserted field** is still in the accepted view. Word's form of a field
-  inserted under tracking is one change, and the plan doesn't look for others inside its span; Accept All lists again and finds them, so its
-  copy is right. docx4j-core-ts's view is right too. A fault against REQ-406, older than this change.
-- **A warning, `field.no_end`.** docx4j-core-ts gives one, at the paragraph the field begins in. docx4j has none yet. Not added here: the user's to decide.
+- **Found then, and fixed since: deleted text in a text box inside an inserted field** was in the accepted view. Section 21.
+- **A warning, `field.no_end`.** docx4j-core-ts gives one, at the paragraph the field begins in. docx4j has none yet.
 - **`Paragraph.text` and `Body.text`** lose nothing after such a field, but leave its code out, as they do any field's. Word's Office JS
   hasn't been asked, and edits go by those characters, so it would be a change of its own. docx4j-core-ts leaves it so too.
+
+## 21. What is tracked inside an inserted field, in the views (2026-12-31)
+
+At the user's word ("fix the accepted-view fault next"). REQ-406: a view is the text of the resolved document. 0.2.0 has the fault.
+
+**The fault.** Word's form of a field inserted under tracking is a `w:ins` round its instruction, its result plain, and a `w:ins` round its
+end. The listing makes one change of it (section 10 of CR-010, item 3), and what is tracked inside is found by `accept_all` when it lists
+again. The view's plan is made from one listing, so it had none of that:
+
+- the accepted view showed deleted text: in a text box in the field's result, as first reported, but also in the field's own `w:ins`
+  pieces (before the field, beside its `end`, after it) and in an equation in its result;
+- the original view showed an equation's inserted text, since Reject All takes the runs away and leaves the equation;
+- a comment on nothing but that deleted text stayed.
+
+**The fix.** `Lister(after=True | False)`, which only the plan passes: at an inserted field it lists too what is left there once the field
+is accepted or rejected (`_left_of_field`), over the list as the resolver leaves it. The public listing, its counts and `accept_all` are as
+they were: the field is one change to a caller.
+
+**Checked.** `tests/text/test_inserted_field_view.py`, each case against its resolved copy. Random tracked documents
+(`out/view-agree/fuzz.py`: insertions, deletions, inserted fields, text boxes typed and drawn, equations, hyperlinks and tracked marks), each view
+against its copy: of 1,500, 1,074 had a wrong accepted view and 234 a wrong original one; none has now, nor of 8,000 more. The generator is heavy on
+inserted fields: of the 1,740 real documents and fixtures of 20.4, none changes.
+
+**Elsewhere.** docx4j-core-ts at `f3481d8` has the same fault in every case but the text box's (its own reading of these files), and
+docx4j's `Lister` reads the same way as ours did; not run there.
+
+**Left.** `Body.get_text(view="original")`, in Office JS's characters, still has an inserted field's plain result, which Reject All takes. It goes
+run by run and knows no field as one insertion. Word's `getReviewedText` hasn't been asked about it.

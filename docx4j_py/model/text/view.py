@@ -95,7 +95,7 @@ class ResolvedView:
     )
 
     def __init__(self, changes: list[TrackedChange], accepted: bool, package: Any = None) -> None:
-        """The plan over a listing of every story (``Lister(package, False, stories).list()``) of `package`."""
+        """The plan over a listing of every story (``Lister(package, False, stories, after=accepted).list()``) of `package`."""
         self.accepted = accepted
         self._package = package
         #: The properties Reject All gives back, by ``id`` of the paragraph.

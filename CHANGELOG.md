@@ -527,6 +527,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   Word has no field there and shows all of it as text, the field's code included, and so does this now. The field isn't computed and is no
   link. A field code outside every field, or in a field's result, is text too, as in Word. `Paragraph.text` and `Body.text` had the text
   after such a field already, and still leave its code out. 0.2.0 has the defect.
+- **Text deleted inside an inserted field no longer shows in the accepted view** ([CR-011](docs/change-requests/CR-011-one-text-model.md) section
+  [21](docs/change-requests/CR-011-one-text-model.md#21-what-is-tracked-inside-an-inserted-field-in-the-views-2026-12-31)). Where a field was
+  inserted with changes tracked, `extract()`, its plain text and its Markdown showed text deleted beside the field's code or end, or in a text
+  box or an equation in its result, as if it were still there. The original view showed text inserted in such an equation. Both views now
+  give what Accept All and Reject All leave. 0.2.0 has the defect.
 - **A list level with no `w:start` is numbered from 0, as in Word** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) section
   [17.2](docs/change-requests/CR-033-what-a-save-writes.md#172-a-level-with-no-wstart-counts-from-0-2026-12-31); docx4j `c107a79c3`). Word leaves the
   element out when it saves a level that starts at 0, so such a list was numbered one too high in `list_string`, the text and the Markdown. A

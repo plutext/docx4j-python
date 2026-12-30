@@ -499,7 +499,7 @@ class Context:
         stories = self.trees.stories()
         plan = None
         if stories:
-            changes = Lister(self.trees.package, False, stories, self.islands).list()
+            changes = Lister(self.trees.package, False, stories, self.islands, after=accepted).list()
             if changes:
                 plan = ResolvedView(changes, accepted, self.trees.package)
         self._plans[accepted] = plan
