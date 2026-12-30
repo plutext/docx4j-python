@@ -939,18 +939,54 @@ overriding level in either form; the branch Word takes; three ways of changing t
 - A second `mc:AlternateContent` in one level, or one beside the custom format: listed in `part.skipped`, and the gate's. The
   count found none.
 - **The same element round a `w:numFmt` that isn't a level's**: a section's or the settings' `w:footnotePr` or `w:endnotePr`. A
-  bare custom format is kept there. In Word's form it is skipped, so in a section it stops any edit of the document. Whether
-  Word writes it there is neither measured nor counted: docx4j's count is of levels. docx4j takes the Fallback there.
+  bare custom format is kept there. An `mc:AlternateContent` is skipped, so in a section it stops any edit of the document. Word
+  wasn't seen to write one there: given the bare form in a section it draws `001`, and its save writes `decimal`, with no
+  custom format and no `mc:AlternateContent` (section 17.1). Real documents are not counted yet.
 
-**Found, and not touched: a level with no `w:start`.** This package and docx4j number it from 1. ECMA-376 Part 1 section
-17.9.25 says 0, and Word's save of a level starting at 0 leaves `w:start` out (round `cr088-w4`, j03, whose list Word drew
-`000.`, `001.`, `002.`), so its own file would be numbered one too high here. Word hasn't been asked to draw one, so nothing is
-changed. It is the three packages' question.
+**Found, and not touched: a level with no `w:start`.** This package, docx4j and docx4j-core-ts number it from 1. ECMA-376
+Part 1 section 17.9.25 says 0, and Word's save of a level starting at 0 leaves `w:start` out (round `cr088-w4`, j03, whose list
+Word drew `000.`, `001.`, `002.`). Word's answer is section 17.1's.
 
-**No Word check of this package's saves was run.** Word opened docx4j's saves of the same shapes silently, with the same
-labels (round `cr088-w5`). A round of six files, `cr033-l`, is built (`out/cr033-l/build.py`) and waits on the user's word:
-four of this package's saves, and an input for each of the two open questions above (a level with no `w:start`; a section's
-footnotes in a custom format).
+**The Word check** is section 17.1.
 
 **The gates.** `generate.sh --check` byte identical; the corpus round trip clean, 50 of 50 parts; the whole suite 16,383
 passed, 8 skipped, 7 xfailed, 1 failed, the known `test_office_js_subset.py::test_the_script_would_write_what_is_committed`.
+
+### 17.1 Word round `cr033-l` (2026-12-31)
+
+Run on the user's word ("run the eight-file check cr033-l in Word"), in Word 16.0.20326.20440: eight files, each twice, and a
+control pair. Results in `~/claude-scratch-archive/python/cr033-l-results/`; `out/cr033-l/build.py` made the files and
+`out/cr033-l/compare.py` reads them. Both runs of every file agree.
+
+**This package's saves: passed.** All four opened silently, with every label as expected (the bullets are `*` in Word's text
+export and `•` in its PDF): Word's form with lists added after it, the bare form with a list added, a custom level given Roman
+numerals and another a bullet, and an overriding level in Word's form.
+
+**A level with no `w:start` starts at 0.** Word draws it as it draws one stating 0:
+
+| The level | Word draws |
+|---|---|
+| decimal, none or 0 | `0.`, `1.` |
+| `001, 002, 003, ...`, none or 0 | `000.`, `001.` |
+| lower and upper letters, lower and upper Roman, none or 0 | `.`, then `a.`, `A.`, `i.`, `I.`: a count of 0 draws nothing |
+| a second level, none or 0, under a first starting at 1 | `1.0.`, `1.1.`, and `2.0.` after the restart |
+| both levels, none or 0 | `0.`, `0.0.`, `0.1.`, `1.`, `1.0.`; with no first-level item before it, `0.0.`, `0.1.`, `1.`, `1.0.` |
+| none, under a `w:startOverride` of 5 | `5.` |
+| an overriding `w:lvl` with none, over a level starting at 5 | `5)`; with a `w:startOverride` of 9, `9)` |
+
+This package is right on the last two rows and on a stated 0 in decimal. It is wrong on the rest: a level with none starts at 1
+here, and a count of 0 in letters or Roman numerals is drawn `0`. docx4j and core-ts have the first by reading their code.
+
+**This package writes such a level itself** (`lists._blank_level`): `set_level_numbering`, `set_level_bullet` or
+`set_level_indents` on a level the definition lacks adds a `w:lvl` with no `w:start`, which Word would number from 0. The lists
+`start_new_list` and a Markdown import make state one on every level.
+
+**Neither is fixed.** Changing the default is the user's to decide, for the three packages together.
+
+**A level the definition lacks**, used by a paragraph: Word opens it silently and draws no number, as here.
+
+**`w:start` with no `w:val`**: Word asks to repair the file, and replaces the list's definition with a default one. Here it loads,
+and is numbered from 1.
+
+**A section's footnotes in a bare custom format**: Word draws `001`, in the text and the note, and its save writes
+`w:numFmt w:val="decimal"`, in the section and in the settings part, so Word's own save loses the format.
