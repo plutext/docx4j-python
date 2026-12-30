@@ -379,7 +379,7 @@ The three questions of 2026-10-04 are closed:
    together, through the portfolio.
 4. **A row tracked as deleted still counts, as docx4j counts it, and as Word does**, in every view, whether the row is shown or not (measured the same day, section 6.3).
    **What follows for the text:** in the `accepted` view a table whose `firstRow` format hides text shows the row after a deleted first row, as Word's page with no markup does; after Accept All that row is the first, and Word
-   hides it. So here the view and the resolved copy differ, in Word itself, where **REQ-406 has them identical**. The exception is the specification's to make, and is with the portfolio. It takes a table style that
+   hides it. So here the view and the resolved copy differ, in Word itself, where **REQ-406 has them identical**. The specification has it as REQ-406's one exception since 0.115 (the user, 2026-12-30: "add the deleted-row exception"). It takes a table style that
    hides text, or states capitals, in a condition by position, and a row or cell tracked in the same table.
 
 ## 10. The review of 2026-12-30
@@ -430,7 +430,7 @@ first run that needs it; a walk that knows the cell passes it (`cell_context=`),
 - the text model's walk and `Paragraph.text`, which find a paragraph's cell by different routes, agree in 200 documents and both views, about 90,000 paragraph reads, and in 120 with tracked rows, but for the text of the
   rows a view leaves out. With one route turned off they differ in 25 documents of 30;
 - each view reads as its resolved copy (REQ-406) in all 200. With tracked rows it differs only where the style has conditional formats, and that is section 6.3's rule: Word counts the stored rows.
-  `test_so_the_accepted_view_differs_there_from_the_accepted_copy` pins it. The specification's exception is the portfolio's to put to the user.
+  `test_so_the_accepted_view_differs_there_from_the_accepted_copy` pins it, and `test_an_inserted_first_row_is_counted_in_the_original_view` the other view. It is REQ-406's one exception since WD 0.115 (decided 2026-12-30).
 
 **Cost.** 5,000 cells in 1,000 rows, under a style that hides its first row: `Body.text` 0.59 s, against 0.05 s where no table style in the document says `w:vanish`; the text model 0.30 s against 0.22. `Body.text` finds each
 paragraph's row anew, so its cost grows with the square of the rows; it does so only in a document whose table styles say `w:vanish`.

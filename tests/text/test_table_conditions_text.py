@@ -192,7 +192,7 @@ def test_a_hidden_first_row_that_is_deleted_still_takes_the_hiding() -> None:
 
 
 def test_so_the_accepted_view_differs_there_from_the_accepted_copy() -> None:
-    """Word's reading, and the one place REQ-406 (a view reads as its resolved copy) doesn't hold: the row left out is counted."""
+    """REQ-406's one exception (WD 0.115), which is Word's reading: the row the view leaves out is counted."""
     package = _round("van-del.docx")
     view = plain_text(extract(package))
     revisions.accept_all(package)
@@ -325,6 +325,19 @@ def test_a_view_reads_the_condition_its_paragraph_had() -> None:
     assert (cached.get_text(), cached.get_text(view="original")) == ("CACHED", "")
 
 
+def test_an_inserted_first_row_is_counted_in_the_original_view() -> None:
+    """The other half of REQ-406's exception: the row after it doesn't take the first row's hiding, as it does once the insertion is rejected."""
+    who = 'w:author="A" w:date="2026-12-30T01:00:00Z"'
+    new = f'<w:p><w:pPr><w:rPr><w:ins w:id="1" {who}/></w:rPr></w:pPr><w:ins w:id="2" {who}><w:r><w:t>NEW</w:t></w:r></w:ins></w:p>'
+    first = row(new).replace("<w:tr>", f'<w:tr><w:trPr><w:ins w:id="3" {who}/></w:trPr>')
+    package = document(HIDE_HEAD, table("HideHead", first, row(p("SECOND")), row(p("THIRD"))))
+    read = text(package, view="original")
+    assert "NEW" not in read and "SECOND" in read and "THIRD" in read
+    revisions.reject_all(package)
+    copy = plain_text(extract_resolved(package, view="original"))
+    assert "SECOND" not in copy and "THIRD" in copy
+
+
 # ---------------------------------------------------------------- the offsets, and edits by them
 
 
@@ -359,7 +372,7 @@ def _tracked() -> Any:
 @pytest.mark.parametrize("view", ["accepted", "original"])
 @pytest.mark.parametrize("options", [{}, {"hidden": True}, {"list_labels": True}], ids=["default", "hidden", "labels"])
 def test_a_view_reads_as_its_resolved_copy(view: str, options: dict[str, Any]) -> None:
-    """REQ-406 in a table with conditions, where no row or cell is itself tracked."""
+    """REQ-406 in a table with conditions, where no row or cell is itself tracked: its exception doesn't come into it."""
     data = _tracked().save()
     walk = extract(load(io.BytesIO(data)), view=view, **options)
     copy = load(io.BytesIO(data))
