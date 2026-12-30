@@ -2,8 +2,8 @@
 
 **Status:** Proposed 2026-10-04, on docx4j CR-030's hand-off (its section 9). **Amended 2026-12-30 after a review against docx4j's
 current code** (the user: "have fable review CR-008 in light of current docx4j code", then "amend CR-008 with these four
-recommendations"). Section 9 has the decisions, section 10 what the review found. Decisions 1 to 3 are taken; **decision 4 is being measured
-in Word** (the user, the same day: "measure it"; round `cr008-w1`, section 6.3). Nothing is built but section 2.1's name rule, which CR-047 brought.
+recommendations"). Section 9 has the four decisions, section 10 what the review found. The fourth was measured in Word
+the same day (the user: "measure it"; round `cr008-w1`, section 6.3). Nothing is built but section 2.1's name rule, which CR-047 brought.
 Not scheduled: building it is the user's decision.
 Earlier amendments: 2026-10-04 for CR-030's D11 (section 3.1), 2026-12-23 by CR-047 (sections 2.1 and 3.4), 2026-12-29 for docx4j CR-088 part 2
 (section 3.1).
@@ -132,8 +132,8 @@ hand-off's `843ac12df`.
   `CellContext`. **The resolver keeps no `TableContext`**: it is a reading of the content, the
   resolver's contract covers the styles part only, and the caller holds it while in the table.
   It has `names_style` (section 2.2) and `row_index_of(tr)`. Rows and cells are counted as this package's `mce="resolve"` walk gives them, one branch of a kept
-  `mc:AlternateContent`, as docx4j counts the branch it reads. A row the count doesn't hold is under no condition. Rows are the stored ones, tracked
-  or not, unless decision 4's measurement says otherwise.
+  `mc:AlternateContent`, as docx4j counts the branch it reads. A row the count doesn't hold is under no condition. Rows and cells are the stored ones, tracked
+  or not, in every view, as Word counts them (section 6.3).
 - **It can be built over several `w:tbl`**, whose rows are counted as one table's. Word joins touching tables, and core-ts's content API reads a cell in the
   joined table (its CR-038 D7); here that is CR-048's. The text model and docx4j's model read each `w:tbl` as its own table.
 - **`CellContext`**, a frozen dataclass: the table style id, its merged chain, the conditions, the applicable `w:tblStylePr` entries which format text, and:
@@ -312,17 +312,33 @@ generated classes are imported inside functions, never at module level.
 - Check 82's template and Word's answers (`../docx4j-core-ts/test/check82/`): `Paragraph.text` is Word's in every case of its three files.
 - Units for `w:gridBefore`, spans, band sizes other than 1 and absent, the look's gates, nested tables, a row-level and a cell-level `w:sdt`, and a kept `mc:AlternateContent` round a row and a cell.
 - **Section 2.2**: `cr089-ag1`'s seven cases.
-- **The agreement test** (`tests/text/test_agreement.py`, REQ-406) gains a document with table conditions and a tracked row, by decision 4's answer.
+- **Round `cr008-w1`'s files** (section 6.3), copied unedited with what Word drew: the text model in each view, and `Paragraph.text`.
+- **The agreement test** (`tests/text/test_agreement.py`, REQ-406) gains a document with table conditions and no tracked row. One with a tracked row is decision 4's exception.
 - **Cost**: `get_effective_rpr` with a context, cached, against today's; `Body.text` over a large table whose style hides nothing, and one whose style does; `tests/test_performance.py` unmoved.
 
 The text conformance suite is pinned at docx4j 17.3.5, before docx4j's change, and docx4j's commit says its expected tables didn't move, so no row should. A row that does move is read, not re-pinned.
 
 ### 6.3 The Word round of decision 4: `cr008-w1`
 
-`out/cr008-w1/build.py`: 27 files. One table of four rows whose style puts its first row, its last row, a band or its first column in capitals, or hides its first row, so that the page's text says which
-rows Word gives the condition to. Each comes untracked, with a row (or the first cells) tracked as deleted or inserted, and with it really gone. Word's page is read as Word opens it (54 save jobs, 16 of them of files whose settings ask for no markup) and, by an
-Office JS check that changes the view, nothing in the document, and puts the view back (18 jobs), with no markup and in the original view. Two more saves
-of one file show whether Word's own view moved.
+Run 2026-12-30 on the user's "measure it" (Word 16.0.20326.20440, through the bridge; 74 jobs and the control set, each file twice, both runs alike, every one opened silently).
+`out/cr008-w1/build.py`, 27 files: one table of four rows whose style puts its first row, its last row, a band or its first column in capitals, or hides its first row, so that the page's text says which rows Word
+gives the condition to. The page was read with the markup showing, and by an Office JS check, which changes the view and puts it back, with no markup and as the original.
+
+**Word counts the stored rows, in every view. A row tracked as deleted keeps its place, also where it isn't shown.** Capitals below are what Word drew:
+
+| Tracked | Markup showing | No markup | Original | The row really gone |
+|---|---|---|---|---|
+| row 1 deleted, `firstRow` | **APPLE** banana cherry damson | banana cherry damson, **none** | **APPLE** banana cherry damson | **BANANA** cherry damson |
+| rows 1 and 2 deleted, `firstRow` | **APPLE** banana cherry damson | cherry damson, none | **APPLE** banana cherry damson | not run |
+| row 4 deleted, `lastRow` | apple banana cherry **DAMSON** | apple banana cherry, none | apple banana cherry **DAMSON** | apple banana **CHERRY** |
+| row 1 deleted, `band1Horz` | **APPLE** banana **CHERRY** damson | banana **CHERRY** damson | **APPLE** banana **CHERRY** damson | **BANANA** cherry **DAMSON** |
+| row 2 deleted, `band1Horz` | **APPLE** banana **CHERRY** damson | **APPLE** **CHERRY** damson | **APPLE** banana **CHERRY** damson | **APPLE** cherry **DAMSON** |
+| the cells of column 1 deleted (`w:cellDel`), `firstCol` | column 1 in capitals | column 2, none | column 1 in capitals | column 2 in capitals |
+| row 1 inserted, `firstRow` | **APPLE** banana cherry damson | the same | banana cherry damson, none | as the first line |
+
+- **With hidden text** (`firstRow` `w:vanish`, row 1 deleted): with no markup Word shows banana; once the row is really gone it hides it. Office JS's `Paragraph.text` has banana too.
+- **Word's own saves agree**: the `w:cnfStyle` it writes puts the first-row bit on the deleted row, and band bits by the stored rows.
+- `w:revisionView w:markup="0"` in a file's settings didn't change the view Word opened it in.
 
 **No other Word check is needed:** nothing in this CR changes what is written.
 
@@ -360,9 +376,10 @@ The three questions of 2026-10-04 are closed:
 2. **The text model takes the table context in this CR**, released with the rest and not left to a later one (section 4.1).
 3. **A `w:cnfStyle` cache is believed, as docx4j and docx4j-core-ts believe it**, though Word goes by position (round `cr088-w1`). The departure is recorded, and going by position is suggested to all three packages
    together, through the portfolio.
-4. **A row tracked as deleted still counts, as docx4j counts it: being measured.** It was recommended as "follow docx4j and record it as unmeasured", and the user asked for the measurement the same day (section 6.3).
-   Writing this found what it turns on. docx4j's `TableContext` counts the stored rows in every view. In the `accepted` view the deleted row isn't shown, and after Accept All the next row *is* the first. So for a table whose
-   `firstRow` format hides text, the view and the resolved copy would differ, which **REQ-406 forbids**. If Word's answer with no markup is that the next row is the first, the count is each view's, here and in docx4j.
+4. **A row tracked as deleted still counts, as docx4j counts it, and as Word does**, in every view, whether the row is shown or not (measured the same day, section 6.3).
+   **What follows for the text:** in the `accepted` view a table whose `firstRow` format hides text shows the row after a deleted first row, as Word's page with no markup does; after Accept All that row is the first, and Word
+   hides it. So here the view and the resolved copy differ, in Word itself, where **REQ-406 has them identical**. The exception is the specification's to make, and is with the portfolio. It takes a table style that
+   hides text, or states capitals, in a condition by position, and a row or cell tracked in the same table.
 
 ## 10. The review of 2026-12-30
 

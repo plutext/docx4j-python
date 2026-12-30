@@ -933,6 +933,10 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > **2026-12-30, CR-049 section 15 (70 files in `out/cr049-e/`, built with `b6678af`'s code): passed** (Word 365, through the
 > bridge, run twice, 140 jobs and the control set). What `LoadOptions(repair="word")`, `"all"` and a fill save under the portfolio's policy on
 > linked controls: all 51 opened silently with the expected text. The other 19 are measurements (section 15.6).
+>
+> **2026-12-30, CR-008's round `cr008-w1` (27 files in `out/cr008-w1/`): a measurement, nothing of this package's to pass** (Word
+> 16.0.20326.20440, through the bridge, 74 jobs and the control set, all silent). Word gives a table style's first row, last row, bands and first
+> column by the stored rows, a row tracked as deleted among them, in every view (CR-008 section 6.3).
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown
