@@ -9,6 +9,29 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ## [Unreleased]
 
+## [0.3.0] --- 2027-01-01
+
+Still WordprocessingML only. This release reads damaged and unusual files as Word 365 reads them, refuses what Word can't open, and gives
+extracted text as Word shows it: list numbers, bound content controls, struck text and tracked equations among them.
+
+**If you show this package's Markdown as HTML, upgrade:** 0.1.0 and 0.2.0 let a document put a script link or raw HTML into it (Security, below).
+
+**Upgrading from 0.2.0.** These change what existing code gets. Each is described under Changed.
+
+| What changes | To get 0.2.0's behaviour, or to go on |
+|---|---|
+| Extracted text and Markdown have their list numbers and bullets | `list_labels=False` |
+| Text struck through by hand has `~~` round it in extracted text | `struck="asis"`. Markdown marks it as before, with one pair round neighbouring runs |
+| Extracted text shows a bound date, list, check box, rich text or repeating section as Word fills it from the data | `bindings="surface"` |
+| Formatting read in a table cell counts its table style; a document that states no defaults reads as Word's 12 pt | A `direct=True` read is unchanged |
+| A load refuses two entries of one name, a second main part, and relationships that can't be read | `LoadOptions(repair="word")` reads them as Word's repair does |
+| Reading a part that is not well formed, or that has a DOCTYPE, raises `Docx4JException`, where it was mended | Nothing: Word refuses it too. A part you don't read is saved as it was |
+| A save that would lose content the load couldn't hold raises `SaveLossError` | `pkg.check_loss_on_save = False` |
+| Adding content where Word doesn't allow it raises `MisplacedContentError`, and a measurement beyond Word's range `MeasureRangeError` | Nothing: Word misreads or refuses the file |
+| `Paragraph.line_spacing` writes a multiple of single spacing, as Word's own does, where it wrote an exact height | Nothing |
+
+It needs `lxml` 6.2.1 and `docx4j-xsdata` 26.2.5, which pip brings.
+
 ### Security
 
 - **A document's values can no longer write markup into the Markdown** ([CR-015](docs/change-requests/CR-015-markdown-output-safety.md), the port of docx4j CR-056's
@@ -2429,6 +2452,7 @@ SpreadsheetML are CR-001 Phase D and CR-002 Phase C, for `0.2` and `0.3`.
 | `docx4j_py.model` (resolver, `StyleUtil`, fonts, numbering) | Stable: docx4j's, zero differences on the goldens |
 | Anything under `codegen/`, `scripts/`, `baseline/` | Not shipped in the wheel; in the source distribution for the suite |
 
-[Unreleased]: https://github.com/plutext/docx4j-python/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/plutext/docx4j-python/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/plutext/docx4j-python/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/plutext/docx4j-python/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/plutext/docx4j-python/releases/tag/v0.1.0
