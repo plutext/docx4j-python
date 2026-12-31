@@ -1,0 +1,92 @@
+﻿zero-inherited
+decimal top from 0, isLgl off
+0. top
+0.1. under a
+0.2. under b
+1. top again
+1.1. under c
+decimal top from 0, isLgl on
+0. top
+0.1. under a
+0.2. under b
+1. top again
+1.1. under c
+upperLetter top from 0, isLgl off
+ . top
+ .1. under a
+ .2. under b
+A. top again
+A.1. under c
+upperLetter top from 0, isLgl on
+ . top
+0.1. under a
+0.2. under b
+A. top again
+1.1. under c
+lowerLetter top from 0, isLgl off
+ . top
+ .1. under a
+ .2. under b
+a. top again
+a.1. under c
+lowerLetter top from 0, isLgl on
+ . top
+0.1. under a
+0.2. under b
+a. top again
+1.1. under c
+upperRoman top from 0, isLgl off
+ . top
+ .1. under a
+ .2. under b
+I. top again
+I.1. under c
+upperRoman top from 0, isLgl on
+ . top
+0.1. under a
+0.2. under b
+I. top again
+1.1. under c
+lowerRoman top from 0, isLgl off
+ . top
+ .1. under a
+ .2. under b
+i. top again
+i.1. under c
+lowerRoman top from 0, isLgl on
+ . top
+0.1. under a
+0.2. under b
+i. top again
+1.1. under c
+russianUpper top from 0, isLgl off
+ . top
+ .1. under a
+ .2. under b
+А. top again
+А.1. under c
+russianUpper top from 0, isLgl on
+ . top
+0.1. under a
+0.2. under b
+А. top again
+1.1. under c
+upperLetter both from 0, isLgl on
+ . top
+0.0. under a
+0.1. under b
+A. top again
+1.0. under c
+upperLetter both from 0, isLgl off
+ . top
+ . . under a
+ .A. under b
+A. top again
+A. . under c
+control, upperRoman from 1, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+END

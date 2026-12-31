@@ -2119,7 +2119,8 @@ An `end` or a `separate` alone goes too. A `w:instrText` in the result of a fiel
   accepted view, and its field in the original.
 - **The code.** A `w:instrText` in no field's code is text, hidden where its run is. `field_codes` doesn't change that. The exception is
   code that is some field's in the document as stored: a field deleted in part under tracking leaves such code in the accepted view. Word
-  hasn't been asked about it, and it isn't shown, as before.
+  hasn't been asked about it, and it isn't shown, as before. (It has since: such a field is deleted whole, CR-010 section 15. What is left of
+  the exception is an insertion holding one end of a field, rejected, and a field whose ends are in different lists.)
 - **Content read on its own** (`extract(paragraph)`) is looked up in the whole story it is in, through its parents, but only for a field
   it doesn't end itself.
 - **Where.** `model/text/field_ends.py`: `FieldEnds`, one for each story, made with it and paired when its first field is met; `_Pairing`,
@@ -2136,7 +2137,9 @@ Such content is now passed over for its field characters (`Extractor._pass_by`).
 say. Word hasn't been seen to write such a file: docx4j's session found none in 3,132 real documents. It reproduced the loss in docx4j at
 `c107a79c3` for an `end` inside a `w:fldSimple` where the field round it is a table of contents left out, a computed field, a SET, or one with
 no `separate` round a table of contents left out; fixed there the same day (`dda8617fd`). Its 40 shapes lose nothing here (a test), nor do 504
-near them, in 36,288 readings.
+near them, in 36,288 readings. Word has since been asked (the portfolio's round `wd116`, five shapes): it refuses to open a file where a complex field
+crosses a `w:fldSimple`'s edge, whether it begins or ends inside, and opens one with the whole field inside. So this reading is this package's own choice, of
+a file Word doesn't read.
 
 ### 20.4 What was checked
 

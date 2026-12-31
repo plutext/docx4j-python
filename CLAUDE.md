@@ -46,7 +46,9 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   `org.docx4j.model.color` at `a9e0303ff`; `PropertyResolver.theme_colors` and `resolve_color`;
   `Font.color`'s effective view reads a theme colour as Word draws it, the direct view `w:val`;
   docx4j's vectors in `tests/fixtures/theme-colors/`); C proposed.
-- **CR-010** (tracked changes as Word resolves them, `model/revisions/`): complete, 2026-10-21.
+- **CR-010** (tracked changes as Word resolves them, `model/revisions/`): complete, 2026-10-21. Sections 15 and 16 (2026-12-31, docx4j CR-043
+  section 19): a `w:del` holding a field's begin or end deletes the field whole (`fields.py`), listed as one change; and what became of a
+  paragraph whose mark was taken away and that joined nothing is judged when the resolution is settled (`end_paragraphs.py`), never at the mark.
 - **CR-011** (one text model, `model/text/`): Phases A to D implemented, 2026-10-21. E, the HTML
   reader, is proposed. Its fork change (stage 10) was released in docx4j-xsdata 26.2.2
   (2026-10-22). Section 20 (2026-12-31, docx4j CR-046 section 13): a complex field with no `end` in its story, as the view
@@ -614,7 +616,8 @@ CR-002 section 12.3.
   `num_fmt_of(lvl)` or `ListLevel.num_fmt` and `custom_format`, and clear `alternate_content` when setting another. Word knows a
   custom format by its whole text (`formats.CUSTOM_FORMATS`) and draws any other in decimal.
 - A `w:lvl` with no `w:start` counts from 0, as Word counts it, and a count of 0 in letters or Roman numerals has no numeral
-  (CR-033 section 17.2, docx4j `c107a79c3`). So a level this package makes states its `w:start`.
+  (CR-033 section 17.2, docx4j `c107a79c3`). So a level this package makes states its `w:start`. A label's 0 is `definitions._ZERO`'s,
+  not `format_value`'s, and a negative `w:start` leaves its level no label (section 17.3).
 - `tests/openpackaging/test_round_trip.py` and `tests/test_roundtrip.py` hold these over the
   16-document corpus in `samples/` (docx4j fixtures, Apache-2.0). The known chart and
   spreadsheet-drawing `mc:AlternateContent` gap (CR-002 section 12.5) is pinned so that closing it

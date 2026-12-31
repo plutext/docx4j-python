@@ -9,7 +9,7 @@ this package now reads its children as Word does (CR-039 section 9.13). **Phase 
 CR-033 phase A"; section 10). **Phase B done 2026-11-09** (the user: "do phase B"; section 11). **Phase C done
 2026-11-09** (the user: "do phase C"; section 12). **Phase D done 2026-11-10** (the user: "do CR-033 Phase D";
 section 13). **Phase E closed, not built, 2026-11-12** (the user: "keep refuse; close Phase E"; section 4.7): D10's count found
-the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9); and section 16: `w:cnfStyle`'s twelve attributes are modelled (schema patch 10), so that a changed part holding them is no longer refused. **Amended 2026-12-31** (section 17): a list's custom number format is modelled (schema patch 11) and numbered as Word numbers it, so that a list can be added to a document holding one; and a level with no `w:start` is counted from 0 (section 17.2). Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
+the shapes `repair="word"` reads in 9 of 3,242,806 real documents, so `refuse` stays the default. Phase F not built. **Q7's Word check ran 2026-11-10** (the user: "CR-033 please do Q7 Word check"; section 14): Phase C's saves and Phase D's of `broken-part-package-rels` open silently, Word reads the six cuts Phase D chose without a Word file as this package does, and Word repairs every save whose cut lost the comments part, for its comment references. Q16, the remedy, is open. **Amended 2026-12-29** (section 15): a `w:` attribute ISO/IEC 29500 declares and the model lacks is lost, not dropped, and ISO's password attributes are modelled (schema patch 9); and section 16: `w:cnfStyle`'s twelve attributes are modelled (schema patch 10), so that a changed part holding them is no longer refused. **Amended 2026-12-31** (section 17): a list's custom number format is modelled (schema patch 11) and numbered as Word numbers it, so that a list can be added to a document holding one; and a level with no `w:start` is counted from 0 (section 17.2), a 0 in other alphabets, a legal-style number and a start of -1 as Word draws them (section 17.3). Proposed 2026-11-04, at the user's word ("draft CR-032 to CR-034"), and decided in part on 2026-11-05
 (the user: "decisions as recommend": Q1, Q5, Q8 and Q9). Two of those four are amended here: Q1 (what the gate covers)
 and Q5 (its switch).
 
@@ -1001,7 +1001,8 @@ At the user's word ("do the 2 fixes"), once docx4j had its own (`c107a79c3`, its
   `format_value` itself still answers `"0"`, as docx4j's `NumberFormatter` does. Every reader goes through these: `list_string`, the text
   model and its Markdown, `Emulator` and `labels_for`.
 - **Writing.** The level a setter makes where the definition lacks it states `w:start` 1.
-- **Left as they were**, as in docx4j: a 0 in another alphabet, drawn `0`, and an inherited 0 under `w:isLgl`; neither is measured. A
+- **Left as they were**, as in docx4j: a 0 in another alphabet, drawn `0`, and an inherited 0 under `w:isLgl`; neither is measured (since then
+  they are: section 17.3). A
   `w:start` with no `w:val` counts from 1: Word repairs the file, and its new definition starts at 1.
 - **For a caller:** code that builds a `w:lvl` and expects 1 must now state it. `TextNumbering.start` is 0 for such a level.
 
@@ -1009,3 +1010,32 @@ At the user's word ("do the 2 fixes"), once docx4j had its own (`c107a79c3`, its
 docx4j's test, ported. Of 1,740 documents read before and after, two real ones change, and both now have the numbers of Word's PDF of them (docx4j's, `1.`, `2.`,
 where they had `2.`, `3.`). No Word check was run on a level a setter makes: the one change
 is the `w:start` of 1 that every level `start_new_list` writes has.
+
+### 17.3 A count of 0 in other formats, legal-style numbers, and a start of -1 (2026-12-31)
+
+The last of three fixes, at the user's word ("yes"). Section 17.2 left the first two unmeasured; the portfolio's Word round `wd116`
+(Word 16.0.20326.20440, each file twice and alike) answers them.
+
+| | Word draws |
+|---|---|
+| a 0 in `russianUpper`, `russianLower`, `hebrew1`, `arabicAlpha`, `thaiLetters`, `chicago` and two custom alphabets | nothing, as in Latin letters |
+| a 0 in `japaneseCounting` and `chineseCountingThousand`; in `chineseCounting` | `〇`; `○` |
+| a 0 in the 17 other formats with a formatter here | as here already |
+| a level with `w:isLgl` whose own format is `upperLetter`, both levels from 0 | `0.0.`, `0.1.`: its own number is decimal too |
+| a `w:start` of -1 | no label on any item; its save writes the level as `w:numFmt w:val="none"` with an empty `w:lvlText` |
+
+- **Zeros**: `_ZERO` and `_CUSTOM_ZERO` in `definitions.py`, for a list label alone. `format_value` answers as docx4j's `NumberFormatter`, since
+  it serves the fields' switches too, which weren't asked. The Turkish capitals go by the small letters, and the CJK custom format by
+  `japaneseCounting`. A Greek numeral's 0 isn't measured: `0`, as before.
+- **`w:isLgl`**: the level's own number is decimal unless its format is `decimalZero`, which Word keeps (`Section 1.01`). Only `upperLetter` was
+  measured; ISO/IEC 29500 says every format. `none` and `bullet` are left as they were.
+- **A negative `w:start`** gives the level `none` and no text (`ListLevel._read`). Only -1 was measured. The level's indents stay, where Word drops them.
+
+docx4j, at `2ad9245bb`, has none of the three.
+
+**Checked.** Word's text saves of the three files, by both readers (`tests/fixtures/list-zero/`, `tests/content/test_list_zero.py`): all 92 lines of the
+inherited and legal lists, and the 0, 1 and 2 of all 27 formats of the 59 that have a formatter here. 1,794 real documents and fixtures are as
+they were. Of 343 real files and fixtures with lists, 9 use `w:isLgl`, always on a `decimal` or `decimalZero` level, and none has a negative start.
+
+**Left.** 32 of the 59 formats have no formatter here or in docx4j, and count in decimal with a warning in the log. A `w:start` or a
+`w:startOverride` with no value or one that is no number: Word repairs the file, and what this package shows of it is as it was.

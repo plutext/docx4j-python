@@ -54,9 +54,29 @@ __all__ = [
     "read_definitions",
 ]
 
-#: The formats with no numeral for 0, where a label is the level's other text only (Word round ``cr033-l``).
-#: Other alphabets' 0 isn't measured: decimal, as docx4j's.
-_NO_ZERO = frozenset({"upperLetter", "lowerLetter", "upperRoman", "lowerRoman"})
+#: What Word draws for a count of 0 where the format's own formatter doesn't say it (Word rounds ``cr033-l`` and
+#: ``wd116``, CR-033 section 17.3): nothing in letters and the like, so that a label is the level's other text only, and
+#: a character of their own in three counting formats. Every other format with a formatter here draws it as
+#: :func:`~docx4j_py.model.listnumbering.formats.format_value` does.
+_ZERO: dict[str, str] = {
+    **dict.fromkeys(("upperLetter", "lowerLetter", "upperRoman", "lowerRoman"), ""),
+    **dict.fromkeys(("russianUpper", "russianLower", "hebrew1", "arabicAlpha", "thaiLetters", "chicago"), ""),
+    "japaneseCounting": "\u3007",
+    "chineseCounting": "\u25cb",
+    "chineseCountingThousand": "\u3007",
+}
+
+#: The same for a custom format, by its ``w:format``. The Turkish capitals go by the small letters, and the last by
+#: ``japaneseCounting``, which it is. The Greek numerals' 0 isn't measured: decimal, as docx4j's.
+_CUSTOM_ZERO: dict[str, str] = {
+    "\u0430, \u0439, \u043a, ...": "",
+    "a, \u00e7, \u011d, ...": "",
+    "A, \u00c7, \u011c, ...": "",
+    "\u4e00, \u4e8c, \u4e09, ...": "\u3007",
+}
+
+#: The formats a level's own number keeps under ``w:isLgl`` ("Section 1.01"); ``none`` and ``bullet`` aren't measured.
+_KEPT_IN_LEGAL = frozenset({"decimalZero", "none", "bullet"})
 
 #: How many levels a list definition may have (ECMA-376: ``w:ilvl`` 0 to 8).
 LEVELS = 9
@@ -520,6 +540,12 @@ class ListLevel:
         ind = Indent.of(element)
         if ind is not None:
             self.ind = ind
+        if start is not None and start < 0:
+            # Word can't read the level, and none of its items has a label: its save writes w:numFmt "none" and an
+            # empty w:lvlText (Word round wd116, a start of -1; CR-033 section 17.3)
+            self.num_fmt, self.custom_format, self.level_text = "none", None, ""
+            self.is_bullet = False
+            self.start_value = -1
 
     def copy(self) -> ListLevel:
         """A copy for an instance definition. docx4j's copy constructor."""
@@ -667,10 +693,12 @@ class ListLevel:
         return shallower_ilvl <= self.lvl_restart - 1
 
     def current_value_formatted(self, state: NumberingState, where: str | None = None) -> str:
-        """The count at this level, in this level's ``w:numFmt``; nothing for a 0 in letters or Roman numerals, as Word draws it."""
+        """The count at this level, in this level's ``w:numFmt``; a 0 as Word draws it, which in letters is nothing."""
         value = self.counter(state).value
-        if value == 0 and str(self.num_fmt) in _NO_ZERO:
-            return ""
+        if value == 0:
+            zero = _CUSTOM_ZERO.get(self.custom_format or "") if self.num_fmt == "custom" else _ZERO.get(str(self.num_fmt))
+            if zero is not None:
+                return zero
         return format_value(self.num_fmt, value, where, self.custom_format)
 
     def current_value_unformatted(self, state: NumberingState) -> str:
@@ -830,8 +858,9 @@ class ListNumberingDefinition:
         """The label of a level: its ``w:lvlText`` with the counters filled in.
 
         ``w:isLgl`` at any level shows the levels this number *inherits* in
-        decimal whatever their own ``w:numFmt``, the level carrying it keeping
-        its own: Word's Article / Section numbering prints "Section 1.01".
+        decimal whatever their own ``w:numFmt``, and the level carrying it too
+        (Word round ``wd116``), but for a ``decimalZero`` one, which keeps its
+        own: Word's Article / Section numbering prints "Section 1.01".
         """
         controlling = self.level(ilvl)
         if controlling is None:  # pragma: no cover - guarded by level_exists
@@ -860,7 +889,9 @@ class ListNumberingDefinition:
                     level_id = int(following) - 1  # the format string is 1-based
                     level = self.level(level_id)
                     if level is not None:
-                        if is_legal and level_id < this_level:
+                        if is_legal and (
+                            level_id < this_level or (level_id == this_level and level.num_fmt not in _KEPT_IN_LEGAL)
+                        ):
                             out.append(level.current_value_unformatted(state))
                         else:
                             out.append(

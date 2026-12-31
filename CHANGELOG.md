@@ -552,6 +552,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   element out when it saves a level that starts at 0, so such a list was numbered one too high in `list_string`, the text and the Markdown. A
   count of 0 in letters or Roman numerals has no numeral: `.`, not `0.`. If your code builds a `w:lvl` and expects 1, give it a `w:start` of 1.
   0.2.0 has the defect.
+- **List numbers at 0 in other alphabets, legal-style numbers and a start of -1 are as Word draws them** (the same CR, section
+  [17.3](docs/change-requests/CR-033-what-a-save-writes.md#173-a-count-of-0-in-other-formats-legal-style-numbers-and-a-start-of--1-2026-12-31)).
+  A list starting at 0 has no numeral for it in Russian, Hebrew, Arabic, Thai, Bulgarian or Turkish letters or in `chicago` symbols, and Chinese and Japanese
+  counting have `〇` or `○`. A legal-style level (`w:isLgl`) shows its own number in decimal too, unless it is `decimalZero`. A level whose start is
+  negative has no label. 0.2.0 has the defects.
 - **A level that `set_level_numbering()`, `set_level_bullet()` or `set_level_indents()` adds to a list starts at 1** (the same section). It
   stated no start, so Word numbered it from 0. 0.2.0 has the defect.
 - **Text a table style hides is left out, and text it shows is read** ([CR-008](docs/change-requests/CR-008-table-conditions-in-the-resolver.md) section 11.1), as Word

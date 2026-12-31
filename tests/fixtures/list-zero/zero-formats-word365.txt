@@ -1,0 +1,238 @@
+﻿zero-formats
+decimal
+0. zero
+1. one
+2. two
+decimalZero
+00. zero
+01. one
+02. two
+ordinal
+0th. zero
+1st. one
+2nd. two
+cardinalText
+Zero. zero
+One. one
+Two. two
+ordinalText
+Zeroth. zero
+First. one
+Second. two
+hex
+0. zero
+1. one
+2. two
+chicago
+. zero
+*. one
+†. two
+numberInDash
+- 0 -. zero
+- 1 -. one
+- 2 -. two
+bahtText
+0. zero
+1. one
+2. two
+dollarText
+0. zero
+1. one
+2. two
+none
+. zero
+. one
+. two
+russianLower
+ . zero
+а. one
+б. two
+russianUpper
+ . zero
+А. one
+Б. two
+hebrew1
+. zero
+א. one
+ב. two
+hebrew2
+. zero
+‏א. one
+‏ב. two
+arabicAlpha
+. zero
+أ‌. one
+ب‌. two
+arabicAbjad
+. zero
+‌أ. one
+‌ب. two
+thaiLetters
+ . zero
+ก. one
+ข. two
+thaiNumbers
+๐. zero
+๑. one
+๒. two
+thaiCounting
+ศูนย์. zero
+หนึ่ง. one
+สอง. two
+hindiVowels
+ . zero
+क. one
+ख. two
+hindiConsonants
+ . zero
+अ. one
+आ. two
+hindiNumbers
+०. zero
+१. one
+२. two
+hindiCounting
+शून्य. zero
+एक. one
+दो. two
+vietnameseCounting
+không. zero
+một. one
+hai. two
+decimalEnclosedCircle
+0. zero
+①. one
+②. two
+decimalEnclosedFullstop
+0. zero
+⒈. one
+⒉. two
+decimalEnclosedParen
+0. zero
+⑴. one
+⑵. two
+decimalFullWidth
+０. zero
+１. one
+２. two
+decimalFullWidth2
+０. zero
+１. one
+２. two
+decimalHalfWidth
+0. zero
+1. one
+2. two
+decimalEnclosedCircleChinese
+0. zero
+①. one
+②. two
+ideographDigital
+〇. zero
+一. one
+二. two
+japaneseCounting
+〇. zero
+一. one
+二. two
+japaneseLegal
+〇. zero
+壱. one
+弐. two
+japaneseDigitalTenThousand
+〇. zero
+一. one
+二. two
+aiueo
+0. zero
+ｱ. one
+ｲ. two
+iroha
+0. zero
+ｲ. one
+ﾛ. two
+aiueoFullWidth
+0. zero
+ア. one
+イ. two
+irohaFullWidth
+0. zero
+イ. one
+ロ. two
+ganada
+0. zero
+가. one
+나. two
+chosung
+0. zero
+ㄱ. one
+ㄴ. two
+koreanDigital
+영. zero
+일. one
+이. two
+koreanCounting
+영. zero
+일. one
+이. two
+koreanLegal
+0. zero
+하나. one
+둘. two
+koreanDigital2
+零. zero
+一. one
+二. two
+ideographEnclosedCircle
+0. zero
+㈠. one
+㈡. two
+ideographTraditional
+0. zero
+甲. one
+乙. two
+ideographZodiac
+0. zero
+子. one
+丑. two
+ideographZodiacTraditional
+0. zero
+甲子. one
+乙丑. two
+ideographLegalTraditional
+零. zero
+壹. one
+貳. two
+taiwaneseCounting
+○. zero
+一. one
+二. two
+taiwaneseCountingThousand
+零. zero
+一. one
+二. two
+taiwaneseDigital
+○. zero
+一. one
+二. two
+chineseCounting
+○. zero
+一. one
+二. two
+chineseCountingThousand
+〇. zero
+一. one
+二. two
+chineseLegalSimplified
+零. zero
+壹. one
+贰. two
+custom а, й, к, ...
+ . zero
+а. one
+б. two
+custom a, ç, ĝ, ...
+ . zero
+a. one
+b. two
+END
