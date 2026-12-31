@@ -13,6 +13,9 @@ Each job's `result.json` gives its Word as `16.0.20326.20440` (Windows) and says
 - **In a run**, maths one author inserted and another deleted is `<m:r><w:ins B><w:del A>…</w:del></w:ins></m:r>`.
 - **In a structure**, its `m:ctrlPr` holds `<w:ins B><w:del A><w:rPr/></w:del></w:ins>`: ECMA-376's `CT_MathCtrlIns`.
 
-Word draws both as deleted. What Word leaves after Accept All and Reject All is not in these rounds.
+Word draws both as deleted.
 
-`SHA1SUMS` lists the three files. The tests are `tests/revisions/test_math_nested.py`.
+`word/` holds Word's own Accept All and Reject All of the three, `<name>.accept-all.docx` and `<name>.reject-all.docx`, by Office
+JS (`getTrackedChanges().acceptAll()`), from this package's round `cr050-b` of 1 January 2027, the same build of Word.
+
+`SHA1SUMS` lists the nine files. The tests are `tests/revisions/test_math_nested.py`.

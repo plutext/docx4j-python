@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from lxml import etree
 from revision_helpers import round_trip, unresolved
 
 from docx4j_py import create_package, load
@@ -31,6 +32,7 @@ NESTED = {
     "resaved__mathrev2-nested.docx": (3, 3),
     "resaved__mathrev2-outer.docx": (5, 3),
 }
+M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 NS = (
     'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" '
     'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
@@ -284,7 +286,8 @@ def test_latex_counts_what_the_view_keeps(name: str) -> None:
 
 def test_the_fixtures_are_words() -> None:
     lines = [line.split() for line in (FIXTURES / "SHA1SUMS").read_text().splitlines()]
-    assert [name for _digest, name in lines] == sorted(NESTED) and sorted(NESTED) == SAVES
+    assert sorted(name for _digest, name in lines) == sorted(str(p.relative_to(FIXTURES)) for p in FIXTURES.rglob("*.docx"))
+    assert sorted(NESTED) == SAVES
     for digest, name in lines:
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
 
@@ -322,6 +325,33 @@ def test_words_save_resolves_and_agrees_with_its_view(name: str, resolve: Any) -
     assert "<w:ins" not in out and "<w:del" not in out and "<m:r/>" not in out
     assert plain_text(extract(again)) == plain_text(before)
     assert markdown(extract(again)) == markdown(before)
+
+
+def _equations(pkg: Any) -> list[str]:
+    """Each equation's structures and text, without properties."""
+
+    def shape(element: Any) -> str:
+        name = etree.QName(element)
+        if name.namespace != M or name.localname.endswith("Pr"):
+            return ""
+        if name.localname == "t":
+            return element.text or ""
+        inner = "".join(shape(child) for child in element)
+        return inner if name.localname == "r" else f"{name.localname}[{inner}]"
+
+    return [shape(e) for e in etree.fromstring(pkg.main_document_part.xml).iter(f"{{{M}}}oMath")]
+
+
+@pytest.mark.parametrize("name", SAVES)
+@pytest.mark.parametrize("resolve", [accept_all, reject_all])
+def test_resolved_as_word_resolves_it(name: str, resolve: Any) -> None:
+    """Word's own Accept All and Reject All (round ``cr050-b``): the same text and the same equations."""
+    ours = load(FIXTURES / name)
+    resolve(ours)
+    op = "accept-all" if resolve is accept_all else "reject-all"
+    word = load(FIXTURES / "word" / name.replace(".docx", f".{op}.docx"))
+    assert _equations(ours) == _equations(word) and any(_equations(word))
+    assert [p.text for p in ours.body.paragraphs] == [p.text for p in word.body.paragraphs]
 
 
 @pytest.mark.parametrize("name", SAVES)

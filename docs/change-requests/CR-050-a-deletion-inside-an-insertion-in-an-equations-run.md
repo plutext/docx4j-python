@@ -1,7 +1,7 @@
 # CR-050: A deletion inside an insertion in an equation, kept and resolved: in a run and in a structure (docx4j `28b5a4e91` and `c8c09a13d`, rounds `mathrev-w1` and `mathrev-w2`)
 
 **Status:** Decided 2027-01-01 (Q1 to Q3 as recommended, each (a)). **Phase A done 2027-01-01** (section 10), for 0.3.0.
-**Phase B, the Word check, is built and not yet run** (round `cr050-b`, section 10.5). Proposed 2026-12-22, on the user's
+**Phase B, the Word check, passed the same day** (round `cr050-b`, section 10.5): complete. Proposed 2026-12-22, on the user's
 "write CR-050 for the math deletion". It follows docx4j-76's hand-off of
 docx4j `28b5a4e91` (2026-12-20). Q1 to Q3 (section 7) are the user's. Amended the same day for docx4j `c8c09a13d`
 (round `mathrev-w2`): a structure one author inserted and another deleted, the same gap in an equation structure's
@@ -354,7 +354,7 @@ parent's name, and a `w:del` in a `w:ins` is a run's content in a paragraph and 
 
 ### 10.4 Checked
 
-- **60 tests** (`tests/revisions/test_math_nested.py`, one file for both forms): docx4j's ten, Word's three saves, one author's changes and then the
+- **66 tests** (`tests/revisions/test_math_nested.py`, one file for both forms): docx4j's ten, Word's three saves, one author's changes and then the
   other's in each order, and the markup and base cases. All but the fixtures' checksum test fail on the old code.
 - **1,800 random documents** with 19,343 changes, 3,714 of them nested, in runs, fractions, scripts, roots and brackets, a structure inside another among them. In each,
   Accept All, Reject All and a random choice for each change, taken one at a time in random order, left what an independent reading of the source XML says; and each
@@ -366,11 +366,18 @@ parent's name, and a `w:del` in a `w:ins` is a run's content in a paragraph and 
 **Found, not changed.** In a part where CR-030's pass runs, a `w:br` in the `w:ins` or `w:del` of an equation's run is wrapped in a `w:r`, which has no place
 there and is listed as skipped. It was so before, one level down or two.
 
-### 10.5 Phase B, the Word check: built, not run
+### 10.5 Phase B, the Word check (2027-01-01): passed
 
-Round `cr050-b`: 42 jobs and its two controls, in `out/cr050-b/round/`.
+Round `cr050-b`, run at the user's "yes": 42 jobs and its two controls, Word 16.0.20326.20440, every one opened silently. The results are in
+`~/claude-scratch-archive/python/cr050-b-results/`.
 - **18 of this package's saves**, each opened and saved twice: `resaved__mathrev-wrappers.docx` and `resaved__mathrev2-nested.docx` edited, accepted, rejected, and
-  with one author's changes accepted or rejected; then the first's nested deletion and its insertion, each accepted and rejected alone.
-- **Word's own Accept All and Reject All of the three fixtures**, by docx4j-portfolio's check script of round `wd116`. Rounds `mathrev-w1` and `mathrev-w2` have neither,
-  so section 2's and section 4.5's tables rest on docx4j's reading of the markup until this runs. The script also records Word's list of the changes and Office
-  JS's `Body.text` and `Paragraph.text` before each, which section 10.3's reading of a nested change has yet to be held to.
+  with one author's changes accepted or rejected; then the first's nested deletion and its insertion, each accepted and rejected alone. Word's save of each has the
+  text and the number of changes ours has. Its PDFs draw a nested deletion as deleted, and a fraction alone deleted with only its bar struck.
+- **Word's own Accept All and Reject All of the three fixtures** leave the equations and the text this package leaves, all six. They are fixtures now
+  (`tests/fixtures/math-nested/word/`), so section 2's and section 4.5's tables no longer rest on a reading of the markup.
+
+**Two readings differ, and stay:**
+- **Word's list of the changes** (`getTrackedChanges()`) has one change where ours has several. A structure inserted and then deleted whole is one `Deleted`. An
+  equation inserted whole with a deletion inside it is one `Added`, and the deletion isn't listed. Ours lists each apart, as docx4j does, so that each can be resolved alone.
+- **`Paragraph.text` before the changes are resolved** has the deleted maths in Word, as it has any deleted text in that view (All Markup; CR-013's check 48). Ours leaves
+  deleted text out. Once resolved the two are equal, all six times.
