@@ -579,10 +579,31 @@ def test_the_other_elements_parents_are_the_schemas() -> None:
         derived: set[str] = set()
         for schema in schemas:
             for node in schema.iter(xs + "element"):
-                other = node.get("type") not in (host_type, "CT_RunTrackChange") and node.getparent().tag != xs + "schema"
+                # a declaration with a type of its own names none: another element, as the w:del of CT_RPrChange is
+                other = node.get("type") not in {host_type or "CT_RunTrackChange", "CT_RunTrackChange"} and node.getparent().tag != xs + "schema"
                 if node.get("name") == tag[len(W) :] and other:
                     derived |= holders(named_owner(node), set())
-        assert derived == read_through._ANOTHER_ELEMENT_UNDER[tag]
+        # one inside another, in an equation (CR-050), is read by the outermost
+        nested = read_through._INS_AND_DEL if tag in read_through._INS_AND_DEL else frozenset()
+        assert derived == read_through._ANOTHER_ELEMENT_UNDER[tag] | nested
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize(
+    ("before", "held", "after"),
+    [
+        ("<m:r>", "<m:t>A</m:t>", "</m:r>"),
+        ("<m:f><m:fPr><m:ctrlPr>", "<w:rPr/>", "</m:ctrlPr></m:fPr><m:num/><m:den/></m:f>"),
+    ],
+)
+def test_a_deletion_in_an_insertion_is_what_the_insertion_is(before: str, held: str, after: str, nested: bool) -> None:
+    """In an equation no file measures what Word does, one level down or two; in a paragraph it reads the content."""
+    inner = f"<w:del><w:madeUp>{held}</w:madeUp></w:del>" if nested else f"<w:madeUp>{held}</w:madeUp>"
+    math = f'<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">{before}<w:ins>{inner}</w:ins>{after}</m:oMath>'
+    root = etree.fromstring(f'<w:p xmlns:w="{W[1:-1]}">{math}</w:p>')
+    assert not any(read_through._is_host(e) for e in root.iter(W + "ins", W + "del"))
+    run = etree.fromstring(f'<w:p xmlns:w="{W[1:-1]}"><w:ins>{inner}</w:ins></w:p>'.replace("m:t>", "w:r>"))
+    assert all(read_through._is_host(e) for e in run.iter(W + "ins", W + "del"))
 
 
 @pytest.mark.parametrize(

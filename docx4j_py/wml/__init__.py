@@ -10347,6 +10347,14 @@ class CTRPrChange(CTTrackChange):
             "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         },
     )
+    del_value: None | CtRprChangeDel = field(
+        default=None,
+        metadata={
+            "name": "del",
+            "type": "Element",
+            "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        },
+    )
 
 
 @dataclass(slots=True, kw_only=True)
@@ -11337,6 +11345,12 @@ class CTTrPrChange(CTTrackChange):
             "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         },
     )
+
+
+@dataclass(slots=True, kw_only=True)
+class CtRprChangeDel(CTRPrChange):
+    class Meta:
+        global_type = False
 
 
 @dataclass(slots=True, kw_only=True)
@@ -15587,6 +15601,8 @@ class CTMathRunTrackChange(CTTrackChange):
         | CtMathRunTrackChangeLastRenderedPageBreak
         | AlternateContent
         | CTText
+        | CtMathRunTrackChangeIns
+        | CtMathRunTrackChangeDel
     ] = field(
         default_factory=ChildList,
         metadata={
@@ -15766,6 +15782,16 @@ class CTMathRunTrackChange(CTTrackChange):
                     "name": "t",
                     "type": ForwardRef("CTText"),
                     "namespace": "http://schemas.openxmlformats.org/officeDocument/2006/math",
+                },
+                {
+                    "name": "ins",
+                    "type": ForwardRef("CtMathRunTrackChangeIns"),
+                    "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+                },
+                {
+                    "name": "del",
+                    "type": ForwardRef("CtMathRunTrackChangeDel"),
+                    "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
                 },
             ),
         },
@@ -16273,6 +16299,18 @@ class CtDir(Child):
             "namespace": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         },
     )
+
+
+@dataclass(slots=True, kw_only=True)
+class CtMathRunTrackChangeDel(CTMathRunTrackChange):
+    class Meta:
+        global_type = False
+
+
+@dataclass(slots=True, kw_only=True)
+class CtMathRunTrackChangeIns(CTMathRunTrackChange):
+    class Meta:
+        global_type = False
 
 
 @dataclass(slots=True, kw_only=True)

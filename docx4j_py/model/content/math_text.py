@@ -109,20 +109,19 @@ def math_text_of(math: Any, view: str = "accepted") -> str:
         def add(text: Any) -> None:
             out.append(_styled("" if text is None else str(text), sty, scr, nor))
 
-        for item in getattr(run, "content", None) or ():
-            if isinstance(item, str):
-                continue
-            name = element_name(item)
-            if name in _HIDDEN_IN:
-                # a w:ins or w:del inside the math run, around its m:t
-                if _hidden(item, view):
+        def read(items: Any, names: tuple[str, ...]) -> None:
+            for item in items or ():
+                if isinstance(item, str):
                     continue
-                for inner in getattr(item, "content", None) or ():
-                    if element_name(inner) == _M_T:
-                        add(getattr(inner, "value", None))
-                continue
-            if name == _M_T or name == _W_T:
-                add(getattr(item, "value", None))
+                name = element_name(item)
+                if name in _HIDDEN_IN:
+                    # a w:ins or w:del inside the math run, around its m:t, or inside another (CR-050)
+                    if not _hidden(item, view):
+                        read(getattr(item, "content", None), (_M_T,))
+                elif name in names:
+                    add(getattr(item, "value", None))
+
+        read(getattr(run, "content", None), (_M_T, _W_T))
 
     def visit(value: Any, depth: int) -> None:
         if value is None or isinstance(value, (str, bytes, int, float, bool)) or depth > 64:
@@ -172,6 +171,10 @@ def _hides_structure(structure: Any, view: str) -> bool:
         ctrl_pr = getattr(value, "ctrl_pr", None)
         marker = getattr(ctrl_pr, "r_pr_or_ins_or_del", None) if ctrl_pr is not None else None
         if marker is not None and _hidden(marker, view):
+            return True
+        # one author's insertion holding another's deletion is in neither view (CR-050)
+        nested = getattr(marker, "del_value", None)
+        if nested is not None and _hidden(nested, view):
             return True
     return False
 
@@ -230,14 +233,7 @@ def _run_properties(run: Any) -> tuple[str | None, str | None, bool]:
     r_pr = getattr(run, "r_pr", None)
     if r_pr is None:
         # Word's form of a deleted equation holds the run's m:rPr inside the w:del in it (CR-013 section 13.7, D2)
-        r_pr = next(
-            (
-                getattr(item, "r_pr", None)
-                for item in getattr(run, "content", None) or ()
-                if element_name(item) in _HIDDEN_IN and getattr(item, "r_pr", None) is not None
-            ),
-            None,
-        )
+        r_pr = _wrapped_properties(run)
     if r_pr is None:
         return None, None, False
     sty = scr = None
@@ -250,6 +246,18 @@ def _run_properties(run: Any) -> tuple[str | None, str | None, bool]:
         elif isinstance(item, m.CTOnOff):
             nor = _on(item)
     return sty, scr, nor
+
+
+def _wrapped_properties(holder: Any) -> Any:
+    """The ``m:rPr`` a ``w:ins`` or ``w:del`` in a math run holds, or one inside that; None for none."""
+    for item in getattr(holder, "content", None) or ():
+        if element_name(item) in _HIDDEN_IN:
+            found = getattr(item, "r_pr", None)
+            if found is None:
+                found = _wrapped_properties(item)
+            if found is not None:
+                return found
+    return None
 
 
 def _styled(text: str, sty: str | None, scr: str | None, nor: bool) -> str:

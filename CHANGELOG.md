@@ -532,6 +532,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **An equation one author inserted and another deleted is read and resolved as such**
+  ([CR-050](docs/change-requests/CR-050-a-deletion-inside-an-insertion-in-an-equations-run.md); docx4j `28b5a4e91` and `c8c09a13d`). Word writes the
+  deletion inside the insertion, in a run of the equation or in a fraction's, a root's or a script's own properties, and loading dropped it. The
+  text then showed a deleted fraction as if it stood, `get_tracked_changes()` lacked the deletion, and saving after any edit, `accept_all()` or
+  `reject_all()` raised `SaveLossError`. 0.2.0 has the defect. `CTRPrChange` gains `del_value`, and three classes are added.
+- **The markup view marks a fraction, root or script that was itself inserted or deleted** (the same CR). It was written with no marker unless its
+  contents were tracked too. 0.2.0 has the defect.
+- **The LaTeX of a tracked equation is the same in a view as once its changes are resolved** (the same CR): `c^{2}`, where a view wrote `{c}^{2}`.
 - **A field with no end no longer hides the text after it** ([CR-011](docs/change-requests/CR-011-one-text-model.md) section
   [20](docs/change-requests/CR-011-one-text-model.md#20-a-complex-field-with-no-end-is-no-field-2026-12-31); docx4j `9b5305623`). Where a complex
   field's `begin` had no `end`, the rest of the body, the header or the note was missing from the text and the Markdown, with no warning.

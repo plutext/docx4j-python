@@ -203,7 +203,7 @@ def test_a_subclass_written_with_an_xsi_type_is_found():
 
 
 def test_every_stranger_the_check_refuses_is_found_and_every_one_it_accepts_is_not():
-    """Section 10.3's 1,440 placements, each built under ``unchecked()``: the validator agrees with D2."""
+    """Section 10.3's placements (1,440 then, 1,646 since CR-050), each built under ``unchecked()``: the validator agrees with D2."""
     multi = _multi_class_names()
     found_count = clean = 0
     for cls, field in _checked_pairs():
@@ -223,7 +223,7 @@ def test_every_stranger_the_check_refuses_is_found_and_every_one_it_accepts_is_n
                 else:
                     assert len(found) == 1 and found[0].index == 0, (cls, field, other)
                     found_count += 1
-    assert (clean, found_count) == (300, 1140)
+    assert (clean, found_count) == (382, 1264)
 
 
 def test_a_finding_deep_in_a_tree_has_its_path():

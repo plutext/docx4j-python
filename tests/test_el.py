@@ -34,7 +34,7 @@ TABLES = ROOT / "codegen" / "el_tables"
 # Counts recorded in CR-001 section 14. A change here is a change to the public
 # surface of `el` and has to be a deliberate one.
 WML_ELEMENT_NAMES = 604
-WML_SCOPED_NAMES = 135
+WML_SCOPED_NAMES = 138
 WML_KEYWORD_RENAMES = 7
 WML_COLLISIONS = 83
 

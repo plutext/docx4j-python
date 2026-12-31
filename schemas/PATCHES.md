@@ -10,7 +10,7 @@ comment beginning `docx4j-python:` on the line before it, so
 `grep -rn 'docx4j-python' schemas/` finds all of them and a re-copy from docx4j can be
 re-patched mechanically.
 
-**`wml/wml.xsd` alone is from docx4j commit `46c727bf8` (2026-10-24, refreshed for CR-018 Phase A, [below](#wmlwmlxsd-refreshed-from-docx4j-46c727bf8-cr-018-phase-a)): docx4j's #697 and CR-059 corrected its on/off attribute defaults, and nothing else in `xsd/` changed between the two commits.** **The copy is from docx4j commit `2853b7280` (2026-10-21, refreshed for CR-012 Phase A; its section 9 lists every docx4j change to the closure since the previous copy, and how each was checked).** The closure is the same 103 files: docx4j's CR-051 phase 1 (`1cff2cd5c`) admits `mc:AlternateContent` in `EG_ContentBlockContent`, `EG_ContentRowContent` and `EG_ContentCellContent` (`wml/wml.xsd`), `dae2dfc8b` declares `CT_Settings`' `w14:docId` before `w15:chartTrackingRefBased` (which retires patch 4), `8e8f6ea83` makes `a:graphicData`'s wildcard `lax` (`dml/dml-graphicalObject.xsd`; no generated change, the generator writing `process_contents` only for `skip`), and `409aade38` renames docx4j 17.1.1 to 17.2.0 in comments across `wml.xsd`, `dml-chart.xsd`, `dml-spreadsheetDrawing.xsd`, `dml-textParagraph.xsd`, the mce schema and `oart14docprop.xsd`. VML (`acd0defc9`, docx4j CR-048) and the other changed files (digital signatures, FOP, SpreadsheetML, the bibliography) are outside the closure and not copied. The previous copy was from docx4j commit `c363a969f` (2026-09-20; three files --- `shared/shared-math-2ed.xsd`, `dml/dml-textCharacter.xsd`, `odrawxml/office_drawing_2017_03_chart_.xsd`, docx4j's CR-025 and its c16r3 fix --- copied on top of the `58cce65a8` refresh the same day, CR-001 section 14.11; none of the three carries a patch). One more file has been copied since: `odrawxml/office_drawing_2014_chartex.xsd`, from docx4j `14fcb2f4e` (2026-10-15, docx4j CR-040 phases 1 and 2, CR-001 section 14.12; first copied from `28bdf831c` the day before). It carries docx4j's own two corrections, each commented in place: a histogram's `cx:binSize` and `cx:binCount` are bound as Excel writes them, with a `val` attribute, and `CT_ExternalData`'s `autoUpdate` is bound in the chartex namespace (`form="qualified"`), as Word and PowerPoint write it. Those are docx4j's departures from [MS-ODRAWXML], not patches of this repository's.** It was first taken at `6b8048aab`
+**`shared/shared-math-2ed.xsd` alone is from docx4j commit `28b5a4e91` (2026-12-20, copied for CR-050 on 2027-01-01, verbatim, no patch):** `EG_MathRunTrackChangeContent` takes `EG_MathRunTrackChanges`, a `w:ins` or `w:del` inside a math run's own, three lines and docx4j's only change to the file since the previous copy. **`wml/wml.xsd` alone is from docx4j commit `46c727bf8` (2026-10-24, refreshed for CR-018 Phase A, [below](#wmlwmlxsd-refreshed-from-docx4j-46c727bf8-cr-018-phase-a)): docx4j's #697 and CR-059 corrected its on/off attribute defaults, and nothing else in `xsd/` changed between the two commits.** **The copy is from docx4j commit `2853b7280` (2026-10-21, refreshed for CR-012 Phase A; its section 9 lists every docx4j change to the closure since the previous copy, and how each was checked).** The closure is the same 103 files: docx4j's CR-051 phase 1 (`1cff2cd5c`) admits `mc:AlternateContent` in `EG_ContentBlockContent`, `EG_ContentRowContent` and `EG_ContentCellContent` (`wml/wml.xsd`), `dae2dfc8b` declares `CT_Settings`' `w14:docId` before `w15:chartTrackingRefBased` (which retires patch 4), `8e8f6ea83` makes `a:graphicData`'s wildcard `lax` (`dml/dml-graphicalObject.xsd`; no generated change, the generator writing `process_contents` only for `skip`), and `409aade38` renames docx4j 17.1.1 to 17.2.0 in comments across `wml.xsd`, `dml-chart.xsd`, `dml-spreadsheetDrawing.xsd`, `dml-textParagraph.xsd`, the mce schema and `oart14docprop.xsd`. VML (`acd0defc9`, docx4j CR-048) and the other changed files (digital signatures, FOP, SpreadsheetML, the bibliography) are outside the closure and not copied. The previous copy was from docx4j commit `c363a969f` (2026-09-20; three files --- `shared/shared-math-2ed.xsd`, `dml/dml-textCharacter.xsd`, `odrawxml/office_drawing_2017_03_chart_.xsd`, docx4j's CR-025 and its c16r3 fix --- copied on top of the `58cce65a8` refresh the same day, CR-001 section 14.11; none of the three carries a patch). One more file has been copied since: `odrawxml/office_drawing_2014_chartex.xsd`, from docx4j `14fcb2f4e` (2026-10-15, docx4j CR-040 phases 1 and 2, CR-001 section 14.12; first copied from `28bdf831c` the day before). It carries docx4j's own two corrections, each commented in place: a histogram's `cx:binSize` and `cx:binCount` are bound as Excel writes them, with a `val` attribute, and `CT_ExternalData`'s `autoUpdate` is bound in the chartex namespace (`form="qualified"`), as Word and PowerPoint write it. Those are docx4j's departures from [MS-ODRAWXML], not patches of this repository's.** It was first taken at `6b8048aab`
 (2026-09-05, 90 files in the WML closure) and refreshed on 2026-09-20 (CR-001 section 14.10):
 docx4j's CR-018, CR-021 phase 2, CR-023 and CR-024 and the lax mce wildcards changed nine files
 of the closure (`wml/wml.xsd`, `wml/w14_word_2010_wordml.xsd`, `wml/w15_word_2012_wordml.xsd`,
@@ -481,6 +481,32 @@ over `wml/wml.xsd` is the one it was (the chartex QName).
 
 **Retires** at the next refresh past docx4j's `6ccfaaa53`, but for `CT_Lvl`'s: keep that one as it is here, or `Lvl.num_fmt`
 goes.
+
+## 12. `CT_RPrChange`: a `w:del` in an equation structure's `w:ins` (CR-050 section 4.5)
+
+`wml/wml.xsd`, one marked place (line ~3701). ECMA-376's `CT_MathCtrlIns`, the `w:ins` in an equation structure's
+`m:ctrlPr`, holds a `w:rPr` or a `w:del`. docx4j types it `CT_RPrChange`, which had the `w:rPr` alone. The patch is docx4j
+`c8c09a13d`'s (2026-12-22): an optional `w:del` after the `w:rPr`, with one departure:
+
+- **docx4j types the `w:del` `CT_RPrChange` itself; here it is an anonymous type extending it**, with nothing added. A
+  `CTRPrChange` is then still `w:rPrChange`'s class alone. Typed as docx4j's, the class would stand for two element names, so
+  `element_name` would answer for neither and `el` would gain a `r_pr_change` that builds a `w:del`.
+
+**Why.** Word writes the form for a structure one author inserted and another deleted (round `mathrev-w2`, 22 December 2026).
+The load skipped the `w:del`, so a changed part was refused with `SaveLossError`.
+
+**Not a refresh**, for patch 8's reason.
+
+**The language.** The element is optional, so every document the old type accepted it still accepts. It also admits one in a
+`w:rPrChange`, which shares the type and where Word writes none, as docx4j's does. lxml's report over `wml/wml.xsd` is the one
+it was (the chartex QName).
+
+**Regeneration** (with the math schema's copy above): `CTRPrChange` gains `del_value` (`CtRprChangeDel`);
+`CTMathRunTrackChange.content` takes `CtMathRunTrackChangeIns` and `CtMathRunTrackChangeDel`. Those two are named in
+`codegen/names/wml_overrides.json`: left alone the generator calls them `Ins1` and `Del1`, and the classes that had those names
+`Ins2` and `Del2`. Three classes are added (1,972) and three scoped `el` factories; no other class, module or `el` entry changes.
+
+**Retires** at the next refresh past docx4j's `c8c09a13d`, but for the anonymous type: keep it, for the reason above.
 
 ## For the next refresh: keep `mc:AlternateContent` out of `EG_RPrBase` (CR-042 Q2)
 

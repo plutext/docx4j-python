@@ -3698,6 +3698,18 @@ PRINCIPLES:
 						</xsd:complexType>
 						
 					</xsd:element>
+					<!-- docx4j-python: docx4j c8c09a13d (CR-050 section 4.5; PATCHES.md 12). In an equation structure's m:ctrlPr,
+					     a w:del inside the w:ins, in place of its w:rPr (ECMA-376's CT_MathCtrlIns holds a w:rPr or a w:del). It is
+					     Word's form for a structure one author inserted and another deleted (round mathrev-w2, 22 December 2026).
+					     Before, the w:del was lost at load. Never in a w:rPrChange, which shares the type. docx4j types it
+					     CT_RPrChange itself; a type of its own here, the same language, so that each class is one element's. -->
+					<xsd:element name="del" minOccurs="0">
+						<xsd:complexType>
+							<xsd:complexContent>
+								<xsd:extension base="CT_RPrChange"/>
+							</xsd:complexContent>
+						</xsd:complexType>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>

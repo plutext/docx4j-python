@@ -29,7 +29,12 @@
     "schemas/wml/wml.xsd adds it --- so derive_names.py has no docx4j name to",
     "give it and xsdata would call it CtStylePaneFilter. Named here the way",
     "docx4j names every CT_ type it did not rename, CTShortHexNumber and",
-    "CTSignedTwipsMeasure being its neighbours."
+    "CTSignedTwipsMeasure being its neighbours.",
+    "",
+    "The w:ins and w:del inside a math run's w:ins or w:del (CR-050) are named",
+    "as the other classes of that field are, CtMathRunTrackChangeSym and the",
+    "rest. Left alone they take Ins1 and Del1 from the m:r's own, and so move",
+    "Ins2 and Del2, an m:ctrlPr's, on by one."
   ],
   "types": {
     "CT_StylePaneFilter": "CTStylePaneFilter"
@@ -37,6 +42,8 @@
   "elements": {
     "t@r": "RT",
     "instrText@r": "RInstrText",
-    "delInstrText@r": "RDelInstrText"
+    "delInstrText@r": "RDelInstrText",
+    "ins@CT_MathRunTrackChange": "CtMathRunTrackChangeIns",
+    "del@CT_MathRunTrackChange": "CtMathRunTrackChangeDel"
   }
 }

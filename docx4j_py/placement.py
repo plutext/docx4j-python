@@ -12,7 +12,7 @@ adds to a list; the hot half, one dictionary lookup per item, stays in
 ``XmlMeta`` through the shared ``XmlContext`` (:func:`docx4j_py.runtime.context`)
 and cached: the classes of each element choice and each choice's element name
 (:class:`Entry`). A field with a wildcard, or with no element choices, has no
-table and is not checked (28 of the model's 537 list fields). Strings are
+table and is not checked (28 of the model's 539 list fields). Strings are
 allowed only where the field is mixed, and a value of a simple type only where
 one of the field's choices is of a simple type (a ``list[str]`` element field,
 ``c:separator`` in ``c:dLbl``).
@@ -511,7 +511,7 @@ _reverse_single: dict[str, list[tuple[type, str]]] | None = None
 
 
 def model_classes() -> list[type]:
-    """Every generated ``Child`` dataclass, namespace by namespace (1,969 of them)."""
+    """Every generated ``Child`` dataclass, namespace by namespace (1,972 of them)."""
     global _model_classes
     if _model_classes is None:
         from importlib import import_module

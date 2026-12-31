@@ -299,14 +299,20 @@ class HolderT(Target):
 
 
 class MathRunT(Target):
-    """``w:ins`` or ``w:del`` inside an ``m:r``."""
+    """``w:ins`` or ``w:del`` inside an ``m:r``, or inside another such wrapper.
 
-    __slots__ = ("ins", "item", "run", "run_owner")
+    Word's ``m:r/w:ins/w:del`` is maths one author inserted and another deleted
+    (docx4j's round mathrev-w1; CR-050). `holder` is the list `item` was listed
+    in: its ``m:r``'s content, or the wrapper's around it.
+    """
 
-    def __init__(self, ins: bool, run: Any, item: Any, run_owner: list | None) -> None:
+    __slots__ = ("holder", "ins", "item", "run", "run_owner")
+
+    def __init__(self, ins: bool, run: Any, item: Any, holder: list, run_owner: list | None) -> None:
         self.ins = ins
         self.run = run
         self.item = item
+        self.holder = holder
         self.run_owner = run_owner
 
     def value(self) -> Any:
@@ -314,18 +320,30 @@ class MathRunT(Target):
 
 
 class MathStructT(Target):
-    """A ``w:ins`` or ``w:del`` in an equation structure's ``m:ctrlPr``."""
+    """A ``w:ins`` or ``w:del`` in an equation structure's ``m:ctrlPr``.
 
-    __slots__ = ("ctrl_pr", "ins", "marker", "struct_item", "struct_owner")
+    Or the ``w:del`` inside its ``w:ins``, `nested_in`: Word's form for a
+    structure one author inserted and another deleted (docx4j's round
+    mathrev-w2; CR-050).
+    """
+
+    __slots__ = ("ctrl_pr", "ins", "marker", "nested_in", "struct_item", "struct_owner")
 
     def __init__(
-        self, ins: bool, ctrl_pr: Any, marker: Any, struct_item: Any, struct_owner: list | None
+        self,
+        ins: bool,
+        ctrl_pr: Any,
+        marker: Any,
+        struct_item: Any,
+        struct_owner: list | None,
+        nested_in: Any = None,
     ) -> None:
         self.ins = ins
         self.ctrl_pr = ctrl_pr
         self.marker = marker
         self.struct_item = struct_item
         self.struct_owner = struct_owner
+        self.nested_in = nested_in
 
     def value(self) -> Any:
         return self.marker

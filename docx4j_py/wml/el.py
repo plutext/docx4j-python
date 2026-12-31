@@ -238,8 +238,10 @@ from docx4j_py.wml import (
     CtMathRunTrackChangeCr,
     CtMathRunTrackChangeDayLong,
     CtMathRunTrackChangeDayShort,
+    CtMathRunTrackChangeDel,
     CtMathRunTrackChangeEndnoteRef,
     CtMathRunTrackChangeFootnoteRef,
+    CtMathRunTrackChangeIns,
     CtMathRunTrackChangeLastRenderedPageBreak,
     CtMathRunTrackChangeMonthLong,
     CtMathRunTrackChangeMonthShort,
@@ -290,6 +292,7 @@ from docx4j_py.wml import (
     CtRYearLong,
     CtRYearShort,
     CtRecipientDataColumn,
+    CtRprChangeDel,
     CtRprChangeRPr,
     CtSdtContentRunHyperlink,
     CtSdtDateDateFormat,
@@ -1103,7 +1106,7 @@ def defaultTableStyle(**kwargs: Any) -> CtSettingsDefaultTableStyle:
     return CtSettingsDefaultTableStyle(**kwargs)
 
 def del_(**kwargs: Any) -> RunDel:
-    """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}del`` -> :class:`docx4j_py.wml.RunDel`, the global element declaration of 4 classes this name takes; see ``del_ctrl_pr``, ``del_math``, ``del_track_change``."""
+    """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}del`` -> :class:`docx4j_py.wml.RunDel`, the global element declaration of 6 classes this name takes; see ``del_ctrl_pr``, ``del_math``, ``del_track_change``, ``math_run_track_change_del``, ``rpr_change_del``."""
     return RunDel(**kwargs)
 
 def del_ctrl_pr(**kwargs: Any) -> Del2:
@@ -1117,6 +1120,14 @@ def del_math(**kwargs: Any) -> Del1:
 def del_track_change(**kwargs: Any) -> CTTrackChange:
     """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}del`` -> :class:`docx4j_py.wml.CTTrackChange`, the CTTrackChange form."""
     return CTTrackChange(**kwargs)
+
+def math_run_track_change_del(**kwargs: Any) -> CtMathRunTrackChangeDel:
+    """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}del`` -> :class:`docx4j_py.wml.CtMathRunTrackChangeDel`, the CtMathRunTrackChangeDel form."""
+    return CtMathRunTrackChangeDel(**kwargs)
+
+def rpr_change_del(**kwargs: Any) -> CtRprChangeDel:
+    """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}del`` -> :class:`docx4j_py.wml.CtRprChangeDel`, the CtRprChangeDel form."""
+    return CtRprChangeDel(**kwargs)
 
 def delInstrText(text: str | None = None, /, **kwargs: Any) -> RDelInstrText:
     """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}delInstrText`` -> :class:`docx4j_py.wml.RDelInstrText`, the most reachable scope of 2 classes this name takes; see ``del_instr_text``."""
@@ -1815,7 +1826,7 @@ def ind(**kwargs: Any) -> CtPprBaseInd:
     return CtPprBaseInd(**kwargs)
 
 def ins(**kwargs: Any) -> RunIns:
-    """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins`` -> :class:`docx4j_py.wml.RunIns`, the global element declaration of 4 classes this name takes; see ``ins_ctrl_pr``, ``ins_math``, ``ins_track_change``."""
+    """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins`` -> :class:`docx4j_py.wml.RunIns`, the global element declaration of 5 classes this name takes; see ``ins_ctrl_pr``, ``ins_math``, ``ins_track_change``, ``math_run_track_change_ins``."""
     return RunIns(**kwargs)
 
 def ins_ctrl_pr(**kwargs: Any) -> Ins2:
@@ -1829,6 +1840,10 @@ def ins_math(**kwargs: Any) -> Ins1:
 def ins_track_change(**kwargs: Any) -> CTTrackChange:
     """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins`` -> :class:`docx4j_py.wml.CTTrackChange`, the CTTrackChange form."""
     return CTTrackChange(**kwargs)
+
+def math_run_track_change_ins(**kwargs: Any) -> CtMathRunTrackChangeIns:
+    """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins`` -> :class:`docx4j_py.wml.CtMathRunTrackChangeIns`, the CtMathRunTrackChangeIns form."""
+    return CtMathRunTrackChangeIns(**kwargs)
 
 def insideH(**kwargs: Any) -> CTBorder:
     """``{http://schemas.openxmlformats.org/wordprocessingml/2006/main}insideH`` -> :class:`docx4j_py.wml.CTBorder`."""
@@ -4876,8 +4891,10 @@ CLASS_TO_QNAME: dict[type, str] = {
     CtMathRunTrackChangeCr: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}cr",
     CtMathRunTrackChangeDayLong: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}dayLong",
     CtMathRunTrackChangeDayShort: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}dayShort",
+    CtMathRunTrackChangeDel: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}del",
     CtMathRunTrackChangeEndnoteRef: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}endnoteRef",
     CtMathRunTrackChangeFootnoteRef: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}footnoteRef",
+    CtMathRunTrackChangeIns: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}ins",
     CtMathRunTrackChangeLastRenderedPageBreak: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}lastRenderedPageBreak",
     CtMathRunTrackChangeMonthLong: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}monthLong",
     CtMathRunTrackChangeMonthShort: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}monthShort",
@@ -4928,6 +4945,7 @@ CLASS_TO_QNAME: dict[type, str] = {
     CtRYearLong: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}yearLong",
     CtRYearShort: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}yearShort",
     CtRecipientDataColumn: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}column",
+    CtRprChangeDel: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}del",
     CtRprChangeRPr: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}rPr",
     CtSdtContentRunHyperlink: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}hyperlink",
     CtSdtDateDateFormat: "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}dateFormat",
@@ -5519,8 +5537,10 @@ __all__ = [
     "math_run_track_change_cr",
     "math_run_track_change_day_long",
     "math_run_track_change_day_short",
+    "math_run_track_change_del",
     "math_run_track_change_endnote_ref",
     "math_run_track_change_footnote_ref",
+    "math_run_track_change_ins",
     "math_run_track_change_last_rendered_page_break",
     "math_run_track_change_month_long",
     "math_run_track_change_month_short",
@@ -5673,6 +5693,7 @@ __all__ = [
     "richText",
     "right",
     "right_tbl_width",
+    "rpr_change_del",
     "rpr_change_r_pr",
     "rsid",
     "rsidRoot",

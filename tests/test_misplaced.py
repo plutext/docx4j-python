@@ -334,12 +334,12 @@ def test_none_is_not_an_element():
 def test_the_census_is_the_model_s():
     """CR-020 sections 2.2 and 2.3, re-derived from the model (section 10.2)."""
     counts = placement.census()
-    assert counts["classes"] == 1969
+    assert counts["classes"] == 1972
     assert counts["unbuildable"] == 1  # inkml's MappingType: its annotations name Math, which does not resolve
-    assert counts["pairs"] == 537
-    assert counts["checked"] == 509
+    assert counts["pairs"] == 539
+    assert counts["checked"] == 511
     assert counts["unchecked"] == 28
-    assert counts["compound"] + counts["element"] == 509
+    assert counts["compound"] + counts["element"] == 511
     assert counts["mixed"] == 6
     assert counts["names"] == 71
     assert counts["one_shape"] == 60
@@ -460,7 +460,7 @@ def _choices(cls: type, field: str) -> set[type]:
 #: Every choice class of every checkable field, one placement each (CR-020 section 10.8): built by an
 #: ``el`` factory, and by the class itself for the 77 classes no factory builds (VML's ``x:ClientData``
 #: children, inkml's types, chartex's intermediate classes), 155 placements.
-FROM_EL = 3480
+FROM_EL = 3560
 BY_CLASS = 155
 
 

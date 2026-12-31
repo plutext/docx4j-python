@@ -263,46 +263,42 @@ class _Op:
     # -- math ------------------------------------------------------------------
 
     def math_run(self, t: MathRunT, accept: bool) -> None:
-        """``w:ins`` / ``w:del`` inside an ``m:r``: kept, its content is unwrapped into the run.
+        """``w:ins`` / ``w:del`` inside an ``m:r``: kept, its content is unwrapped into the run, or the wrapper round it.
 
-        Not kept, it goes, and a run left with no text goes with it (CR-043
-        section 3.2).
+        Not kept, it goes; and a run left with no text goes with it (CR-043
+        section 3.2), after a kept one too, whose deletion was accepted first.
         """
         run = t.run
-        content = run.content
-        index = trees.index_of(content, t.item)
+        content, item = self.current_owner(t.holder, t.item), t.item
+        index = trees.index_of(content, item)
         if index < 0:
             return
         if t.ins == accept:
-            item = t.item
+            holder = run if content is run.content else item.parent
             moved = list(item.content)
             item.content.clear()
             if not t.ins:
                 moved = [_restored_text(entry) for entry in moved]
-            # the w:ins's own m:rPr and w:rPr become the run's, where it has none
-            math_r_pr = getattr(item, "r_pr", None)
-            word_r_pr = getattr(item, "schemas_openxmlformats_org_wordprocessingml_2006_main_r_pr", None)
-            if math_r_pr is not None and run.r_pr is None:
+            # its own m:rPr and w:rPr become those of what holds it, where that has none
+            math_r_pr, word_r_pr = item.r_pr, getattr(item, _WRAPPER_W_R_PR)
+            word_field = "r_pr_1" if holder is run else _WRAPPER_W_R_PR
+            if math_r_pr is not None and holder.r_pr is None:
                 item.r_pr = None
-                run.r_pr = math_r_pr
-                math_r_pr.parent = run
-            if word_r_pr is not None and run.r_pr_1 is None:
-                item.schemas_openxmlformats_org_wordprocessingml_2006_main_r_pr = None
-                run.r_pr_1 = word_r_pr
-                word_r_pr.parent = run
+                holder.r_pr = math_r_pr
+                math_r_pr.parent = holder
+            if word_r_pr is not None and getattr(holder, word_field) is None:
+                setattr(item, _WRAPPER_W_R_PR, None)
+                setattr(holder, word_field, word_r_pr)
+                word_r_pr.parent = holder
             del content[index]
             trees.splice(content, index, 0, moved)
         else:
-            self.removals.discard(self.story, t.item)
+            self.removals.discard(self.story, item)
             del content[index]
-            track = trees.cls("CTMathRunTrackChange")
-            has_text = any(
-                trees.item_text(entry) is not None or isinstance(entry, track) for entry in content
-            )
-            if not has_text and t.run_owner is not None:
-                holder = getattr(run, "parent", None)
-                self.remove(t.run_owner, run)
-                self.drop_emptied_equation(holder)
+        if t.run_owner is not None and not trees.math_run_has_text(run.content):
+            above = getattr(run, "parent", None)
+            self.remove(t.run_owner, run)
+            self.drop_emptied_equation(above)
 
     def math_structure(self, t: MathStructT, accept: bool) -> None:
         """An equation structure inserted or deleted (its ``m:ctrlPr``'s ``w:ins`` / ``w:del``).
@@ -311,22 +307,42 @@ class _Op:
         control's; not kept, the structure goes whole, from the list that holds
         it, as Word's Accept All and Reject All did (an inserted ``m:sSup``, a
         deleted ``m:acc``: ``tracked-changes-equations.docx``).
-        """
-        if t.ins == accept or t.struct_item is None:
-            ctrl_pr = t.ctrl_pr
-            marker = ctrl_pr.r_pr_or_ins_or_del
-            if marker is t.marker:
-                live = props.r_pr_of(getattr(marker, "r_pr", None))
-                ctrl_pr.r_pr_or_ins_or_del = live
-                if live is not None:
-                    from docx4j_py.child import link_parents
 
-                    link_parents(live)
-                    live.parent = ctrl_pr
-        else:
+        An insertion holding another author's deletion (docx4j ``c8c09a13d``,
+        round mathrev-w2; CR-050): accepted, the deletion stays as the
+        structure's own; the deletion rejected, the insertion stays, its run
+        properties the deletion's.
+        """
+        from docx4j_py.child import deep_copy_as
+        from docx4j_py.wml import Del2
+
+        ctrl_pr = t.ctrl_pr
+        marker = ctrl_pr.r_pr_or_ins_or_del
+        if t.ins != accept and t.struct_item is not None:
             holder = getattr(t.struct_item, "parent", None)
             self.remove(t.struct_owner, t.struct_item)
             self.drop_emptied_equation(holder)
+            return
+        if t.nested_in is not None and marker is t.nested_in:
+            nested, marker.del_value = marker.del_value, None
+            if nested is not None and nested.r_pr is not None and marker.r_pr is None:
+                recorded, nested.r_pr = nested.r_pr, None
+                marker.r_pr = recorded
+                recorded.parent = marker
+            return
+        if marker is not t.marker:
+            return
+        nested = marker.del_value if t.ins else None
+        if nested is not None and accept:
+            ctrl_pr.r_pr_or_ins_or_del = deep_copy_as(nested, Del2, ctrl_pr)
+            return
+        live = props.r_pr_of(marker.r_pr if nested is None else nested.r_pr)
+        ctrl_pr.r_pr_or_ins_or_del = live
+        if live is not None:
+            from docx4j_py.child import link_parents
+
+            link_parents(live)
+            live.parent = ctrl_pr
 
     def drop_emptied_equation(self, holder: Any) -> None:
         """An ``m:oMath`` left with nothing in it goes, and an ``m:oMathPara`` left with no ``m:oMath`` with it.
@@ -779,6 +795,10 @@ def range_is_empty(items: list, start: int, comment_id: int | None) -> bool:
 # ---------------------------------------------------------------------------
 # w:t <-> w:delText
 # ---------------------------------------------------------------------------
+
+
+#: The ``w:rPr`` of a ``w:ins`` or ``w:del`` in an ``m:r``, beside its ``m:rPr``.
+_WRAPPER_W_R_PR = "schemas_openxmlformats_org_wordprocessingml_2006_main_r_pr"
 
 
 def _restored_text(item: Any) -> Any:

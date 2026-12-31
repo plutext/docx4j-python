@@ -368,7 +368,7 @@ class OmmlToLatex:
         args = list(d.e or ())
         only = None
         if len(args) == 1:
-            content = [x for x in args[0].content or () if not isinstance(x, str)]
+            content = [x for x in args[0].content or () if self._there(x)]
             if len(content) == 1:
                 only = content[0]
         # a lone "{" holding a single equation array is \begin{cases}
@@ -443,11 +443,9 @@ class OmmlToLatex:
         c = _classes()
         base_text = None
         if lim_upp.e is not None:
-            content = [x for x in lim_upp.e.content or () if not isinstance(x, str)]
+            content = [x for x in lim_upp.e.content or () if self._there(x)]
             if len(content) == 1 and isinstance(content[0], c["CTR"]):
-                base_text = "".join(
-                    x.value or "" for x in content[0].content or () if isinstance(x, c["CTText"])
-                )
+                base_text = self._collect(content[0])[2]
         if base_text in ("⟶", "⟵"):
             builder.command("xrightarrow" if base_text == "⟶" else "xleftarrow")
             self._braced(lim_upp.lim, builder)
@@ -474,25 +472,26 @@ class OmmlToLatex:
         builder.raw("}")
 
     def _base(self, arg: Any, builder: _LatexBuilder) -> None:
-        """A script's base: a single-character plain run stays bare (``U^{3}``); anything else is braced."""
+        """A script's base: a single-character plain run stays bare (``U^{3}``); anything else is braced.
+
+        Counted and read by the keep rule, so that a view of a tracked equation
+        reads as its resolved copy does. A base run's text and properties may
+        be in a ``w:ins`` or ``w:del`` (docx4j ``9e138d13f``, ``mc^{2}``); a
+        neighbour the view hides is not counted, which docx4j does (CR-050).
+        """
         c = _classes()
         if arg is not None:
-            content = [x for x in arg.content or () if not isinstance(x, str)]
+            content = [x for x in arg.content or () if self._there(x)]
             if len(content) == 1:
                 u = content[0]
                 if isinstance(u, (c["CTD"], c["CTGroupChr"])):
                     # scripts bind to a (...) group, or to an underbrace, whose label is its subscript: no braces
-                    self._elements(arg.content, builder, False)
+                    self._elements(content, builder, False)
                     return
                 if isinstance(u, c["CTR"]):
-                    plain = u.r_pr is None
-                    text = None
-                    for x in u.content or ():
-                        if isinstance(x, c["CTText"]):
-                            text = x.value
+                    r_pr, _, text = self._collect(u)
                     if (
-                        plain
-                        and text is not None
+                        r_pr is None
                         and _utf16_length(text) == 1
                         and text not in REVERSE_SYMBOLS
                         and text[0] not in "{}_^%$#&\\"
@@ -500,6 +499,19 @@ class OmmlToLatex:
                         builder.raw(text)
                         return
         self._braced(arg, builder)
+
+    def _there(self, item: Any) -> bool:
+        """Whether an equation's member is there once its changes are resolved as the keep rule reads them.
+
+        Not one the rule leaves out, nor a run left with no text by a ``w:ins``
+        or ``w:del`` in it, which goes too.
+        """
+        c = _classes()
+        if isinstance(item, str) or not self._keep(item):
+            return False
+        if not isinstance(item, c["CTR"]) or self._collect(item)[2]:
+            return True
+        return not any(isinstance(x, c["CTMathRunTrackChange"]) for x in item.content or ())
 
 
 def _on(flag: Any) -> bool:

@@ -241,6 +241,11 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   test for any change here**: the text read before a fill is the text after it. Word round `cr049-e` passed the same day (15.6);
   15.7 (built the same day, Word-checked: round `cr049-f`): Word deletes the content of an untyped `w15:dataBinding` to plain text round any of
   those without a prompt, so `all` takes that link off too, and `word` gives the value; a node that isn't there leaves it alone.
+- **CR-050** (maths one author inserted and another deleted: Word's `w:del` inside the `w:ins` of an equation's run or of a structure's
+  `m:ctrlPr`; docx4j `28b5a4e91` and `c8c09a13d`): decided 2027-01-01 (Q1 to Q3 as recommended); Phase A done 2027-01-01 (section 10): the math schema
+  re-copied, schema patch 12 (`CTRPrChange.del_value`), the nested change listed and resolved by its own kind, in neither view. The nested classes are named in
+  `codegen/names/wml_overrides.json`, or the generator renumbers `Ins1`, `Ins2` and the rest. A view's LaTeX counts a script's base as the view keeps it
+  (`OmmlToLatex._there`). B, the Word check (round `cr050-b`), is built and not run.
 - **CR-051** (the built-in styles, a new document's styles and the list styles' lists as Word 365 writes them; the port of
   docx4j CR-103, `d517fc0d3`): proposed 2026-12-29; Phase A done 2026-12-29 (section 11): `ensure_style` never lets an
   added style join one of the document's lists (`_reconcile_style_numbering`: a List Bullet or List Number style gets a new

@@ -264,7 +264,7 @@ def test_date_time_takes_the_models_value_and_a_datetime():
 def test_every_class_with_a_w_date_reads_a_date_alone_as_local_midnight():
     """Every revision element's ``w:date`` and a comment's: the one reader, :func:`date_of` (the brief's "every revision element")."""
     classes = _date_classes()
-    assert len(classes) == 42
+    assert len(classes) == 45
     for cls in classes:
         node = cls(date="2024-02-03")
         assert word_date(node.date, SYDNEY) == SYDNEY_MIDNIGHT, cls.__name__

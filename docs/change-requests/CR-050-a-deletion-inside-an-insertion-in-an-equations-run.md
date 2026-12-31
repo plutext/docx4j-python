@@ -1,6 +1,8 @@
 # CR-050: A deletion inside an insertion in an equation, kept and resolved: in a run and in a structure (docx4j `28b5a4e91` and `c8c09a13d`, rounds `mathrev-w1` and `mathrev-w2`)
 
-**Status:** Proposed 2026-12-22, on the user's "write CR-050 for the math deletion". It follows docx4j-76's hand-off of
+**Status:** Decided 2027-01-01 (Q1 to Q3 as recommended, each (a)). **Phase A done 2027-01-01** (section 10), for 0.3.0.
+**Phase B, the Word check, is built and not yet run** (round `cr050-b`, section 10.5). Proposed 2026-12-22, on the user's
+"write CR-050 for the math deletion". It follows docx4j-76's hand-off of
 docx4j `28b5a4e91` (2026-12-20). Q1 to Q3 (section 7) are the user's. Amended the same day for docx4j `c8c09a13d`
 (round `mathrev-w2`): a structure one author inserted and another deleted, the same gap in an equation structure's
 `m:ctrlPr` (section 4.5; Q1 and Q2 restated).
@@ -257,6 +259,9 @@ and `$x=\frac{a}{b}$` for a deletion. This is the markup gap docx4j's commit clo
 
 ## 7. Questions for the user
 
+**Decided 2027-01-01**, each as recommended, by the user's "yes" to "Shall I build CR-052 phase C and CR-050 (with option
+(a) for its three questions) as local commits, ready for 0.3.0?"
+
 - **Q1. The schema** (restated 2026-12-22).
   - (a) Re-copy `shared-math-2ed.xsd` verbatim, and patch `wml.xsd`'s `CT_RPrChange` (the next patch, section 4.1).
   - (b) Patch both files.
@@ -310,3 +315,62 @@ and `$x=\frac{a}{b}$` for a deletion. This is the markup gap docx4j's commit clo
   - `model/text/extractor.py` (`_latex`, `_math_text`);
   - `model/math/omml_to_latex.py` (`_collect`);
   - CR-001 section 14.11, CR-033 Phase B, CR-044.
+
+## 10. Phase A: implementation notes (2027-01-01)
+
+### 10.1 The schema and the bindings
+
+- `shared/shared-math-2ed.xsd` is docx4j's at `28b5a4e91`, blob for blob, and `wml/wml.xsd` has patch 12 (`schemas/PATCHES.md`).
+- **The regeneration renamed classes, so two names are set by hand.** Left alone, the generator called the nested `w:ins` and
+  `w:del` `Ins1` and `Del1`, and moved those names' holders on to `Ins2` and `Del2`, and theirs to `Ins3` and `Del3`: a class would have
+  changed its meaning under callers. `codegen/names/wml_overrides.json` names the nested ones `CtMathRunTrackChangeIns` and
+  `CtMathRunTrackChangeDel`, as that field's other classes are named, and every existing class and `el` factory keeps its name.
+- **A departure from docx4j's `CT_RPrChange`.** docx4j types the new `w:del` `CT_RPrChange` itself. Here it is a type of its own extending it
+  (`CtRprChangeDel`), so that `CTRPrChange` still stands for `w:rPrChange` alone. Section 4.5 expected the field's name, `del_value`.
+- Three classes and three scoped factories are added. `generate.sh --check` is byte identical.
+
+### 10.2 The revisions engine
+
+Sections 4.2 and 4.5, as docx4j's. A `MathRunT` has the list it stands in (`holder`), and a `MathStructT` the insertion round it
+(`nested_in`). Changes resolve last first and a single change listed before another was resolved is refused, so a nested deletion is always
+resolved before the insertion round it.
+
+An insertion accepted leaves the nested deletion in the run, re-typed for its new list, or as the structure's own. A wrapper's `m:rPr` and `w:rPr`
+go to what holds it, as before.
+
+**An unknown element in the nested deletion** (CR-037) is left skipped, as one in the insertion alone is, since no file measures either. The pass went by the
+parent's name, and a `w:del` in a `w:ins` is a run's content in a paragraph and not in an equation, so it now goes by the outermost of the two
+(`read_through._is_host`). Its test of the schemas also missed a declaration with a type of its own; it sees them now.
+
+### 10.3 The readers
+
+- **The accepted view was wrong too**, which section 0 didn't say. With the nested `w:del` skipped, a fraction inserted by one author and deleted by
+  another read as inserted: `$q=\frac{a}{b}$`, or `$q=\frac{}{}$` where its runs were deleted as well. It is now in neither view. `Paragraph.text` the same.
+- **The markup view** marks a structure's own change (section 4.5's second gap). Maths inserted and then deleted is the same in both views, so
+  it has no marker, as in docx4j; Word draws it as deleted.
+- **A script's base, a matrix in brackets and an arrow are counted as the view keeps them** (`OmmlToLatex._there`). A tracked one-character base read
+  `{c}^{2}` in a view and `c^{2}` in its resolved copy. docx4j's `9e138d13f` had corrected that and it wasn't ported. A neighbour the view hides was
+  counted too, which docx4j still does: there `c` with a deleted `d` beside it is `{c}^{2}` in the accepted view. The maths is the same either way.
+
+### 10.4 Checked
+
+- **60 tests** (`tests/revisions/test_math_nested.py`, one file for both forms): docx4j's ten, Word's three saves, one author's changes and then the
+  other's in each order, and the markup and base cases. All but the fixtures' checksum test fail on the old code.
+- **1,800 random documents** with 19,343 changes, 3,714 of them nested, in runs, fractions, scripts, roots and brackets, a structure inside another among them. In each,
+  Accept All, Reject All and a random choice for each change, taken one at a time in random order, left what an independent reading of the source XML says; and each
+  view's text, Markdown and `get_text()` equalled its resolved copy's.
+- **1,816 real documents and fixtures**, before and after: only the three new fixtures changed. 16 hold equations and 7 of those tracked changes, the three
+  among them, so real documents say little here.
+- `scripts/roundtrip.py` clean over 50 parts; the 17 acceptance documents canonically identical; the whole suite.
+
+**Found, not changed.** In a part where CR-030's pass runs, a `w:br` in the `w:ins` or `w:del` of an equation's run is wrapped in a `w:r`, which has no place
+there and is listed as skipped. It was so before, one level down or two.
+
+### 10.5 Phase B, the Word check: built, not run
+
+Round `cr050-b`: 42 jobs and its two controls, in `out/cr050-b/round/`.
+- **18 of this package's saves**, each opened and saved twice: `resaved__mathrev-wrappers.docx` and `resaved__mathrev2-nested.docx` edited, accepted, rejected, and
+  with one author's changes accepted or rejected; then the first's nested deletion and its insertion, each accepted and rejected alone.
+- **Word's own Accept All and Reject All of the three fixtures**, by docx4j-portfolio's check script of round `wd116`. Rounds `mathrev-w1` and `mathrev-w2` have neither,
+  so section 2's and section 4.5's tables rest on docx4j's reading of the markup until this runs. The script also records Word's list of the changes and Office
+  JS's `Body.text` and `Paragraph.text` before each, which section 10.3's reading of a nested change has yet to be held to.

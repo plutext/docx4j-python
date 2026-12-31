@@ -725,7 +725,7 @@ class Lister:
             track = trees.cls("CTMathRunTrackChange")
             for child in value.content:
                 if isinstance(child, track):
-                    out.append(self._change(MathRunT(trees.name(child) == "ins", value, child, owner), para, ctx))
+                    self._math_run_change(para, value, child, value.content, owner, out, ctx)
                 elif trees.item_text(child) is not None:
                     out.append(BREAK)
             return
@@ -740,6 +740,12 @@ class Lister:
                 # m:ctrlPr in m:sSupPr in m:sSup: the structure is two up
                 struct_item, struct_owner = stack[-2]
             out.append(self._change(MathStructT(local == "ins", value, marker, struct_item, struct_owner), para, ctx))
+            nested = marker.del_value if local == "ins" else None
+            if nested is not None:
+                # a w:del inside the w:ins (round mathrev-w2): its own change, kept apart from the insertion, as a run's is
+                out.append(BREAK)
+                out.append(self._change(MathStructT(False, value, nested, struct_item, struct_owner, marker), para, ctx))
+                out.append(BREAK)
             return
         stack.append((value, owner))
         try:
@@ -763,6 +769,23 @@ class Lister:
                     self._math(para, found, None, stack, out, ctx)
         finally:
             stack.pop()
+
+    def _math_run_change(
+        self, para: Para | None, run: Any, item: Any, holder: list, owner: list | None, out: list, ctx: _Ctx
+    ) -> None:
+        """A ``w:ins`` or ``w:del`` in an ``m:r``, `holder` the list it is in, then what is nested in it.
+
+        A revision inside a revision (Word's ``m:r/w:ins/w:del``) is listed
+        apart, as a run's is. docx4j ``Lister.mathRunChange`` (``28b5a4e91``).
+        """
+        out.append(self._change(MathRunT(trees.name(item) == "ins", run, item, holder, owner), para, ctx))
+        track = trees.cls("CTMathRunTrackChange")
+        nested = [child for child in item.content if isinstance(child, track)]
+        if nested:
+            out.append(BREAK)
+            for child in nested:
+                self._math_run_change(para, run, child, item.content, owner, out, ctx)
+            out.append(BREAK)
 
     # -- mc:AlternateContent at block, paragraph, row and cell level (CR-012 Phases A and A2) --
 

@@ -3583,12 +3583,26 @@ def _math_revision_type(item: Any) -> bool | None:
     return None
 
 
+def _structure_revision_type(item: Any) -> bool | None:
+    """For an equation structure's own ``w:ins`` or ``w:del``, in its ``m:ctrlPr``, whether it is an insertion; else None.
+
+    Or for the ``w:del`` inside that ``w:ins``. Before CR-050 a structure
+    inserted or deleted alone went unmarked in the markup view (docx4j ``c8c09a13d``).
+    """
+    if isinstance(item, rtrees.cls("CTRPrChange")):
+        local = rtrees.name(item)
+        return local == "ins" if local in ("ins", "del") else None
+    return None
+
+
 def _math_revisions(value: Any) -> tuple[TextRevision | None, TextRevision | None]:
     """The first deletion's and the first insertion's revision in an equation."""
     found: list[TextRevision | None] = [None, None]
 
     def enter(node: Any) -> bool:
         ins = _math_revision_type(node)
+        if ins is None:
+            ins = _structure_revision_type(node)
         if ins is not None:
             index = 1 if ins else 0
             if found[index] is None:
@@ -3605,6 +3619,15 @@ def _math_text(value: Any, keep: Any) -> str:
     ctr = rtrees.cls("CTR")
     ctrl_pr = rtrees.cls("CTCtrlPr")
 
+    def items(content: list) -> None:
+        for entry in content:
+            if isinstance(entry, str) or not keep(entry):
+                continue
+            if _math_revision_type(entry) is not None:
+                items(entry.content)  # the view's rule applied to what is nested in it too (m:r/w:ins/w:del)
+            else:
+                item(entry)
+
     def item(entry: Any) -> None:
         if type(entry).__name__ == "CTText" or rtrees.name(entry) == "t":
             v = getattr(entry, "value", None)
@@ -3615,14 +3638,7 @@ def _math_text(value: Any, keep: Any) -> str:
         if node is None or depth > 64 or isinstance(node, str):
             return
         if isinstance(node, ctr):
-            for entry in node.content:
-                if isinstance(entry, str) or not keep(entry):
-                    continue
-                if _math_revision_type(entry) is not None:
-                    for inner in entry.content:
-                        item(inner)
-                    continue
-                item(entry)
+            items(node.content)
             return
         if isinstance(node, ctrl_pr):
             return

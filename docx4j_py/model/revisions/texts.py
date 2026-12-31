@@ -57,11 +57,10 @@ def text_of(change: TrackedChange) -> str:
     if isinstance(t, RowT):
         return row_text(t.tr, View.ACCEPTED if t.ins else View.ORIGINAL)
     if isinstance(t, MathRunT):
+        # as a run's: an insertion's text as accepted, a deletion's as rejected, so a deletion nested in an insertion is
+        # that deletion's text and not the insertion's
         out = []
-        for item in t.item.content:
-            found = trees.item_text(item)
-            if found is not None:
-                out.append(found)
+        trees.append_math_run_text(t.item.content, View.ACCEPTED if t.ins else View.ORIGINAL, out)
         return "".join(out)
     if isinstance(t, TableT):
         from docx4j_py.model.revisions.tables import change_text

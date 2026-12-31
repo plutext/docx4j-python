@@ -121,15 +121,17 @@ _HOSTS = frozenset(
 #: Six of the hosts' names stand for another element under these parents, which no file measures: a tracked change
 #: marking a list number, a paragraph mark, a table row or a math control character, or holding a math run's content,
 #: and a note naming a separator in the settings part. Every parent the schema gives those declarations, by way of its
-#: groups and types, as ``test_the_other_elements_parents_are_the_schemas`` holds.
+#: groups and types, as ``test_the_other_elements_parents_are_the_schemas`` holds. A ``w:ins`` or ``w:del`` inside
+#: another is what the outermost is (:func:`_is_host`), so neither is listed under the other.
 _ANOTHER_ELEMENT_UNDER = {
     _w("ins"): frozenset((_w("numPr"), _w("rPr"), _w("trPr"), f"{{{_MATH}}}ctrlPr", f"{{{_MATH}}}r")),
-    _w("del"): frozenset((_w("rPr"), _w("trPr"), f"{{{_MATH}}}ctrlPr", f"{{{_MATH}}}r")),
+    _w("del"): frozenset((_w("rPr"), _w("trPr"), _w("rPrChange"), f"{{{_MATH}}}ctrlPr", f"{{{_MATH}}}r")),
     _w("moveFrom"): frozenset((_w("rPr"),)),
     _w("moveTo"): frozenset((_w("rPr"),)),
     _w("footnote"): frozenset((_w("footnotePr"),)),
     _w("endnote"): frozenset((_w("endnotePr"),)),
 }
+_INS_AND_DEL = frozenset((_w("ins"), _w("del")))
 #: A declaration of the ``w:`` namespace, for the prefixes a part uses it under.
 _W_PREFIX_DECLARED = re.compile(rb"""xmlns:([\w.-]+)\s*=\s*["']""" + re.escape(_W.encode()) + rb"""["']""")
 
@@ -180,6 +182,9 @@ def _is_host(element: etree._Element) -> bool:
     if element.tag not in _HOSTS:
         return False
     parent = element.getparent()
+    while element.tag in _INS_AND_DEL and parent is not None and parent.tag in _INS_AND_DEL:
+        # one author's deletion in another's insertion: of a run's content, or of an equation's (CR-050)
+        element, parent = parent, parent.getparent()
     return parent is None or parent.tag not in _ANOTHER_ELEMENT_UNDER.get(element.tag, ())
 
 

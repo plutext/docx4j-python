@@ -21,7 +21,7 @@
   "counts": {
     "element_names": 604,
     "simple_type_elements": 1,
-    "scoped_names": 135,
+    "scoped_names": 138,
     "keyword_renames": 7,
     "collisions": 83
   },
@@ -56,6 +56,8 @@
           "class": "CtMathRunTrackChangeAnnotationRef",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -151,6 +153,8 @@
           "class": "CtMathRunTrackChangeCommentReference",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -179,6 +183,8 @@
           "class": "CtMathRunTrackChangeContinuationSeparator",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -207,6 +213,8 @@
           "class": "CtMathRunTrackChangeCr",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -774,6 +782,8 @@
           "class": "CtMathRunTrackChangeDayLong",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -802,6 +812,8 @@
           "class": "CtMathRunTrackChangeDayShort",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -915,6 +927,27 @@
             "ParaRPr",
             "TrPr"
           ]
+        },
+        {
+          "name": "math_run_track_change_del",
+          "class": "CtMathRunTrackChangeDel",
+          "scopes": [
+            "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
+            "Del1",
+            "Ins1"
+          ]
+        },
+        {
+          "name": "rpr_change_del",
+          "class": "CtRprChangeDel",
+          "scopes": [
+            "CTRPrChange",
+            "CtRprChangeDel",
+            "Del2",
+            "Ins2"
+          ]
         }
       ]
     },
@@ -925,6 +958,8 @@
         "chosen_by": "most reachable scope",
         "scopes": [
           "CTMathRunTrackChange",
+          "CtMathRunTrackChangeDel",
+          "CtMathRunTrackChangeIns",
           "Del1",
           "Ins1",
           "R"
@@ -1056,6 +1091,8 @@
           "class": "CtMathRunTrackChangeEndnoteRef",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -1076,6 +1113,8 @@
         "chosen_by": "most reachable scope",
         "scopes": [
           "CTMathRunTrackChange",
+          "CtMathRunTrackChangeDel",
+          "CtMathRunTrackChangeIns",
           "Del1",
           "Ins1",
           "R"
@@ -1147,6 +1186,8 @@
           "class": "CtMathRunTrackChangeFootnoteRef",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -1167,6 +1208,8 @@
         "chosen_by": "most reachable scope",
         "scopes": [
           "CTMathRunTrackChange",
+          "CtMathRunTrackChangeDel",
+          "CtMathRunTrackChangeIns",
           "Del1",
           "Ins1",
           "R"
@@ -1338,6 +1381,17 @@
             "ParaRPr",
             "TrPr"
           ]
+        },
+        {
+          "name": "math_run_track_change_ins",
+          "class": "CtMathRunTrackChangeIns",
+          "scopes": [
+            "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
+            "Del1",
+            "Ins1"
+          ]
         }
       ]
     },
@@ -1348,6 +1402,8 @@
         "chosen_by": "most reachable scope",
         "scopes": [
           "CTMathRunTrackChange",
+          "CtMathRunTrackChangeDel",
+          "CtMathRunTrackChangeIns",
           "Del1",
           "Ins1",
           "R"
@@ -1378,6 +1434,8 @@
           "class": "CtMathRunTrackChangeLastRenderedPageBreak",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -1431,6 +1489,8 @@
           "class": "CtMathRunTrackChangeMonthLong",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -1459,6 +1519,8 @@
           "class": "CtMathRunTrackChangeMonthShort",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -1793,6 +1855,8 @@
           "class": "CtMathRunTrackChangeNoBreakHyphen",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -1924,6 +1988,8 @@
           "class": "CtMathRunTrackChangePgNum",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -2011,6 +2077,8 @@
           "class": "CtMathRunTrackChangePtab",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -2036,6 +2104,8 @@
           "CTRPrDefault",
           "CTSdtEndPr",
           "CTTblStylePr",
+          "CtMathRunTrackChangeDel",
+          "CtMathRunTrackChangeIns",
           "Del1",
           "DocDefaultsRPrDefault",
           "Ins1",
@@ -2065,6 +2135,7 @@
           "class": "CtRprChangeRPr",
           "scopes": [
             "CTRPrChange",
+            "CtRprChangeDel",
             "Del2",
             "Ins2"
           ]
@@ -2272,6 +2343,8 @@
           "class": "CtMathRunTrackChangeSeparator",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -2300,6 +2373,8 @@
           "class": "CtMathRunTrackChangeSoftHyphen",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -2398,6 +2473,8 @@
           "class": "CtMathRunTrackChangeSym",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -2447,6 +2524,8 @@
         "chosen_by": "most reachable scope",
         "scopes": [
           "CTMathRunTrackChange",
+          "CtMathRunTrackChangeDel",
+          "CtMathRunTrackChangeIns",
           "Del1",
           "Ins1",
           "R"
@@ -2477,6 +2556,8 @@
           "class": "CtMathRunTrackChangeTab",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -2730,6 +2811,8 @@
           "class": "CtMathRunTrackChangeYearLong",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]
@@ -2758,6 +2841,8 @@
           "class": "CtMathRunTrackChangeYearShort",
           "scopes": [
             "CTMathRunTrackChange",
+            "CtMathRunTrackChangeDel",
+            "CtMathRunTrackChangeIns",
             "Del1",
             "Ins1"
           ]

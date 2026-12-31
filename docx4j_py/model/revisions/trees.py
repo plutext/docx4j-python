@@ -8,7 +8,8 @@ MCE keeps --- for what a removal takes with it.
 Where docx4j asks a JAXB class, this asks the generated class: the run-level
 revisions are ``RunIns``, ``RunDel`` and the ``MoveFrom`` / ``MoveTo`` classes
 (``Ins1`` / ``Del1`` are the ``w:ins`` / ``w:del`` *inside* an ``m:r``, and
-``Ins2`` / ``Del2`` an ``m:ctrlPr``'s, which are not); a holder's list is its
+``Ins2`` / ``Del2`` an ``m:ctrlPr``'s, which are not, nor those nested in
+either, ``CtMathRunTrackChangeDel`` and ``CtRprChangeDel``); a holder's list is its
 ``content`` field, through ``sdt_content`` for a content control. No model
 class is imported at module level (CR-010 section 3.1, CLAUDE.md): the class
 tables are built on first use.
@@ -175,6 +176,7 @@ def _tables() -> dict[str, Any]:
         "CTCtrlPr": m.CTCtrlPr,
         "CTOMathArg": m.CTOMathArg,
         "CTMathRunTrackChange": w.CTMathRunTrackChange,
+        "CTRPrChange": w.CTRPrChange,
         "CTTxbxContent": w.CTTxbxContent,
         "Body": w.Body1,
         "SectPr": w.SectPr,
@@ -605,18 +607,7 @@ def append_text(item: Any, view: View, out: list[str]) -> None:
                 out.append(found)
         return
     if klass is tables["CTR"]:
-        for child in item.content:
-            if isinstance(child, tables["CTMathRunTrackChange"]):
-                inserted = name(child) == "ins"
-                if inserted == (view is View.ACCEPTED):
-                    for inner in child.content:
-                        found = item_text(inner)
-                        if found is not None:
-                            out.append(found)
-                continue
-            found = item_text(child)
-            if found is not None:
-                out.append(found)
+        append_math_run_text(item.content, view, out)
         return
     if is_math(item):
 
@@ -640,6 +631,32 @@ def append_text(item: Any, view: View, out: list[str]) -> None:
     if items is not None:
         for child in items:
             append_text(child, view, out)
+
+
+def append_math_run_text(items: list, view: View, out: list[str]) -> None:
+    """The text of an ``m:r``'s content, or of a ``w:ins`` / ``w:del`` in it, in a view.
+
+    A wrapper's content counts where the view keeps it, and one nested in
+    another (``m:r/w:ins/w:del``) is read by its own kind, so neither view has
+    that text. docx4j ``Trees.appendMathRunText`` (``28b5a4e91``).
+    """
+    track = _tables()["CTMathRunTrackChange"]
+    for item in items:
+        if isinstance(item, track):
+            if (name(item) == "ins") == (view is View.ACCEPTED):
+                append_math_run_text(item.content, view, out)
+            continue
+        found = item_text(item)
+        if found is not None:
+            out.append(found)
+
+
+def math_run_has_text(items: list) -> bool:
+    """Whether an ``m:r``'s content holds text, looking into its ``w:ins`` / ``w:del``. docx4j ``Trees.mathRunHasText``."""
+    track = _tables()["CTMathRunTrackChange"]
+    return any(
+        math_run_has_text(item.content) if isinstance(item, track) else item_text(item) is not None for item in items
+    )
 
 
 def paragraph_text(paragraph: Any, view: View) -> str:
