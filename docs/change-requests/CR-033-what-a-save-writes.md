@@ -1075,11 +1075,18 @@ formats were right. These were not:
 All 9,681 of its labels in the formats this package has are Word's, 7,637 of them held by test files. U+200C, which Word writes after each Arabic letter, is left out, as section 17.3 has it.
 
 **A field's `\* FirstCap`** changes the first letter and nothing else, where it made the rest small (docx4j `f79d25de6`). A first word that begins with a digit is left alone, and an opening
-bracket or space is passed. All 108 of the round's `QUOTE` and `REF` cases are Word's (`tests/fixtures/field-capitals/`, `tests/text/test_first_cap.py`).
+bracket or space is passed. 
+**A field's `\* Caps`** (at the user's "yes", 2027-01-01) leaves a word that is all capitals as it is, unless it ends the text or the text has no small letter: `in the USA today` is
+`In The USA Today`, `in the USA` is `In The Usa`, `ONE TWO` is `One Two`. A word is letters and digits, with an apostrophe between two, so `mary-jane` is `Mary-Jane`. It made the rest of every
+word small, as docx4j does, so this is a departure from docx4j until it changes. **A second capitalisation switch** is applied after the first (`\* Upper \* Caps` is `One Two`), where only the
+first was read.
+
+All 224 of the round's `QUOTE` and `REF` cases are Word's (`tests/fixtures/field-capitals/`, `tests/text/test_first_cap.py`). Taken to be alike, not measured: a typographic apostrophe.
+
+`bahtText` and `dollarText` have no formatter and count in decimal, as Word counts them.
 
 **Left.**
-- `bahtText` and `dollarText` have no formatter and count in decimal.
-- **A field's `\* Caps`**: Word leaves a word that is all capitals as it is unless it ends the text or the text has no small letter (`one TWO three` is `One TWO Three`). Here, as in docx4j, it is
-  `One Two Three`. 74 of the round's other 121 results differ.
+- `\* CardText`, `\* OrdText` and `\* DollarText` aren't computed: such a field keeps its stored result, or its value in digits.
+- The capitals of Turkish and Azerbaijani (`i` to `İ`) in a field's switches: Word goes by the text's language, this package doesn't.
 - A label in words goes by its paragraph's language in Word. Here it is English.
 

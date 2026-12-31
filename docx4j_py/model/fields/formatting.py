@@ -34,6 +34,7 @@ from __future__ import annotations
 import datetime
 import math
 import re
+import unicodedata
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
 
@@ -475,15 +476,43 @@ def _first_cap(value: str) -> str:
     return value[:at] + value[at].upper() + value[at + 1 :]
 
 
-def _first_cap_rest_lower(value: str) -> str:
-    """A word of ``\\* Caps``."""
-    if not value:
-        return ""
-    if len(value) == 1:
-        return value.upper()
-    if value.startswith('"'):
-        return '"' + value[1:2].upper() + value[2:].lower()
-    return value[0].upper() + value[1:].lower()
+def _words(value: str) -> list[tuple[int, int]]:
+    """Where each word of ``\\* Caps`` begins and ends: letters and digits, with their marks and an apostrophe between two.
+
+    Word was asked about ``'``; U+2019 is taken to be alike.
+    """
+    words: list[tuple[int, int]] = []
+    start: int | None = None
+    for at, c in enumerate(value):
+        if c.isalnum():
+            start = at if start is None else start
+        elif start is not None:
+            between = c in "'\u2019" and value[at + 1 : at + 2].isalnum()
+            if not between and unicodedata.category(c)[0] != "M":
+                words.append((start, at))
+                start = None
+    if start is not None:
+        words.append((start, len(value)))
+    return words
+
+
+def _caps(value: str) -> str:
+    """``\\* Caps``, as Word does: each word's first letter a capital and the rest small.
+
+    A word with no small letter stays as it is, unless it ends the text or the whole text has none. docx4j's makes
+    every word's rest small; Word's round ``core-ts-numfmt-2``: ``one TWO three`` is ``One TWO Three``, ``one TWO`` is
+    ``One Two`` and ``ONE TWO THREE`` is ``One Two Three``.
+    """
+    any_small = any(c.islower() for c in value)
+    out: list[str] = []
+    done = 0
+    for start, end in _words(value):
+        word = value[start:end]
+        out.append(value[done:start])
+        kept = any_small and end < len(value) and not any(c.islower() for c in word)
+        out.append(word if kept else _first_cap(word[0]) + word[1:].lower())
+        done = end
+    return "".join([*out, value[done:]])
 
 
 def _format_general(format_: str, value: str) -> str:
@@ -492,7 +521,7 @@ def _format_general(format_: str, value: str) -> str:
         return SWITCH_ARGUMENT_MISSING
     upper = format_.upper()
     if "CAPS" in upper:
-        return " ".join(_first_cap_rest_lower(bit) for bit in value.split(" "))
+        return _caps(value)
     if "FIRSTCAP" in upper:
         return _first_cap(value)
     if "UPPER" in upper:
@@ -542,8 +571,22 @@ def apply_formatting_switch(package: Any, model: FieldInstruction, value: str, l
             except ValueError:
                 return SYNTAX_ERROR
             value = _format_number(number_format, number)
-    general = find_first_switch_value("\\*", parameters, False)
-    return value if general is None else _format_general(general, value)
+    return _apply_general(parameters, value)
+
+
+def _apply_general(parameters: list[str], value: str) -> str:
+    """The ``\\*`` switches: the first, as docx4j, then any later capitalisation in order, as Word (``\\* Upper \\* Caps``)."""
+    first = True
+    position = _find_switch("\\*", 0, parameters)
+    while position > -1:
+        format_ = _switch_value(position + 1, parameters) or ""
+        if first and not format_:
+            return SWITCH_ARGUMENT_MISSING
+        if first or format_.upper() in ("CAPS", "FIRSTCAP", "UPPER", "LOWER"):
+            value = _format_general(format_, value)
+        first = False
+        position = _find_switch("\\*", position + 1, parameters)
+    return value
 
 
 def _number(package: Any, model: FieldInstruction, value: str) -> float:

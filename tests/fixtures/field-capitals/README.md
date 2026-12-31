@@ -4,7 +4,7 @@
 unedited: 231 numbered `QUOTE`, `REF` and `=` fields whose stored results are stale. `nw6-caps.word.docx` is Word
 16.0.20326.20440's save of it with its fields updated, opened silently, run twice and alike.
 
-This package computes `\* FirstCap` as Word does. Its `\* Caps` is docx4j's, which differs from Word's on a word all in
-capitals.
+This package gives Word's result for all 224 `QUOTE` and `REF` fields. The seven `=` fields need `\* CardText`, `\* OrdText`
+or `\* DollarText`, which it doesn't compute.
 
 `SHA1SUMS` holds the digests. Apache-2.0.

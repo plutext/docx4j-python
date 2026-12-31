@@ -1,4 +1,4 @@
-r"""A field's ``\* FirstCap`` changes the first letter alone, as in Word. CR-033 section 17.4.
+r"""A field's ``\* FirstCap`` and ``\* Caps``, as Word applies them. CR-033 section 17.4.
 
 Held to Word's save of docx4j-core-ts's round ``core-ts-numfmt-2`` (``tests/fixtures/field-capitals/``).
 """
@@ -30,8 +30,8 @@ def test_the_fixtures_are_words() -> None:
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
 
 
-def test_first_cap_is_words() -> None:
-    """Every ``QUOTE`` and ``REF`` with the switch; the ``=`` fields need ``\\* CardText``, which isn't computed."""
+def test_every_case_is_words() -> None:
+    """Every ``QUOTE`` and ``REF``, two switches among them; the ``=`` fields need ``\\* CardText`` and the like, which aren't computed."""
     source = load(FIXTURES / "nw6-caps.docx")
     ours, word = _results(source, "update"), _results(load(FIXTURES / "nw6-caps.word.docx"), "cached")
     assert len(ours) == len(word) == 231
@@ -40,10 +40,10 @@ def test_first_cap_is_words() -> None:
         xml = to_xml(paragraph.element)
         code = "".join(re.findall(r"<w:instrText[^>]*>([^<]*)<", xml)).strip()
         case = re.search(r">(C\d+) \[", xml)
-        if case and "firstcap" in code.lower() and not code.startswith("="):
+        if case and not code.startswith("="):
             assert ours[case[1]] == word[case[1]], code
             held += 1
-    assert held == 108
+    assert held == 224
 
 
 @pytest.mark.parametrize(
@@ -57,6 +57,25 @@ def test_first_cap_is_words() -> None:
         ("", ""),
     ],
 )
-def test_a_value(value: str, expected: str) -> None:
+def test_first_cap(value: str, expected: str) -> None:
     model = FldSimpleModel(r"MERGEFIELD x \* FirstCap")
     assert apply_formatting_switch(None, model, value) == expected
+
+
+@pytest.mark.parametrize(
+    ("switches", "value", "expected"),
+    [
+        (r"\* Caps", "in the USA today", "In The USA Today"),
+        (r"\* Caps", "in the USA", "In The Usa"),
+        (r"\* Caps", "ONE TWO", "One Two"),
+        (r"\* Caps", "don't DON'T don\u2019t", "Don't DON'T Don\u2019t"),
+        (r"\* Caps", "e\u0301mile", "E\u0301mile"),
+        (r"\* Caps", "'one' ", "'One' "),
+        (r"\* Caps", "", ""),
+        (r"\* MERGEFORMAT \* Caps", "one two", "One Two"),
+        (r"\* Roman \* Lower", "14", "xiv"),
+        (r"\* Caps \* ARABIC", "one two", "One Two"),
+    ],
+)
+def test_caps(switches: str, value: str, expected: str) -> None:
+    assert apply_formatting_switch(None, FldSimpleModel(f"MERGEFIELD x {switches}"), value) == expected

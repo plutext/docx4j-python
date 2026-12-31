@@ -539,7 +539,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   3999. `lowerLetter`, `upperLetter` and `thaiLetters` start again once each letter has been repeated 30 times, `hebrew1` and `arabicAlpha` after 392, and `chicago` after 120. A legal-style
   number keeps the zero of a `01` it takes from the level above. 0.1.0 and 0.2.0 have the defects.
 - **A field's `\* FirstCap` changes the first letter alone**, as in Word (the same section; docx4j `f79d25de6`): `ONE TWO` stays as it is, where the text model's `fields: update` made it
-  `One two`. 0.2.0 has the defect.
+  `One two`. **`\* Caps` leaves a word in capitals as it is**, unless it ends the text or the whole text is in capitals: `in the USA today` is `In The USA Today`, where it was `In The Usa Today`.
+  And a second capitalisation switch is applied after the first (`\* Upper \* Caps`). 0.2.0 has the defects.
 - **Three East Asian list formats are numbered** (the same section): `taiwaneseCountingThousand`, `ideographLegalTraditional` and `ideographDigital`, which were written in ordinary digits.
 - **An equation one author inserted and another deleted is read and resolved as such**
   ([CR-050](docs/change-requests/CR-050-a-deletion-inside-an-insertion-in-an-equations-run.md); docx4j `28b5a4e91` and `c8c09a13d`). Word writes the
