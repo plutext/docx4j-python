@@ -541,7 +541,8 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   field's `begin` or `end` was in a tracked deletion and some of the field wasn't, `accept_all()` left the rest: code such as
   `\* MERGEFORMAT`, which Word then showed as text, or the result. Now nothing of the field is left. If it runs over several paragraphs, the
   text before and after it is joined into one. The accepted view leaves the field out, the markup view shows its result as deleted, and
-  `get_tracked_changes()` lists one deletion over it, as Word does, where it listed two or three. 0.2.0 has the defect.
+  `get_tracked_changes()` lists one deletion over it, as Word does, where it listed two or three. 0.2.0 has the defect. A field that begins in one
+  table cell or content control and ends outside it is still resolved in part where only one of its ends is deleted.
 - **Rejecting an inserted last paragraph takes it away, as Word does** (the same CR, section
   [16](docs/change-requests/CR-010-tracked-changes-as-word-resolves-them.md#16-an-inserted-last-paragraph-rejected-and-a-paragraph-emptied-late-2026-12-31)).
   At the end of the document or of a text box, `reject_all()` left an empty paragraph. If only the paragraph's mark was inserted, its text

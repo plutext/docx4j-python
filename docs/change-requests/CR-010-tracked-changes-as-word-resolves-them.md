@@ -1738,14 +1738,29 @@ tracked. Reject All leaves the field. Where only part of the code is deleted, or
 - The accepted view's plan records the same. Markup shows what goes with the field as deleted, with the author and date of its `w:del`.
 - The code and warning `field.no_end` of section 20 of CR-011 no longer meet such a field: an `end` tracked as deleted takes its field with it.
 
-**Departures from docx4j.** Its rule for several paragraphs (only the code, and only with both marks deleted) is not Word's, as `cr043-mp1` shows. Its
-listing is unchanged, two or three changes for the field.
+**Departures from docx4j.** Its first rule for several paragraphs (only the code, and only with both marks deleted) was not Word's, as `cr043-mp1`
+shows; since `7a1b293e4` it has the rule above. Its listing is unchanged, two or three changes for the field.
+
+**Measured since, the same day** (two more rounds, compared with styles, sections and containers): docx4j's `cr043-mf1`, 6 files, all 12 results equal;
+docx4j-core-ts's `core-ts-field-spans`, 44 of 52 equal.
+
+- The joined paragraph keeps the last paragraph's properties, as built.
+- A table, a content control or a section break inside the field goes with it, as built. Within one cell, control or text box the rule is the same.
+- **A field whose begin and end are in different containers is not as Word has it**, the 8 results that differ, all of Accept All: from one cell into the
+  next, a cell to what follows the table, a paragraph into a table after it, a block control to what follows it, each with the begin or the end alone deleted. Word takes
+  the field whole and leaves the text either side in the paragraph the end is in. Here only the deleted end goes, so half a field is left. Where the
+  `end` is the one deleted, the accepted view reports `field.no_end`, which Word's result has no cause for, and the view differs from the resolved copy.
+  Reject All is right.
+- The listing's text differs from Word's in places: Word lists a deleted paragraph mark apart from the field (two files), and writes a section
+  break as U+000C, and a table's or a control's end its own way (four). A field in a text box is listed here, and not by Word.
+
+**Not built: a field across containers**, on the evidence of the portfolio's count over 3,242,806 public documents. 33 have a field that crosses a cell's or a control's
+edge, none of them with an end deleted. 24 have a field with one end alone deleted, none over several paragraphs; 43 have one over several paragraphs with both deleted, 4 of
+them tracked only in part. Public documents hold few drafts, so private ones may have more. Measured tables had one row of one or two cells, so what
+becomes of other rows and cells is not known.
 
 **Not measured, and how it is here.**
 
-- Whose properties the joined paragraph keeps: the last paragraph's, as for any deleted mark (check 18). The round's paragraphs have none.
-- A table or a content control between the field's paragraphs goes with it.
-- A field whose begin and end are in different lists (a cell and the next, a control and what follows it): left as it was.
 - A begin or end alone inserted, or moved: left as it was. Reject All of one inserted leaves half a field, and the original view, which hides that
   code, differs from the resolved copy there, as before.
 
