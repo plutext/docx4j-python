@@ -1,0 +1,2144 @@
+﻿nw3-words
+FORMAT chineseCountingThousand
+[〇] 0
+[一] 1
+[二] 2
+[三] 3
+[四] 4
+[五] 5
+[六] 6
+[七] 7
+[八] 8
+[九] 9
+[十] 10
+[十一] 11
+[十二] 12
+[十三] 13
+[十四] 14
+[十五] 15
+[十六] 16
+[十七] 17
+[十八] 18
+[十九] 19
+[二十] 20
+[二十一] 21
+[二十二] 22
+[二十三] 23
+[二十四] 24
+[二十五] 25
+[二十六] 26
+[二十七] 27
+[二十八] 28
+[二十九] 29
+[三十] 30
+[三十一] 31
+[三十二] 32
+[三十三] 33
+[三十四] 34
+[三十五] 35
+[三十六] 36
+[三十七] 37
+[三十八] 38
+[三十九] 39
+[四十] 40
+[四十一] 41
+[四十二] 42
+[四十三] 43
+[四十四] 44
+[四十五] 45
+[四十六] 46
+[四十七] 47
+[四十八] 48
+[四十九] 49
+[五十] 50
+[五十一] 51
+[五十二] 52
+[五十三] 53
+[五十四] 54
+[五十五] 55
+[五十六] 56
+[五十七] 57
+[五十八] 58
+[五十九] 59
+[六十] 60
+[六十一] 61
+[六十二] 62
+[六十三] 63
+[六十四] 64
+[六十五] 65
+[六十六] 66
+[六十七] 67
+[六十八] 68
+[六十九] 69
+[七十] 70
+[七十一] 71
+[七十二] 72
+[七十三] 73
+[七十四] 74
+[七十五] 75
+[七十六] 76
+[七十七] 77
+[七十八] 78
+[七十九] 79
+[八十] 80
+[八十一] 81
+[八十二] 82
+[八十三] 83
+[八十四] 84
+[八十五] 85
+[八十六] 86
+[八十七] 87
+[八十八] 88
+[八十九] 89
+[九十] 90
+[九十一] 91
+[九十二] 92
+[九十三] 93
+[九十四] 94
+[九十五] 95
+[九十六] 96
+[九十七] 97
+[九十八] 98
+[九十九] 99
+[一百] 100
+[一百〇一] 101
+[一百〇二] 102
+[一百〇三] 103
+[一百〇四] 104
+[一百〇五] 105
+[一百〇六] 106
+[一百〇七] 107
+[一百〇八] 108
+[一百〇九] 109
+[一百一十] 110
+[一百一十一] 111
+[一百一十二] 112
+[一百一十三] 113
+[一百一十四] 114
+[一百一十五] 115
+[一百一十六] 116
+[一百一十七] 117
+[一百一十八] 118
+[一百一十九] 119
+[一百二十] 120
+[一百二十一] 121
+[一百二十二] 122
+[一百二十三] 123
+[一百二十四] 124
+[一百二十五] 125
+[一百二十六] 126
+[一百二十七] 127
+[一百二十八] 128
+[一百二十九] 129
+[一百三十] 130
+[一百三十一] 131
+[一百三十二] 132
+[一百三十三] 133
+[一百三十四] 134
+[一百三十五] 135
+[一百三十六] 136
+[一百三十七] 137
+[一百三十八] 138
+[一百三十九] 139
+[一百四十] 140
+[一百四十一] 141
+[一百四十二] 142
+[一百四十三] 143
+[一百四十四] 144
+[一百四十五] 145
+[一百四十六] 146
+[一百四十七] 147
+[一百四十八] 148
+[一百四十九] 149
+[一百五十] 150
+[一百五十一] 151
+[一百五十二] 152
+[一百五十三] 153
+[一百五十四] 154
+[一百五十五] 155
+[一百五十六] 156
+[一百五十七] 157
+[一百五十八] 158
+[一百五十九] 159
+[一百六十] 160
+[一百六十一] 161
+[一百六十二] 162
+[一百六十三] 163
+[一百六十四] 164
+[一百六十五] 165
+[一百六十六] 166
+[一百六十七] 167
+[一百六十八] 168
+[一百六十九] 169
+[一百七十] 170
+[一百七十一] 171
+[一百七十二] 172
+[一百七十三] 173
+[一百七十四] 174
+[一百七十五] 175
+[一百七十六] 176
+[一百七十七] 177
+[一百七十八] 178
+[一百七十九] 179
+[一百八十] 180
+[一百八十一] 181
+[一百八十二] 182
+[一百八十三] 183
+[一百八十四] 184
+[一百八十五] 185
+[一百八十六] 186
+[一百八十七] 187
+[一百八十八] 188
+[一百八十九] 189
+[一百九十] 190
+[一百九十一] 191
+[一百九十二] 192
+[一百九十三] 193
+[一百九十四] 194
+[一百九十五] 195
+[一百九十六] 196
+[一百九十七] 197
+[一百九十八] 198
+[一百九十九] 199
+[二百] 200
+[二百〇一] 201
+[二百〇二] 202
+[二百〇三] 203
+[二百〇四] 204
+[二百〇五] 205
+[二百〇六] 206
+[二百〇七] 207
+[二百〇八] 208
+[二百〇九] 209
+[二百一十] 210
+[二百一十一] 211
+[二百一十二] 212
+[二百一十三] 213
+[二百一十四] 214
+[二百一十五] 215
+[二百一十六] 216
+[二百一十七] 217
+[二百一十八] 218
+[二百一十九] 219
+[二百二十] 220
+[二百二十一] 221
+[二百二十二] 222
+[二百二十三] 223
+[二百二十四] 224
+[二百二十五] 225
+[二百二十六] 226
+[二百二十七] 227
+[二百二十八] 228
+[二百二十九] 229
+[二百三十] 230
+[二百九十九] 299
+[三百] 300
+[三百〇一] 301
+[三百九十八] 398
+[三百九十九] 399
+[四百] 400
+[四百〇一] 401
+[四百〇二] 402
+[四百〇三] 403
+[四百〇四] 404
+[四百〇五] 405
+[四百〇六] 406
+[四百〇七] 407
+[四百〇八] 408
+[四百〇九] 409
+[四百一十] 410
+[四百一十一] 411
+[四百九十九] 499
+[五百] 500
+[五百〇一] 501
+[五百五十四] 554
+[五百五十五] 555
+[五百五十六] 556
+[五百九十九] 599
+[六百] 600
+[六百〇一] 601
+[七百七十九] 779
+[七百八十] 780
+[七百八十一] 781
+[八百三十九] 839
+[八百四十] 840
+[八百四十一] 841
+[九百九十八] 998
+[九百九十九] 999
+[一千] 1000
+[一千〇九] 1009
+[一千〇一十] 1010
+[一千〇一十一] 1011
+[一千〇一十九] 1019
+[一千〇二十] 1020
+[一千〇二十一] 1021
+[一千〇九十九] 1099
+[一千一百] 1100
+[一千一百〇一] 1101
+[一千一百〇九] 1109
+[一千一百一十] 1110
+[一千一百一十一] 1111
+[一千二百一十] 1210
+[一千二百一十一] 1211
+[一千二百一十二] 1212
+[一千九百九十八] 1998
+[一千九百九十九] 1999
+[二千] 2000
+[二千〇九] 2009
+[二千〇一十] 2010
+[二千〇一十一] 2011
+[二千三百四十四] 2344
+[二千三百四十五] 2345
+[二千三百四十六] 2346
+[三千八百八十八] 3888
+[三千八百八十九] 3889
+[三千八百九十] 3890
+[三千九百九十八] 3998
+[三千九百九十九] 3999
+[四千] 4000
+[四千九百九十八] 4998
+[四千九百九十九] 4999
+[五千] 5000
+[五千六百七十七] 5677
+[五千六百七十八] 5678
+[五千六百七十九] 5679
+[九千八百七十四] 9874
+[九千八百七十五] 9875
+[九千八百七十六] 9876
+[九千九百九十八] 9998
+[九千九百九十九] 9999
+[一万] 10000
+[一万〇一] 10001
+[一万〇二] 10002
+[一万〇三] 10003
+[一万〇九] 10009
+[一万〇一十] 10010
+[一万〇一十一] 10011
+[一万〇一十九] 10019
+[一万〇二十] 10020
+[一万〇二十一] 10021
+[一万〇九十九] 10099
+[一万〇一百] 10100
+[一万〇一百〇一] 10101
+[一万〇一百〇九] 10109
+[一万〇一百一十] 10110
+[一万〇一百一十一] 10111
+[一万〇九百九十九] 10999
+[一万一千] 11000
+[一万一千〇一] 11001
+[一万一千〇九] 11009
+[一万一千〇一十] 11010
+[一万一千〇一十一] 11011
+[一万一千一百〇九] 11109
+[一万一千一百一十] 11110
+[一万一千一百一十一] 11111
+[一万一千九百九十九] 11999
+[一万二千] 12000
+[一万二千〇一] 12001
+[一万二千三百四十四] 12344
+[一万二千三百四十五] 12345
+[一万二千三百四十六] 12346
+[一万九千九百九十九] 19999
+[二万] 20000
+[二万〇一] 20001
+[二万〇一十九] 20019
+[二万〇二十] 20020
+[二万〇二十一] 20021
+[二万一千] 21000
+[二万一千〇一] 21001
+[二万一千〇二] 21002
+[二万三千四百五十五] 23455
+[二万三千四百五十六] 23456
+[二万三千四百五十七] 23457
+[三万] 30000
+[三万〇一] 30001
+[三万〇二] 30002
+[三万二千七百六十四] 32764
+[三万二千七百六十五] 32765
+[三万二千七百六十六] 32766
+FORMAT chineseLegalSimplified
+[零] 0
+[壹] 1
+[贰] 2
+[叁] 3
+[肆] 4
+[伍] 5
+[陆] 6
+[柒] 7
+[捌] 8
+[玖] 9
+[壹拾] 10
+[壹拾壹] 11
+[壹拾贰] 12
+[壹拾叁] 13
+[壹拾肆] 14
+[壹拾伍] 15
+[壹拾陆] 16
+[壹拾柒] 17
+[壹拾捌] 18
+[壹拾玖] 19
+[贰拾] 20
+[贰拾壹] 21
+[贰拾贰] 22
+[贰拾叁] 23
+[贰拾肆] 24
+[贰拾伍] 25
+[贰拾陆] 26
+[贰拾柒] 27
+[贰拾捌] 28
+[贰拾玖] 29
+[叁拾] 30
+[叁拾壹] 31
+[叁拾贰] 32
+[叁拾叁] 33
+[叁拾肆] 34
+[叁拾伍] 35
+[叁拾陆] 36
+[叁拾柒] 37
+[叁拾捌] 38
+[叁拾玖] 39
+[肆拾] 40
+[肆拾壹] 41
+[肆拾贰] 42
+[肆拾叁] 43
+[肆拾肆] 44
+[肆拾伍] 45
+[肆拾陆] 46
+[肆拾柒] 47
+[肆拾捌] 48
+[肆拾玖] 49
+[伍拾] 50
+[伍拾壹] 51
+[伍拾贰] 52
+[伍拾叁] 53
+[伍拾肆] 54
+[伍拾伍] 55
+[伍拾陆] 56
+[伍拾柒] 57
+[伍拾捌] 58
+[伍拾玖] 59
+[陆拾] 60
+[陆拾壹] 61
+[陆拾贰] 62
+[陆拾叁] 63
+[陆拾肆] 64
+[陆拾伍] 65
+[陆拾陆] 66
+[陆拾柒] 67
+[陆拾捌] 68
+[陆拾玖] 69
+[柒拾] 70
+[柒拾壹] 71
+[柒拾贰] 72
+[柒拾叁] 73
+[柒拾肆] 74
+[柒拾伍] 75
+[柒拾陆] 76
+[柒拾柒] 77
+[柒拾捌] 78
+[柒拾玖] 79
+[捌拾] 80
+[捌拾壹] 81
+[捌拾贰] 82
+[捌拾叁] 83
+[捌拾肆] 84
+[捌拾伍] 85
+[捌拾陆] 86
+[捌拾柒] 87
+[捌拾捌] 88
+[捌拾玖] 89
+[玖拾] 90
+[玖拾壹] 91
+[玖拾贰] 92
+[玖拾叁] 93
+[玖拾肆] 94
+[玖拾伍] 95
+[玖拾陆] 96
+[玖拾柒] 97
+[玖拾捌] 98
+[玖拾玖] 99
+[壹佰] 100
+[壹佰零壹] 101
+[壹佰零贰] 102
+[壹佰零叁] 103
+[壹佰零肆] 104
+[壹佰零伍] 105
+[壹佰零陆] 106
+[壹佰零柒] 107
+[壹佰零捌] 108
+[壹佰零玖] 109
+[壹佰壹拾] 110
+[壹佰壹拾壹] 111
+[壹佰壹拾贰] 112
+[壹佰壹拾叁] 113
+[壹佰壹拾肆] 114
+[壹佰壹拾伍] 115
+[壹佰壹拾陆] 116
+[壹佰壹拾柒] 117
+[壹佰壹拾捌] 118
+[壹佰壹拾玖] 119
+[壹佰贰拾] 120
+[壹佰贰拾壹] 121
+[壹佰贰拾贰] 122
+[壹佰贰拾叁] 123
+[壹佰贰拾肆] 124
+[壹佰贰拾伍] 125
+[壹佰贰拾陆] 126
+[壹佰贰拾柒] 127
+[壹佰贰拾捌] 128
+[壹佰贰拾玖] 129
+[壹佰叁拾] 130
+[壹佰叁拾壹] 131
+[壹佰叁拾贰] 132
+[壹佰叁拾叁] 133
+[壹佰叁拾肆] 134
+[壹佰叁拾伍] 135
+[壹佰叁拾陆] 136
+[壹佰叁拾柒] 137
+[壹佰叁拾捌] 138
+[壹佰叁拾玖] 139
+[壹佰肆拾] 140
+[壹佰肆拾壹] 141
+[壹佰肆拾贰] 142
+[壹佰肆拾叁] 143
+[壹佰肆拾肆] 144
+[壹佰肆拾伍] 145
+[壹佰肆拾陆] 146
+[壹佰肆拾柒] 147
+[壹佰肆拾捌] 148
+[壹佰肆拾玖] 149
+[壹佰伍拾] 150
+[壹佰伍拾壹] 151
+[壹佰伍拾贰] 152
+[壹佰伍拾叁] 153
+[壹佰伍拾肆] 154
+[壹佰伍拾伍] 155
+[壹佰伍拾陆] 156
+[壹佰伍拾柒] 157
+[壹佰伍拾捌] 158
+[壹佰伍拾玖] 159
+[壹佰陆拾] 160
+[壹佰陆拾壹] 161
+[壹佰陆拾贰] 162
+[壹佰陆拾叁] 163
+[壹佰陆拾肆] 164
+[壹佰陆拾伍] 165
+[壹佰陆拾陆] 166
+[壹佰陆拾柒] 167
+[壹佰陆拾捌] 168
+[壹佰陆拾玖] 169
+[壹佰柒拾] 170
+[壹佰柒拾壹] 171
+[壹佰柒拾贰] 172
+[壹佰柒拾叁] 173
+[壹佰柒拾肆] 174
+[壹佰柒拾伍] 175
+[壹佰柒拾陆] 176
+[壹佰柒拾柒] 177
+[壹佰柒拾捌] 178
+[壹佰柒拾玖] 179
+[壹佰捌拾] 180
+[壹佰捌拾壹] 181
+[壹佰捌拾贰] 182
+[壹佰捌拾叁] 183
+[壹佰捌拾肆] 184
+[壹佰捌拾伍] 185
+[壹佰捌拾陆] 186
+[壹佰捌拾柒] 187
+[壹佰捌拾捌] 188
+[壹佰捌拾玖] 189
+[壹佰玖拾] 190
+[壹佰玖拾壹] 191
+[壹佰玖拾贰] 192
+[壹佰玖拾叁] 193
+[壹佰玖拾肆] 194
+[壹佰玖拾伍] 195
+[壹佰玖拾陆] 196
+[壹佰玖拾柒] 197
+[壹佰玖拾捌] 198
+[壹佰玖拾玖] 199
+[贰佰] 200
+[贰佰零壹] 201
+[贰佰零贰] 202
+[贰佰零叁] 203
+[贰佰零肆] 204
+[贰佰零伍] 205
+[贰佰零陆] 206
+[贰佰零柒] 207
+[贰佰零捌] 208
+[贰佰零玖] 209
+[贰佰壹拾] 210
+[贰佰壹拾壹] 211
+[贰佰壹拾贰] 212
+[贰佰壹拾叁] 213
+[贰佰壹拾肆] 214
+[贰佰壹拾伍] 215
+[贰佰壹拾陆] 216
+[贰佰壹拾柒] 217
+[贰佰壹拾捌] 218
+[贰佰壹拾玖] 219
+[贰佰贰拾] 220
+[贰佰贰拾壹] 221
+[贰佰贰拾贰] 222
+[贰佰贰拾叁] 223
+[贰佰贰拾肆] 224
+[贰佰贰拾伍] 225
+[贰佰贰拾陆] 226
+[贰佰贰拾柒] 227
+[贰佰贰拾捌] 228
+[贰佰贰拾玖] 229
+[贰佰叁拾] 230
+[贰佰玖拾玖] 299
+[叁佰] 300
+[叁佰零壹] 301
+[叁佰玖拾捌] 398
+[叁佰玖拾玖] 399
+[肆佰] 400
+[肆佰零壹] 401
+[肆佰零贰] 402
+[肆佰零叁] 403
+[肆佰零肆] 404
+[肆佰零伍] 405
+[肆佰零陆] 406
+[肆佰零柒] 407
+[肆佰零捌] 408
+[肆佰零玖] 409
+[肆佰壹拾] 410
+[肆佰壹拾壹] 411
+[肆佰玖拾玖] 499
+[伍佰] 500
+[伍佰零壹] 501
+[伍佰伍拾肆] 554
+[伍佰伍拾伍] 555
+[伍佰伍拾陆] 556
+[伍佰玖拾玖] 599
+[陆佰] 600
+[陆佰零壹] 601
+[柒佰柒拾玖] 779
+[柒佰捌拾] 780
+[柒佰捌拾壹] 781
+[捌佰叁拾玖] 839
+[捌佰肆拾] 840
+[捌佰肆拾壹] 841
+[玖佰玖拾捌] 998
+[玖佰玖拾玖] 999
+[壹仟] 1000
+[壹仟零玖] 1009
+[壹仟零壹拾] 1010
+[壹仟零壹拾壹] 1011
+[壹仟零壹拾玖] 1019
+[壹仟零贰拾] 1020
+[壹仟零贰拾壹] 1021
+[壹仟零玖拾玖] 1099
+[壹仟壹佰] 1100
+[壹仟壹佰零壹] 1101
+[壹仟壹佰零玖] 1109
+[壹仟壹佰壹拾] 1110
+[壹仟壹佰壹拾壹] 1111
+[壹仟贰佰壹拾] 1210
+[壹仟贰佰壹拾壹] 1211
+[壹仟贰佰壹拾贰] 1212
+[壹仟玖佰玖拾捌] 1998
+[壹仟玖佰玖拾玖] 1999
+[贰仟] 2000
+[贰仟零玖] 2009
+[贰仟零壹拾] 2010
+[贰仟零壹拾壹] 2011
+[贰仟叁佰肆拾肆] 2344
+[贰仟叁佰肆拾伍] 2345
+[贰仟叁佰肆拾陆] 2346
+[叁仟捌佰捌拾捌] 3888
+[叁仟捌佰捌拾玖] 3889
+[叁仟捌佰玖拾] 3890
+[叁仟玖佰玖拾捌] 3998
+[叁仟玖佰玖拾玖] 3999
+[肆仟] 4000
+[肆仟玖佰玖拾捌] 4998
+[肆仟玖佰玖拾玖] 4999
+[伍仟] 5000
+[伍仟陆佰柒拾柒] 5677
+[伍仟陆佰柒拾捌] 5678
+[伍仟陆佰柒拾玖] 5679
+[玖仟捌佰柒拾肆] 9874
+[玖仟捌佰柒拾伍] 9875
+[玖仟捌佰柒拾陆] 9876
+[玖仟玖佰玖拾捌] 9998
+[玖仟玖佰玖拾玖] 9999
+[壹萬] 10000
+[壹萬零壹] 10001
+[壹萬零贰] 10002
+[壹萬零叁] 10003
+[壹萬零玖] 10009
+[壹萬零壹拾] 10010
+[壹萬零壹拾壹] 10011
+[壹萬零壹拾玖] 10019
+[壹萬零贰拾] 10020
+[壹萬零贰拾壹] 10021
+[壹萬零玖拾玖] 10099
+[壹萬零壹佰] 10100
+[壹萬零壹佰零壹] 10101
+[壹萬零壹佰零玖] 10109
+[壹萬零壹佰壹拾] 10110
+[壹萬零壹佰壹拾壹] 10111
+[壹萬零玖佰玖拾玖] 10999
+[壹萬壹仟] 11000
+[壹萬壹仟零壹] 11001
+[壹萬壹仟零玖] 11009
+[壹萬壹仟零壹拾] 11010
+[壹萬壹仟零壹拾壹] 11011
+[壹萬壹仟壹佰零玖] 11109
+[壹萬壹仟壹佰壹拾] 11110
+[壹萬壹仟壹佰壹拾壹] 11111
+[壹萬壹仟玖佰玖拾玖] 11999
+[壹萬贰仟] 12000
+[壹萬贰仟零壹] 12001
+[壹萬贰仟叁佰肆拾肆] 12344
+[壹萬贰仟叁佰肆拾伍] 12345
+[壹萬贰仟叁佰肆拾陆] 12346
+[壹萬玖仟玖佰玖拾玖] 19999
+[贰萬] 20000
+[贰萬零壹] 20001
+[贰萬零壹拾玖] 20019
+[贰萬零贰拾] 20020
+[贰萬零贰拾壹] 20021
+[贰萬壹仟] 21000
+[贰萬壹仟零壹] 21001
+[贰萬壹仟零贰] 21002
+[贰萬叁仟肆佰伍拾伍] 23455
+[贰萬叁仟肆佰伍拾陆] 23456
+[贰萬叁仟肆佰伍拾柒] 23457
+[叁萬] 30000
+[叁萬零壹] 30001
+[叁萬零贰] 30002
+[叁萬贰仟柒佰陆拾肆] 32764
+[叁萬贰仟柒佰陆拾伍] 32765
+[叁萬贰仟柒佰陆拾陆] 32766
+FORMAT lowerRoman
+[ ] 0
+[i] 1
+[ii] 2
+[iii] 3
+[iv] 4
+[v] 5
+[vi] 6
+[vii] 7
+[viii] 8
+[ix] 9
+[x] 10
+[xi] 11
+[xii] 12
+[xiii] 13
+[xiv] 14
+[xv] 15
+[xvi] 16
+[xvii] 17
+[xviii] 18
+[xix] 19
+[xx] 20
+[xxi] 21
+[xxii] 22
+[xxiii] 23
+[xxiv] 24
+[xxv] 25
+[xxvi] 26
+[xxvii] 27
+[xxviii] 28
+[xxix] 29
+[xxx] 30
+[xxxi] 31
+[xxxii] 32
+[xxxiii] 33
+[xxxiv] 34
+[xxxv] 35
+[xxxvi] 36
+[xxxvii] 37
+[xxxviii] 38
+[xxxix] 39
+[xl] 40
+[xli] 41
+[xlii] 42
+[xliii] 43
+[xliv] 44
+[xlv] 45
+[xlvi] 46
+[xlvii] 47
+[xlviii] 48
+[xlix] 49
+[l] 50
+[li] 51
+[lii] 52
+[liii] 53
+[liv] 54
+[lv] 55
+[lvi] 56
+[lvii] 57
+[lviii] 58
+[lix] 59
+[lx] 60
+[lxi] 61
+[lxii] 62
+[lxiii] 63
+[lxiv] 64
+[lxv] 65
+[lxvi] 66
+[lxvii] 67
+[lxviii] 68
+[lxix] 69
+[lxx] 70
+[lxxi] 71
+[lxxii] 72
+[lxxiii] 73
+[lxxiv] 74
+[lxxv] 75
+[lxxvi] 76
+[lxxvii] 77
+[lxxviii] 78
+[lxxix] 79
+[lxxx] 80
+[lxxxi] 81
+[lxxxii] 82
+[lxxxiii] 83
+[lxxxiv] 84
+[lxxxv] 85
+[lxxxvi] 86
+[lxxxvii] 87
+[lxxxviii] 88
+[lxxxix] 89
+[xc] 90
+[xci] 91
+[xcii] 92
+[xciii] 93
+[xciv] 94
+[xcv] 95
+[xcvi] 96
+[xcvii] 97
+[xcviii] 98
+[xcix] 99
+[c] 100
+[ci] 101
+[cii] 102
+[ciii] 103
+[civ] 104
+[cv] 105
+[cvi] 106
+[cvii] 107
+[cviii] 108
+[cix] 109
+[cx] 110
+[cxi] 111
+[cxii] 112
+[cxiii] 113
+[cxiv] 114
+[cxv] 115
+[cxvi] 116
+[cxvii] 117
+[cxviii] 118
+[cxix] 119
+[cxx] 120
+[cxxi] 121
+[cxxii] 122
+[cxxiii] 123
+[cxxiv] 124
+[cxxv] 125
+[cxxvi] 126
+[cxxvii] 127
+[cxxviii] 128
+[cxxix] 129
+[cxxx] 130
+[cxxxi] 131
+[cxxxii] 132
+[cxxxiii] 133
+[cxxxiv] 134
+[cxxxv] 135
+[cxxxvi] 136
+[cxxxvii] 137
+[cxxxviii] 138
+[cxxxix] 139
+[cxl] 140
+[cxli] 141
+[cxlii] 142
+[cxliii] 143
+[cxliv] 144
+[cxlv] 145
+[cxlvi] 146
+[cxlvii] 147
+[cxlviii] 148
+[cxlix] 149
+[cl] 150
+[cli] 151
+[clii] 152
+[cliii] 153
+[cliv] 154
+[clv] 155
+[clvi] 156
+[clvii] 157
+[clviii] 158
+[clix] 159
+[clx] 160
+[clxi] 161
+[clxii] 162
+[clxiii] 163
+[clxiv] 164
+[clxv] 165
+[clxvi] 166
+[clxvii] 167
+[clxviii] 168
+[clxix] 169
+[clxx] 170
+[clxxi] 171
+[clxxii] 172
+[clxxiii] 173
+[clxxiv] 174
+[clxxv] 175
+[clxxvi] 176
+[clxxvii] 177
+[clxxviii] 178
+[clxxix] 179
+[clxxx] 180
+[clxxxi] 181
+[clxxxii] 182
+[clxxxiii] 183
+[clxxxiv] 184
+[clxxxv] 185
+[clxxxvi] 186
+[clxxxvii] 187
+[clxxxviii] 188
+[clxxxix] 189
+[cxc] 190
+[cxci] 191
+[cxcii] 192
+[cxciii] 193
+[cxciv] 194
+[cxcv] 195
+[cxcvi] 196
+[cxcvii] 197
+[cxcviii] 198
+[cxcix] 199
+[cc] 200
+[cci] 201
+[ccii] 202
+[cciii] 203
+[cciv] 204
+[ccv] 205
+[ccvi] 206
+[ccvii] 207
+[ccviii] 208
+[ccix] 209
+[ccx] 210
+[ccxi] 211
+[ccxii] 212
+[ccxiii] 213
+[ccxiv] 214
+[ccxv] 215
+[ccxvi] 216
+[ccxvii] 217
+[ccxviii] 218
+[ccxix] 219
+[ccxx] 220
+[ccxxi] 221
+[ccxxii] 222
+[ccxxiii] 223
+[ccxxiv] 224
+[ccxxv] 225
+[ccxxvi] 226
+[ccxxvii] 227
+[ccxxviii] 228
+[ccxxix] 229
+[ccxxx] 230
+[ccxcix] 299
+[ccc] 300
+[ccci] 301
+[cccxcviii] 398
+[cccxcix] 399
+[cd] 400
+[cdi] 401
+[cdii] 402
+[cdiii] 403
+[cdiv] 404
+[cdv] 405
+[cdvi] 406
+[cdvii] 407
+[cdviii] 408
+[cdix] 409
+[cdx] 410
+[cdxi] 411
+[cdxcix] 499
+[d] 500
+[di] 501
+[dliv] 554
+[dlv] 555
+[dlvi] 556
+[dxcix] 599
+[dc] 600
+[dci] 601
+[dcclxxix] 779
+[dcclxxx] 780
+[dcclxxxi] 781
+[dcccxxxix] 839
+[dcccxl] 840
+[dcccxli] 841
+[cmxcviii] 998
+[cmxcix] 999
+[m] 1000
+[mix] 1009
+[mx] 1010
+[mxi] 1011
+[mxix] 1019
+[mxx] 1020
+[mxxi] 1021
+[mxcix] 1099
+[mc] 1100
+[mci] 1101
+[mcix] 1109
+[mcx] 1110
+[mcxi] 1111
+[mccx] 1210
+[mccxi] 1211
+[mccxii] 1212
+[mcmxcviii] 1998
+[mcmxcix] 1999
+[mm] 2000
+[mmix] 2009
+[mmx] 2010
+[mmxi] 2011
+[mmcccxliv] 2344
+[mmcccxlv] 2345
+[mmcccxlvi] 2346
+[mmmdccclxxxviii] 3888
+[mmmdccclxxxix] 3889
+[mmmdcccxc] 3890
+[mmmcmxcviii] 3998
+[mmmcmxcix] 3999
+[mmmm] 4000
+[mmmmcmxcviii] 4998
+[mmmmcmxcix] 4999
+[mmmmm] 5000
+[mmmmmdclxxvii] 5677
+[mmmmmdclxxviii] 5678
+[mmmmmdclxxix] 5679
+[mmmmmmmmmdccclxxiv] 9874
+[mmmmmmmmmdccclxxv] 9875
+[mmmmmmmmmdccclxxvi] 9876
+[mmmmmmmmmcmxcviii] 9998
+[mmmmmmmmmcmxcix] 9999
+[mmmmmmmmmm] 10000
+[mmmmmmmmmmi] 10001
+[mmmmmmmmmmii] 10002
+[mmmmmmmmmmiii] 10003
+[mmmmmmmmmmix] 10009
+[mmmmmmmmmmx] 10010
+[mmmmmmmmmmxi] 10011
+[mmmmmmmmmmxix] 10019
+[mmmmmmmmmmxx] 10020
+[mmmmmmmmmmxxi] 10021
+[mmmmmmmmmmxcix] 10099
+[mmmmmmmmmmc] 10100
+[mmmmmmmmmmci] 10101
+[mmmmmmmmmmcix] 10109
+[mmmmmmmmmmcx] 10110
+[mmmmmmmmmmcxi] 10111
+[mmmmmmmmmmcmxcix] 10999
+[mmmmmmmmmmm] 11000
+[mmmmmmmmmmmi] 11001
+[mmmmmmmmmmmix] 11009
+[mmmmmmmmmmmx] 11010
+[mmmmmmmmmmmxi] 11011
+[mmmmmmmmmmmcix] 11109
+[mmmmmmmmmmmcx] 11110
+[mmmmmmmmmmmcxi] 11111
+[mmmmmmmmmmmcmxcix] 11999
+[mmmmmmmmmmmm] 12000
+[mmmmmmmmmmmmi] 12001
+[mmmmmmmmmmmmcccxliv] 12344
+[mmmmmmmmmmmmcccxlv] 12345
+[mmmmmmmmmmmmcccxlvi] 12346
+[mmmmmmmmmmmmmmmmmmmcmxcix] 19999
+[mmmmmmmmmmmmmmmmmmmm] 20000
+[mmmmmmmmmmmmmmmmmmmmi] 20001
+[mmmmmmmmmmmmmmmmmmmmxix] 20019
+[mmmmmmmmmmmmmmmmmmmmxx] 20020
+[mmmmmmmmmmmmmmmmmmmmxxi] 20021
+[mmmmmmmmmmmmmmmmmmmmm] 21000
+[mmmmmmmmmmmmmmmmmmmmmi] 21001
+[mmmmmmmmmmmmmmmmmmmmmii] 21002
+[mmmmmmmmmmmmmmmmmmmmmmmcdlv] 23455
+[mmmmmmmmmmmmmmmmmmmmmmmcdlvi] 23456
+[mmmmmmmmmmmmmmmmmmmmmmmcdlvii] 23457
+[mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm] 30000
+[mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmi] 30001
+[mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmii] 30002
+[mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdcclxiv] 32764
+[mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdcclxv] 32765
+[mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdcclxvi] 32766
+FORMAT upperRoman
+[ ] 0
+[I] 1
+[II] 2
+[III] 3
+[IV] 4
+[V] 5
+[VI] 6
+[VII] 7
+[VIII] 8
+[IX] 9
+[X] 10
+[XI] 11
+[XII] 12
+[XIII] 13
+[XIV] 14
+[XV] 15
+[XVI] 16
+[XVII] 17
+[XVIII] 18
+[XIX] 19
+[XX] 20
+[XXI] 21
+[XXII] 22
+[XXIII] 23
+[XXIV] 24
+[XXV] 25
+[XXVI] 26
+[XXVII] 27
+[XXVIII] 28
+[XXIX] 29
+[XXX] 30
+[XXXI] 31
+[XXXII] 32
+[XXXIII] 33
+[XXXIV] 34
+[XXXV] 35
+[XXXVI] 36
+[XXXVII] 37
+[XXXVIII] 38
+[XXXIX] 39
+[XL] 40
+[XLI] 41
+[XLII] 42
+[XLIII] 43
+[XLIV] 44
+[XLV] 45
+[XLVI] 46
+[XLVII] 47
+[XLVIII] 48
+[XLIX] 49
+[L] 50
+[LI] 51
+[LII] 52
+[LIII] 53
+[LIV] 54
+[LV] 55
+[LVI] 56
+[LVII] 57
+[LVIII] 58
+[LIX] 59
+[LX] 60
+[LXI] 61
+[LXII] 62
+[LXIII] 63
+[LXIV] 64
+[LXV] 65
+[LXVI] 66
+[LXVII] 67
+[LXVIII] 68
+[LXIX] 69
+[LXX] 70
+[LXXI] 71
+[LXXII] 72
+[LXXIII] 73
+[LXXIV] 74
+[LXXV] 75
+[LXXVI] 76
+[LXXVII] 77
+[LXXVIII] 78
+[LXXIX] 79
+[LXXX] 80
+[LXXXI] 81
+[LXXXII] 82
+[LXXXIII] 83
+[LXXXIV] 84
+[LXXXV] 85
+[LXXXVI] 86
+[LXXXVII] 87
+[LXXXVIII] 88
+[LXXXIX] 89
+[XC] 90
+[XCI] 91
+[XCII] 92
+[XCIII] 93
+[XCIV] 94
+[XCV] 95
+[XCVI] 96
+[XCVII] 97
+[XCVIII] 98
+[XCIX] 99
+[C] 100
+[CI] 101
+[CII] 102
+[CIII] 103
+[CIV] 104
+[CV] 105
+[CVI] 106
+[CVII] 107
+[CVIII] 108
+[CIX] 109
+[CX] 110
+[CXI] 111
+[CXII] 112
+[CXIII] 113
+[CXIV] 114
+[CXV] 115
+[CXVI] 116
+[CXVII] 117
+[CXVIII] 118
+[CXIX] 119
+[CXX] 120
+[CXXI] 121
+[CXXII] 122
+[CXXIII] 123
+[CXXIV] 124
+[CXXV] 125
+[CXXVI] 126
+[CXXVII] 127
+[CXXVIII] 128
+[CXXIX] 129
+[CXXX] 130
+[CXXXI] 131
+[CXXXII] 132
+[CXXXIII] 133
+[CXXXIV] 134
+[CXXXV] 135
+[CXXXVI] 136
+[CXXXVII] 137
+[CXXXVIII] 138
+[CXXXIX] 139
+[CXL] 140
+[CXLI] 141
+[CXLII] 142
+[CXLIII] 143
+[CXLIV] 144
+[CXLV] 145
+[CXLVI] 146
+[CXLVII] 147
+[CXLVIII] 148
+[CXLIX] 149
+[CL] 150
+[CLI] 151
+[CLII] 152
+[CLIII] 153
+[CLIV] 154
+[CLV] 155
+[CLVI] 156
+[CLVII] 157
+[CLVIII] 158
+[CLIX] 159
+[CLX] 160
+[CLXI] 161
+[CLXII] 162
+[CLXIII] 163
+[CLXIV] 164
+[CLXV] 165
+[CLXVI] 166
+[CLXVII] 167
+[CLXVIII] 168
+[CLXIX] 169
+[CLXX] 170
+[CLXXI] 171
+[CLXXII] 172
+[CLXXIII] 173
+[CLXXIV] 174
+[CLXXV] 175
+[CLXXVI] 176
+[CLXXVII] 177
+[CLXXVIII] 178
+[CLXXIX] 179
+[CLXXX] 180
+[CLXXXI] 181
+[CLXXXII] 182
+[CLXXXIII] 183
+[CLXXXIV] 184
+[CLXXXV] 185
+[CLXXXVI] 186
+[CLXXXVII] 187
+[CLXXXVIII] 188
+[CLXXXIX] 189
+[CXC] 190
+[CXCI] 191
+[CXCII] 192
+[CXCIII] 193
+[CXCIV] 194
+[CXCV] 195
+[CXCVI] 196
+[CXCVII] 197
+[CXCVIII] 198
+[CXCIX] 199
+[CC] 200
+[CCI] 201
+[CCII] 202
+[CCIII] 203
+[CCIV] 204
+[CCV] 205
+[CCVI] 206
+[CCVII] 207
+[CCVIII] 208
+[CCIX] 209
+[CCX] 210
+[CCXI] 211
+[CCXII] 212
+[CCXIII] 213
+[CCXIV] 214
+[CCXV] 215
+[CCXVI] 216
+[CCXVII] 217
+[CCXVIII] 218
+[CCXIX] 219
+[CCXX] 220
+[CCXXI] 221
+[CCXXII] 222
+[CCXXIII] 223
+[CCXXIV] 224
+[CCXXV] 225
+[CCXXVI] 226
+[CCXXVII] 227
+[CCXXVIII] 228
+[CCXXIX] 229
+[CCXXX] 230
+[CCXCIX] 299
+[CCC] 300
+[CCCI] 301
+[CCCXCVIII] 398
+[CCCXCIX] 399
+[CD] 400
+[CDI] 401
+[CDII] 402
+[CDIII] 403
+[CDIV] 404
+[CDV] 405
+[CDVI] 406
+[CDVII] 407
+[CDVIII] 408
+[CDIX] 409
+[CDX] 410
+[CDXI] 411
+[CDXCIX] 499
+[D] 500
+[DI] 501
+[DLIV] 554
+[DLV] 555
+[DLVI] 556
+[DXCIX] 599
+[DC] 600
+[DCI] 601
+[DCCLXXIX] 779
+[DCCLXXX] 780
+[DCCLXXXI] 781
+[DCCCXXXIX] 839
+[DCCCXL] 840
+[DCCCXLI] 841
+[CMXCVIII] 998
+[CMXCIX] 999
+[M] 1000
+[MIX] 1009
+[MX] 1010
+[MXI] 1011
+[MXIX] 1019
+[MXX] 1020
+[MXXI] 1021
+[MXCIX] 1099
+[MC] 1100
+[MCI] 1101
+[MCIX] 1109
+[MCX] 1110
+[MCXI] 1111
+[MCCX] 1210
+[MCCXI] 1211
+[MCCXII] 1212
+[MCMXCVIII] 1998
+[MCMXCIX] 1999
+[MM] 2000
+[MMIX] 2009
+[MMX] 2010
+[MMXI] 2011
+[MMCCCXLIV] 2344
+[MMCCCXLV] 2345
+[MMCCCXLVI] 2346
+[MMMDCCCLXXXVIII] 3888
+[MMMDCCCLXXXIX] 3889
+[MMMDCCCXC] 3890
+[MMMCMXCVIII] 3998
+[MMMCMXCIX] 3999
+[MMMM] 4000
+[MMMMCMXCVIII] 4998
+[MMMMCMXCIX] 4999
+[MMMMM] 5000
+[MMMMMDCLXXVII] 5677
+[MMMMMDCLXXVIII] 5678
+[MMMMMDCLXXIX] 5679
+[MMMMMMMMMDCCCLXXIV] 9874
+[MMMMMMMMMDCCCLXXV] 9875
+[MMMMMMMMMDCCCLXXVI] 9876
+[MMMMMMMMMCMXCVIII] 9998
+[MMMMMMMMMCMXCIX] 9999
+[MMMMMMMMMM] 10000
+[MMMMMMMMMMI] 10001
+[MMMMMMMMMMII] 10002
+[MMMMMMMMMMIII] 10003
+[MMMMMMMMMMIX] 10009
+[MMMMMMMMMMX] 10010
+[MMMMMMMMMMXI] 10011
+[MMMMMMMMMMXIX] 10019
+[MMMMMMMMMMXX] 10020
+[MMMMMMMMMMXXI] 10021
+[MMMMMMMMMMXCIX] 10099
+[MMMMMMMMMMC] 10100
+[MMMMMMMMMMCI] 10101
+[MMMMMMMMMMCIX] 10109
+[MMMMMMMMMMCX] 10110
+[MMMMMMMMMMCXI] 10111
+[MMMMMMMMMMCMXCIX] 10999
+[MMMMMMMMMMM] 11000
+[MMMMMMMMMMMI] 11001
+[MMMMMMMMMMMIX] 11009
+[MMMMMMMMMMMX] 11010
+[MMMMMMMMMMMXI] 11011
+[MMMMMMMMMMMCIX] 11109
+[MMMMMMMMMMMCX] 11110
+[MMMMMMMMMMMCXI] 11111
+[MMMMMMMMMMMCMXCIX] 11999
+[MMMMMMMMMMMM] 12000
+[MMMMMMMMMMMMI] 12001
+[MMMMMMMMMMMMCCCXLIV] 12344
+[MMMMMMMMMMMMCCCXLV] 12345
+[MMMMMMMMMMMMCCCXLVI] 12346
+[MMMMMMMMMMMMMMMMMMMCMXCIX] 19999
+[MMMMMMMMMMMMMMMMMMMM] 20000
+[MMMMMMMMMMMMMMMMMMMMI] 20001
+[MMMMMMMMMMMMMMMMMMMMXIX] 20019
+[MMMMMMMMMMMMMMMMMMMMXX] 20020
+[MMMMMMMMMMMMMMMMMMMMXXI] 20021
+[MMMMMMMMMMMMMMMMMMMMM] 21000
+[MMMMMMMMMMMMMMMMMMMMMI] 21001
+[MMMMMMMMMMMMMMMMMMMMMII] 21002
+[MMMMMMMMMMMMMMMMMMMMMMMCDLV] 23455
+[MMMMMMMMMMMMMMMMMMMMMMMCDLVI] 23456
+[MMMMMMMMMMMMMMMMMMMMMMMCDLVII] 23457
+[MMMMMMMMMMMMMMMMMMMMMMMMMMMMMM] 30000
+[MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI] 30001
+[MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMII] 30002
+[MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMDCCLXIV] 32764
+[MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMDCCLXV] 32765
+[MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMDCCLXVI] 32766
+FORMAT cardinalText
+[Zero] 0
+[One] 1
+[Two] 2
+[Three] 3
+[Four] 4
+[Five] 5
+[Six] 6
+[Seven] 7
+[Eight] 8
+[Nine] 9
+[Ten] 10
+[Eleven] 11
+[Twelve] 12
+[Thirteen] 13
+[Fourteen] 14
+[Fifteen] 15
+[Sixteen] 16
+[Seventeen] 17
+[Eighteen] 18
+[Nineteen] 19
+[Twenty] 20
+[Twenty-one] 21
+[Twenty-two] 22
+[Twenty-three] 23
+[Twenty-four] 24
+[Twenty-five] 25
+[Twenty-six] 26
+[Twenty-seven] 27
+[Twenty-eight] 28
+[Twenty-nine] 29
+[Thirty] 30
+[Thirty-one] 31
+[Thirty-two] 32
+[Thirty-three] 33
+[Thirty-four] 34
+[Thirty-five] 35
+[Thirty-six] 36
+[Thirty-seven] 37
+[Thirty-eight] 38
+[Thirty-nine] 39
+[Forty] 40
+[Forty-one] 41
+[Forty-two] 42
+[Forty-three] 43
+[Forty-four] 44
+[Forty-five] 45
+[Forty-six] 46
+[Forty-seven] 47
+[Forty-eight] 48
+[Forty-nine] 49
+[Fifty] 50
+[Fifty-one] 51
+[Fifty-two] 52
+[Fifty-three] 53
+[Fifty-four] 54
+[Fifty-five] 55
+[Fifty-six] 56
+[Fifty-seven] 57
+[Fifty-eight] 58
+[Fifty-nine] 59
+[Sixty] 60
+[Sixty-one] 61
+[Sixty-two] 62
+[Sixty-three] 63
+[Sixty-four] 64
+[Sixty-five] 65
+[Sixty-six] 66
+[Sixty-seven] 67
+[Sixty-eight] 68
+[Sixty-nine] 69
+[Seventy] 70
+[Seventy-one] 71
+[Seventy-two] 72
+[Seventy-three] 73
+[Seventy-four] 74
+[Seventy-five] 75
+[Seventy-six] 76
+[Seventy-seven] 77
+[Seventy-eight] 78
+[Seventy-nine] 79
+[Eighty] 80
+[Eighty-one] 81
+[Eighty-two] 82
+[Eighty-three] 83
+[Eighty-four] 84
+[Eighty-five] 85
+[Eighty-six] 86
+[Eighty-seven] 87
+[Eighty-eight] 88
+[Eighty-nine] 89
+[Ninety] 90
+[Ninety-one] 91
+[Ninety-two] 92
+[Ninety-three] 93
+[Ninety-four] 94
+[Ninety-five] 95
+[Ninety-six] 96
+[Ninety-seven] 97
+[Ninety-eight] 98
+[Ninety-nine] 99
+[One hundred] 100
+[One hundred one] 101
+[One hundred two] 102
+[One hundred three] 103
+[One hundred four] 104
+[One hundred five] 105
+[One hundred six] 106
+[One hundred seven] 107
+[One hundred eight] 108
+[One hundred nine] 109
+[One hundred ten] 110
+[One hundred eleven] 111
+[One hundred twelve] 112
+[One hundred thirteen] 113
+[One hundred fourteen] 114
+[One hundred fifteen] 115
+[One hundred sixteen] 116
+[One hundred seventeen] 117
+[One hundred eighteen] 118
+[One hundred nineteen] 119
+[One hundred twenty] 120
+[One hundred twenty-one] 121
+[One hundred twenty-two] 122
+[One hundred twenty-three] 123
+[One hundred twenty-four] 124
+[One hundred twenty-five] 125
+[One hundred twenty-six] 126
+[One hundred twenty-seven] 127
+[One hundred twenty-eight] 128
+[One hundred twenty-nine] 129
+[One hundred thirty] 130
+[One hundred thirty-one] 131
+[One hundred thirty-two] 132
+[One hundred thirty-three] 133
+[One hundred thirty-four] 134
+[One hundred thirty-five] 135
+[One hundred thirty-six] 136
+[One hundred thirty-seven] 137
+[One hundred thirty-eight] 138
+[One hundred thirty-nine] 139
+[One hundred forty] 140
+[One hundred forty-one] 141
+[One hundred forty-two] 142
+[One hundred forty-three] 143
+[One hundred forty-four] 144
+[One hundred forty-five] 145
+[One hundred forty-six] 146
+[One hundred forty-seven] 147
+[One hundred forty-eight] 148
+[One hundred forty-nine] 149
+[One hundred fifty] 150
+[One hundred fifty-one] 151
+[One hundred fifty-two] 152
+[One hundred fifty-three] 153
+[One hundred fifty-four] 154
+[One hundred fifty-five] 155
+[One hundred fifty-six] 156
+[One hundred fifty-seven] 157
+[One hundred fifty-eight] 158
+[One hundred fifty-nine] 159
+[One hundred sixty] 160
+[One hundred sixty-one] 161
+[One hundred sixty-two] 162
+[One hundred sixty-three] 163
+[One hundred sixty-four] 164
+[One hundred sixty-five] 165
+[One hundred sixty-six] 166
+[One hundred sixty-seven] 167
+[One hundred sixty-eight] 168
+[One hundred sixty-nine] 169
+[One hundred seventy] 170
+[One hundred seventy-one] 171
+[One hundred seventy-two] 172
+[One hundred seventy-three] 173
+[One hundred seventy-four] 174
+[One hundred seventy-five] 175
+[One hundred seventy-six] 176
+[One hundred seventy-seven] 177
+[One hundred seventy-eight] 178
+[One hundred seventy-nine] 179
+[One hundred eighty] 180
+[One hundred eighty-one] 181
+[One hundred eighty-two] 182
+[One hundred eighty-three] 183
+[One hundred eighty-four] 184
+[One hundred eighty-five] 185
+[One hundred eighty-six] 186
+[One hundred eighty-seven] 187
+[One hundred eighty-eight] 188
+[One hundred eighty-nine] 189
+[One hundred ninety] 190
+[One hundred ninety-one] 191
+[One hundred ninety-two] 192
+[One hundred ninety-three] 193
+[One hundred ninety-four] 194
+[One hundred ninety-five] 195
+[One hundred ninety-six] 196
+[One hundred ninety-seven] 197
+[One hundred ninety-eight] 198
+[One hundred ninety-nine] 199
+[Two hundred] 200
+[Two hundred one] 201
+[Two hundred two] 202
+[Two hundred three] 203
+[Two hundred four] 204
+[Two hundred five] 205
+[Two hundred six] 206
+[Two hundred seven] 207
+[Two hundred eight] 208
+[Two hundred nine] 209
+[Two hundred ten] 210
+[Two hundred eleven] 211
+[Two hundred twelve] 212
+[Two hundred thirteen] 213
+[Two hundred fourteen] 214
+[Two hundred fifteen] 215
+[Two hundred sixteen] 216
+[Two hundred seventeen] 217
+[Two hundred eighteen] 218
+[Two hundred nineteen] 219
+[Two hundred twenty] 220
+[Two hundred twenty-one] 221
+[Two hundred twenty-two] 222
+[Two hundred twenty-three] 223
+[Two hundred twenty-four] 224
+[Two hundred twenty-five] 225
+[Two hundred twenty-six] 226
+[Two hundred twenty-seven] 227
+[Two hundred twenty-eight] 228
+[Two hundred twenty-nine] 229
+[Two hundred thirty] 230
+[Two hundred ninety-nine] 299
+[Three hundred] 300
+[Three hundred one] 301
+[Three hundred ninety-eight] 398
+[Three hundred ninety-nine] 399
+[Four hundred] 400
+[Four hundred one] 401
+[Four hundred two] 402
+[Four hundred three] 403
+[Four hundred four] 404
+[Four hundred five] 405
+[Four hundred six] 406
+[Four hundred seven] 407
+[Four hundred eight] 408
+[Four hundred nine] 409
+[Four hundred ten] 410
+[Four hundred eleven] 411
+[Four hundred ninety-nine] 499
+[Five hundred] 500
+[Five hundred one] 501
+[Five hundred fifty-four] 554
+[Five hundred fifty-five] 555
+[Five hundred fifty-six] 556
+[Five hundred ninety-nine] 599
+[Six hundred] 600
+[Six hundred one] 601
+[Seven hundred seventy-nine] 779
+[Seven hundred eighty] 780
+[Seven hundred eighty-one] 781
+[Eight hundred thirty-nine] 839
+[Eight hundred forty] 840
+[Eight hundred forty-one] 841
+[Nine hundred ninety-eight] 998
+[Nine hundred ninety-nine] 999
+[One thousand] 1000
+[One thousand nine] 1009
+[One thousand ten] 1010
+[One thousand eleven] 1011
+[One thousand nineteen] 1019
+[One thousand twenty] 1020
+[One thousand twenty-one] 1021
+[One thousand ninety-nine] 1099
+[One thousand one hundred] 1100
+[One thousand one hundred one] 1101
+[One thousand one hundred nine] 1109
+[One thousand one hundred ten] 1110
+[One thousand one hundred eleven] 1111
+[One thousand two hundred ten] 1210
+[One thousand two hundred eleven] 1211
+[One thousand two hundred twelve] 1212
+[One thousand nine hundred ninety-eight] 1998
+[One thousand nine hundred ninety-nine] 1999
+[Two thousand] 2000
+[Two thousand nine] 2009
+[Two thousand ten] 2010
+[Two thousand eleven] 2011
+[Two thousand three hundred forty-four] 2344
+[Two thousand three hundred forty-five] 2345
+[Two thousand three hundred forty-six] 2346
+[Three thousand eight hundred eighty-eight] 3888
+[Three thousand eight hundred eighty-nine] 3889
+[Three thousand eight hundred ninety] 3890
+[Three thousand nine hundred ninety-eight] 3998
+[Three thousand nine hundred ninety-nine] 3999
+[Four thousand] 4000
+[Four thousand nine hundred ninety-eight] 4998
+[Four thousand nine hundred ninety-nine] 4999
+[Five thousand] 5000
+[Five thousand six hundred seventy-seven] 5677
+[Five thousand six hundred seventy-eight] 5678
+[Five thousand six hundred seventy-nine] 5679
+[Nine thousand eight hundred seventy-four] 9874
+[Nine thousand eight hundred seventy-five] 9875
+[Nine thousand eight hundred seventy-six] 9876
+[Nine thousand nine hundred ninety-eight] 9998
+[Nine thousand nine hundred ninety-nine] 9999
+[Ten thousand] 10000
+[Ten thousand one] 10001
+[Ten thousand two] 10002
+[Ten thousand three] 10003
+[Ten thousand nine] 10009
+[Ten thousand ten] 10010
+[Ten thousand eleven] 10011
+[Ten thousand nineteen] 10019
+[Ten thousand twenty] 10020
+[Ten thousand twenty-one] 10021
+[Ten thousand ninety-nine] 10099
+[Ten thousand one hundred] 10100
+[Ten thousand one hundred one] 10101
+[Ten thousand one hundred nine] 10109
+[Ten thousand one hundred ten] 10110
+[Ten thousand one hundred eleven] 10111
+[Ten thousand nine hundred ninety-nine] 10999
+[Eleven thousand] 11000
+[Eleven thousand one] 11001
+[Eleven thousand nine] 11009
+[Eleven thousand ten] 11010
+[Eleven thousand eleven] 11011
+[Eleven thousand one hundred nine] 11109
+[Eleven thousand one hundred ten] 11110
+[Eleven thousand one hundred eleven] 11111
+[Eleven thousand nine hundred ninety-nine] 11999
+[Twelve thousand] 12000
+[Twelve thousand one] 12001
+[Twelve thousand three hundred forty-four] 12344
+[Twelve thousand three hundred forty-five] 12345
+[Twelve thousand three hundred forty-six] 12346
+[Nineteen thousand nine hundred ninety-nine] 19999
+[Twenty thousand] 20000
+[Twenty thousand one] 20001
+[Twenty thousand nineteen] 20019
+[Twenty thousand twenty] 20020
+[Twenty thousand twenty-one] 20021
+[Twenty-one thousand] 21000
+[Twenty-one thousand one] 21001
+[Twenty-one thousand two] 21002
+[Twenty-three thousand four hundred fifty-five] 23455
+[Twenty-three thousand four hundred fifty-six] 23456
+[Twenty-three thousand four hundred fifty-seven] 23457
+[Thirty thousand] 30000
+[Thirty thousand one] 30001
+[Thirty thousand two] 30002
+[Thirty-two thousand seven hundred sixty-four] 32764
+[Thirty-two thousand seven hundred sixty-five] 32765
+[Thirty-two thousand seven hundred sixty-six] 32766
+FORMAT ordinalText
+[Zeroth] 0
+[First] 1
+[Second] 2
+[Third] 3
+[Fourth] 4
+[Fifth] 5
+[Sixth] 6
+[Seventh] 7
+[Eighth] 8
+[Ninth] 9
+[Tenth] 10
+[Eleventh] 11
+[Twelfth] 12
+[Thirteenth] 13
+[Fourteenth] 14
+[Fifteenth] 15
+[Sixteenth] 16
+[Seventeenth] 17
+[Eighteenth] 18
+[Nineteenth] 19
+[Twentieth] 20
+[Twenty-first] 21
+[Twenty-second] 22
+[Twenty-third] 23
+[Twenty-fourth] 24
+[Twenty-fifth] 25
+[Twenty-sixth] 26
+[Twenty-seventh] 27
+[Twenty-eighth] 28
+[Twenty-ninth] 29
+[Thirtieth] 30
+[Thirty-first] 31
+[Thirty-second] 32
+[Thirty-third] 33
+[Thirty-fourth] 34
+[Thirty-fifth] 35
+[Thirty-sixth] 36
+[Thirty-seventh] 37
+[Thirty-eighth] 38
+[Thirty-ninth] 39
+[Fortieth] 40
+[Forty-first] 41
+[Forty-second] 42
+[Forty-third] 43
+[Forty-fourth] 44
+[Forty-fifth] 45
+[Forty-sixth] 46
+[Forty-seventh] 47
+[Forty-eighth] 48
+[Forty-ninth] 49
+[Fiftieth] 50
+[Fifty-first] 51
+[Fifty-second] 52
+[Fifty-third] 53
+[Fifty-fourth] 54
+[Fifty-fifth] 55
+[Fifty-sixth] 56
+[Fifty-seventh] 57
+[Fifty-eighth] 58
+[Fifty-ninth] 59
+[Sixtieth] 60
+[Sixty-first] 61
+[Sixty-second] 62
+[Sixty-third] 63
+[Sixty-fourth] 64
+[Sixty-fifth] 65
+[Sixty-sixth] 66
+[Sixty-seventh] 67
+[Sixty-eighth] 68
+[Sixty-ninth] 69
+[Seventieth] 70
+[Seventy-first] 71
+[Seventy-second] 72
+[Seventy-third] 73
+[Seventy-fourth] 74
+[Seventy-fifth] 75
+[Seventy-sixth] 76
+[Seventy-seventh] 77
+[Seventy-eighth] 78
+[Seventy-ninth] 79
+[Eightieth] 80
+[Eighty-first] 81
+[Eighty-second] 82
+[Eighty-third] 83
+[Eighty-fourth] 84
+[Eighty-fifth] 85
+[Eighty-sixth] 86
+[Eighty-seventh] 87
+[Eighty-eighth] 88
+[Eighty-ninth] 89
+[Ninetieth] 90
+[Ninety-first] 91
+[Ninety-second] 92
+[Ninety-third] 93
+[Ninety-fourth] 94
+[Ninety-fifth] 95
+[Ninety-sixth] 96
+[Ninety-seventh] 97
+[Ninety-eighth] 98
+[Ninety-ninth] 99
+[One hundredth] 100
+[One hundred first] 101
+[One hundred second] 102
+[One hundred third] 103
+[One hundred fourth] 104
+[One hundred fifth] 105
+[One hundred sixth] 106
+[One hundred seventh] 107
+[One hundred eighth] 108
+[One hundred ninth] 109
+[One hundred tenth] 110
+[One hundred eleventh] 111
+[One hundred twelfth] 112
+[One hundred thirteenth] 113
+[One hundred fourteenth] 114
+[One hundred fifteenth] 115
+[One hundred sixteenth] 116
+[One hundred seventeenth] 117
+[One hundred eighteenth] 118
+[One hundred nineteenth] 119
+[One hundred twentieth] 120
+[One hundred twenty-first] 121
+[One hundred twenty-second] 122
+[One hundred twenty-third] 123
+[One hundred twenty-fourth] 124
+[One hundred twenty-fifth] 125
+[One hundred twenty-sixth] 126
+[One hundred twenty-seventh] 127
+[One hundred twenty-eighth] 128
+[One hundred twenty-ninth] 129
+[One hundred thirtieth] 130
+[One hundred thirty-first] 131
+[One hundred thirty-second] 132
+[One hundred thirty-third] 133
+[One hundred thirty-fourth] 134
+[One hundred thirty-fifth] 135
+[One hundred thirty-sixth] 136
+[One hundred thirty-seventh] 137
+[One hundred thirty-eighth] 138
+[One hundred thirty-ninth] 139
+[One hundred fortieth] 140
+[One hundred forty-first] 141
+[One hundred forty-second] 142
+[One hundred forty-third] 143
+[One hundred forty-fourth] 144
+[One hundred forty-fifth] 145
+[One hundred forty-sixth] 146
+[One hundred forty-seventh] 147
+[One hundred forty-eighth] 148
+[One hundred forty-ninth] 149
+[One hundred fiftieth] 150
+[One hundred fifty-first] 151
+[One hundred fifty-second] 152
+[One hundred fifty-third] 153
+[One hundred fifty-fourth] 154
+[One hundred fifty-fifth] 155
+[One hundred fifty-sixth] 156
+[One hundred fifty-seventh] 157
+[One hundred fifty-eighth] 158
+[One hundred fifty-ninth] 159
+[One hundred sixtieth] 160
+[One hundred sixty-first] 161
+[One hundred sixty-second] 162
+[One hundred sixty-third] 163
+[One hundred sixty-fourth] 164
+[One hundred sixty-fifth] 165
+[One hundred sixty-sixth] 166
+[One hundred sixty-seventh] 167
+[One hundred sixty-eighth] 168
+[One hundred sixty-ninth] 169
+[One hundred seventieth] 170
+[One hundred seventy-first] 171
+[One hundred seventy-second] 172
+[One hundred seventy-third] 173
+[One hundred seventy-fourth] 174
+[One hundred seventy-fifth] 175
+[One hundred seventy-sixth] 176
+[One hundred seventy-seventh] 177
+[One hundred seventy-eighth] 178
+[One hundred seventy-ninth] 179
+[One hundred eightieth] 180
+[One hundred eighty-first] 181
+[One hundred eighty-second] 182
+[One hundred eighty-third] 183
+[One hundred eighty-fourth] 184
+[One hundred eighty-fifth] 185
+[One hundred eighty-sixth] 186
+[One hundred eighty-seventh] 187
+[One hundred eighty-eighth] 188
+[One hundred eighty-ninth] 189
+[One hundred ninetieth] 190
+[One hundred ninety-first] 191
+[One hundred ninety-second] 192
+[One hundred ninety-third] 193
+[One hundred ninety-fourth] 194
+[One hundred ninety-fifth] 195
+[One hundred ninety-sixth] 196
+[One hundred ninety-seventh] 197
+[One hundred ninety-eighth] 198
+[One hundred ninety-ninth] 199
+[Two hundredth] 200
+[Two hundred first] 201
+[Two hundred second] 202
+[Two hundred third] 203
+[Two hundred fourth] 204
+[Two hundred fifth] 205
+[Two hundred sixth] 206
+[Two hundred seventh] 207
+[Two hundred eighth] 208
+[Two hundred ninth] 209
+[Two hundred tenth] 210
+[Two hundred eleventh] 211
+[Two hundred twelfth] 212
+[Two hundred thirteenth] 213
+[Two hundred fourteenth] 214
+[Two hundred fifteenth] 215
+[Two hundred sixteenth] 216
+[Two hundred seventeenth] 217
+[Two hundred eighteenth] 218
+[Two hundred nineteenth] 219
+[Two hundred twentieth] 220
+[Two hundred twenty-first] 221
+[Two hundred twenty-second] 222
+[Two hundred twenty-third] 223
+[Two hundred twenty-fourth] 224
+[Two hundred twenty-fifth] 225
+[Two hundred twenty-sixth] 226
+[Two hundred twenty-seventh] 227
+[Two hundred twenty-eighth] 228
+[Two hundred twenty-ninth] 229
+[Two hundred thirtieth] 230
+[Two hundred ninety-ninth] 299
+[Three hundredth] 300
+[Three hundred first] 301
+[Three hundred ninety-eighth] 398
+[Three hundred ninety-ninth] 399
+[Four hundredth] 400
+[Four hundred first] 401
+[Four hundred second] 402
+[Four hundred third] 403
+[Four hundred fourth] 404
+[Four hundred fifth] 405
+[Four hundred sixth] 406
+[Four hundred seventh] 407
+[Four hundred eighth] 408
+[Four hundred ninth] 409
+[Four hundred tenth] 410
+[Four hundred eleventh] 411
+[Four hundred ninety-ninth] 499
+[Five hundredth] 500
+[Five hundred first] 501
+[Five hundred fifty-fourth] 554
+[Five hundred fifty-fifth] 555
+[Five hundred fifty-sixth] 556
+[Five hundred ninety-ninth] 599
+[Six hundredth] 600
+[Six hundred first] 601
+[Seven hundred seventy-ninth] 779
+[Seven hundred eightieth] 780
+[Seven hundred eighty-first] 781
+[Eight hundred thirty-ninth] 839
+[Eight hundred fortieth] 840
+[Eight hundred forty-first] 841
+[Nine hundred ninety-eighth] 998
+[Nine hundred ninety-ninth] 999
+[One thousandth] 1000
+[One thousand ninth] 1009
+[One thousand tenth] 1010
+[One thousand eleventh] 1011
+[One thousand nineteenth] 1019
+[One thousand twentieth] 1020
+[One thousand twenty-first] 1021
+[One thousand ninety-ninth] 1099
+[One thousand one hundredth] 1100
+[One thousand one hundred first] 1101
+[One thousand one hundred ninth] 1109
+[One thousand one hundred tenth] 1110
+[One thousand one hundred eleventh] 1111
+[One thousand two hundred tenth] 1210
+[One thousand two hundred eleventh] 1211
+[One thousand two hundred twelfth] 1212
+[One thousand nine hundred ninety-eighth] 1998
+[One thousand nine hundred ninety-ninth] 1999
+[Two thousandth] 2000
+[Two thousand ninth] 2009
+[Two thousand tenth] 2010
+[Two thousand eleventh] 2011
+[Two thousand three hundred forty-fourth] 2344
+[Two thousand three hundred forty-fifth] 2345
+[Two thousand three hundred forty-sixth] 2346
+[Three thousand eight hundred eighty-eighth] 3888
+[Three thousand eight hundred eighty-ninth] 3889
+[Three thousand eight hundred ninetieth] 3890
+[Three thousand nine hundred ninety-eighth] 3998
+[Three thousand nine hundred ninety-ninth] 3999
+[Four thousandth] 4000
+[Four thousand nine hundred ninety-eighth] 4998
+[Four thousand nine hundred ninety-ninth] 4999
+[Five thousandth] 5000
+[Five thousand six hundred seventy-seventh] 5677
+[Five thousand six hundred seventy-eighth] 5678
+[Five thousand six hundred seventy-ninth] 5679
+[Nine thousand eight hundred seventy-fourth] 9874
+[Nine thousand eight hundred seventy-fifth] 9875
+[Nine thousand eight hundred seventy-sixth] 9876
+[Nine thousand nine hundred ninety-eighth] 9998
+[Nine thousand nine hundred ninety-ninth] 9999
+[Ten thousandth] 10000
+[Ten thousand first] 10001
+[Ten thousand second] 10002
+[Ten thousand third] 10003
+[Ten thousand ninth] 10009
+[Ten thousand tenth] 10010
+[Ten thousand eleventh] 10011
+[Ten thousand nineteenth] 10019
+[Ten thousand twentieth] 10020
+[Ten thousand twenty-first] 10021
+[Ten thousand ninety-ninth] 10099
+[Ten thousand one hundredth] 10100
+[Ten thousand one hundred first] 10101
+[Ten thousand one hundred ninth] 10109
+[Ten thousand one hundred tenth] 10110
+[Ten thousand one hundred eleventh] 10111
+[Ten thousand nine hundred ninety-ninth] 10999
+[Eleven thousandth] 11000
+[Eleven thousand first] 11001
+[Eleven thousand ninth] 11009
+[Eleven thousand tenth] 11010
+[Eleven thousand eleventh] 11011
+[Eleven thousand one hundred ninth] 11109
+[Eleven thousand one hundred tenth] 11110
+[Eleven thousand one hundred eleventh] 11111
+[Eleven thousand nine hundred ninety-ninth] 11999
+[Twelve thousandth] 12000
+[Twelve thousand first] 12001
+[Twelve thousand three hundred forty-fourth] 12344
+[Twelve thousand three hundred forty-fifth] 12345
+[Twelve thousand three hundred forty-sixth] 12346
+[Nineteen thousand nine hundred ninety-ninth] 19999
+[Twenty thousandth] 20000
+[Twenty thousand first] 20001
+[Twenty thousand nineteenth] 20019
+[Twenty thousand twentieth] 20020
+[Twenty thousand twenty-first] 20021
+[Twenty-one thousandth] 21000
+[Twenty-one thousand first] 21001
+[Twenty-one thousand second] 21002
+[Twenty-three thousand four hundred fifty-fifth] 23455
+[Twenty-three thousand four hundred fifty-sixth] 23456
+[Twenty-three thousand four hundred fifty-seventh] 23457
+[Thirty thousandth] 30000
+[Thirty thousand first] 30001
+[Thirty thousand second] 30002
+[Thirty-two thousand seven hundred sixty-fourth] 32764
+[Thirty-two thousand seven hundred sixty-fifth] 32765
+[Thirty-two thousand seven hundred sixty-sixth] 32766
+END

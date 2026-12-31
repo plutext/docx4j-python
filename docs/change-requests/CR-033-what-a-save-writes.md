@@ -1060,10 +1060,26 @@ The user's "yes" to fixing the faults docx4j-core-ts's Word rounds found that mo
 labels are its en-US ones. Of 1,821 real documents and fixtures, only this section's own and section 17.3's
 `zero-formats` read differently, the last now Word's in 30 formats, where it was in 27.
 
-**Taken to be alike, not measured:** `upperLetter` starts again after 780 as `lowerLetter` does, which is docx4j's choice too.
+**The second round, the same day** (`core-ts-numfmt-2`, 24 formats, at the user's second "yes"). `upperLetter` goes by `lowerLetter`, as taken; the words, `ordinal`, `hex` and the digit
+formats were right. These were not:
+
+| | 0.2.0 | Word |
+|---|---|---|
+| `chineseCountingThousand` | `一十`, `一百零一` | `十`, `一百〇一` |
+| `chineseLegalSimplified` from 10000 | `壹万`, `壹万壹` | `壹萬`, `壹萬零壹` |
+| `russianLower`, `russianUpper` | 28 letters, on without end | 29, with `ы` after `щ`: wrong from 26. From the start again after 870 |
+| `arabicAlpha`, `chicago` | on without end | from the start again after 392, and after 120 |
+| `decimalEnclosedCircleChinese` | circled to 20 | circled to 10, then ordinary digits |
+| `lowerRoman`, `upperRoman` past 3999 | decimal, with a warning | an m for each thousand |
+
+All 9,681 of its labels in the formats this package has are Word's, 7,637 of them held by test files. U+200C, which Word writes after each Arabic letter, is left out, as section 17.3 has it.
+
+**A field's `\* FirstCap`** changes the first letter and nothing else, where it made the rest small (docx4j `f79d25de6`). A first word that begins with a digit is left alone, and an opening
+bracket or space is passed. All 108 of the round's `QUOTE` and `REF` cases are Word's (`tests/fixtures/field-capitals/`, `tests/text/test_first_cap.py`).
 
 **Left.**
-- `chineseCountingThousand` writes 10 as `一十`. Word was asked only for 0 to 2. Its Taiwanese counterpart's 10 is `十`, so it is probably wrong; it's in 812 of the portfolio's 3.2 million documents.
-  `chineseLegalSimplified`, `russianLower`, `russianUpper` and `arabicAlpha` aren't measured past the first few either.
+- `bahtText` and `dollarText` have no formatter and count in decimal.
+- **A field's `\* Caps`**: Word leaves a word that is all capitals as it is unless it ends the text or the text has no small letter (`one TWO three` is `One TWO Three`). Here, as in docx4j, it is
+  `One Two Three`. 74 of the round's other 121 results differ.
 - A label in words goes by its paragraph's language in Word. Here it is English.
 

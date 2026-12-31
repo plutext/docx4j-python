@@ -56,14 +56,12 @@ __all__ = [
 
 #: What Word draws for a count of 0 where the format's own formatter doesn't say it (Word rounds ``cr033-l`` and
 #: ``wd116``, CR-033 section 17.3): nothing in letters and the like, so that a label is the level's other text only, and
-#: a character of their own in three counting formats. Every other format with a formatter here draws it as
+#: a character of its own in ``japaneseCounting``. Every other format with a formatter here draws it as
 #: :func:`~docx4j_py.model.listnumbering.formats.format_value` does.
 _ZERO: dict[str, str] = {
     **dict.fromkeys(("upperLetter", "lowerLetter", "upperRoman", "lowerRoman"), ""),
     **dict.fromkeys(("russianUpper", "russianLower", "hebrew1", "arabicAlpha", "thaiLetters", "chicago"), ""),
     "japaneseCounting": "\u3007",
-    "chineseCounting": "\u25cb",
-    "chineseCountingThousand": "\u3007",
 }
 
 #: The same for a custom format, by its ``w:format``. The Turkish capitals go by the small letters, and the last by

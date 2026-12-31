@@ -535,8 +535,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 - **List numbers in words, Chinese and Thai are Word's** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) section
   [17.4](docs/change-requests/CR-033-what-a-save-writes.md#174-letters-words-and-counting-characters-past-the-first-few-2027-01-01)). `Twenty-one` and `One hundred first`, where they
   were `Twenty-One` and `One Hundred First`; `chineseCounting` writes 10 as `十` and 100 as `一○○`; `thaiLetters` leaves out a letter Word leaves out, so every number from 4 was one letter
-  behind. `lowerLetter`, `upperLetter` and `thaiLetters` start again once each letter has been repeated 30 times, and `hebrew1` after 392. A legal-style
+  behind. `chineseCountingThousand` writes 10 as `十` and 101 as `一百〇一`; `russianLower` and `russianUpper` have the letter `ы`, so every number from 26 was one letter ahead; Roman numerals go on past
+  3999. `lowerLetter`, `upperLetter` and `thaiLetters` start again once each letter has been repeated 30 times, `hebrew1` and `arabicAlpha` after 392, and `chicago` after 120. A legal-style
   number keeps the zero of a `01` it takes from the level above. 0.1.0 and 0.2.0 have the defects.
+- **A field's `\* FirstCap` changes the first letter alone**, as in Word (the same section; docx4j `f79d25de6`): `ONE TWO` stays as it is, where the text model's `fields: update` made it
+  `One two`. 0.2.0 has the defect.
 - **Three East Asian list formats are numbered** (the same section): `taiwaneseCountingThousand`, `ideographLegalTraditional` and `ideographDigital`, which were written in ordinary digits.
 - **An equation one author inserted and another deleted is read and resolved as such**
   ([CR-050](docs/change-requests/CR-050-a-deletion-inside-an-insertion-in-an-equations-run.md); docx4j `28b5a4e91` and `c8c09a13d`). Word writes the

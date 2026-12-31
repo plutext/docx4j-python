@@ -63,9 +63,9 @@ def test_the_eight_formats_are_docx4js(num_fmt, value, expected):
 
 
 def test_a_format_that_cannot_say_the_value_falls_back_to_decimal():
-    # docx4j's rule: a roman numeral above 3999 is a decimal label and one
+    # docx4j's rule: a roman numeral out of range (above 32767 here) is a decimal label and one
     # logged warning, never an exception that ends the export
-    assert format_value("upperRoman", 4000) == "4000"
+    assert format_value("upperRoman", 40000) == "40000"
     assert format_value("lowerLetter", 0) == "0"
 
 
@@ -93,7 +93,7 @@ def test_an_unknown_numFmt_falls_back_to_decimal(caplog):
         ("thaiNumbers", 12, "\u0e51\u0e52"),
         ("hindiNumbers", 12, "\u0967\u0968"),
         ("russianLower", 1, "\u0430"),
-        ("russianUpper", 29, "\u0410\u0410"),
+        ("russianUpper", 30, "\u0410\u0410"),
         ("arabicAlpha", 1, "\u0623"),
         ("thaiLetters", 1, "\u0e01"),
         ("hebrew1", 15, "\u05d8\u05d5"),

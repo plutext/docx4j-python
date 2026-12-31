@@ -65,6 +65,17 @@ def test_the_ideographs_counting_formats_are_words(name: str) -> None:
         assert ours[fmt] == word[fmt], fmt
 
 
+@pytest.mark.parametrize(("name", "formats", "values"), [("nw1-letters", 5, 673), ("nw2-counted", 6, 356), ("nw3-words", 6, 356)])
+def test_seventeen_more_formats_are_words(name: str, formats: int, values: int) -> None:
+    """All but U+200C, which Word writes after each Arabic letter and this package leaves out."""
+    word = _by_format((WORD / f"{name}-word365.txt").read_text(encoding="utf-8-sig").replace("\u200c", ""))
+    ours = _by_format(plain_text(extract(load(WORD / f"{name}.docx"))))
+    assert list(ours) == list(word) and len(word) == formats
+    for fmt, items in word.items():
+        assert len(items) == values
+        assert ours[fmt] == [(label.strip(), value) for label, value in items], fmt
+
+
 def test_every_legal_style_line_is_words() -> None:
     """``w:isLgl``: every number decimal, whatever its level's format, but ``decimalZero``, own or taken from above (``01.1.``)."""
     word = (WORD / "lg-own-formats-word365.txt").read_text(encoding="utf-8-sig").splitlines()
@@ -99,9 +110,17 @@ def test_english_words_and_ordinals_are_words() -> None:
         ("lowerLetter", 780, "z" * 30),
         ("lowerLetter", 781, "a"),
         ("upperLetter", 781, "A"),
-        # not measured: as docx4j has them
-        ("chineseCountingThousand", 10, "\u4e00\u5341"),
-        ("russianLower", 29 * 31, "\u0432" * 33),
+        ("chineseCountingThousand", 10, "\u5341"),
+        ("chineseCountingThousand", 101, "\u4e00\u767e\u3007\u4e00"),
+        ("chineseLegalSimplified", 10001, "\u58f9\u842c\u96f6\u58f9"),
+        ("russianLower", 26, "\u044b"),
+        ("russianLower", 871, "\u0430"),
+        ("arabicAlpha", 393, "\u0623"),
+        ("chicago", 121, "*"),
+        ("decimalEnclosedCircleChinese", 10, "\u2469"),
+        ("decimalEnclosedCircleChinese", 11, "11"),
+        ("lowerRoman", 4000, "mmmm"),
+        ("upperRoman", 32768, "32768"),
         ("chineseCounting", -1, "-1"),
     ],
 )

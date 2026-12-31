@@ -465,6 +465,18 @@ def _format_number(pattern: str, number: float) -> str:
 
 
 def _first_cap(value: str) -> str:
+    """``\\* FirstCap``: the first letter alone, past what opens the text and never past a digit, as Word does.
+
+    docx4j ``f79d25de6``, which skips only a quotation mark; Word's round ``core-ts-numfmt-2``: ``(One) (TWO)``, ``2nd``.
+    """
+    at = next((i for i, c in enumerate(value) if c.isalnum()), None)
+    if at is None or len(value[at].upper()) > 1:
+        return value
+    return value[:at] + value[at].upper() + value[at + 1 :]
+
+
+def _first_cap_rest_lower(value: str) -> str:
+    """A word of ``\\* Caps``."""
     if not value:
         return ""
     if len(value) == 1:
@@ -480,7 +492,7 @@ def _format_general(format_: str, value: str) -> str:
         return SWITCH_ARGUMENT_MISSING
     upper = format_.upper()
     if "CAPS" in upper:
-        return " ".join(_first_cap(bit) for bit in value.split(" "))
+        return " ".join(_first_cap_rest_lower(bit) for bit in value.split(" "))
     if "FIRSTCAP" in upper:
         return _first_cap(value)
     if "UPPER" in upper:

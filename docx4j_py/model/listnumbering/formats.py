@@ -10,14 +10,13 @@ the full-width, Thai and Devanagari digit families, the Russian, Arabic and Thai
 alphabets, ``hebrew1``, the two Chinese counting sets and the enclosed circles.
 Since CR-033 section 17 ``japaneseCounting`` is here too, and :data:`CUSTOM_FORMATS`,
 the ones ``w:numFmt w:val="custom"`` names in its ``w:format`` (docx4j CR-088 part 3).
-Six were not as Word counts and are held to its labels since CR-033 section 17.4:
-the words, the Latin and Thai letters, ``hebrew1`` and ``chineseCounting``. That
-section adds ``taiwaneseCountingThousand``, ``ideographLegalTraditional`` and
+Many were not as Word counts and are held to its labels since CR-033 section 17.4,
+which adds ``taiwaneseCountingThousand``, ``ideographLegalTraditional`` and
 ``ideographDigital``.
 
 Still **fail-soft**, which is docx4j's rule and Word's behaviour: a ``w:numFmt``
 with no formatter, or a value a formatter cannot express (a Roman numeral above
-3999, a circled digit above 20, a letter below 1), gives the **decimal** label
+32767, a circled digit above 20, a letter below 1), gives the **decimal** label
 and one ``logging`` warning per format. The formatters themselves are not
 fail-soft --- they raise ``ValueError``, as docx4j's throw
 ``NumberFormatException`` --- so a caller that wants to know still can.
@@ -73,10 +72,14 @@ _ROMAN: tuple[tuple[int, str], ...] = (
 warned: set[str] = set()
 
 
+#: How far Word counts a list.
+_LAST = 32767
+
+
 def _roman(value: int) -> str:
-    """1 to 3999 as a lower-case Roman numeral; ``ValueError`` outside that."""
-    if value < 1 or value >= 4000:
-        raise ValueError("roman numerals run from 1 to 3999")
+    """1 to 32767 as a lower-case Roman numeral, an m for each thousand, as Word writes them; ``ValueError`` outside that."""
+    if value < 1 or value > _LAST:
+        raise ValueError(f"roman numerals run from 1 to {_LAST}")
     out: list[str] = []
     for number, letters in _ROMAN:
         while value >= number:
@@ -119,7 +122,6 @@ FORMATS: dict[str, Callable[[int], str]] = {
     "decimalHalfWidth": str,
     "decimalZero": _decimal_zero,
     "lowerLetter": _alphabet("abcdefghijklmnopqrstuvwxyz", _REPEATS),
-    # not measured past 2: taken to be as the small letters, as docx4j does
     "upperLetter": _alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ", _REPEATS),
     "lowerRoman": _roman,
     "upperRoman": lambda value: _roman(value).upper(),
@@ -319,9 +321,10 @@ _CHICAGO = ("*", "\u2020", "\u2021", "\u00a7")
 
 
 def _chicago(value: int) -> str:
-    """docx4j ``NumberFormatChicago``: * then the dagger, the double dagger, the section."""
+    """docx4j ``NumberFormatChicago``: * then the dagger, the double dagger, the section; from the start again after 120."""
     if value < 1:
         raise ValueError(f"No symbol for {value}")
+    value = (value - 1) % (len(_CHICAGO) * _REPEATS) + 1
     symbol = _CHICAGO[(value - 1) % len(_CHICAGO)]
     return symbol * ((value - 1) // len(_CHICAGO) + 1)
 
@@ -336,6 +339,11 @@ def _decimal_enclosed_circle(value: int) -> str:
     if value <= 0 or value > 20:
         raise ValueError("Numbers must be in range 1-20")
     return _CIRCLED[value - 1]
+
+
+def _decimal_enclosed_circle_chinese(value: int) -> str:
+    """1 to 10 circled, and ordinary digits above, as Word writes them."""
+    return _CIRCLED[value - 1] if 1 <= value <= 10 else str(value)
 
 
 _HEBREW_UNITS = "\u05d0\u05d1\u05d2\u05d3\u05d4\u05d5\u05d6\u05d7\u05d8"
@@ -367,79 +375,16 @@ def _hebrew1(value: int) -> str:
     return out
 
 
-def _chinese(
-    characters: tuple[str, ...], units: tuple[str, ...], big_units: tuple[str, ...]
-) -> Callable[[int], str]:
-    """docx4j ``NumberFormatChineseAbstract``, lower or legal (upper) characters."""
+#: The Chinese digits 1 to 9, and the legal (upper) ones, simplified.
+_CHINESE = "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d"
+_CHINESE_LEGAL = "\u58f9\u8d30\u53c1\u8086\u4f0d\u9646\u67d2\u634c\u7396"
 
-    def four_digit(number: int) -> str:
-        out = ""
-        rest = number
-        unit_position = 0
-        last_is_zero = False
-        while rest > 0:
-            digit = rest % 10
-            if digit != 0:
-                out = f"{characters[digit]}{units[unit_position]}{out}"
-                last_is_zero = False
-            elif not last_is_zero:
-                out = f"{characters[0]}{out}"
-                last_is_zero = True
-            rest //= 10
-            unit_position += 1
-        # the trailing zero character, which docx4j's convertFourDigit deletes
-        return out.removesuffix(characters[0])
-
-    def format_it(value: int) -> str:
-        if value == 0:
-            return characters[0]
-        out = ""
-        rest = value
-        big_unit_position = 0
-        last_is_zero = False
-        while rest > 0:
-            part = rest % 10000
-            if part != 0:
-                tail = big_units[big_unit_position] if big_unit_position > 0 else ""
-                out = f"{four_digit(part)}{tail}{out}"
-                last_is_zero = False
-            elif not last_is_zero and out:
-                out = f"{characters[0]}{out}"
-                last_is_zero = True
-            rest //= 10000
-            big_unit_position += 1
-        return out
-
-    return format_it
-
-
-_CHINESE_LOWER = _chinese(
-    ("\u96f6", "\u4e00", "\u4e8c", "\u4e09", "\u56db", "\u4e94", "\u516d", "\u4e03",
-     "\u516b", "\u4e5d"),
-    ("", "\u5341", "\u767e", "\u5343"),
-    ("", "\u4e07", "\u4ebf"),
-)  # fmt: skip
-_CHINESE_UPPER = _chinese(
-    ("\u96f6", "\u58f9", "\u8d30", "\u53c1", "\u8086", "\u4f0d", "\u9646", "\u67d2",
-     "\u634c", "\u7396"),
-    ("", "\u62fe", "\u4f70", "\u4edf"),
-    ("", "\u4e07", "\u4ebf"),
-)  # fmt: skip
 
 _CHINESE_DIGITS = _digits("\u25cb\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d")
 
 
-def _chinese_counting(value: int) -> str:
-    """``chineseCounting``: 10 is one character and 11 two, then digit by digit from 100, with a circle for 0."""
-    if value < 0:
-        raise ValueError(f"no Chinese counting label for {value}")
-    if value >= 100:
-        return _CHINESE_DIGITS(value)
-    return _CHINESE_LOWER(value)[1 if 10 <= value < 20 else 0 :]
-
-
-def _counting(digits: str, units: str, one_before_ten: bool) -> Callable[[int], str]:
-    """Digits, each with its unit, and U+96F6 for one or more zeros between two of them. docx4j ``55a276376``.
+def _counting(digits: str, units: str, one_before_ten: bool, zero: str = "\u96f6") -> Callable[[int], str]:
+    """Digits, each with its unit, and `zero` for one or more zeros between two of them. docx4j ``55a276376``.
 
     A one before the ten is written in 110 and 10010, and in 10 to 19 only where `one_before_ten`.
     """
@@ -455,14 +400,22 @@ def _counting(digits: str, units: str, one_before_ten: bool) -> Callable[[int], 
                 gap = True
                 continue
             if gap:
-                out += "\u96f6"
+                out += zero
                 gap = False
             if one_before_ten or digit > 1 or place != 1 or out:
                 out += digits[digit - 1]
             out += units[place - 1] if place else ""
-        return out or "\u96f6"
+        return out or zero
 
     return format_it
+
+
+_CHINESE_BELOW_HUNDRED = _counting(_CHINESE, "\u5341", one_before_ten=False, zero="\u25cb")
+
+
+def _chinese_counting(value: int) -> str:
+    """``chineseCounting``: 10 is one character and 11 two, then digit by digit from 100, with a circle for 0."""
+    return _CHINESE_BELOW_HUNDRED(value) if value < 100 else _CHINESE_DIGITS(value)
 
 
 #: docx4j ``NumberFormatJapaneseCounting.DIGITS``: 1 to 9.
@@ -530,17 +483,20 @@ FORMATS.update(
         "russianLower": _alphabet(
             "\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u043a\u043b\u043c"
             "\u043d\u043e\u043f\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448"
-            "\u0449\u044d\u044e\u044f"
+            "\u0449\u044b\u044d\u044e\u044f",
+            _REPEATS,
         ),
         "russianUpper": _alphabet(
             "\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u041a\u041b\u041c"
             "\u041d\u041e\u041f\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428"
-            "\u0429\u042d\u042e\u042f"
+            "\u0429\u042b\u042d\u042e\u042f",
+            _REPEATS,
         ),
         "arabicAlpha": _alphabet(
             "\u0623\u0628\u062a\u062b\u062c\u062d\u062e\u062f\u0630\u0631\u0632\u0633"
             "\u0634\u0635\u0636\u0637\u0638\u0639\u063a\u0641\u0642\u0643\u0644\u0645"
-            "\u0646\u0647\u0648\u064a"
+            "\u0646\u0647\u0648\u064a",
+            14,  # from the start again after 392; Word writes U+200C after each letter, which is left out
         ),
         "thaiLetters": _alphabet(
             # less U+0E03, U+0E05 and U+0E06, as Word has them
@@ -552,21 +508,16 @@ FORMATS.update(
         ),
         "hebrew1": _hebrew1,
         "japaneseCounting": _japanese_counting,
-        "taiwaneseCountingThousand": _counting(
-            "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d", "\u5341\u767e\u5343\u842c", one_before_ten=False
-        ),
+        "taiwaneseCountingThousand": _counting(_CHINESE, "\u5341\u767e\u5343\u842c", one_before_ten=False),
         "ideographLegalTraditional": _counting(
             "\u58f9\u8cb3\u53c3\u8086\u4f0d\u9678\u67d2\u634c\u7396", "\u62fe\u4f70\u4edf\u842c", one_before_ten=True
         ),
         "ideographDigital": _digits("\u3007\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d"),
         "chineseCounting": _chinese_counting,
-        # not measured past 2
-        "chineseCountingThousand": _CHINESE_LOWER,
-        # the legal (upper) characters
-        "chineseLegalSimplified": _CHINESE_UPPER,
-        # the second is the same, to suit documents written in Chinese
+        "chineseCountingThousand": _counting(_CHINESE, "\u5341\u767e\u5343\u4e07", one_before_ten=False, zero="\u3007"),
+        "chineseLegalSimplified": _counting(_CHINESE_LEGAL, "\u62fe\u4f70\u4edf\u842c", one_before_ten=True),
         "decimalEnclosedCircle": _decimal_enclosed_circle,
-        "decimalEnclosedCircleChinese": _decimal_enclosed_circle,
+        "decimalEnclosedCircleChinese": _decimal_enclosed_circle_chinese,
     }
 )
 

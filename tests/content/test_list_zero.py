@@ -65,7 +65,7 @@ def test_zero_in_every_format_with_a_formatter() -> None:
 def test_the_formatter_itself_answers_as_docx4j_does() -> None:
     """What Word draws for 0 is a list label's; ``format_value`` serves the field switches too, which weren't asked."""
     assert format_value("russianUpper", 0) == "0"
-    assert format_value("chineseCounting", 0) == "\u96f6"
+    assert format_value("lowerLetter", 0) == "0"
 
 
 @pytest.mark.parametrize("custom", CUSTOM_FORMATS)
