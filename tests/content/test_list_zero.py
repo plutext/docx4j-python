@@ -59,7 +59,7 @@ def test_zero_in_every_format_with_a_formatter() -> None:
         if name in FORMATS or name.startswith("custom"):
             assert ours[at + 1 : at + 4] == word[at + 1 : at + 4], name
             held += 1
-    assert held == 27
+    assert held == 30
 
 
 def test_the_formatter_itself_answers_as_docx4j_does() -> None:

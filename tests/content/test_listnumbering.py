@@ -120,11 +120,11 @@ def test_the_exotic_formats_fall_back_where_they_cannot_say_the_value():
     assert format_value("cardinalText", -1) == "-1"
 
 
-def test_the_registry_is_docx4js_thirty():
-    """The twenty-nine of CR-002 section 15.2, and ``japaneseCounting`` (docx4j 936cc3ccb, CR-033 section 17)."""
+def test_the_registry_is_docx4js_thirty_three():
+    """CR-002 section 15.2's twenty-nine, ``japaneseCounting`` (docx4j 936cc3ccb, CR-033 section 17) and section 17.4's three (55a276376)."""
     from docx4j_py.model.listnumbering.formats import registered_formats
 
-    assert len(registered_formats()) == 30
+    assert len(registered_formats()) == 33
 
 
 # ---------------------------------------------------------------------------

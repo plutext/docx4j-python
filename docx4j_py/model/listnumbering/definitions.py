@@ -77,6 +77,8 @@ _CUSTOM_ZERO: dict[str, str] = {
 
 #: The formats a level's own number keeps under ``w:isLgl`` ("Section 1.01"); ``none`` and ``bullet`` aren't measured.
 _KEPT_IN_LEGAL = frozenset({"decimalZero", "none", "bullet"})
+#: The one a number taken from a level above keeps: ``01.1.`` (docx4j's round ``cr043-tw1``).
+_INHERITED_KEPT_IN_LEGAL = frozenset({"decimalZero"})
 
 #: How many levels a list definition may have (ECMA-376: ``w:ilvl`` 0 to 8).
 LEVELS = 9
@@ -889,9 +891,8 @@ class ListNumberingDefinition:
                     level_id = int(following) - 1  # the format string is 1-based
                     level = self.level(level_id)
                     if level is not None:
-                        if is_legal and (
-                            level_id < this_level or (level_id == this_level and level.num_fmt not in _KEPT_IN_LEGAL)
-                        ):
+                        kept = _KEPT_IN_LEGAL if level_id == this_level else _INHERITED_KEPT_IN_LEGAL
+                        if is_legal and level_id <= this_level and level.num_fmt not in kept:
                             out.append(level.current_value_unformatted(state))
                         else:
                             out.append(

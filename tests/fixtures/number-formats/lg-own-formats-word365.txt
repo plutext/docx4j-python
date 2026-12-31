@@ -1,0 +1,138 @@
+﻿lg-own-formats
+own upperLetter, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own lowerLetter, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own upperRoman, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own lowerRoman, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own decimal, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own decimalZero, isLgl on
+I. top
+1.01. under a
+1.02. under b
+II. top again
+2.01. under c
+own ordinal, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own cardinalText, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own ordinalText, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own numberInDash, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own russianUpper, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own chicago, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own decimalEnclosedCircle, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+own chineseCounting, isLgl on
+I. top
+1.1. under a
+1.2. under b
+II. top again
+2.1. under c
+inherited decimalZero, isLgl on
+01. top
+01.1. under a
+01.2. under b
+02. top again
+02.1. under c
+inherited ordinal, isLgl on
+1st. top
+1.1. under a
+1.2. under b
+2nd. top again
+2.1. under c
+inherited cardinalText, isLgl on
+One. top
+1.1. under a
+1.2. under b
+Two. top again
+2.1. under c
+inherited numberInDash, isLgl on
+- 1 -. top
+1.1. under a
+1.2. under b
+- 2 -. top again
+2.1. under c
+inherited chineseCounting, isLgl on
+一. top
+1.1. under a
+1.2. under b
+二. top again
+2.1. under c
+one level, upperLetter, isLgl on
+1. top
+2. top
+one level, lowerLetter, isLgl on
+1. top
+2. top
+one level, lowerRoman, isLgl on
+1. top
+2. top
+one level, decimalZero, isLgl on
+01. top
+02. top
+three levels, isLgl on the third, lowerRoman
+A. top
+A.a. under
+1.1.1. deep a
+1.1.2. deep b
+three levels, isLgl on the third, its own number alone
+A. top
+A.a. under
+(1) deep a
+(2) deep b
+END

@@ -11,7 +11,9 @@ alphabets, ``hebrew1``, the two Chinese counting sets and the enclosed circles.
 Since CR-033 section 17 ``japaneseCounting`` is here too, and :data:`CUSTOM_FORMATS`,
 the ones ``w:numFmt w:val="custom"`` names in its ``w:format`` (docx4j CR-088 part 3).
 Six were not as Word counts and are held to its labels since CR-033 section 17.4:
-the words, the Latin and Thai letters, ``hebrew1`` and ``chineseCounting``.
+the words, the Latin and Thai letters, ``hebrew1`` and ``chineseCounting``. That
+section adds ``taiwaneseCountingThousand``, ``ideographLegalTraditional`` and
+``ideographDigital``.
 
 Still **fail-soft**, which is docx4j's rule and Word's behaviour: a ``w:numFmt``
 with no formatter, or a value a formatter cannot express (a Roman numeral above
@@ -436,6 +438,33 @@ def _chinese_counting(value: int) -> str:
     return _CHINESE_LOWER(value)[1 if 10 <= value < 20 else 0 :]
 
 
+def _counting(digits: str, units: str, one_before_ten: bool) -> Callable[[int], str]:
+    """Digits, each with its unit, and U+96F6 for one or more zeros between two of them. docx4j ``55a276376``.
+
+    A one before the ten is written in 110 and 10010, and in 10 to 19 only where `one_before_ten`.
+    """
+
+    def format_it(value: int) -> str:
+        if value < 0 or value > 99999:
+            raise ValueError(f"no label for {value}")
+        out = ""
+        gap = False
+        for place in range(len(str(value)) - 1, -1, -1):
+            digit = value // 10**place % 10
+            if digit == 0:
+                gap = True
+                continue
+            if gap:
+                out += "\u96f6"
+                gap = False
+            if one_before_ten or digit > 1 or place != 1 or out:
+                out += digits[digit - 1]
+            out += units[place - 1] if place else ""
+        return out or "\u96f6"
+
+    return format_it
+
+
 #: docx4j ``NumberFormatJapaneseCounting.DIGITS``: 1 to 9.
 _JAPANESE = "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d"
 
@@ -523,6 +552,13 @@ FORMATS.update(
         ),
         "hebrew1": _hebrew1,
         "japaneseCounting": _japanese_counting,
+        "taiwaneseCountingThousand": _counting(
+            "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d", "\u5341\u767e\u5343\u842c", one_before_ten=False
+        ),
+        "ideographLegalTraditional": _counting(
+            "\u58f9\u8cb3\u53c3\u8086\u4f0d\u9678\u67d2\u634c\u7396", "\u62fe\u4f70\u4edf\u842c", one_before_ten=True
+        ),
+        "ideographDigital": _digits("\u3007\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d"),
         "chineseCounting": _chinese_counting,
         # not measured past 2
         "chineseCountingThousand": _CHINESE_LOWER,

@@ -1037,7 +1037,7 @@ docx4j, at `2ad9245bb`, has none of the three.
 inherited and legal lists, and the 0, 1 and 2 of all 27 formats of the 59 that have a formatter here. 1,794 real documents and fixtures are as
 they were. Of 343 real files and fixtures with lists, 9 use `w:isLgl`, always on a `decimal` or `decimalZero` level, and none has a negative start.
 
-**Left.** 32 of the 59 formats have no formatter here or in docx4j, and count in decimal with a warning in the log. A `w:start` or a
+**Left.** 32 of the 59 formats (29 since section 17.4) have no formatter here or in docx4j, and count in decimal with a warning in the log. A `w:start` or a
 `w:startOverride` with no value or one that is no number: Word repairs the file, and what this package shows of it is as it was.
 
 ### 17.4 Letters, words and counting characters past the first few (2027-01-01)
@@ -1052,9 +1052,13 @@ The user's "yes" to fixing the faults docx4j-core-ts's Word rounds found that mo
 | `thaiLetters` | `ฆ` 4th of 42 letters | 41 letters, without it: `ง` is 4th |
 | `lowerLetter`, `thaiLetters` | a letter repeated without end | from the start again once each has been repeated 30 times: after 780 and 1,230 |
 | `hebrew1` | goes on | from the start again after 392 |
+| `taiwaneseCountingThousand`, `ideographLegalTraditional`, `ideographDigital` | decimal, with a warning in the log | `十一`, `壹拾壹`, `一一` for 11; added the same day, docx4j's `55a276376` |
+| `w:isLgl` over a `decimalZero` level | `1.1.` | it keeps its zero: `01.1.` |
 
 **Checked.** Word's text saves of two files (`tests/fixtures/number-formats/`, `tests/content/test_number_formats.py`), by both readers: 1,380 labels in six formats to 32766, and
-126 in English words and ordinals, all equal. Word's en-GB and en-AU labels are its en-US ones. Of 1,818 real documents and fixtures only those two read differently.
+126 in English words and ordinals, all equal. Then 1,041 in the three added formats, and the 138 lines of docx4j's legal-style file (round `cr043-tw1`). Word's en-GB and en-AU
+labels are its en-US ones. Of 1,821 real documents and fixtures, only this section's own and section 17.3's
+`zero-formats` read differently, the last now Word's in 30 formats, where it was in 27.
 
 **Taken to be alike, not measured:** `upperLetter` starts again after 780 as `lowerLetter` does, which is docx4j's choice too.
 
@@ -1062,5 +1066,4 @@ The user's "yes" to fixing the faults docx4j-core-ts's Word rounds found that mo
 - `chineseCountingThousand` writes 10 as `一十`. Word was asked only for 0 to 2. Its Taiwanese counterpart's 10 is `十`, so it is probably wrong; it's in 812 of the portfolio's 3.2 million documents.
   `chineseLegalSimplified`, `russianLower`, `russianUpper` and `arabicAlpha` aren't measured past the first few either.
 - A label in words goes by its paragraph's language in Word. Here it is English.
-- Under `w:isLgl`, a `decimalZero` number a level takes from the one above keeps its zero in Word (`01.1.`, docx4j's round `cr043-tw1`). Here it is `1.1.`.
 
