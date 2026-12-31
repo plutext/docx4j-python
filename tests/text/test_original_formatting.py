@@ -4,7 +4,7 @@ Reject All puts back what a ``w:pPrChange`` and a ``w:rPrChange`` recorded, so t
 paragraph's style, list and indent, and a run's formatting, from there: text hidden with tracking on was missing from it.
 And text whose paragraph mark is gone takes the style of the paragraph it joins, in the ``accepted`` view too. The oracle is
 the document after ``reject_all`` or ``accept_all``. docx4j's ``OriginalFormattingTest`` (``0a0b8e703``) is among them,
-but for its strike in plain text and its capitals, which come with CR-052 Phase C and CR-029.
+but for its capitals, which come with CR-029; its strike in plain text is ``test_struck.py``'s.
 """
 
 from __future__ import annotations

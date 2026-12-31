@@ -182,10 +182,13 @@ class TextRun:
     description: ImageDescription | None = None
     #: For a page marker: the number of the page that begins there, from 2 (REQ-708).
     page_number: int = 0
-    #: Bold, italic, struck through, monospaced where its paragraph's style is not (docx4j CR-046 phase 3).
+    #: Bold, italic, struck through (once or twice), monospaced where its paragraph's style is not (docx4j CR-046 phase 3).
     bold: bool = False
     italic: bool = False
     strike: bool = False
+    #: Text struck through, once or twice, whatever sets it, its paragraph's style included (WD REQ-712): what plain
+    #: text and Markdown put between ``~~`` marks. :attr:`text` holds no mark. docx4j ``TextRun.isStruck``.
+    struck: bool = False
     monospace: bool = False
     #: For text in a link: its target (a ``w:hyperlink``'s, or a HYPERLINK field's).
     link: str | None = None
@@ -215,6 +218,7 @@ class TextRun:
             self.bold == other.bold
             and self.italic == other.italic
             and self.strike == other.strike
+            and self.struck == other.struck
             and self.monospace == other.monospace
             and self.link == other.link
             and self.math == other.math
@@ -226,6 +230,7 @@ class TextRun:
         self.bold = other.bold
         self.italic = other.italic
         self.strike = other.strike
+        self.struck = other.struck
         self.monospace = other.monospace
         self.link = other.link
         self.math = other.math
@@ -236,7 +241,8 @@ class TextRun:
         out: dict[str, Any] = {"kind": self.kind, "text": self.text}
         if self.revision is not None:
             out["revision"] = {"type": self.revision.type, "author": self.revision.author, "date": self.revision.date}
-        for name in ("hidden", "placeholder", "bold", "italic", "strike", "monospace", "math", "display_math"):
+        flags = ("hidden", "placeholder", "bold", "italic", "strike", "struck", "monospace", "math", "display_math")
+        for name in flags:
             if getattr(self, name):
                 out[name] = True
         for name in ("note_type", "note_id", "comment_id", "prog_id", "link"):

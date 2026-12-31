@@ -1687,7 +1687,9 @@ class Extractor:
         f = TextRun("TEXT")
         f.bold = _on_of(r_pr, styles, "b") and not (paragraph is not None and _on(paragraph.b))
         f.italic = _on_of(r_pr, styles, "i") and not (paragraph is not None and _on(paragraph.i))
-        f.strike = _on_of(r_pr, styles, "strike") and not (paragraph is not None and _on(paragraph.strike))
+        # struck once or twice (WD REQ-712), and by the run beyond its paragraph's style
+        f.struck = _on_of(r_pr, styles, "strike") or _on_of(r_pr, styles, "dstrike")
+        f.strike = f.struck and not (paragraph is not None and (_on(paragraph.strike) or _on(paragraph.dstrike)))
         mono = _is_monospace(font)
         f.monospace = mono and not _is_monospace(_ascii_font(paragraph))
         before = para.text_chars

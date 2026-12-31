@@ -25,8 +25,9 @@ only how a block is written (REQ-703):
   count after a paragraph that interrupts it; a paragraph indented to an open
   item's text (or in ``ListParagraph``) a follow-on paragraph of it; a label
   level (``NOTE``) a bold label;
-* bold, italic, struck-through and code text where a run adds them to its
-  paragraph's style; a code-styled paragraph, or one in a mono paragraph
+* bold, italic and code text where a run adds them to its paragraph's style;
+  struck-through text whatever sets it (REQ-712), neighbouring struck runs one
+  ``~~`` pair; a code-styled paragraph, or one in a mono paragraph
   style, a fenced code block, consecutive ones one fence;
 * links from a ``w:hyperlink`` or a HYPERLINK field; pictures with the
   describer's text, their image a data URI unless ``image_destination`` says
@@ -55,6 +56,7 @@ from typing import Any
 from docx4j_py.model.text import commonmark as md
 from docx4j_py.model.text.link_targets import is_safe, refused_message
 from docx4j_py.model.text.options import TextOptions, TextView
+from docx4j_py.model.text.plain import is_space, split_space
 from docx4j_py.model.text.result import (
     TextBlock,
     TextCell,
@@ -1002,9 +1004,9 @@ class _WmlToMarkdown:
             if not line:
                 continue
             if run.monospace:
-                sink.node(md.Code(line))
+                sink.code(line, run.struck)
             else:
-                sink.text(line, bold, run.italic, run.strike)
+                sink.text(line, bold, run.italic, run.struck)
 
     def _comment(self, comment: TextComment, sink: _InlineSink) -> None:
         sink.node(md.HtmlInline("{>>"))
@@ -1061,9 +1063,14 @@ def _tagged(node: Any, block: TextBlock) -> Any:
 
 
 class _InlineSink:
-    """Accumulates same-formatted text, wrapping it on flush."""
+    """Accumulates same-formatted text, wrapping it on flush. docx4j ``WmlToMarkdown.InlineSink``.
 
-    __slots__ = ("bold", "buf", "italic", "parent", "strike")
+    Neighbouring struck text shares one pair of ``~~``, whatever else differs,
+    with the white space at either end outside it and none round white space
+    alone (WD REQ-703, REQ-712): ``~~ one ~~~~two~~`` wouldn't be read as struck.
+    """
+
+    __slots__ = ("bold", "buf", "italic", "parent", "space", "strike", "struck")
 
     def __init__(self, parent: md.Node) -> None:
         self.parent = parent
@@ -1071,10 +1078,13 @@ class _InlineSink:
         self.bold = False
         self.italic = False
         self.strike = False
+        #: The struck text being written, and white space that belongs in it only if more struck text follows.
+        self.struck: md.Strikethrough | None = None
+        self.space = ""
 
     def text(self, s: str, b: bool, i: bool, st: bool) -> None:
         if (b != self.bold or i != self.italic or st != self.strike) and self.buf:
-            self.flush()
+            self._write()
         self.bold = b
         self.italic = i
         self.strike = st
@@ -1085,10 +1095,57 @@ class _InlineSink:
         self.flush()
         self.parent.append_child(n)
 
+    def code(self, s: str, struck: bool) -> None:
+        """A code span, in the struck text where it is struck; one of white space alone isn't marked."""
+        self._write()
+        if struck and not all(map(is_space, s)):
+            self._in_struck("").append_child(md.Code(s))
+        else:
+            self._end_struck()
+            self.parent.append_child(md.Code(s))
+
     def flush(self) -> None:
+        """Writes what there is, and ends any struck text."""
+        self._write()
+        self._end_struck()
+
+    def _write(self) -> None:
         if not self.buf:
             return
-        n: md.Node = md.Text("".join(self.buf))
+        s = "".join(self.buf)
+        self.buf = []
+        if not self.strike:
+            self._end_struck()
+            self.parent.append_child(self._formatted(s))
+            return
+        before, inner, after = split_space(s)
+        if inner:
+            self._in_struck(before).append_child(self._formatted(inner))
+            self.space = after
+        elif self.struck is None:
+            self.parent.append_child(md.Text(s))
+        else:
+            self.space += s
+
+    def _in_struck(self, before: str) -> md.Strikethrough:
+        """The struck text to add to, begun if need be; the white space goes before it, or in it."""
+        space = self.space + before
+        self.space = ""
+        if space:
+            (self.parent if self.struck is None else self.struck).append_child(md.Text(space))
+        if self.struck is None:
+            self.struck = md.Strikethrough("~~")
+            self.parent.append_child(self.struck)
+        return self.struck
+
+    def _end_struck(self) -> None:
+        self.struck = None
+        if self.space:
+            self.parent.append_child(md.Text(self.space))
+            self.space = ""
+
+    def _formatted(self, s: str) -> md.Node:
+        n: md.Node = md.Text(s)
         # strong inside emphasis: the renderer then writes ***both***, rather than switching the inner marker to _
         if self.bold:
             strong = md.StrongEmphasis()
@@ -1098,12 +1155,7 @@ class _InlineSink:
             em = md.Emphasis()
             em.append_child(n)
             n = em
-        if self.strike:
-            st = md.Strikethrough("~~")
-            st.append_child(n)
-            n = st
-        self.parent.append_child(n)
-        self.buf = []
+        return n
 
 
 def _value(i: int | None) -> int:

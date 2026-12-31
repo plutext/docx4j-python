@@ -58,6 +58,7 @@ WORD_TEXT = {
     "alt_text": False,
     "metadata": False,
     "symbols": "asis",
+    "struck": "asis",
     "math": "latex",
     "tables": "tsv",
     "page_markers": False,
@@ -81,6 +82,7 @@ def test_word_text_is_words_plain_text_as_the_options_reach_it():
     assert options.bindings == "bound"
     assert options.altchunks
     assert options.symbols == "asis"
+    assert options.struck == "asis"
     assert options.tables == "tsv"
     assert not options.page_markers
     assert options.layout == "none"
@@ -89,9 +91,9 @@ def test_word_text_is_words_plain_text_as_the_options_reach_it():
     assert options.to_dict()["profile"] == "word-text"
 
 
-def test_the_preset_is_docx4js_24_values():
+def test_the_preset_is_docx4js_25_values():
     """Section 2.1's list, each value, and nothing else moved from the defaults."""
-    assert len(WORD_TEXT) == 24
+    assert len(WORD_TEXT) == 25
     got = TextOptions(profile="word-text").to_dict()
     assert {name: got[name] for name in WORD_TEXT} == WORD_TEXT
     defaults = TextOptions().to_dict()

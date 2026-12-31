@@ -35,6 +35,12 @@ with the UTC offset where the mark lets it be known
 (``2026-10-31T11:00:00+11:00``, :attr:`TextRevision.date`), and ``author:``
 alone where the mark has no date (REQ-702).
 
+Text struck through by hand is between ``~~`` marks (REQ-712), unless
+``struck: asis``: neighbouring struck runs share one pair, a pair never crosses
+a line, white space at either end stands outside it, and a revision's marks go
+round it (``{++~~text~~++}``). A list label, an equation and what the extractor
+adds are never in one.
+
 Under ``layout: indent`` (REQ-709) a paragraph outside a table begins with
 four spaces for each tab stop (720 twips) of its first line's indent, its left
 indent plus its first-line indent less its hanging indent, rounded to the
@@ -160,6 +166,30 @@ def _header(headers: dict[int, str], start: int, span: int) -> str | None:
     return None
 
 
+def is_space(c: str) -> bool:
+    """White space as Java's ``Character.isWhitespace`` or ``isSpaceChar`` has it, which takes U+00A0 and not U+0085."""
+    return c.isspace() and c != "\x85"
+
+
+def split_space(text: str) -> tuple[str, str, str]:
+    """The white space a text begins with, the text, and the white space it ends with; all of it first where it is no more."""
+    start, end = 0, len(text)
+    while start < end and is_space(text[start]):
+        start += 1
+    while end > start and is_space(text[end - 1]):
+        end -= 1
+    return text[:start], text[start:end], text[end:]
+
+
+def _struck(text: str) -> str:
+    """Struck text marked: a pair of ``~~`` a line, the white space at either end outside it, none round white space alone."""
+    out = []
+    for line in text.split("\n"):
+        before, inner, after = split_space(line)
+        out.append(f"{before}~~{inner}~~{after}" if inner else line)
+    return "\n".join(out)
+
+
 def _label(header: str | None, value: str) -> str:
     return value if not header else f"{header}: {value}"
 
@@ -250,11 +280,26 @@ class _Writer:
             if revision is not None:
                 self.out.append("{++" if revision.type == "INSERTION" else "{--")
                 self._detail(revision.author, revision.date)
-            for k in range(i, j):
-                self.run(runs[k])
+            self.runs(runs[i:j])
             if revision is not None:
                 self.out.append("++}" if revision.type == "INSERTION" else "--}")
             i = j
+
+    def runs(self, runs: list[TextRun]) -> None:
+        """Runs under one marker or none, struck text between ``~~`` marks (REQ-712). docx4j ``PlainText.runs``."""
+        mark = self.options.struck == "mark"
+        struck: list[str] = []
+        for run in runs:
+            if mark and run.struck and run.kind == "TEXT" and not run.math:
+                struck.append(run.text)  # neighbouring struck runs share one pair
+                continue
+            at = len(self.out)
+            self.run(run)
+            if struck and any(self.out[at:]):  # a run that writes nothing parts nothing
+                self.out.insert(at, _struck("".join(struck)))
+                struck.clear()
+        if struck:
+            self.out.append(_struck("".join(struck)))
 
     def _same_marker(self, a: TextRevision | None, b: TextRevision | None) -> bool:
         """Runs under one marker: the same type, and the same author and date where the detail shows them."""

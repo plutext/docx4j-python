@@ -5,7 +5,7 @@
 - A, `w:caps` in capitals by the run's language, `w:smallCaps` as stored unless `small_caps: upper` (docx4j phase 1);
 - B, a drop cap joined to its word, with `paragraph.drop_cap_joined` and `drop_caps` (phase 2);
 - C, `<sup>` and `<sub>` in Markdown (phase 3);
-- D, `strike` taking `w:dstrike` (phase 4; that phase's inspector kind, `text.formatting_join`, is named and left out);
+- D, **done in CR-052's Phase C, 2027-01-01**: `strike` taking `w:dstrike` (phase 4; that phase's inspector kind, `text.formatting_join`, is named and left out);
 - E, the records.
 
 The questions are in section 8, each with a recommendation. **Decided 2026-11-02** (the user: "CR-029's questions Q1 to Q5 as recommended."; section 8): the case table at Unicode 15.0, generated and committed; a drop cap's letter merged into its word's first run as docx4j does (Q3, the user's ruling the same day); docx4j's member names; after CR-027 Phases A and D. Nothing built.

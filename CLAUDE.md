@@ -264,7 +264,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   shown with its number in the original, any other paragraph its accepted one, as Word prints them (`Emulator.shown_number`,
   WD 0.113, docx4j `b07c6ff2e`); a label in a
   Markdown table cell; the conformance adapter turns labels off until D. C (struck text, CR-029's Phase
-  D with it) and D (the suite re-pinned at docx4j 17.3.10) are proposed, for 0.3.0.
+  D with it) done 2027-01-01 (section 12): `TextRun.struck`, `~~` round it in plain text (`struck: asis` for none) and Markdown, never in a
+  block's `text` or `get_text()`. D (the suite re-pinned at docx4j 17.3.10) is proposed, waiting for that tag.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.

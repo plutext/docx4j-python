@@ -62,6 +62,7 @@ OPTION_NAMES: tuple[str, ...] = (
     "alt_text",
     "metadata",
     "symbols",
+    "struck",
     "math",
     "tables",
     "markup_detail",
@@ -102,6 +103,7 @@ _CHOICES: dict[str, tuple[tuple[str, ...], str]] = {
     "fields": (("cached", "update"), "REQ-506"),
     "bindings": (("bound", "surface"), "REQ-509"),
     "symbols": (("asis", "unicode"), "REQ-601"),
+    "struck": (("mark", "asis"), "REQ-712"),
     "math": (("latex", "unicodemath"), "REQ-604"),
     "tables": (("auto", "tsv", "grid"), "REQ-605"),
     "markup_detail": (("type", "author", "author_date"), "REQ-702"),
@@ -112,8 +114,8 @@ _CHOICES: dict[str, tuple[tuple[str, ...], str]] = {
 
 #: ``word-text`` (REQ-1002, WD 0.41): Word's Save As plain text as the options reach it, by the specification's
 #: names. docx4j's ``TextOptions.WORD_TEXT_VALUES`` at ``0cf4fb38a``, its 24, with ``list_labels`` as docx4j
-#: ``87c421731`` sets it (WD 0.84, CR-027 section 4.1); ``math`` is ``latex``, not the WD's ``unicodemath``, which
-#: :meth:`TextOptions.check_implemented` refuses. The tag's ``drop_caps: asis`` and ``small_caps: upper`` come with
+#: ``87c421731`` sets it (WD 0.84, CR-027 section 4.1) and ``struck`` as ``0a0b8e703`` does (WD 0.111); ``math`` is
+#: ``latex``, not the WD's ``unicodemath``, which :meth:`TextOptions.check_implemented` refuses. The tag's ``drop_caps: asis`` and ``small_caps: upper`` come with
 #: their options in the CR-069 port (CR-029).
 _WORD_TEXT: tuple[tuple[str, Any], ...] = (
     ("view", "accepted"),
@@ -136,6 +138,7 @@ _WORD_TEXT: tuple[tuple[str, Any], ...] = (
     ("alt_text", False),
     ("metadata", False),
     ("symbols", "asis"),
+    ("struck", "asis"),
     ("math", "latex"),
     ("tables", "tsv"),
     ("page_markers", False),
@@ -243,9 +246,14 @@ class TextOptions:
 
     Every option name and value of section 10 is accepted, by :meth:`set`,
     :meth:`of` or keyword. The defaults are the specification's: the
-    ``accepted`` view, text boxes, notes and their references, placeholders and
-    warnings on; comments, hidden text, field codes, the table of contents
-    (REQ-520) and list labels off.
+    ``accepted`` view, text boxes, notes and their references, placeholders,
+    list labels (REQ-510), the marks round struck text (REQ-712) and warnings on;
+    comments, hidden text, field codes and the table of contents (REQ-520) off.
+
+    ``struck`` (``mark``, ``asis``; REQ-712): plain text writes text struck
+    through by hand (``w:strike``, ``w:dstrike``, a style's included) between
+    ``~~`` marks, so that it doesn't read as ordinary text; ``asis`` leaves them
+    out, as Word's text save does. Markdown always has them.
 
     **Refused** (:class:`TextOptionError`, reason ``not_implemented``), as
     docx4j refuses them: ``math: unicodemath`` (no OMML to UnicodeMath
@@ -263,8 +271,8 @@ class TextOptions:
     the options reach it: the ``accepted`` view, hidden text in, headers, footers
     and comments in, text boxes out, notes and their references in, list labels
     in, fields cached, no field codes, the table of contents in, placeholders in,
-    bound values, chunks expanded, symbols as they are, tables as tab-separated
-    rows, no page markers, no indentation, and no alt text, metadata, charts,
+    bound values, chunks expanded, symbols as they are, struck text unmarked,
+    tables as tab-separated rows, no page markers, no indentation, and no alt text, metadata, charts,
     SmartArt or embedded packages. It is the nearest the options reach, not a
     mimic. **What it does not reproduce** (REQ-1002's NOTE): the notes' and
     comments' forms (Word writes the notes after the body, each led by its mark,
@@ -338,6 +346,7 @@ class TextOptions:
         "placeholders",
         "repair",
         "smartart",
+        "struck",
         "symbols",
         "tables",
         "text_boxes",
@@ -379,6 +388,8 @@ class TextOptions:
         self.alt_text = False
         self.metadata = False
         self.symbols = "asis"
+        #: Whether plain text marks struck text (REQ-712): ``mark``, the default since WD 0.111, or ``asis``.
+        self.struck = "mark"
         self.math = "latex"
         self.tables = "auto"
         self.markup_detail = "type"

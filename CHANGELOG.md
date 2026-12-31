@@ -231,6 +231,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - A bullet that is one only in its font (Symbol, Wingdings, Word's `o` in Courier New, a picture) is `•`. It was the font's own
     character, often one with no meaning outside it.
   - A numbered paragraph in a table has its number in Markdown, as a column that Word numbers does.
+- **Text struck through by hand is marked in extracted text** (the same CR, Phase C; WD REQ-712 and REQ-703, docx4j `0a0b8e703`). A price struck out and typed
+  again reads `~~1.316~~1.335`, where it read `1.3161.335`, a number the page doesn't show. **To get 0.2.0's text back, pass `struck="asis"`** to `extract`
+  or `TextOptions`.
+  - It is text struck once or twice (`w:strike`, `w:dstrike`), by the run, a character style or the paragraph's style; `TextRun.struck` says so. A tracked
+    deletion is not struck text, and is out of the default view as before.
+  - Markdown had `~~` for `w:strike` alone, a pair for each run, which many readers show as tildes (`~~ one ~~~~**two**~~`). Now neighbouring runs share
+    one pair, with the spaces at either end outside it.
+  - A block's `text` never holds the marks, and `get_text()` has none.
 - **East Asian and right-to-left text in the theme's fonts reads as Word draws it**
   ([CR-047](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md), section
   [15](docs/change-requests/CR-047-word-defaults-where-a-package-states-none.md#15-the-parity-goldens-at-docx4j-1739-2026-12-29);

@@ -133,10 +133,13 @@ DEFERRED: dict[tuple[str, str, str, str], str] = {
 def options(view: str, scenario: str) -> TextOptions:
     """A scenario as options, by the specification's names. docx4j ``TextsAdapter.options``."""
     out = TextOptions(view=view)
-    if "list_labels" not in scenario and "profile" not in scenario:
-        # the suite is docx4j-17.3.5's, whose labels were off by default (REQ-510 before WD 0.111); goes with the
-        # re-pin at 17.3.10 (CR-052 Phase D)
-        out.list_labels = False
+    if "profile" not in scenario:
+        # the suite is docx4j-17.3.5's, whose labels were off by default and struck text unmarked (REQ-510 and REQ-712
+        # before WD 0.111); goes with the re-pin at 17.3.10 (CR-052 Phase D)
+        if "list_labels" not in scenario:
+            out.list_labels = False
+        if "struck" not in scenario:
+            out.struck = "asis"
     if scenario in ("default", "markdown") or scenario.startswith("html reader"):
         return out
     for option in scenario.split(";"):

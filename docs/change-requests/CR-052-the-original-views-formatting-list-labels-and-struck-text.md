@@ -2,8 +2,9 @@
 
 **Status:** Proposed 2026-12-29, on the user's "yes" to "Shall I write that CR, covering the three fixes and the decided
 text-model changes". **Q1 to Q4 decided 2026-12-29 as recommended** (the user: "I agree with your recommendations on all
-four CR-052 questions; build CR-052 Phase A"). **Phases A (section 10) and B (section 11) done 2026-12-29.** Phases
-C and D are proposed.
+four CR-052 questions; build CR-052 Phase A"). **Phases A (section 10) and B (section 11) done 2026-12-29; C (section 12)
+done 2027-01-01.** Phase D is proposed, and waits for docx4j's 17.3.10 tag. It changes no behaviour, so 0.3.0 need
+not wait for it (recommended 2027-01-01; Q3 had put it in 0.3.0).
 
 **Depends on:**
 - **docx4j `0a0b8e703`** (`origin/VERSION_17_3_10`, 2026-12-29; its CR-046 section 12), the reference for all three phases:
@@ -164,6 +165,7 @@ number of Markdown columns and the same text. The test names it.
 - **The option `struck`**: `mark`, the default, or `asis`. `profile: word-text` sets `asis`.
 - **Markdown** writes one `~~` pair by the same rules, a code span inside it too.
 - **`w:dstrike`** comes with this, which is all of CR-029's Phase D (Q4).
+- *Built:* section 12.
 - **With CR-029's Phase C**, where superscript or subscript is the whole of a struck text its tag goes outside
   (`C<sub>~~x~~</sub>`), and otherwise inside the one pair (`~~C<sub>x</sub>~~`; REQ-710, 0.112). Whichever is built second
   brings that rule.
@@ -185,7 +187,7 @@ Each new test is run against the old code first, to show that it fails there.
 |---|---|---|
 | A | the original view and joined text (section 3), done | nothing here |
 | B | list labels by default (section 4), done | A, or the original view's labels are wrong by default |
-| C | struck text (section 5) | A |
+| C | struck text (section 5), done | A |
 | D | the suite re-pinned, the readme, the changelog, the records | B, C, and docx4j's 17.3.10 tag |
 
 A's oracle is this package's own Reject All, which is held to Word's.
@@ -316,5 +318,34 @@ view. The one `dpp` golden waits on Phase C and CR-029.
 
 **The whole suite:** 14,635 passed, 8 skipped, 6 xfailed, 2 failed. One is the known `test_office_js_subset.py`. The other is
 `test_performance.py`'s ten-percent timing check, which passed twice when run on its own.
+
+**No Word check is needed:** a reading writes no file.
+
+## 12. Phase C: implementation notes (2027-01-01)
+
+The user's "yes" of 2027-01-01, to building this and CR-050 for 0.3.0.
+
+- **`TextRun.struck`** is the effective `w:strike` or `w:dstrike`, whichever layer sets it; `strike` is what the run adds to its paragraph's
+  style, and now takes `w:dstrike` too. That is CR-029's Phase D whole (Q4). Both are in `to_dict()`.
+- **Plain text** (`_Writer.runs` in `plain.py`, docx4j's `PlainText.runs`) marks it by section 5's rules. `TextOptions.struck` is `mark` or
+  `asis`; `profile: word-text` sets `asis`, so the preset has 25 values here.
+- **Markdown** (`_InlineSink`, docx4j's `InlineSink` as at `ff218c2e7`) writes one pair for neighbouring struck runs, a code span inside it. A
+  code span of white space alone isn't marked. The option doesn't reach Markdown, as in docx4j.
+- **`get_text()` has no marks in any view**, `markup` among them, as it has no labels: it is the text a caller finds and replaces by. A block's
+  `text` has none either.
+- **White space** is Java's, so U+00A0 stands outside a pair and U+0085 doesn't.
+- **CR-029's Phase C** is still to come, and brings the rule for tags outside a pair (docx4j's `tagsOutside`).
+
+**Checked.** docx4j's `ListLabelsAndStruckTest` over its document. Its goldens as they are now, labels and marks on, but for what CR-029 and CR-011's Q7
+leave (`dpp`'s drop cap and capitals, an embedded workbook). 5,344 real documents and fixtures in three views: 303 views have marks, and take the marks out
+and every text and all the Markdown are as before. 1,500 random documents struck in every way, with tracked strikes and joins: each view equals its resolved copy, and
+their Markdown, read by a parser of GFM's strikethrough, strikes the same characters. With bold, italic and code mixed in, REQ-712's known case remains: a pair
+that ends in punctuation (a `**` or a code span's tick) beside a letter isn't read as struck. Of the new tests, 41 of 47 fail on the old code; the other six hold text
+or white space that isn't marked, and `get_text`.
+
+**Found, not changed:** two code spans side by side (`w3` bold and `w4` not) are written ``` `w3``w4` ```, which GFM reads as one span holding the two
+ticks. 9 of those documents' views have one. docx4j writes the same.
+
+**The suite here is still docx4j 17.3.5's**, so its adapter sets `struck: asis` beside `list_labels: false` until Phase D.
 
 **No Word check is needed:** a reading writes no file.
