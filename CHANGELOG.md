@@ -1073,8 +1073,8 @@ It needs `lxml` 6.2.1 and `docx4j-xsdata` 26.2.5, which pip brings.
 - **The PyPI page's figures** ([`docs/pypi-readme.md`](docs/pypi-readme.md)): 0.2.0's page still
   described 0.1.0 ("What is and is not in 0.1", 45 parity goldens, a 1 MB wheel of 238 modules,
   6 MB installed, a 0.6 s import, and 148,000 lines of generated code, which was the whole
-  package's source at 0.1.0). It now gives 0.2.0's: 46 goldens, a 1.5 MB wheel of 308 modules,
-  7.5 MB installed, a 0.7 s import and 112,000 lines of generated code (the files outside
+  package's source at 0.1.0). It now gives 0.3.0's: 46 goldens, a 1.8 MB wheel of 340 modules,
+  8.6 MB installed, a 0.7 s import and 113,000 lines of generated code (the files outside
   `codegen/clean.py`'s `KEEP`), under "What is and is not in 0.x".
 
 ### Dependencies

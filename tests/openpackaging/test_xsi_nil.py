@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import canon  # noqa: E402
 
+import docx4j_py  # noqa: E402
 from docx4j_py import load, runtime, wml  # noqa: E402
 from docx4j_py.docx import Document  # noqa: E402
 from docx4j_py.model.content.body import body_of  # noqa: E402
@@ -571,12 +572,13 @@ def test_nothing_in_the_model_or_the_schema_copy_is_nillable() -> None:
     """D5: hiding the attribute changes no binding the model meant. A schema refresh that brings a nillable element
     fails here, so that its reading under CR-046 (bound as a value, as Word reads it) is decided, not inherited."""
     declared = re.compile(r'"nillable"\s*:\s*True|\bnillable\s*=\s*True')
+    modules = list(Path(docx4j_py.__file__).parent.rglob("*.py"))  # the installed wheel's, in its own check
     found = [
-        str(path.relative_to(ROOT))
-        for path in (ROOT / "docx4j_py").rglob("*.py")
+        str(path)
+        for path in modules
         if declared.search(path.read_text(encoding="utf-8"))
     ]
-    assert found == []
+    assert len(modules) > 300 and found == []
     schemas = [
         str(path.relative_to(ROOT))
         for path in (ROOT / "schemas").rglob("*.xsd")

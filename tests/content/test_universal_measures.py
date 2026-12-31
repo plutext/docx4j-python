@@ -26,6 +26,7 @@ from typing import Any
 import pytest
 from lxml import etree
 
+import docx4j_py
 from docx4j_py.model.values import (
     MeasureText,
     integer,
@@ -38,6 +39,8 @@ pytestmark = pytest.mark.filterwarnings("ignore::docx4j_xsdata.exceptions.Conver
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "universal-measures"
+#: The imported package's table: the checkout's, or the installed wheel's (scripts/release_check.sh).
+TABLE = Path(docx4j_py.__file__).parent / "resources" / "universal-measures.json"
 ROUND = FIXTURES / "cr089-j1"
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W = f"{{{W_NS}}}"
@@ -326,14 +329,14 @@ def test_the_script_would_write_what_is_committed() -> None:
     sys.path.insert(0, str(ROOT / "scripts"))
     import generate_universal_measures
 
-    assert generate_universal_measures.main(["--check"]) == 0
+    assert generate_universal_measures.text() == TABLE.read_text(encoding="utf-8")
 
 
 def test_the_table_s_counts() -> None:
     """74 element and attribute pairs, 54 in twips, 8 in half-points and 12 table widths (Phase D); 59 fields."""
     import json
 
-    data = json.loads((ROOT / "docx4j_py" / "resources" / "universal-measures.json").read_text(encoding="utf-8"))
+    data = json.loads(TABLE.read_text(encoding="utf-8"))
     rows = data["attributes"]
     assert len(rows) == 74
     assert sum(row["unit"] == "twips" for row in rows) == 54
@@ -872,7 +875,7 @@ def test_the_width_rows_are_ct_tbl_width_s() -> None:
     from docx4j_py.runtime import context
     from docx4j_py.wml import TblCellSpacing, TblWidth, WAfter, WBefore
 
-    data = json.loads((ROOT / "docx4j_py" / "resources" / "universal-measures.json").read_text(encoding="utf-8"))
+    data = json.loads(TABLE.read_text(encoding="utf-8"))
     assert data["units"]["CT_TblWidth/@w:w"] == "width"
     fields = sorted(row["class"] for row in data["fields"] if row["unit"] == "width")
     assert fields == ["TblCellSpacing", "TblWidth", "WAfter", "WBefore"]

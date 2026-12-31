@@ -214,9 +214,9 @@ part byte for byte), but nothing in them is typed: PresentationML and Spreadshee
 [CR-002 Phase C](https://github.com/plutext/docx4j-python/blob/main/docs/change-requests/CR-002-engine.md)
 (the engine), and their content APIs are CR-004 and CR-005. Everything is synchronous.
 
-**The wheel is large for pure Python** --- about 1.5 MB compressed, 308 modules, 7.5 MB
+**The wheel is large for pure Python** --- about 1.8 MB compressed, 340 modules, 8.6 MB
 installed --- because it is the whole of WordprocessingML and what it embeds (DrawingML, OMML,
-VML, the `w14` to `w16` extensions) as typed classes, 112,000 lines of generated code. Importing
+VML, the `w14` to `w16` extensions) as typed classes, 113,000 lines of generated code. Importing
 `docx4j_py` imports all of it, about 0.7 s once per process; a long-running process is the
 intended host.
 

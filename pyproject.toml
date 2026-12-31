@@ -95,7 +95,7 @@ build-backend = "hatchling.build"
 # back and asserts it.
 
 [tool.hatch.build.targets.wheel]
-# the package and everything under it that git tracks: the 238 modules,
+# the package and everything under it that git tracks: the 340 modules,
 # resources/ (the warm-up parts, KnownStyles.xml, docx4j's default parts and the
 # font tables) and py.typed. hatchling honours .gitignore, so no __pycache__.
 packages = ["docx4j_py"]
