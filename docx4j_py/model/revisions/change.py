@@ -120,12 +120,16 @@ class Target:
 class RunT(Target):
     """``w:ins``, ``w:del``, ``w:moveFrom`` or ``w:moveTo`` around run-level content."""
 
-    __slots__ = ("item", "owner", "revision")
+    __slots__ = ("fields", "item", "owner", "revision")
 
-    def __init__(self, revision: Revision, item: Any, owner: list) -> None:
+    def __init__(self, revision: Revision, item: Any, owner: list, fields: Any = ()) -> None:
         self.revision = revision
         self.item = item
         self.owner = owner
+        #: For a ``w:del``: the complex fields with their begin or their end in
+        #: it that are not deleted whole, which go whole when it is accepted
+        #: (:mod:`docx4j_py.model.revisions.fields`).
+        self.fields = fields
 
     def value(self) -> Any:
         return self.item
@@ -225,6 +229,42 @@ class FieldT(Target):
 
     def value(self) -> Any:
         return self.span[0]
+
+
+class FieldRestT(Target):
+    """What a complex field deleted in part holds that is not deleted itself, and Word deletes with it. CR-010 section 15.
+
+    A run, another member of a paragraph or a block that goes whole, or some
+    `items` of a run. It carries the author and date of the ``w:del`` that
+    holds the field's begin or end; accepting it takes the field whole, as
+    accepting that ``w:del`` does, and rejecting it changes nothing.
+    """
+
+    __slots__ = ("field", "item", "items")
+
+    def __init__(self, field: Any, item: Any, items: list | None = None) -> None:
+        self.field = field
+        self.item = item
+        #: The items of the run `item` that go; None where `item` goes whole.
+        self.items = items
+
+    @property
+    def is_block(self) -> bool:
+        """Whether this is a table or a control between two of the field's paragraphs."""
+        return any(block is self.item for block in self.field.blocks)
+
+    def value(self) -> Any:
+        return self.field.marker
+
+
+class FieldMarkT(MarkT):
+    """A paragraph mark in a complex field deleted in part, not deleted itself: :class:`FieldRestT`'s, for a mark."""
+
+    __slots__ = ("field",)
+
+    def __init__(self, field: Any) -> None:
+        super().__init__(False, field.marker)
+        self.field = field
 
 
 class HolderT(Target):
@@ -383,6 +423,8 @@ class TrackedChange:
             return "Added" if t.ins else "Deleted"
         if isinstance(t, FieldT):
             return "Added"
+        if isinstance(t, FieldRestT):
+            return "Deleted"
         return "Formatted"
 
     @property
@@ -407,6 +449,8 @@ class TrackedChange:
             return Kind.ROW_INSERTION if t.ins else Kind.ROW_DELETION
         if isinstance(t, FieldT):
             return Kind.FIELD_INSERTION
+        if isinstance(t, FieldRestT):
+            return Kind.DELETION if t.is_block else Kind.RUN_DELETION
         if isinstance(t, HolderT):
             return Kind.CONTENT_CONTROL_INSERTION if t.ins else Kind.CONTENT_CONTROL_DELETION
         if isinstance(t, MathRunT):
@@ -529,6 +573,8 @@ class TrackedChange:
             return t.tr
         if isinstance(t, FieldT):
             return t.span[0]
+        if isinstance(t, FieldRestT):
+            return t.item
         if isinstance(t, HolderT):
             return t.holder
         if isinstance(t, MathStructT):

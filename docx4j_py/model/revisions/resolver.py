@@ -20,6 +20,8 @@ from docx4j_py.child import deep_copy, is_alternate_content, is_any_element
 from docx4j_py.model.revisions import props, tables, trees
 from docx4j_py.model.revisions.change import (
     CellT,
+    FieldMarkT,
+    FieldRestT,
     FieldT,
     GroupT,
     HolderT,
@@ -74,7 +76,10 @@ class _Op:
         t = self.change.target
         if not isinstance(t, GroupT):
             self.removals.touched(self.story)
-        if isinstance(t, RunT):
+        if isinstance(t, (FieldRestT, FieldMarkT)):
+            if accept:  # rejected, it is as it stands
+                t.field.take(self)
+        elif isinstance(t, RunT):
             self.run_revision(t, accept)
         elif isinstance(t, MarkT):
             self.mark(t, accept)
@@ -133,6 +138,8 @@ class _Op:
             else:
                 self.unwrap(t.item, t.owner)
         else:
+            for field in t.fields:
+                field.take(self)  # a field with a mark in it that is not deleted whole goes whole (WD REQ-409)
             self.remove_revision(t.item, t.owner)
 
     def mark(self, t: MarkT, accept: bool) -> None:

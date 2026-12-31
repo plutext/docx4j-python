@@ -31,6 +31,7 @@ passed the user's Word check the same day: CR-010 is complete.** The port of doc
 3, then implement"): check 54's three Accept All rules, the port of docx4j CR-043 section 17 (`29dbf5964`),
 in the resolver and the text model's view, closing CR-013 Phase C's 64 sweep differences, with docx4j's follow-up `e55a83b8e`
 (section 13.3a: three accept rules revised by a second Word probe; the reject side measured, as it is). **Implemented 2026-10-23** (section 14; `c131dcd`, `3864d77`): the resolver's four rules in docx4j's order, the view and the walk with them; check 54's Accept All and Reject All and the text-left probe's both ways at 0 lines against Word's saves (the probe's region 4 aside, as docx4j); the view agreeing with the resolved copy over every new file; CR-013's sweep from 64 Accept All differences to 1 (a kept branch beginning with a paragraph, section 14.9); every gate passed and no acceptance artefact moved, so no Word check was staged. Verified by hand 2026-10-24 (the full suite 5,926 passed, 0 failed; the round trip 50 of 50; acceptance 17 artefacts, 0 differ; the rules probed on built documents): **section 13 is done**.
+**Section 15, implemented 2026-12-31** (the user: "yes"): a complex field deleted in part is deleted whole, as Word lists it and accepts it (docx4j `d02458a42`, WD REQ-409).
 **Depends on:** docx4j CR-043, done 2026-10-16 (`062bd4a44`, `737c32139` and `00614748e` on
 `VERSION_17_3_3`, unpushed, shipping in 17.3.3), and this repository's CR-003 Phase F (section 16),
 whose listing, `accept()`, `reject()`, `accept_all()` and `reject_all()` this replaces.
@@ -1712,3 +1713,47 @@ The one left is section 13.2's limit: the untracked write removes the emptied pa
 - **Rule 2 on one change**: accepting a mark's deletion on its own, before a deletion of the table's first row is accepted, joins the text into that row's cell, and accepting the row then takes the text. Accept All resolves the row first (last first). docx4j's behaviour; unmeasured in Word.
 - **Findings for docx4j and core-ts**: 14.4 items 3, 5 and 6, each where their view and their resolver disagree in an edge case; core-ts `222cc20` ported `29dbf5964`, and its `4837d04` (its CR-014 section 12.3) then took `e55a83b8e`'s revised rules, so the three engines agree on section 13's rules.
 - The Markdown views' 180 property differences over the fixtures are CR-011's, unchanged.
+
+## 15. A field deleted in part is deleted whole (2026-12-31)
+
+At the user's word ("yes", to three fixes, of which this is the first). The specification's REQ-409; docx4j's CR-043 section 19 (`d02458a42`).
+
+**What was wrong.** A complex field can have its `begin` or its `end` in a `w:del` while some of it is in none: ` \* MERGEFORMAT ` in a real
+document, the result, a paragraph mark. Each `w:del` was resolved by itself, so Accept All left the rest, which Word then shows as text.
+0.2.0 has it too.
+
+**Word's rule** (Word 16.0.20326.20440; the portfolio's round `wd116` for a field in one paragraph, docx4j's `cr043-mp1` for one over two or
+three; `tests/fixtures/field-deleted-in-part/`). The deletion is the whole field's. Word lists one change over it. Accept All leaves nothing of it, its
+undeleted result and whole paragraphs included, and joins the text either side into one paragraph, whether or not the marks between are
+tracked. Reject All leaves the field. Where only part of the code is deleted, or the begin and end are inserted, the field is as any other text.
+
+**What was built** (`model/revisions/fields.py`):
+
+- `partly_deleted_fields(story)` finds them. The listing asks only once it has met a `w:del` that holds a field's begin or end, and then walks that
+  story again, so nearly every document is walked once, as before.
+- What no `w:del` holds is listed as pieces of the deletion (`FieldRestT`; `FieldMarkT` for a paragraph mark), by the author and date of the
+  `w:del` with the begin, else the end. They group with the `w:del`s, which gives Word's one change and its text (`First\rSecond`).
+- Accepting any piece, or that `w:del`, alone or by a filter, takes the field whole, whoever deleted the rest. Rejecting a piece does nothing.
+- The accepted view's plan records the same. Markup shows what goes with the field as deleted, with the author and date of its `w:del`.
+- The code and warning `field.no_end` of section 20 of CR-011 no longer meet such a field: an `end` tracked as deleted takes its field with it.
+
+**Departures from docx4j.** Its rule for several paragraphs (only the code, and only with both marks deleted) is not Word's, as `cr043-mp1` shows. Its
+listing is unchanged, two or three changes for the field.
+
+**Not measured, and how it is here.**
+
+- Whose properties the joined paragraph keeps: the last paragraph's, as for any deleted mark (check 18). The round's paragraphs have none.
+- A table or a content control between the field's paragraphs goes with it.
+- A field whose begin and end are in different lists (a cell and the next, a control and what follows it): left as it was.
+- A begin or end alone inserted, or moved: left as it was. Reject All of one inserted leaves half a field, and the original view, which hides that
+  code, differs from the resolved copy there, as before.
+
+**Checked.** All eleven files both ways, and Word's list of each. Random documents (`out/partly-deleted/fuzz.py`: fields nested, over paragraphs, in
+links, controls and insertions, with tables between, by two authors), 20,000 of them: Accept All leaves no field in half, and each view equals its
+resolved copy but for a blank line in 23, the older fault of section 16. Accepting one change at a time, or one author's and then the other's,
+leaves what Accept All does, but for that line and for one shape, 46 times in 10,000: a deleted paragraph mark before a table, accepted while the field is still there, moves
+the field's begin or end into the table's first cell (section 14.9, rule 2 on one change), and its two ends are then in different lists. With no
+table it never happens. 1,783 real documents and fixtures, 161 of them with tracked changes: the listing, the three views and both resolutions
+are as they were.
+
+**Left.** `Paragraph.text` and `Body.text`, in Office JS's characters, go run by run and still have the undeleted result of such a field.

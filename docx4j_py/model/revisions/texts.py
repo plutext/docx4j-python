@@ -13,6 +13,7 @@ from typing import Any
 from docx4j_py.model.revisions import trees
 from docx4j_py.model.revisions.change import (
     CellT,
+    FieldRestT,
     FieldT,
     GroupT,
     MarkPropsT,
@@ -49,6 +50,8 @@ def text_of(change: TrackedChange) -> str:
         for item in t.span:
             trees.append_text(item, View.ACCEPTED, out)
         return "".join(out)
+    if isinstance(t, FieldRestT):
+        return _rest_text(t)
     if isinstance(t, ParaPropsT):
         return "" if change.para is None else trees.paragraph_text(change.para.p, View.ACCEPTED)
     if isinstance(t, RowT):
@@ -69,6 +72,18 @@ def text_of(change: TrackedChange) -> str:
     if isinstance(t, SectionT):
         return t.text
     return ""
+
+
+def _rest_text(t: FieldRestT) -> str:
+    """The text of what goes with a field deleted in part: a run's, some of a run's items', an equation's, a table's."""
+    if t.items is not None:
+        return "".join(found for item in t.items if (found := trees.item_text(item)) is not None)
+    out: list[str] = []
+    if t.is_block:
+        _cell_text([t.item], View.ORIGINAL, out, [False])
+    else:
+        trees.append_text(t.item, View.ORIGINAL, out)
+    return "".join(out)
 
 
 def row_text(tr: Any, view: View) -> str:

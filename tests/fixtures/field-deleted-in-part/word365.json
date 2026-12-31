@@ -1,0 +1,353 @@
+{
+ "tc1-code-left": {
+  "input": [
+   "tc1-code-left",
+   "Table 1",
+   "to [del {«REF tab1»]«\\* MERGEFORMAT»[del |Table 1}] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "Table 1"
+   ]
+  ],
+  "accepted": [
+   "tc1-code-left",
+   "Table 1",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "tc1-code-left",
+   "Table 1",
+   "to {«REF tab1 \\* MERGEFORMAT»|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "tc2-end-deleted": {
+  "input": [
+   "tc2-end-deleted",
+   "Table 1",
+   "to {«REF tab1»|Table 1[del }] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "Table 1"
+   ]
+  ],
+  "accepted": [
+   "tc2-end-deleted",
+   "Table 1",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "tc2-end-deleted",
+   "Table 1",
+   "to {«REF tab1»|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "tc3-begin-deleted": {
+  "input": [
+   "tc3-begin-deleted",
+   "Table 1",
+   "to [del {]«REF tab1»|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "Table 1"
+   ]
+  ],
+  "accepted": [
+   "tc3-begin-deleted",
+   "Table 1",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "tc3-begin-deleted",
+   "Table 1",
+   "to {«REF tab1»|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "tc4-code-part-deleted": {
+  "input": [
+   "tc4-code-part-deleted",
+   "Table 1",
+   "to {«REF tab1»[del «\\* MERGEFORMAT»]|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    ""
+   ]
+  ],
+  "accepted": [
+   "tc4-code-part-deleted",
+   "Table 1",
+   "to {«REF tab1»|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "tc4-code-part-deleted",
+   "Table 1",
+   "to {«REF tab1 \\* MERGEFORMAT»|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "tc5-marks-inserted": {
+  "input": [
+   "tc5-marks-inserted",
+   "Table 1",
+   "to [ins {«REF tab1»]«\\* MERGEFORMAT»[ins |Table 1}] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Added",
+    "Table 1"
+   ]
+  ],
+  "accepted": [
+   "tc5-marks-inserted",
+   "Table 1",
+   "to {«REF tab1 \\* MERGEFORMAT»|Table 1} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "tc5-marks-inserted",
+   "Table 1",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "mp1-code-left": {
+  "input": [
+   "mp1-code-left",
+   "First",
+   "Second",
+   "to [del {«REF two»]«\\* MERGEFORMAT»[del |First]",
+   "[del Second}] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "First\rSecond"
+   ]
+  ],
+  "accepted": [
+   "mp1-code-left",
+   "First",
+   "Second",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "mp1-code-left",
+   "First",
+   "Second",
+   "to {«REF two \\* MERGEFORMAT»|First",
+   "Second} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "mp2-end-deleted": {
+  "input": [
+   "mp2-end-deleted",
+   "First",
+   "Second",
+   "to {«REF two»|First",
+   "Second[del }] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "First\rSecond"
+   ]
+  ],
+  "accepted": [
+   "mp2-end-deleted",
+   "First",
+   "Second",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "mp2-end-deleted",
+   "First",
+   "Second",
+   "to {«REF two»|First",
+   "Second} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "mp3-begin-deleted": {
+  "input": [
+   "mp3-begin-deleted",
+   "First",
+   "Second",
+   "to [del {]«REF two»|First",
+   "Second} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "First\rSecond"
+   ]
+  ],
+  "accepted": [
+   "mp3-begin-deleted",
+   "First",
+   "Second",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "mp3-begin-deleted",
+   "First",
+   "Second",
+   "to {«REF two»|First",
+   "Second} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "mp4-marks-deleted": {
+  "input": [
+   "mp4-marks-deleted",
+   "First",
+   "Second",
+   "to [del {«REF two»|]First",
+   "Second[del }] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "First\rSecond"
+   ]
+  ],
+  "accepted": [
+   "mp4-marks-deleted",
+   "First",
+   "Second",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "mp4-marks-deleted",
+   "First",
+   "Second",
+   "to {«REF two»|First",
+   "Second} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "mp5-mark-between-deleted": {
+  "input": [
+   "mp5-mark-between-deleted",
+   "First",
+   "Second",
+   "to [del {«REF two»]«\\* MERGEFORMAT»[del |First] /mark=del",
+   "[del Second}] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "First\rSecond"
+   ]
+  ],
+  "accepted": [
+   "mp5-mark-between-deleted",
+   "First",
+   "Second",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "mp5-mark-between-deleted",
+   "First",
+   "Second",
+   "to {«REF two \\* MERGEFORMAT»|First",
+   "Second} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ },
+ "mp6-three-paragraphs": {
+  "input": [
+   "mp6-three-paragraphs",
+   "First",
+   "Second",
+   "to [del {«REF two»|]First",
+   "Middle",
+   "Second[del }] and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "lists": [
+   [
+    "Deleted",
+    "First\rMiddle\rSecond"
+   ]
+  ],
+  "accepted": [
+   "mp6-three-paragraphs",
+   "First",
+   "Second",
+   "to  and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ],
+  "rejected": [
+   "mp6-three-paragraphs",
+   "First",
+   "Second",
+   "to {«REF two»|First",
+   "Middle",
+   "Second} and",
+   "AFTER1",
+   "q {«QUOTE \"k\"»|k} AFTER2"
+  ]
+ }
+}

@@ -101,7 +101,10 @@ from docx4j_py.child import (
     requires_of,
     wildcard_child_name,
 )
-from docx4j_py.model.listnumbering.default_definition import NUMBERING_PART_NAME, DefaultNumberingResolver
+from docx4j_py.model.listnumbering.default_definition import (
+    NUMBERING_PART_NAME,
+    DefaultNumberingResolver,
+)
 from docx4j_py.model.revisions import dates as revision_dates
 from docx4j_py.model.revisions import trees as rtrees
 from docx4j_py.model.revisions.props import rejected_p_pr, rejected_r_pr
@@ -122,7 +125,12 @@ from docx4j_py.model.text.result import (
     TextRunSource,
     TextWarning,
 )
-from docx4j_py.model.text.trees import Context, PackageTrees, not_readable, resolve_paragraph
+from docx4j_py.model.text.trees import (
+    Context,
+    PackageTrees,
+    not_readable,
+    resolve_paragraph,
+)
 from docx4j_py.model.values import effective, integer, is_on, on_off, xsd_boolean
 from docx4j_py.openpackaging.content_types import ContentTypes
 from docx4j_py.traversal import emoji_text, symex_text
@@ -396,6 +404,7 @@ class _Story:
         "cell",
         "field_ends",
         "fields",
+        "going",
         "kind",
         "note_id",
         "note_number",
@@ -417,6 +426,9 @@ class _Story:
         self.fields: list[_Field] = []
         #: Which of its fields have no end (:mod:`~docx4j_py.model.text.field_ends`), from the first items it is read from.
         self.field_ends: Any = None
+        #: In ``markup``, what of a field deleted in part is not deleted itself, by ``id``, with the ``w:del`` it goes
+        #: with (WD REQ-409): None until the story's first field begins, then nearly always empty.
+        self.going: dict[int, tuple[Any, Any]] | None = None
         #: For content read on its own, the items of the story it is in, where a field's end is looked for; else None.
         self.whole: list | None = None
         #: What was anchored since the last flush (text boxes, WordArt, charts,
@@ -810,8 +822,15 @@ class Extractor:
             package's own was followed, else ``"word"`` where one of Word's was,
             else ``"none"``.
         """
-        from docx4j_py.openpackaging.load import DuplicateEntry, ExternalMainPart, MultipleMainParts
-        from docx4j_py.openpackaging.parts.relationships_part import RelationshipsCut, RelationshipsNamespace
+        from docx4j_py.openpackaging.load import (
+            DuplicateEntry,
+            ExternalMainPart,
+            MultipleMainParts,
+        )
+        from docx4j_py.openpackaging.parts.relationships_part import (
+            RelationshipsCut,
+            RelationshipsNamespace,
+        )
 
         repaired = "none"
         for record in getattr(self.trees.package, "warnings", None) or ():
@@ -1176,6 +1195,7 @@ class Extractor:
             story.field_ends = FieldEnds(self, story, items, story.whole)
         p_class, tbl_class = rtrees.cls("P"), rtrees.cls("Tbl")
         resolved = self._resolved_in(story, items)
+        outer = state
         i = 0
         n = len(items)
         while i < n:
@@ -1194,6 +1214,8 @@ class Extractor:
                     continue
                 item = typed
             address = f"{prefix}/{i}"
+            if story.going:
+                state = self._with_field(item, story, outer)
             if isinstance(item, p_class):
                 chain = [item]
                 addresses = [address]
@@ -1577,9 +1599,12 @@ class Extractor:
         if not items:
             return
         r_class = rtrees.cls("R")
+        story, outer = para.story, state
         for item in items:
             if isinstance(item, str) or self.removes(item):
                 continue
+            if story.going:
+                state = self._with_field(item, story, outer)
             if is_any_element(item):
                 typed = self._typed_run_level(item)
                 if typed is None:
@@ -1636,6 +1661,19 @@ class Extractor:
             return state.with_revision(_revision(item, kind), False)
         return state.with_revision(None, True)
 
+    def _with_field(self, item: Any, story: _Story, state: _RunState) -> _RunState:
+        """In ``markup``, the state of what goes with a field deleted in part (WD REQ-409): deleted, as its mark is."""
+        if state.revision is not None:
+            return state
+        found = story.going.get(id(item)) if story.going else None
+        return state if found is None else state.with_revision(_revision(found[1], "DELETION"), False)
+
+    def _run_content(self, r: Any) -> list:
+        """A run's items, less those a field deleted in part takes with it where it takes only some."""
+        if self.plan is None or not self.plan.cuts_runs:
+            return r.content  # type: ignore[no-any-return]
+        return [item for item in r.content if not self.plan.removes(item)]
+
     def _run(self, r: Any, para: _Paragraph, state: _RunState) -> None:
         r_pr = self._r_pr_of(r)
         r_style = _r_style(r_pr)
@@ -1656,9 +1694,10 @@ class Extractor:
         saved = para.format
         para.format = f
         try:
-            for item in r.content:
+            for item in self._run_content(r):
                 if not isinstance(item, str):
-                    self._run_item(item, r, hidden, para, state)
+                    going = para.story.going
+                    self._run_item(item, r, hidden, para, self._with_field(item, para.story, state) if going else state)
         finally:
             para.format = saved
         if para.text_chars > before:
@@ -1671,6 +1710,8 @@ class Extractor:
             fields = story.fields
             kind = _v(_attr(item, "fldCharType")) if is_any_element(item) else _v(getattr(item, "fld_char_type", None))
             if kind == "begin":
+                if story.going is None and self.view == "markup" and not self.resolved:
+                    story.going = story.field_ends.going()
                 if story.field_ends.has_none(item):
                     # no field, as Word reads it; nor has any open round it an end, so that its separate finds none open
                     self.warn(TextWarning(TextWarning.FIELD_NO_END, para.block.address))

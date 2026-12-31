@@ -15,8 +15,10 @@ story for its code or its stored result, which was then left out.
   (:meth:`FieldEnds.is_text`): the code of a field with no end, one in the
   stored result of a field that has its end, one near no field at all. Except
   code that is some field's in the document **as stored**, whatever is
-  tracked: a field deleted in part leaves such code in the accepted view, and
-  nobody has asked Word about it, so it is not shown, as before.
+  tracked. A field deleted in part leaves none in the accepted view, going
+  whole (WD REQ-409, :mod:`docx4j_py.model.revisions.fields`), but for one
+  whose begin and end are in different lists, which nobody has asked Word
+  about: its code is not shown, as before.
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ from docx4j_py.child import (
     mce_branch_content,
 )
 from docx4j_py.model.revisions import trees as rtrees
+from docx4j_py.model.revisions.fields import partly_deleted_fields
 from docx4j_py.model.text.extractor import (
     _TXBX,
     Extractor,
@@ -113,6 +116,11 @@ class FieldEnds:
             self._text = _code_in_no_field(self._extractor, self._items if self._whole is None else self._whole)
         return id(instruction) in self._text
 
+    def going(self) -> dict[int, tuple[Any, Any]]:
+        """What goes with a field of the story that is deleted in part, for ``markup`` (WD REQ-409)."""
+        fields = partly_deleted_fields(self._items if self._whole is None else self._whole)
+        return {} if fields is None else fields.marked()
+
     def crossed(self, content: list, para: _Paragraph, state: Any) -> bool:
         """Whether a complex field begins or ends in these run-level items with its other end outside them."""
         pairing = _Pairing(self._extractor, list(self._extractor._repeated))
@@ -160,7 +168,7 @@ class _Pairing(Extractor):
             self.runs(p.content, _Paragraph(block, p, address, story, self.view), state)
 
     def _run(self, r: Any, para: _Paragraph, state: Any) -> None:
-        for item in r.content:
+        for item in self._run_content(r):
             if not isinstance(item, str):
                 self._run_item(item, r, False, para, state)
 

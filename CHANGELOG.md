@@ -535,6 +535,13 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   inserted with changes tracked, `extract()`, its plain text and its Markdown showed text deleted beside the field's code or end, or in a text
   box or an equation in its result, as if it were still there. The original view showed text inserted in such an equation. Both views now
   give what Accept All and Reject All leave. 0.2.0 has the defect.
+- **Accepting a deletion that covers only part of a field takes the whole field, as Word does**
+  ([CR-010](docs/change-requests/CR-010-tracked-changes-as-word-resolves-them.md) section
+  [15](docs/change-requests/CR-010-tracked-changes-as-word-resolves-them.md#15-a-field-deleted-in-part-is-deleted-whole-2026-12-31)). Where a
+  field's `begin` or `end` was in a tracked deletion and some of the field wasn't, `accept_all()` left the rest: code such as
+  `\* MERGEFORMAT`, which Word then showed as text, or the result. Now nothing of the field is left. If it runs over several paragraphs, the
+  text before and after it is joined into one. The accepted view leaves the field out, the markup view shows its result as deleted, and
+  `get_tracked_changes()` lists one deletion over it, as Word does, where it listed two or three. 0.2.0 has the defect.
 - **A list level with no `w:start` is numbered from 0, as in Word** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) section
   [17.2](docs/change-requests/CR-033-what-a-save-writes.md#172-a-level-with-no-wstart-counts-from-0-2026-12-31); docx4j `c107a79c3`). Word leaves the
   element out when it saves a level that starts at 0, so such a list was numbered one too high in `list_string`, the text and the Markdown. A

@@ -4,7 +4,8 @@ CR-010 section 3.1; CR-043 section 3.1. Each story walked in document order,
 its single changes ("pieces") grouped as Office JS groups them: pieces that
 touch, of one type, by one author, whatever their dates, are one change; a
 different author or type splits; a revision nested in another is listed apart;
-moves are never grouped; a group's date is its first piece's. A port of
+moves are never grouped; a group's date is its first piece's. A complex field
+deleted in part is deleted whole, as Word lists it (:mod:`.fields`). A port of
 docx4j's ``Lister`` (itself core-ts's ``Body.getTrackedChanges`` and
 ``TrackedChange.mts``'s collecting half), extended to every story part, text
 boxes in both ``mc:AlternateContent`` branches (as typed islands, CR-010 section
@@ -29,6 +30,8 @@ from docx4j_py.child import (
 from docx4j_py.model.revisions import tables, trees
 from docx4j_py.model.revisions.change import (
     CellT,
+    FieldMarkT,
+    FieldRestT,
     FieldT,
     GroupKind,
     GroupT,
@@ -45,6 +48,11 @@ from docx4j_py.model.revisions.change import (
     SectionT,
     TableT,
     TrackedChange,
+)
+from docx4j_py.model.revisions.fields import (
+    field_crosses,
+    holds_field_end,
+    partly_deleted_fields,
 )
 from docx4j_py.model.revisions.islands import Island, holds_revisions, is_wildcard_txbx
 from docx4j_py.model.revisions.story import Story
@@ -200,11 +208,15 @@ class _Box:
 class _Ctx:
     """What the walk of one story carries."""
 
-    __slots__ = ("boxes", "story")
+    __slots__ = ("boxes", "fields", "marks_deleted", "story")
 
-    def __init__(self, story: Story) -> None:
+    def __init__(self, story: Story, fields: Any = None) -> None:
         self.story = story
         self.boxes: list[_Box] = []
+        #: The story's fields deleted in part (:class:`~.fields.PartlyDeletedFields`), or None.
+        self.fields = fields
+        #: A ``w:del`` holding a field's begin or end was met: the sign to look for those fields.
+        self.marks_deleted = False
 
 
 class _FieldState(enum.Enum):
@@ -272,6 +284,11 @@ class Lister:
         ctx = _Ctx(story)
         tokens: list[Any] = []
         self._visit_blocks(story.root, tokens, ctx)
+        if ctx.marks_deleted and (fields := partly_deleted_fields(story.root)) is not None:
+            # again, knowing what goes with them; a story with no such field, nearly every one, is walked once
+            ctx = _Ctx(story, fields)
+            tokens = []
+            self._visit_blocks(story.root, tokens, ctx)
         owner = story.root_owner
         if isinstance(owner, trees.cls("Body")):
             sect_pr = owner.sect_pr
@@ -297,46 +314,53 @@ class Lister:
     # -- block level ---------------------------------------------------------
 
     def _visit_blocks(self, items: list, into: list, ctx: _Ctx) -> None:
-        p_class, tbl_class = trees.cls("P"), trees.cls("Tbl")
         index = 0
         while index < len(items):
-            item = items[index]
-            if isinstance(item, p_class):
-                self._paragraph_tokens(Para(item, items), into, ctx)
-                index += 1
+            field = ctx.fields.of(items[index]) if ctx.fields is not None else None
+            if field is None:
+                index += self._visit_block(items, index, into, ctx)
                 continue
-            if is_alternate_content(item):
-                # block level: the branch Word reads, its changes kept apart (CR-012 Phase A)
-                self._alternate_level(item, self._visit_blocks, into, ctx)
-                index += 1
-                continue
-            # a block control or custom XML element that is itself an insertion
-            # (check 30): one piece, grouping with the insertions around and in it
-            inserted = self._holder_insertion_at(items, index, None, ctx)
-            if inserted is not None:
-                into.append(inserted)
-                self._visit_blocks(trees.children(items[index + 1]) or [], into, ctx)
-                index += 3
-                continue
-            if isinstance(item, tbl_class):
-                self._table_tokens(item, items, into, ctx)
-                index += 1
-                continue
-            if trees.revision_of(item) is not None:
-                # run-level markup standing at block level (EG_BlockLevelElts admits it)
-                into.append(BREAK)
-                self._revision_tokens(None, items, index, into, ctx)
-                into.append(BREAK)
-                index += 1
-                continue
-            # a block-level control or custom XML element keeps what is inside it
-            # apart; a marker between paragraphs keeps nothing apart
-            nested = trees.block_items(item)
-            if nested is not None:
-                into.append(BREAK)
-                self._visit_blocks(nested, into, ctx)
-                into.append(BREAK)
-            index += 1
+            # a table or a control between two paragraphs of a field deleted in part goes with it
+            into.append(self._change(FieldRestT(field, items[index]), None, ctx))
+            inner: list[Any] = []
+            index += self._visit_block(items, index, inner, ctx)
+            _apart(inner, into)
+
+    def _visit_block(self, items: list, index: int, into: list, ctx: _Ctx) -> int:
+        """The changes of ``items[index]``, a block; how many items it was."""
+        p_class, tbl_class = trees.cls("P"), trees.cls("Tbl")
+        item = items[index]
+        if isinstance(item, p_class):
+            self._paragraph_tokens(Para(item, items), into, ctx)
+            return 1
+        if is_alternate_content(item):
+            # block level: the branch Word reads, its changes kept apart (CR-012 Phase A)
+            self._alternate_level(item, self._visit_blocks, into, ctx)
+            return 1
+        # a block control or custom XML element that is itself an insertion
+        # (check 30): one piece, grouping with the insertions around and in it
+        inserted = self._holder_insertion_at(items, index, None, ctx)
+        if inserted is not None:
+            into.append(inserted)
+            self._visit_blocks(trees.children(items[index + 1]) or [], into, ctx)
+            return 3
+        if isinstance(item, tbl_class):
+            self._table_tokens(item, items, into, ctx)
+            return 1
+        if trees.revision_of(item) is not None:
+            # run-level markup standing at block level (EG_BlockLevelElts admits it)
+            into.append(BREAK)
+            self._revision_tokens(None, items, index, into, ctx)
+            into.append(BREAK)
+            return 1
+        # a block-level control or custom XML element keeps what is inside it
+        # apart; a marker between paragraphs keeps nothing apart
+        nested = trees.block_items(item)
+        if nested is not None:
+            into.append(BREAK)
+            self._visit_blocks(nested, into, ctx)
+            into.append(BREAK)
+        return 1
 
     def _table_tokens(self, tbl: Any, tbl_owner: list, into: list, ctx: _Ctx) -> None:
         # its property records are one change of their own where the table
@@ -431,7 +455,11 @@ class Lister:
         ctx = _Ctx(story)
         tokens: list[Any] = []
         self._paragraph_tokens(Para(p, container), tokens, ctx)
-        before = _mark_before(p, container)
+        fields = None
+        if (ctx.marks_deleted or field_crosses(p)) and (fields := partly_deleted_fields(story.root)) is not None:
+            tokens = []
+            self._paragraph_tokens(Para(p, container), tokens, _Ctx(story, fields))
+        before = _mark_before(p, container, fields)
         if before is not None:
             index = 0
             while index < len(tokens):
@@ -462,7 +490,11 @@ class Lister:
             out.append(self._change(MarkT(True, r_pr.ins), para, ctx))
         if r_pr is not None and r_pr.del_value is not None:
             out.append(self._change(MarkT(False, r_pr.del_value), para, ctx))
-        if r_pr is None or (r_pr.ins is None and r_pr.del_value is None and r_pr.r_pr_change is None):
+        # a mark in a field deleted in part goes with it, as Word lists it
+        field = ctx.fields.of_mark(p) if ctx.fields is not None else None
+        if field is not None:
+            out.append(self._change(FieldMarkT(field), para, ctx))
+        elif r_pr is None or (r_pr.ins is None and r_pr.del_value is None and r_pr.r_pr_change is None):
             out.append(BREAK)
         sect_pr = p_pr.sect_pr if p_pr is not None else None
         if sect_pr is not None and sect_pr.sect_pr_change is not None:
@@ -476,8 +508,10 @@ class Lister:
         if not items:
             return
         r_class = trees.cls("R")
+        fields = ctx.fields
         while index < (len(items) if stop is None else stop):
             item = items[index]
+            rest = fields.of(item) if fields is not None else None
             # an inline control or custom XML element that is itself an insertion
             inserted = self._holder_insertion_at(items, index, para, ctx)
             if inserted is not None:
@@ -502,29 +536,54 @@ class Lister:
                 r_pr = item.r_pr
                 # a run whose formatting changed is a piece of its own; one that did
                 # not keeps pieces apart if it has text (a comment reference does not)
+                cut = fields.cut(item) if fields is not None else None
                 if r_pr is not None and r_pr.r_pr_change is not None:
                     out.append(self._change(RunPropsT(item, r_pr.r_pr_change), para, ctx))
-                elif trees.has_text(item):
+                elif rest is None and cut is None and trees.has_text(item):
                     out.append(BREAK)
+                if rest is not None:
+                    out.append(self._change(FieldRestT(rest, item), para, ctx))
+                elif cut is not None:
+                    self._cut_run(para, item, cut, out, ctx)
                 index += 1
                 continue
+            inner = out
+            if rest is not None:
+                # an equation, or a kept mc:AlternateContent, in a field deleted in part: gone with it
+                out.append(self._change(FieldRestT(rest, item), para, ctx))
+                inner = []
             if trees.is_math(item):
-                self._math(para, item, items, [], out, ctx)
-                index += 1
-                continue
-            if is_alternate_content(item):
+                self._math(para, item, items, [], inner, ctx)
+            elif is_alternate_content(item):
                 # paragraph level: the branch Word reads, its changes kept apart (CR-012 Phase A)
-                self._alternate_level(item, lambda branch, tokens, c: self._run_level(para, branch, tokens, c), out, ctx)
-                index += 1
-                continue
-            # a run holder that is not itself an insertion keeps the insertions
-            # inside it apart from those outside (check 30)
-            nested = trees.run_items(item)
-            if nested is not None:
-                out.append(BREAK)
-                self._run_level(para, nested, out, ctx)
-                out.append(BREAK)
+                self._alternate_level(
+                    item, lambda branch, tokens, c: self._run_level(para, branch, tokens, c), inner, ctx
+                )
+            else:
+                # a run holder that is not itself an insertion keeps the insertions
+                # inside it apart from those outside (check 30), but one wholly in a
+                # field deleted in part, which goes with it
+                nested = trees.run_items(item)
+                if nested is not None:
+                    apart = fields is None or not fields.goes_whole(item)
+                    if apart:
+                        out.append(BREAK)
+                    self._run_level(para, nested, out, ctx)
+                    if apart:
+                        out.append(BREAK)
+            if inner is not out:
+                _apart(inner, out)
             index += 1
+
+    def _cut_run(self, para: Para | None, run: Any, cut: tuple[Any, list], out: list, ctx: _Ctx) -> None:
+        """A run some of whose items a field deleted in part takes: they are one piece, kept from the run's other text."""
+        field, items = cut
+        first, last = trees.index_of(run.content, items[0]), trees.index_of(run.content, items[-1])
+        if any(trees.item_text(item) is not None for item in run.content[:first]):
+            out.append(BREAK)
+        out.append(self._change(FieldRestT(field, run, items), para, ctx))
+        if any(trees.item_text(item) is not None for item in run.content[last + 1 :]):
+            out.append(BREAK)
 
     def _revision_tokens(self, para: Para | None, items: list, index: int, out: list, ctx: _Ctx) -> None:
         """``items[index]``, a run-level revision: its piece, then what is nested in it."""
@@ -534,7 +593,13 @@ class Lister:
         move = revision in (Revision.MOVE_FROM, Revision.MOVE_TO)
         if move:
             out.append(BREAK)
-        out.append(self._change(RunT(revision, item, items), para, ctx))
+        in_part: Any = ()
+        if revision is Revision.DEL:
+            if ctx.fields is not None:
+                in_part = ctx.fields.of_deletion(item)
+            elif not ctx.marks_deleted and holds_field_end(item):
+                ctx.marks_deleted = True
+        out.append(self._change(RunT(revision, item, items, in_part), para, ctx))
         if move:
             out.append(BREAK)
         nested = trees.run_items(item)
@@ -543,7 +608,7 @@ class Lister:
         # a revision inside a revision (a deletion of inserted text, check 22) is listed apart
         inner: list[Any] = []
         self._run_level(para, nested, inner, ctx)
-        if any(isinstance(t, TrackedChange) and isinstance(t.target, RunT) for t in inner):
+        if any(isinstance(t, TrackedChange) and isinstance(t.target, (RunT, FieldRestT)) for t in inner):
             out.append(BREAK)
             out.extend(inner)
             out.append(BREAK)
@@ -742,8 +807,9 @@ class Lister:
         for branch in branches:
             if branch is selected:
                 continue
-            other = _Ctx(ctx.story)
+            other = _Ctx(ctx.story, ctx.fields)
             twins = changes_of(branch, other)
+            ctx.marks_deleted = ctx.marks_deleted or other.marks_deleted
             if self.attach_twins:
                 _pair_twins(primary, twins)
                 for position, box in enumerate(other.boxes):
@@ -928,7 +994,17 @@ def groupable(change: TrackedChange) -> GroupKind | None:
         return GroupKind.INS if t.ins else GroupKind.DEL
     if isinstance(t, FieldT):
         return GroupKind.INS
+    if isinstance(t, FieldRestT):
+        return GroupKind.DEL
     return None
+
+
+def _apart(tokens: list, into: list) -> None:
+    """The changes among `tokens`, if any, added to `into` with nothing of what is round them touching them."""
+    if any(token is not BREAK for token in tokens):
+        into.append(BREAK)
+        into.extend(tokens)
+        into.append(BREAK)
 
 
 def _group_touching(tokens: list) -> list[TrackedChange]:
@@ -985,12 +1061,18 @@ def _pair_twins(primary: list[TrackedChange], twins: list[TrackedChange]) -> Non
             change.twins.append(found[n])
 
 
-def _mark_before(p: Any, container: list) -> tuple[GroupKind, Any] | None:
-    """The last revision on the mark of the paragraph before this one in its container, if any."""
+def _mark_before(p: Any, container: list, fields: Any = None) -> tuple[GroupKind, Any] | None:
+    """The last revision on the mark of the paragraph before this one in its container, if any.
+
+    One in a field deleted in part is deleted with it (`fields`, the story's).
+    """
     index = trees.index_of(container, p)
     previous = container[index - 1] if index > 0 else None
     if previous is None or not isinstance(previous, trees.cls("P")):
         return None
+    field = fields.of_mark(previous) if fields is not None else None
+    if field is not None:
+        return GroupKind.DEL, field.marker.author
     p_pr = previous.p_pr
     r_pr = p_pr.r_pr if p_pr is not None else None
     if r_pr is None:

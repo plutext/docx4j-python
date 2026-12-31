@@ -7,7 +7,8 @@ changes with that engine's ``Lister`` (every branch of a text box, its
 islands shared with the walk so that both see one typed tree) and records,
 change by change, what the engine's ``Resolver`` would do to the text: a
 revision taken away; a move's halves, and the text typed into a rejected
-move's destination; an inserted field rejected whole; a row or a cell taken
+move's destination; an inserted field rejected whole; a field deleted in part
+accepted, gone whole (WD REQ-409, CR-010 section 15); a row or a cell taken
 away, and a table left with no row; an equation's run-level revision or
 structure; a paragraph mark taken away; an inserted content control rejected,
 its content left in its place, and one deleted whole accepted, gone with it;
@@ -42,6 +43,8 @@ from docx4j_py.child import is_alternate_content
 from docx4j_py.model.revisions import props, trees
 from docx4j_py.model.revisions.change import (
     CellT,
+    FieldMarkT,
+    FieldRestT,
     FieldT,
     GroupT,
     HolderT,
@@ -84,6 +87,7 @@ class ResolvedView:
         "_candidates",
         "_comments_gone",
         "_decided",
+        "_fields_taken",
         "_marks_gone",
         "_moved_marks_gone",
         "_package",
@@ -92,6 +96,7 @@ class ResolvedView:
         "_spans",
         "_unwrapped",
         "accepted",
+        "cuts_runs",
     )
 
     def __init__(self, changes: list[TrackedChange], accepted: bool, package: Any = None) -> None:
@@ -111,6 +116,11 @@ class ResolvedView:
         self._candidates: list[_CommentCandidate] = []
         self._spans: list[_SpanCandidate] = []
         self._comments_gone: set[int] = set()
+        #: Fields deleted in part recorded already, by ``id``: each has several pieces in the listing.
+        self._fields_taken: set[int] = set()
+        #: Whether :meth:`removes` is to be asked of the items of a run too: a field deleted in part begins or ends
+        #: within a run that holds something else.
+        self.cuts_runs = False
         #: What :meth:`removes` decided for a table or a paragraph with no paragraph next, by ``id``: a snapshot's.
         self._decided: dict[int, bool] = {}
         # moves first, story by story, in the resolution's order: their outcome depends on it
@@ -404,11 +414,16 @@ class ResolvedView:
 
     def _plan(self, change: TrackedChange, unreplayed: set[int]) -> None:
         t = change.target
-        if isinstance(t, RunT):
+        if isinstance(t, (FieldRestT, FieldMarkT)):
+            if self.accepted:
+                self._take_field(t.field)
+        elif isinstance(t, RunT):
             if t.revision in (Revision.MOVE_FROM, Revision.MOVE_TO) and id(change) not in unreplayed:
                 return  # replayed
             kept = (t.revision in (Revision.INS, Revision.MOVE_TO)) == self.accepted
             if not kept:
+                for field in t.fields:
+                    self._take_field(field)
                 self.remove_revision(t.item, t.owner)
         elif isinstance(t, MarkT):
             if change.para is not None and t.ins != self.accepted:
@@ -450,6 +465,22 @@ class ResolvedView:
                 self._removed.add(id(t.holder))
         # property records change no text
 
+    def _take_field(self, field: Any) -> None:
+        """A complex field deleted in part, gone whole: ``PartlyDeletedField.take``, recorded."""
+        if id(field) in self._fields_taken:
+            return
+        self._fields_taken.add(id(field))
+        for member, owner in field.members():
+            self.remove_revision(member, owner)
+        items = field.items()
+        if items:
+            self.cuts_runs = True
+            self._removed.update(id(item) for item in items)
+        for holder, owner in field.holders():
+            self.remove_revision(holder, owner)
+        self._removed.update(id(block) for block in field.blocks)
+        self._marks_gone.update(id(p) for p in field.paragraphs())
+
     def remove_revision(self, item: Any, owner: list | None) -> None:
         """``Resolver.remove_revision``: the revision goes, and the comments it may take with it are candidates.
 
@@ -458,8 +489,8 @@ class ResolvedView:
         revision's side and the other in another paragraph (CR-043 U23).
         """
         self._removed.add(id(item))
-        inner = trees.run_items(item)
-        if inner is None or owner is None:
+        inner = trees.run_items(item) or ()  # none for a run, of a field deleted in part
+        if owner is None:
             return
         at = trees.index_of(owner, item)
         if at < 0:
@@ -504,6 +535,8 @@ class ResolvedView:
         if item is None or isinstance(item, str) or id(item) in self._removed:
             return False
         if isinstance(item, trees.cls("R")):
+            if self.cuts_runs:
+                return any(trees.item_text(entry) is not None and id(entry) not in self._removed for entry in item.content)
             return trees.has_text(item)
         items = trees.run_items(item)
         return items is not None and any(self.has_text(entry) for entry in items)

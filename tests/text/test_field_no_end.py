@@ -146,8 +146,9 @@ def test_field_codes_shows_only_the_codes_of_fields_and_the_fields_after_it_are_
 
 
 def test_the_view_decides_whether_it_has_an_end() -> None:
+    """Its end deleted, the field is deleted whole (WD REQ-409, CR-010 section 15): it is not one with no end."""
     body = _p(_run("A = "), BEGIN, _code('QUOTE "q"'), SEPARATE, _run("9"), _del(END), _run(" x")) + _p(_run("after"))
-    assert _text(body, fields="update") == "A = 9 x\nafter\n"
+    assert _text(body, fields="update") == "A =  x\nafter\n"
     assert _text(body, fields="update", view="original") == "A = q x\nafter\n"
 
 
@@ -324,9 +325,12 @@ def test_a_warning_says_where_the_field_begins(name: str) -> None:
 
 def test_the_warning_is_once_a_paragraph_and_goes_by_the_view() -> None:
     assert _warned(_load(SHAPES["two"][0] + REST + _p(BEGIN))) == ["body/0", "body/3"]
+    # an end inserted is one the original view hasn't; one deleted takes its field with it (CR-010 section 15)
+    package = _load(_p(_run("A = "), BEGIN, _code("PAGE"), SEPARATE, _run("9"), _del(END).replace("w:del", "w:ins")))
+    assert _warned(package) == []
+    assert _warned(package, view="original") == ["body/0"]
     package = _load(_p(_run("A = "), BEGIN, _code("PAGE"), SEPARATE, _run("9"), _del(END)))
-    assert _warned(package) == ["body/0"]
-    assert _warned(package, view="original") == []
+    assert _warned(package) == _warned(package, view="original") == []
     assert _warned(_load(_p(_field("PAGE", "1")) + _p(_code("PAGE")))) == []
     # content read on its own, its field ending further on in the story
     package = _load(_p(BEGIN, _code("PAGE"), SEPARATE, _run("1")) + _p(END))
