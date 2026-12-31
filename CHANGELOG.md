@@ -542,6 +542,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   `\* MERGEFORMAT`, which Word then showed as text, or the result. Now nothing of the field is left. If it runs over several paragraphs, the
   text before and after it is joined into one. The accepted view leaves the field out, the markup view shows its result as deleted, and
   `get_tracked_changes()` lists one deletion over it, as Word does, where it listed two or three. 0.2.0 has the defect.
+- **Rejecting an inserted last paragraph takes it away, as Word does** (the same CR, section
+  [16](docs/change-requests/CR-010-tracked-changes-as-word-resolves-them.md#16-an-inserted-last-paragraph-rejected-and-a-paragraph-emptied-late-2026-12-31)).
+  At the end of the document or of a text box, `reject_all()` left an empty paragraph. If only the paragraph's mark was inserted, its text
+  stays and it loses its alignment, indents and other paragraph formatting. The original view follows. 0.2.0 has the defect.
+- **A tracked deletion before a table or a content control no longer leaves a blank line** where another author's change emptied the paragraph (the same section).
 - **A list level with no `w:start` is numbered from 0, as in Word** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) section
   [17.2](docs/change-requests/CR-033-what-a-save-writes.md#172-a-level-with-no-wstart-counts-from-0-2026-12-31); docx4j `c107a79c3`). Word leaves the
   element out when it saves a level that starts at 0, so such a list was numbered one too high in `list_string`, the text and the Markdown. A

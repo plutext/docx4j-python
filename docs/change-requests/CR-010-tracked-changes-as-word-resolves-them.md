@@ -31,7 +31,8 @@ passed the user's Word check the same day: CR-010 is complete.** The port of doc
 3, then implement"): check 54's three Accept All rules, the port of docx4j CR-043 section 17 (`29dbf5964`),
 in the resolver and the text model's view, closing CR-013 Phase C's 64 sweep differences, with docx4j's follow-up `e55a83b8e`
 (section 13.3a: three accept rules revised by a second Word probe; the reject side measured, as it is). **Implemented 2026-10-23** (section 14; `c131dcd`, `3864d77`): the resolver's four rules in docx4j's order, the view and the walk with them; check 54's Accept All and Reject All and the text-left probe's both ways at 0 lines against Word's saves (the probe's region 4 aside, as docx4j); the view agreeing with the resolved copy over every new file; CR-013's sweep from 64 Accept All differences to 1 (a kept branch beginning with a paragraph, section 14.9); every gate passed and no acceptance artefact moved, so no Word check was staged. Verified by hand 2026-10-24 (the full suite 5,926 passed, 0 failed; the round trip 50 of 50; acceptance 17 artefacts, 0 differ; the rules probed on built documents): **section 13 is done**.
-**Section 15, implemented 2026-12-31** (the user: "yes"): a complex field deleted in part is deleted whole, as Word lists it and accepts it (docx4j `d02458a42`, WD REQ-409).
+**Section 15, implemented 2026-12-31** (the user: "yes"): a complex field deleted in part is deleted whole, as Word lists it and accepts it (docx4j `d02458a42`, WD REQ-409). **Section 16, the same day**: an inserted last paragraph, rejected,
+goes (docx4j `2ad9245bb`).
 **Depends on:** docx4j CR-043, done 2026-10-16 (`062bd4a44`, `737c32139` and `00614748e` on
 `VERSION_17_3_3`, unpushed, shipping in 17.3.3), and this repository's CR-003 Phase F (section 16),
 whose listing, `accept()`, `reject()`, `accept_all()` and `reject_all()` this replaces.
@@ -1757,3 +1758,30 @@ table it never happens. 1,783 real documents and fixtures, 161 of them with trac
 are as they were.
 
 **Left.** `Paragraph.text` and `Body.text`, in Office JS's characters, go run by run and still have the undeleted result of such a field.
+
+## 16. An inserted last paragraph rejected, and a paragraph emptied late (2026-12-31)
+
+The second of the three fixes of section 15's "yes". docx4j's CR-043 section 19 (`2ad9245bb`), found by docx4j-core-ts.
+
+**Word's rule** (docx4j-core-ts's round `core-ts-last-mark`, 16 shapes, each accepted and rejected; Word 16.0.20326.20440;
+`tests/fixtures/last-mark/`). Rejecting the inserted mark of the last paragraph of the body or of a text box takes the paragraph away when nothing is
+left in it, after a table in the body too. With text left, the paragraph stays with no `w:pPr`. A table cell and a content control keep one empty
+paragraph, as here already. This package left an empty paragraph, or the properties, in 10 of the 32 results; the original view agreed with it.
+
+**What was built** (`model/revisions/end_paragraphs.py`). A mark is resolved before what is in its paragraph, so whether anything is left is
+known only at the end. A paragraph whose mark was taken away and that joined nothing is noted (`Removals.end`) and judged when the resolution is settled, or
+before its text box is written back where that is a wildcard tree. The paragraph goes only after a paragraph or, in the body, a table, so a body
+inserted whole keeps one. Range markers in it stay, in the paragraph before or after the table. The original view plans the same (`_plan_end`).
+
+**The older fault mended with it.** Check 54's rule that an emptied paragraph goes before a table or a content control (section 13.2, rule 1) was asked only when the
+mark was resolved. Emptied after that, by another author's change or a nested one, the paragraph stayed as a blank line, where the
+view had it gone. The same judgement settles it. docx4j has it still. The view's own test for an emptied paragraph now sees through a kept
+insertion with nothing left in it.
+
+**Unchanged, not measured:** a deleted last mark accepted; notes, comments, headers and footers; a last paragraph after a content control, and one that
+ends a section.
+
+**Checked.** All 32 results equal Word's. Of 15,000 random documents, 10,000 of them ending in an inserted paragraph, no view differs from
+its resolved copy, blank lines included. One earlier test had the body's last paragraph keep its properties with text left and its insertion rejected, which nobody
+had measured; it now says what Word does. One author's changes accepted and then the other's can still leave that blank line: the second call cannot know what the
+first took. 1,794 real documents and fixtures are as they were.

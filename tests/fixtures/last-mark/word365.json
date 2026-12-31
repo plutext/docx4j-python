@@ -1,0 +1,508 @@
+{
+ "box-1-last-mark-only": {
+  "input": [
+   "box-1-last-mark-only",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo /jc=center /mark=ins",
+   "END"
+  ],
+  "accepted": [
+   "box-1-last-mark-only",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo /jc=center",
+   "END"
+  ],
+  "rejected": [
+   "box-1-last-mark-only",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo",
+   "END"
+  ]
+ },
+ "box-2-last-whole": {
+  "input": [
+   "box-2-last-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:[ins xtwo] /jc=center /mark=ins",
+   "END"
+  ],
+  "accepted": [
+   "box-2-last-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo /jc=center",
+   "END"
+  ],
+  "rejected": [
+   "box-2-last-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "END"
+  ]
+ },
+ "box-3-last-empty": {
+  "input": [
+   "box-3-last-empty",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box: /jc=center /mark=ins",
+   "END"
+  ],
+  "accepted": [
+   "box-3-last-empty",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box: /jc=center",
+   "END"
+  ],
+  "rejected": [
+   "box-3-last-empty",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "END"
+  ]
+ },
+ "box-4-last-two-whole": {
+  "input": [
+   "box-4-last-two-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:[ins xtwo] /jc=center /mark=ins",
+   "box:[ins xthree] /jc=right /mark=ins",
+   "END"
+  ],
+  "accepted": [
+   "box-4-last-two-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo /jc=center",
+   "box:xthree /jc=right",
+   "END"
+  ],
+  "rejected": [
+   "box-4-last-two-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "END"
+  ]
+ },
+ "box-5-not-last-mark-only": {
+  "input": [
+   "box-5-not-last-mark-only",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo /jc=center /mark=ins",
+   "box:xthree /jc=right",
+   "END"
+  ],
+  "accepted": [
+   "box-5-not-last-mark-only",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo /jc=center",
+   "box:xthree /jc=right",
+   "END"
+  ],
+  "rejected": [
+   "box-5-not-last-mark-only",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwoxthree /jc=right",
+   "END"
+  ]
+ },
+ "box-6-not-last-whole": {
+  "input": [
+   "box-6-not-last-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:[ins xtwo] /jc=center /mark=ins",
+   "box:xthree /jc=right",
+   "END"
+  ],
+  "accepted": [
+   "box-6-not-last-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xtwo /jc=center",
+   "box:xthree /jc=right",
+   "END"
+  ],
+  "rejected": [
+   "box-6-not-last-whole",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xthree /jc=right",
+   "END"
+  ]
+ },
+ "box-7-not-last-empty": {
+  "input": [
+   "box-7-not-last-empty",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box: /jc=center /mark=ins",
+   "box:xthree /jc=right",
+   "END"
+  ],
+  "accepted": [
+   "box-7-not-last-empty",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box: /jc=center",
+   "box:xthree /jc=right",
+   "END"
+  ],
+  "rejected": [
+   "box-7-not-last-empty",
+   "BOX",
+   "",
+   "box:xone /ind",
+   "box:xthree /jc=right",
+   "END"
+  ]
+ },
+ "main-1-last-mark-only": {
+  "input": [
+   "main-1-last-mark-only",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center /mark=ins",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo /jc=center /mark=ins",
+   "BODY",
+   "bone /ind",
+   "btwo /jc=center /mark=ins"
+  ],
+  "accepted": [
+   "main-1-last-mark-only",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo /jc=center",
+   "BODY",
+   "bone /ind",
+   "btwo /jc=center"
+  ],
+  "rejected": [
+   "main-1-last-mark-only",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo",
+   "BODY",
+   "bone /ind",
+   "btwo"
+  ]
+ },
+ "main-2-last-whole": {
+  "input": [
+   "main-2-last-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell:[ins ctwo] /jc=center /mark=ins",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:[ins stwo] /jc=center /mark=ins",
+   "BODY",
+   "bone /ind",
+   "[ins btwo] /jc=center /mark=ins"
+  ],
+  "accepted": [
+   "main-2-last-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo /jc=center",
+   "BODY",
+   "bone /ind",
+   "btwo /jc=center"
+  ],
+  "rejected": [
+   "main-2-last-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell: /jc=center",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:",
+   "BODY",
+   "bone /ind"
+  ]
+ },
+ "main-3-last-empty": {
+  "input": [
+   "main-3-last-empty",
+   "CELL",
+   "cell:cone /ind",
+   "cell: /jc=center /mark=ins",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt: /jc=center /mark=ins",
+   "BODY",
+   "bone /ind",
+   " /jc=center /mark=ins"
+  ],
+  "accepted": [
+   "main-3-last-empty",
+   "CELL",
+   "cell:cone /ind",
+   "cell: /jc=center",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt: /jc=center",
+   "BODY",
+   "bone /ind",
+   " /jc=center"
+  ],
+  "rejected": [
+   "main-3-last-empty",
+   "CELL",
+   "cell:cone /ind",
+   "cell: /jc=center",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:",
+   "BODY",
+   "bone /ind"
+  ]
+ },
+ "main-4-last-two-whole": {
+  "input": [
+   "main-4-last-two-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell:[ins ctwo] /jc=center /mark=ins",
+   "cell:[ins cthree] /jc=right /mark=ins",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:[ins stwo] /jc=center /mark=ins",
+   "sdt:[ins sthree] /jc=right /mark=ins",
+   "BODY",
+   "bone /ind",
+   "[ins btwo] /jc=center /mark=ins",
+   "[ins bthree] /jc=right /mark=ins"
+  ],
+  "accepted": [
+   "main-4-last-two-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo /jc=center",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "btwo /jc=center",
+   "bthree /jc=right"
+  ],
+  "rejected": [
+   "main-4-last-two-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell: /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:",
+   "BODY",
+   "bone /ind"
+  ]
+ },
+ "main-5-not-last-mark-only": {
+  "input": [
+   "main-5-not-last-mark-only",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center /mark=ins",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo /jc=center /mark=ins",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "btwo /jc=center /mark=ins",
+   "bthree /jc=right"
+  ],
+  "accepted": [
+   "main-5-not-last-mark-only",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo /jc=center",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "btwo /jc=center",
+   "bthree /jc=right"
+  ],
+  "rejected": [
+   "main-5-not-last-mark-only",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwocthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwosthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "btwobthree /jc=right"
+  ]
+ },
+ "main-6-not-last-whole": {
+  "input": [
+   "main-6-not-last-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell:[ins ctwo] /jc=center /mark=ins",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:[ins stwo] /jc=center /mark=ins",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "[ins btwo] /jc=center /mark=ins",
+   "bthree /jc=right"
+  ],
+  "accepted": [
+   "main-6-not-last-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell:ctwo /jc=center",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:stwo /jc=center",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "btwo /jc=center",
+   "bthree /jc=right"
+  ],
+  "rejected": [
+   "main-6-not-last-whole",
+   "CELL",
+   "cell:cone /ind",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "bthree /jc=right"
+  ]
+ },
+ "main-7-not-last-empty": {
+  "input": [
+   "main-7-not-last-empty",
+   "CELL",
+   "cell:cone /ind",
+   "cell: /jc=center /mark=ins",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt: /jc=center /mark=ins",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   " /jc=center /mark=ins",
+   "bthree /jc=right"
+  ],
+  "accepted": [
+   "main-7-not-last-empty",
+   "CELL",
+   "cell:cone /ind",
+   "cell: /jc=center",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt: /jc=center",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   " /jc=center",
+   "bthree /jc=right"
+  ],
+  "rejected": [
+   "main-7-not-last-empty",
+   "CELL",
+   "cell:cone /ind",
+   "cell:cthree /jc=right",
+   "CONTROL",
+   "sdt:sone /ind",
+   "sdt:sthree /jc=right",
+   "BODY",
+   "bone /ind",
+   "bthree /jc=right"
+  ]
+ },
+ "table-before-1-whole": {
+  "input": [
+   "table-before-1-whole",
+   "cell:cell",
+   "[ins two] /jc=center /mark=ins"
+  ],
+  "accepted": [
+   "table-before-1-whole",
+   "cell:cell",
+   "two /jc=center"
+  ],
+  "rejected": [
+   "table-before-1-whole",
+   "cell:cell"
+  ]
+ },
+ "table-before-2-empty": {
+  "input": [
+   "table-before-2-empty",
+   "cell:cell",
+   " /jc=center /mark=ins"
+  ],
+  "accepted": [
+   "table-before-2-empty",
+   "cell:cell",
+   " /jc=center"
+  ],
+  "rejected": [
+   "table-before-2-empty",
+   "cell:cell"
+  ]
+ }
+}

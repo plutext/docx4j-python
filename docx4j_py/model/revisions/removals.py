@@ -67,6 +67,7 @@ class Removals:
         "comments_if_emptied",
         "comments_whole",
         "endnotes",
+        "ends",
         "footnotes",
         "islands",
         "local",
@@ -97,6 +98,9 @@ class Removals:
         self.comments_if_emptied: set[int] = set()
         self.bookmarks: dict[int, tuple[Any, set[int]]] = {}
         self.relationships: dict[int, tuple[Any, set[str]]] = {}
+        #: paragraphs whose mark was taken away and that joined nothing, by ``id``, judged once the rest is resolved
+        #: (:mod:`.end_paragraphs`): each, whether an insertion rejected took its mark, and its story
+        self.ends: dict[int, tuple[Any, bool, Story]] = {}
         #: the typed islands resolved, written back before anything is settled
         self.islands: list[Any] = []
         self._index_cache: dict[int, dict[str, set[int]] | None] = {}
@@ -184,14 +188,32 @@ class Removals:
             or self.relationships
         )
 
+    def end(self, p: Any, inserted: bool, story: Story) -> None:
+        """A paragraph whose mark was taken away and that joined nothing: :mod:`.end_paragraphs` judges it at the end."""
+        self.ends[id(p)] = (p, inserted, story)
+
+    def _settle_ends(self, *, islands: bool) -> None:
+        """The paragraphs of :meth:`end`, last first; with `islands`, only those in a typed island, about to be written back."""
+        from docx4j_py.model.revisions.end_paragraphs import settle
+
+        for key, (p, inserted, story) in reversed(list(self.ends.items())):
+            if islands and story.island is None:
+                continue
+            del self.ends[key]
+            settle(p, inserted, self, story)
+
     def write_back(self) -> None:
         """Every typed island this resolution changed, back into its wildcard tree (newest first)."""
+        if self.ends:
+            self._settle_ends(islands=True)
         while self.islands:
             self.islands.pop().write_back()
 
     def flush(self) -> None:
         """Settles everything recorded; what that removes in turn (a note's own picture) is settled too."""
         self.write_back()
+        if self.ends:
+            self._settle_ends(islands=False)
         rounds = 0
         while self._pending() and rounds < 20:
             rounds += 1

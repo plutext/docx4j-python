@@ -772,6 +772,7 @@ def test_a_custom_xml_element_is_a_control_and_a_table_first_gives_nothing():
 def test_a_cells_a_stories_and_a_custom_xml_elements_last_paragraphs_keep_their_marks_dropped(accept):
     """U1 as it stands: a cell's, a story's and a custom XML element's last paragraph keep their properties, the mark only dropped.
 
+    But for the body's last where an insertion is rejected, which Word leaves a bare mark (CR-010 section 16).
     The text-left probe's case 4, a cell's last mark deleted, made Word
     collapse a one-cell table: not followed, as docx4j does not follow it.
     """
@@ -785,7 +786,8 @@ def test_a_cells_a_stories_and_a_custom_xml_elements_last_paragraphs_keep_their_
     tbl, xml, last = blocks_of(package)
     for paragraph in (tbl.content[0].content[0].content[-1], xml.content[-1]):
         assert text_of(paragraph) == "" and paragraph.p_pr.p_style.val == "ListParagraph"
-    assert text_of(last) == "HEAD " and last.p_pr.p_style.val == "ListParagraph"
+    assert text_of(last) == "HEAD "
+    assert last.p_pr.p_style.val == "ListParagraph" if accept else last.p_pr is None
     assert_view_agrees(body, accept)
 
 

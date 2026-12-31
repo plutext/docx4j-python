@@ -20,7 +20,9 @@ Word 365's Accept All rules where a mark taken away has no paragraph to join
 and 13.3a), which :meth:`ResolvedView.removes`,
 :meth:`ResolvedView.joins_into_table` and
 :meth:`ResolvedView.paragraph_properties_of` answer as the resolver's
-``_no_paragraph_next`` decides them. The other is the formatting the text
+``_no_paragraph_next`` decides them; and Word's Reject All of an inserted last
+paragraph, which goes or is left a bare mark (docx4j ``2ad9245bb``, CR-010
+section 16; :meth:`ResolvedView._plan_end`). The other is the formatting the text
 depends on: Reject All puts back what a ``w:pPrChange`` or a ``w:rPrChange``
 recorded, which :meth:`ResolvedView.paragraph_properties_of` and
 :meth:`ResolvedView.run_properties_of` answer (WD REQ-408; docx4j
@@ -55,6 +57,7 @@ from docx4j_py.model.revisions.change import (
     RunT,
     TrackedChange,
 )
+from docx4j_py.model.revisions.end_paragraphs import can_go_after, ends_story
 from docx4j_py.model.revisions.trees import Revision
 from docx4j_py.model.values import integer
 
@@ -87,6 +90,8 @@ class ResolvedView:
         "_candidates",
         "_comments_gone",
         "_decided",
+        "_ends_bare",
+        "_ends_gone",
         "_fields_taken",
         "_marks_gone",
         "_moved_marks_gone",
@@ -116,6 +121,10 @@ class ResolvedView:
         self._candidates: list[_CommentCandidate] = []
         self._spans: list[_SpanCandidate] = []
         self._comments_gone: set[int] = set()
+        #: The last paragraphs of a body or a text box gone with their inserted marks, and those that joined them on the way.
+        self._ends_gone: set[int] = set()
+        #: The same with text left: a bare mark.
+        self._ends_bare: set[int] = set()
         #: Fields deleted in part recorded already, by ``id``: each has several pieces in the listing.
         self._fields_taken: set[int] = set()
         #: Whether :meth:`removes` is to be asked of the items of a run too: a field deleted in part begins or ends
@@ -131,8 +140,12 @@ class ResolvedView:
         for story, halves in moves.values():
             for missing in _MoveReplay(self, story, halves).run():
                 unreplayed.add(id(missing))
+        inserted_marks: list[Any] = []
         for change in changes:
-            self._plan(change, unreplayed)
+            self._plan(change, unreplayed, inserted_marks)
+        for p in inserted_marks:
+            self._plan_end(p)
+        self._decided.clear()  # asked on the way, before every end was known
         for candidate in self._candidates:
             if candidate.range_empty():
                 self._comments_gone.add(candidate.comment_id)
@@ -159,7 +172,7 @@ class ResolvedView:
         section 13.3a). One with text left and a table next is not removed but
         moved: :meth:`joins_into_table`, which the walk applies.
         """
-        if id(item) in self._removed:
+        if id(item) in self._removed or id(item) in self._ends_gone:
             return True
         tbl_class, p_class = trees.cls("Tbl"), trees.cls("P")
         if isinstance(item, tbl_class):
@@ -230,6 +243,8 @@ class ResolvedView:
                 return self.paragraph_properties_of(first)
         if following is None and isinstance(getattr(p, "parent", None), trees.cls("SdtContentBlock")):
             return None  # a bare mark, text or not
+        if id(p) in self._ends_bare:
+            return None  # the same in a body or a text box, an insertion rejected (round core-ts-last-mark)
         return own
 
     def _own_properties_of(self, p: Any) -> Any:
@@ -361,10 +376,19 @@ class ResolvedView:
         ``hasTextOrContent``), where docx4j's view asks ``remainsIn``, which
         counts a range marker as content: a comment's markers kept from a
         deletion, a bookmark. So a paragraph left holding only those goes here
-        as it goes from the resolved copy (CR-010 section 14.4).
+        as it goes from the resolved copy (CR-010 section 14.4). A revision
+        that is kept is unwrapped there, so one with nothing left in it is
+        nothing itself.
         """
-        for item in p.content:
+        return self._nothing_in(p.content)
+
+    def _nothing_in(self, items: list) -> bool:
+        for item in items:
             if _is_marker(item) or id(item) in self._removed:
+                continue
+            if (trees.revision_of(item) is not None or id(item) in self._unwrapped) and self._nothing_in(
+                trees.children(item) or []
+            ):
                 continue
             return False
         return True
@@ -412,7 +436,8 @@ class ResolvedView:
             entry = moves.setdefault(id(story.root), (story, []))
             entry[1].append(change)
 
-    def _plan(self, change: TrackedChange, unreplayed: set[int]) -> None:
+    def _plan(self, change: TrackedChange, unreplayed: set[int], inserted_marks: list[Any]) -> None:
+        """One change recorded; each paragraph whose inserted mark is rejected added to `inserted_marks`."""
         t = change.target
         if isinstance(t, (FieldRestT, FieldMarkT)):
             if self.accepted:
@@ -428,15 +453,17 @@ class ResolvedView:
         elif isinstance(t, MarkT):
             if change.para is not None and t.ins != self.accepted:
                 self._marks_gone.add(id(change.para.p))
+                if t.ins:
+                    inserted_marks.append(change.para.p)
         elif isinstance(t, RowT):
             if t.ins == self.accepted:
                 for inner in t.inner:
-                    self._plan(inner, unreplayed)
+                    self._plan(inner, unreplayed, inserted_marks)
             else:
                 self._removed.add(id(t.tr))
         elif isinstance(t, GroupT):
             for piece in t.pieces:
-                self._plan(piece, unreplayed)
+                self._plan(piece, unreplayed, inserted_marks)
         elif isinstance(t, FieldT):
             # Word's inserted field: rejected, the whole field goes, its separator and result too
             r_class = trees.cls("R")
@@ -464,6 +491,36 @@ class ResolvedView:
                 # one deleted whole goes with everything in it (check 54 cases 15 and 17; docx4j 29dbf5964)
                 self._removed.add(id(t.holder))
         # property records change no text
+
+    def _plan_end(self, last: Any) -> None:
+        """A body's or a text box's last paragraph, its inserted mark rejected: ``end_paragraphs.settle``, recorded.
+
+        With the paragraphs before it whose marks are gone too, which join it
+        (docx4j ``ResolvedView.planEnd``).
+        """
+        container = trees.list_of(getattr(last, "parent", None))
+        k = trees.index_of(container, last)
+        if k < 0 or not ends_story(last) or self._next_block(container, k) is not None:
+            return
+        p_class = trees.cls("P")
+        chain: list[Any] = []
+        emptied = True
+        before = None
+        for index in range(k, -1, -1):
+            item = container[index]
+            if _is_marker(item) or (not isinstance(item, p_class) and self.removes(item)):
+                continue
+            if id(item) in self._moved_marks_gone and not self._remains_in(item):
+                continue
+            if not isinstance(item, p_class) or not self.removes_mark(item):
+                before = item
+                break
+            chain.append(item)
+            emptied = emptied and self._emptied(item)
+        if not emptied:
+            self._ends_bare.add(id(last))
+        elif can_go_after(before, last):
+            self._ends_gone.update(id(p) for p in chain)
 
     def _take_field(self, field: Any) -> None:
         """A complex field deleted in part, gone whole: ``PartlyDeletedField.take``, recorded."""

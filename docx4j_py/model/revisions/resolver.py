@@ -148,7 +148,7 @@ class _Op:
             return
         self.drop_mark(para, t.ins)
         if t.ins != accept:
-            self.join_with_next(para)
+            self.join_with_next(para, inserted=t.ins)
 
     def run_properties(self, t: RunPropsT, accept: bool) -> None:
         run = t.run
@@ -501,9 +501,15 @@ class _Op:
             p_pr.r_pr.del_value = None
         props.prune_paragraph(para.p)
 
-    def join_with_next(self, para: Para) -> None:
-        """A paragraph mark taken away: the paragraph joins the next one in its list (:func:`join_with_next`)."""
-        join_with_next(para, self.removals, self.story, self.current_owner)
+    def join_with_next(self, para: Para, *, inserted: bool = False) -> None:
+        """A paragraph mark taken away: the paragraph joins the next one in its list (:func:`join_with_next`).
+
+        One that joins nothing is judged again when the rest is resolved
+        (:mod:`.end_paragraphs`); `inserted` where an insertion rejected took
+        its mark.
+        """
+        if join_with_next(para, self.removals, self.story, self.current_owner) is para.p:
+            self.removals.end(para.p, inserted, self.story)
 
     # -- helpers ---------------------------------------------------------------
 
@@ -592,7 +598,9 @@ def _no_paragraph_next(
     Otherwise, as before (docx4j's U1), the mark is only dropped: a story's or
     a cell's last paragraph (the probe's case 4, where Word collapsed a
     one-cell table, is not followed, as docx4j does not follow it), and a
-    paragraph before a table or control that holds no paragraph first.
+    paragraph before a table or control that holds no paragraph first. A
+    resolution judges it again at its end, a body's or a text box's last
+    paragraph among them (:mod:`.end_paragraphs`).
     Returns the paragraph left holding the place: `p`, the cell's paragraph
     `p` joined, or None where `p` went.
     """
