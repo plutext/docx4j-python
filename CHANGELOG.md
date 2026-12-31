@@ -532,6 +532,10 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ### Fixed
 
+- **List numbers in words, Chinese and Thai are Word's** ([CR-033](docs/change-requests/CR-033-what-a-save-writes.md) section
+  [17.4](docs/change-requests/CR-033-what-a-save-writes.md#174-letters-words-and-counting-characters-past-the-first-few-2027-01-01)). `Twenty-one` and `One hundred first`, where they
+  were `Twenty-One` and `One Hundred First`; `chineseCounting` writes 10 as `十` and 100 as `一○○`; `thaiLetters` leaves out a letter Word leaves out, so every number from 4 was one letter
+  behind. `lowerLetter`, `upperLetter` and `thaiLetters` start again once each letter has been repeated 30 times, and `hebrew1` after 392. 0.1.0 and 0.2.0 have the defects.
 - **An equation one author inserted and another deleted is read and resolved as such**
   ([CR-050](docs/change-requests/CR-050-a-deletion-inside-an-insertion-in-an-equations-run.md); docx4j `28b5a4e91` and `c8c09a13d`). Word writes the
   deletion inside the insertion, in a run of the equation or in a fraction's, a root's or a script's own properties, and loading dropped it. The

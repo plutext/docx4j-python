@@ -1,0 +1,296 @@
+﻿w5-en-us
+[Zero] C001
+[One] C002
+[Two] C003
+[Three] C004
+[Five] C005
+[Eight] C006
+[Eleven] C007
+[Sixteen] C008
+[Seventeen] C009
+[Twenty] C010
+[Twenty-one] C011
+[Twenty-two] C012
+[Thirty] C013
+[Thirty-one] C014
+[Forty-one] C015
+[Sixty] C016
+[Seventy] C017
+[Seventy-one] C018
+[Eighty] C019
+[Eighty-one] C020
+[Ninety] C021
+[Ninety-one] C022
+[Ninety-nine] C023
+[One hundred] C024
+[One hundred one] C025
+[One hundred twenty-one] C026
+[Two hundred] C027
+[Two hundred one] C028
+[Three hundred] C029
+[Five hundred] C030
+[Five hundred fifty-five] C031
+[Seven hundred] C032
+[One thousand] C033
+[One thousand one] C034
+[One thousand one hundred] C035
+[One thousand one hundred twenty-one] C036
+[One thousand nine hundred ninety-nine] C037
+[Two thousand] C038
+[Two thousand twenty-one] C039
+[Ten thousand] C040
+[Twenty-one thousand] C041
+[Thirty-two thousand seven hundred sixty-six] C042
+[Zeroth] C043
+[First] C044
+[Second] C045
+[Third] C046
+[Fifth] C047
+[Eighth] C048
+[Eleventh] C049
+[Sixteenth] C050
+[Seventeenth] C051
+[Twentieth] C052
+[Twenty-first] C053
+[Twenty-second] C054
+[Thirtieth] C055
+[Thirty-first] C056
+[Forty-first] C057
+[Sixtieth] C058
+[Seventieth] C059
+[Seventy-first] C060
+[Eightieth] C061
+[Eighty-first] C062
+[Ninetieth] C063
+[Ninety-first] C064
+[Ninety-ninth] C065
+[One hundredth] C066
+[One hundred first] C067
+[One hundred twenty-first] C068
+[Two hundredth] C069
+[Two hundred first] C070
+[Three hundredth] C071
+[Five hundredth] C072
+[Five hundred fifty-fifth] C073
+[Seven hundredth] C074
+[One thousandth] C075
+[One thousand first] C076
+[One thousand one hundredth] C077
+[One thousand one hundred twenty-first] C078
+[One thousand nine hundred ninety-ninth] C079
+[Two thousandth] C080
+[Two thousand twenty-first] C081
+[Ten thousandth] C082
+[Twenty-one thousandth] C083
+[Thirty-two thousand seven hundred sixty-sixth] C084
+[0th] C085
+[1st] C086
+[2nd] C087
+[3rd] C088
+[5th] C089
+[8th] C090
+[11th] C091
+[16th] C092
+[17th] C093
+[20th] C094
+[21st] C095
+[22nd] C096
+[30th] C097
+[31st] C098
+[41st] C099
+[60th] C100
+[70th] C101
+[71st] C102
+[80th] C103
+[81st] C104
+[90th] C105
+[91st] C106
+[99th] C107
+[100th] C108
+[101st] C109
+[121st] C110
+[200th] C111
+[201st] C112
+[300th] C113
+[500th] C114
+[555th] C115
+[700th] C116
+[1000th] C117
+[1001st] C118
+[1100th] C119
+[1121st] C120
+[1999th] C121
+[2000th] C122
+[2021st] C123
+[10000th] C124
+[21000th] C125
+[32766th] C126
+C127 [zero]
+C128 [one]
+C129 [two]
+C130 [three]
+C131 [five]
+C132 [eight]
+C133 [eleven]
+C134 [sixteen]
+C135 [seventeen]
+C136 [twenty]
+C137 [twenty-one]
+C138 [twenty-two]
+C139 [thirty]
+C140 [thirty-one]
+C141 [forty-one]
+C142 [sixty]
+C143 [seventy]
+C144 [seventy-one]
+C145 [eighty]
+C146 [eighty-one]
+C147 [ninety]
+C148 [ninety-one]
+C149 [ninety-nine]
+C150 [one hundred]
+C151 [one hundred one]
+C152 [one hundred twenty-one]
+C153 [two hundred]
+C154 [two hundred one]
+C155 [three hundred]
+C156 [five hundred]
+C157 [five hundred fifty-five]
+C158 [seven hundred]
+C159 [one thousand]
+C160 [one thousand one]
+C161 [one thousand one hundred]
+C162 [one thousand one hundred twenty-one]
+C163 [one thousand nine hundred ninety-nine]
+C164 [two thousand]
+C165 [two thousand twenty-one]
+C166 [ten thousand]
+C167 [twenty-one thousand]
+C168 [thirty-two thousand seven hundred sixty-six]
+C169 [zeroth]
+C170 [first]
+C171 [second]
+C172 [third]
+C173 [fifth]
+C174 [eighth]
+C175 [eleventh]
+C176 [sixteenth]
+C177 [seventeenth]
+C178 [twentieth]
+C179 [twenty-first]
+C180 [twenty-second]
+C181 [thirtieth]
+C182 [thirty-first]
+C183 [forty-first]
+C184 [sixtieth]
+C185 [seventieth]
+C186 [seventy-first]
+C187 [eightieth]
+C188 [eighty-first]
+C189 [ninetieth]
+C190 [ninety-first]
+C191 [ninety-ninth]
+C192 [one hundredth]
+C193 [one hundred first]
+C194 [one hundred twenty-first]
+C195 [two hundredth]
+C196 [two hundred first]
+C197 [three hundredth]
+C198 [five hundredth]
+C199 [five hundred fifty-fifth]
+C200 [seven hundredth]
+C201 [one thousandth]
+C202 [one thousand first]
+C203 [one thousand one hundredth]
+C204 [one thousand one hundred twenty-first]
+C205 [one thousand nine hundred ninety-ninth]
+C206 [two thousandth]
+C207 [two thousand twenty-first]
+C208 [ten thousandth]
+C209 [twenty-one thousandth]
+C210 [thirty-two thousand seven hundred sixty-sixth]
+C211 [0th]
+C212 [1st]
+C213 [2nd]
+C214 [3rd]
+C215 [5th]
+C216 [8th]
+C217 [11th]
+C218 [16th]
+C219 [17th]
+C220 [20th]
+C221 [21st]
+C222 [22nd]
+C223 [30th]
+C224 [31st]
+C225 [41st]
+C226 [60th]
+C227 [70th]
+C228 [71st]
+C229 [80th]
+C230 [81st]
+C231 [90th]
+C232 [91st]
+C233 [99th]
+C234 [100th]
+C235 [101st]
+C236 [121st]
+C237 [200th]
+C238 [201st]
+C239 [300th]
+C240 [500th]
+C241 [555th]
+C242 [700th]
+C243 [1000th]
+C244 [1001st]
+C245 [1100th]
+C246 [1121st]
+C247 [1999th]
+C248 [2000th]
+C249 [2021st]
+C250 [10000th]
+C251 [21000th]
+C252 [32766th]
+C253 [zero and 00/100]
+C254 [one and 00/100]
+C255 [two and 00/100]
+C256 [three and 00/100]
+C257 [five and 00/100]
+C258 [eight and 00/100]
+C259 [eleven and 00/100]
+C260 [sixteen and 00/100]
+C261 [seventeen and 00/100]
+C262 [twenty and 00/100]
+C263 [twenty-one and 00/100]
+C264 [twenty-two and 00/100]
+C265 [thirty and 00/100]
+C266 [thirty-one and 00/100]
+C267 [forty-one and 00/100]
+C268 [sixty and 00/100]
+C269 [seventy and 00/100]
+C270 [seventy-one and 00/100]
+C271 [eighty and 00/100]
+C272 [eighty-one and 00/100]
+C273 [ninety and 00/100]
+C274 [ninety-one and 00/100]
+C275 [ninety-nine and 00/100]
+C276 [one hundred and 00/100]
+C277 [one hundred one and 00/100]
+C278 [one hundred twenty-one and 00/100]
+C279 [two hundred and 00/100]
+C280 [two hundred one and 00/100]
+C281 [three hundred and 00/100]
+C282 [five hundred and 00/100]
+C283 [five hundred fifty-five and 00/100]
+C284 [seven hundred and 00/100]
+C285 [one thousand and 00/100]
+C286 [one thousand one and 00/100]
+C287 [one thousand one hundred and 00/100]
+C288 [one thousand one hundred twenty-one and 00/100]
+C289 [one thousand nine hundred ninety-nine and 00/100]
+C290 [two thousand and 00/100]
+C291 [two thousand twenty-one and 00/100]
+C292 [ten thousand and 00/100]
+C293 [twenty-one thousand and 00/100]
+C294 [thirty-two thousand seven hundred sixty-six and 00/100]
+END

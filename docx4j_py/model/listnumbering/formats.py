@@ -10,6 +10,8 @@ the full-width, Thai and Devanagari digit families, the Russian, Arabic and Thai
 alphabets, ``hebrew1``, the two Chinese counting sets and the enclosed circles.
 Since CR-033 section 17 ``japaneseCounting`` is here too, and :data:`CUSTOM_FORMATS`,
 the ones ``w:numFmt w:val="custom"`` names in its ``w:format`` (docx4j CR-088 part 3).
+Six were not as Word counts and are held to its labels since CR-033 section 17.4:
+the words, the Latin and Thai letters, ``hebrew1`` and ``chineseCounting``.
 
 Still **fail-soft**, which is docx4j's rule and Word's behaviour: a ``w:numFmt``
 with no formatter, or a value a formatter cannot express (a Roman numeral above
@@ -81,6 +83,11 @@ def _roman(value: int) -> str:
     return "".join(out)
 
 
+#: How often Word repeats a letter before an alphabet starts again: ``lowerLetter`` after 780, ``thaiLetters`` after
+#: 1,230, and the custom alphabets (rounds ``core-ts-number-formats`` and ``cr088-w4``).
+_REPEATS = 30
+
+
 def _alphabet(letters: str, max_repeats: int = 0) -> Callable[[int], str]:
     """docx4j ``NumberFormatAlphabet``: a, b, ... z, aa, bb, ... after the end.
 
@@ -109,8 +116,9 @@ FORMATS: dict[str, Callable[[int], str]] = {
     "decimal": str,
     "decimalHalfWidth": str,
     "decimalZero": _decimal_zero,
-    "lowerLetter": _alphabet("abcdefghijklmnopqrstuvwxyz"),
-    "upperLetter": _alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
+    "lowerLetter": _alphabet("abcdefghijklmnopqrstuvwxyz", _REPEATS),
+    # not measured past 2: taken to be as the small letters, as docx4j does
+    "upperLetter": _alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ", _REPEATS),
     "lowerRoman": _roman,
     "upperRoman": lambda value: _roman(value).upper(),
     "none": lambda _value: "",
@@ -274,11 +282,16 @@ def _words(value: int) -> str:
     return out
 
 
+def _sentence_case(words: str) -> str:
+    """One capital, on the first word, as Word writes a number (round ``core-ts-language``)."""
+    return words[:1] + words[1:].lower()
+
+
 def _cardinal_text(value: int) -> str:
-    """docx4j ``NumberFormatCardinalText``: One, Twenty-One, One Hundred One."""
+    """docx4j ``NumberFormatCardinalText``: One, Twenty-one, One hundred one."""
     if value < 0:
         raise ValueError(f"no words for {value}")
-    return _words(value)
+    return _sentence_case(_words(value))
 
 
 def _ordinal_word(word: str) -> str:
@@ -296,7 +309,7 @@ def _ordinal_text(value: int) -> str:
     cardinal = _words(value)
     cut = max(cardinal.rfind(" "), cardinal.rfind("-"))
     head = "" if cut < 0 else cardinal[: cut + 1]
-    return head + _ordinal_word(cardinal[cut + 1 :])
+    return _sentence_case(head + _ordinal_word(cardinal[cut + 1 :]))
 
 
 #: docx4j ``NumberFormatChicago.SYMBOLS``.
@@ -325,21 +338,18 @@ def _decimal_enclosed_circle(value: int) -> str:
 
 _HEBREW_UNITS = "\u05d0\u05d1\u05d2\u05d3\u05d4\u05d5\u05d6\u05d7\u05d8"
 _HEBREW_TENS = "\u05d9\u05db\u05dc\u05de\u05e0\u05e1\u05e2\u05e4\u05e6"
-_HEBREW_HUNDREDS = "\u05e7\u05e8\u05e9\u05ea"
+_HEBREW_HUNDREDS = "\u05e7\u05e8\u05e9"
 
 
 def _hebrew1(value: int) -> str:
     """docx4j ``NumberFormatHebrew1``.
 
-    The 15 and 16 exceptions, tav repeated above 400, and no gershayim.
+    The 15 and 16 exceptions, no gershayim, and from the start again after 392.
     """
     if value < 1:
         raise ValueError(f"No Hebrew numeral for {value}")
     out = ""
-    rest = value
-    while rest >= 400:
-        out += "\u05ea"
-        rest -= 400
+    rest = (value - 1) % 392 + 1
     if rest >= 100:
         out += _HEBREW_HUNDREDS[rest // 100 - 1]
         rest %= 100
@@ -413,6 +423,18 @@ _CHINESE_UPPER = _chinese(
     ("", "\u62fe", "\u4f70", "\u4edf"),
     ("", "\u4e07", "\u4ebf"),
 )  # fmt: skip
+
+_CHINESE_DIGITS = _digits("\u25cb\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d")
+
+
+def _chinese_counting(value: int) -> str:
+    """``chineseCounting``: 10 is one character and 11 two, then digit by digit from 100, with a circle for 0."""
+    if value < 0:
+        raise ValueError(f"no Chinese counting label for {value}")
+    if value >= 100:
+        return _CHINESE_DIGITS(value)
+    return _CHINESE_LOWER(value)[1 if 10 <= value < 20 else 0 :]
+
 
 #: docx4j ``NumberFormatJapaneseCounting.DIGITS``: 1 to 9.
 _JAPANESE = "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d"
@@ -492,15 +514,17 @@ FORMATS.update(
             "\u0646\u0647\u0648\u064a"
         ),
         "thaiLetters": _alphabet(
-            "\u0e01\u0e02\u0e04\u0e06\u0e07\u0e08\u0e09\u0e0a\u0e0b\u0e0c\u0e0d\u0e0e"
+            # less U+0E03, U+0E05 and U+0E06, as Word has them
+            "\u0e01\u0e02\u0e04\u0e07\u0e08\u0e09\u0e0a\u0e0b\u0e0c\u0e0d\u0e0e"
             "\u0e0f\u0e10\u0e11\u0e12\u0e13\u0e14\u0e15\u0e16\u0e17\u0e18\u0e19\u0e1a"
             "\u0e1b\u0e1c\u0e1d\u0e1e\u0e1f\u0e20\u0e21\u0e22\u0e23\u0e25\u0e27\u0e28"
-            "\u0e29\u0e2a\u0e2b\u0e2c\u0e2d\u0e2e"
+            "\u0e29\u0e2a\u0e2b\u0e2c\u0e2d\u0e2e",
+            _REPEATS,
         ),
         "hebrew1": _hebrew1,
         "japaneseCounting": _japanese_counting,
-        # the two counting sets are the same in Chinese; docx4j registers both
-        "chineseCounting": _CHINESE_LOWER,
+        "chineseCounting": _chinese_counting,
+        # not measured past 2
         "chineseCountingThousand": _CHINESE_LOWER,
         # the legal (upper) characters
         "chineseLegalSimplified": _CHINESE_UPPER,
@@ -533,13 +557,13 @@ CUSTOM_FORMATS: dict[str, Callable[[int], str]] = {
         "\u03a1 \u03a3 \u03a4 \u03a5 \u03a6 \u03a7 \u03a8 \u03a9 \u03e0",
     ),
     # the Turkish alphabet, though the format's own third letter isn't in it
-    "a, \u00e7, \u011d, ...": _alphabet("abc\u00e7defg\u011fh\u0131ijklmno\u00f6prs\u015ftu\u00fcvyz", 30),
-    "A, \u00c7, \u011c, ...": _alphabet("ABC\u00c7DEFG\u011eHI\u0130JKLMNO\u00d6PRS\u015eTU\u00dcVYZ", 30),
+    "a, \u00e7, \u011d, ...": _alphabet("abc\u00e7defg\u011fh\u0131ijklmno\u00f6prs\u015ftu\u00fcvyz", _REPEATS),
+    "A, \u00c7, \u011c, ...": _alphabet("ABC\u00c7DEFG\u011eHI\u0130JKLMNO\u00d6PRS\u015eTU\u00dcVYZ", _REPEATS),
     # the Bulgarian alphabet, less its soft sign
     "\u0430, \u0439, \u043a, ...": _alphabet(
         "\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u0439\u043a\u043b\u043c\u043d\u043e"
         "\u043f\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044a\u044e\u044f",
-        30,
+        _REPEATS,
     ),
     "\u4e00, \u4e8c, \u4e09, ...": _japanese_counting,
 }

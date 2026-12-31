@@ -1039,3 +1039,28 @@ they were. Of 343 real files and fixtures with lists, 9 use `w:isLgl`, always on
 
 **Left.** 32 of the 59 formats have no formatter here or in docx4j, and count in decimal with a warning in the log. A `w:start` or a
 `w:startOverride` with no value or one that is no number: Word repairs the file, and what this package shows of it is as it was.
+
+### 17.4 Letters, words and counting characters past the first few (2027-01-01)
+
+The user's "yes" to fixing the faults docx4j-core-ts's Word rounds found that morning, which docx4j had too. Word 16.0.20326.20440, each file twice and alike.
+
+| | 0.2.0 | Word |
+|---|---|---|
+| `cardinalText`, `ordinalText` | `Twenty-One`, `One Hundred First` | one capital, on the first word: `Twenty-one`, `One hundred first` |
+| `chineseCounting` 10 to 19 | `一十`, `一十一` | `十`, `十一` |
+| `chineseCounting` from 100 | `一百`, `一百零一` | digit by digit: `一○○`, `一○一` |
+| `thaiLetters` | `ฆ` 4th of 42 letters | 41 letters, without it: `ง` is 4th |
+| `lowerLetter`, `thaiLetters` | a letter repeated without end | from the start again once each has been repeated 30 times: after 780 and 1,230 |
+| `hebrew1` | goes on | from the start again after 392 |
+
+**Checked.** Word's text saves of two files (`tests/fixtures/number-formats/`, `tests/content/test_number_formats.py`), by both readers: 1,380 labels in six formats to 32766, and
+126 in English words and ordinals, all equal. Word's en-GB and en-AU labels are its en-US ones. Of 1,818 real documents and fixtures only those two read differently.
+
+**Taken to be alike, not measured:** `upperLetter` starts again after 780 as `lowerLetter` does, which is docx4j's choice too.
+
+**Left.**
+- `chineseCountingThousand` writes 10 as `一十`. Word was asked only for 0 to 2. Its Taiwanese counterpart's 10 is `十`, so it is probably wrong; it's in 812 of the portfolio's 3.2 million documents.
+  `chineseLegalSimplified`, `russianLower`, `russianUpper` and `arabicAlpha` aren't measured past the first few either.
+- A label in words goes by its paragraph's language in Word. Here it is English.
+- Under `w:isLgl`, a `decimalZero` number a level takes from the one above keeps its zero in Word (`01.1.`, docx4j's round `cr043-tw1`). Here it is `1.1.`.
+

@@ -81,9 +81,9 @@ def test_an_unknown_numFmt_falls_back_to_decimal(caplog):
     [
         ("ordinal", 21, "21st"),
         ("ordinal", 12, "12th"),
-        ("cardinalText", 1234, "One Thousand Two Hundred Thirty-Four"),
-        ("ordinalText", 21, "Twenty-First"),
-        ("ordinalText", 100, "One Hundredth"),
+        ("cardinalText", 1234, "One thousand two hundred thirty-four"),
+        ("ordinalText", 21, "Twenty-first"),
+        ("ordinalText", 100, "One hundredth"),
         ("hex", 255, "FF"),
         ("chicago", 1, "*"),
         ("chicago", 5, "**"),
@@ -99,8 +99,8 @@ def test_an_unknown_numFmt_falls_back_to_decimal(caplog):
         ("hebrew1", 15, "\u05d8\u05d5"),
         ("hebrew1", 16, "\u05d8\u05d6"),
         ("hebrew1", 115, "\u05e7\u05d8\u05d5"),
-        ("hebrew1", 401, "\u05ea\u05d0"),
-        ("chineseCounting", 10086, "\u4e00\u4e07\u516b\u5341\u516d"),
+        ("hebrew1", 401, "\u05d8"),
+        ("chineseCounting", 10086, "\u4e00\u25cb\u25cb\u516b\u516d"),
         ("chineseCountingThousand", 21, "\u4e8c\u5341\u4e00"),
         ("chineseLegalSimplified", 21, "\u8d30\u62fe\u58f9"),
         ("decimalEnclosedCircle", 1, "\u2460"),
@@ -109,7 +109,7 @@ def test_an_unknown_numFmt_falls_back_to_decimal(caplog):
     ],
 )
 def test_the_twenty_docx4j_also_ships(num_fmt, value, expected):
-    """CR-002 section 15.2: every ``NumberFormat*`` class, with docx4j's values."""
+    """CR-002 section 15.2: every ``NumberFormat*`` class; docx4j's values, and Word's where CR-033 section 17.4 has them."""
     assert format_value(num_fmt, value) == expected
 
 
