@@ -1073,12 +1073,14 @@ formats were right. These were not:
 | `lowerRoman`, `upperRoman` past 3999 | decimal, with a warning | an m for each thousand |
 
 All 9,681 of its labels in the formats this package has are Word's, 7,637 of them held by test files. U+200C, which Word writes after each Arabic letter, is left out, as section 17.3 has it.
+docx4j's `0cb95bc64` (for 17.3.10) makes the same changes, and writes the U+200C.
 
 **A field's `\* FirstCap`** changes the first letter and nothing else, where it made the rest small (docx4j `f79d25de6`). A first word that begins with a digit is left alone, and an opening
 bracket or space is passed. 
 **A field's `\* Caps`** (at the user's "yes", 2027-01-01) leaves a word that is all capitals as it is, unless it ends the text or the text has no small letter: `in the USA today` is
 `In The USA Today`, `in the USA` is `In The Usa`, `ONE TWO` is `One Two`. A word is letters and digits, with an apostrophe between two, so `mary-jane` is `Mary-Jane`. It made the rest of every
-word small, as docx4j does, so this is a departure from docx4j until it changes. **A second capitalisation switch** is applied after the first (`\* Upper \* Caps` is `One Two`), where only the
+word small, as docx4j did until its `4e6544b74` the same day (for 17.3.10), which has the same rule.
+**A second capitalisation switch** is applied after the first (`\* Upper \* Caps` is `One Two`), where only the
 first was read.
 
 All 224 of the round's `QUOTE` and `REF` cases are Word's (`tests/fixtures/field-capitals/`, `tests/text/test_first_cap.py`). Taken to be alike, not measured: a typographic apostrophe.
