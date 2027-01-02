@@ -203,7 +203,7 @@ def test_the_case_table_is_docx4js():
         ("\\@ M/d/yy", "15 April 2013", "4/15/13"),
         ('\\@ "h:mm am/pm"', "2013-04-15 13:05", "1:05 PM"),
         ("\\@ yyyy-MM-dd", "not a date", "not a date"),  # the switch has no effect
-        ("\\@ yyyy", "2013-04-15T00:00:00Z", "2013-04-15T00:00:00Z"),  # docx4j infers no zone
+        ("\\@ yyyy", "2013-04-15T00:00:00Z", "2013"),  # a Z is no zone to Word in a text (CR-053 section 3.6)
         ('\\@ "d MMMM yyyy" \\* Upper', "15/04/2013", "15 APRIL 2013"),
     ],
 )

@@ -533,7 +533,7 @@ DOCPROPERTY CreateTime, LastSavedTime or LastPrinted with a `\@` picture reads t
 own: the instant to the minute, in `pkg.date_time_zone`, with the picture applied. `cd-00` gives
 `2001-02-03 15:05:00` in UTC+11, as Word does. Without a picture it stays as today, the property's lexical form. There
 Word writes a date in its locale (`3/02/2001 3:05 PM`), which is docx4j's open item ("the locale of a date
-DOCPROPERTY"). docx4j is told of the picture. PRINTDATE's half of Q9 is dropped: REQ-506 forbids computing PRINTDATE.
+DOCPROPERTY"). *Since CR-053 section 3.6 (2027-01-02) it is the US short date and time, `2/3/2001 3:05 PM`.* docx4j is told of the picture. PRINTDATE's half of Q9 is dropped: REQ-506 forbids computing PRINTDATE.
 
 ### 11.5 Oracles and fixtures
 

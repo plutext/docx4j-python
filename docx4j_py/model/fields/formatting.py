@@ -43,6 +43,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any, NamedTuple
 
+from docx4j_py.model.fields.date_texts import is_date_text
 from docx4j_py.model.fields.instruction import (
     MERGEFORMAT,
     FieldInstruction,
@@ -179,6 +180,8 @@ _DATE_FORMAT_REGEXPS = (
     (r"^\d{4}-\d{1,2}-\d{1,2}$", "yyyy-MM-dd"),
     (r"^\d{4}-\d{1,2}-\d{1,2}t\d{1,2}:\d{2}$", "yyyy-MM-dd'T'HH:mm"),
     (r"^\d{4}-\d{1,2}-\d{1,2}t\d{1,2}:\d{2}:\d{2}$", "yyyy-MM-dd'T'HH:mm:ss"),
+    # a Z is no zone to Word in a text: its clock is written as it stands (core-ts-japanese-2, T0)
+    (r"^\d{4}-\d{1,2}-\d{1,2}t\d{1,2}:\d{2}:\d{2}z$", "yyyy-MM-dd'T'HH:mm:ss"),
     (r"^\d{1,2}/\d{1,2}/\d{4}$", "dd/MM/yyyy"),
     (r"^\d{1,2}\s[a-z]{3}\s\d{4}$", "dd MMM yyyy"),
     (r"^\d{1,2}\s[a-z]{4,}\s\d{4}$", "dd MMMM yyyy"),
@@ -405,8 +408,8 @@ class NumberSymbols(NamedTuple):
 
 #: What a formula in a text is made of: a number, an operator or a bracket, or a separator between two digits that groups
 #: none (:func:`_plain`). Anything else, a word or a colon, is passed over.
-#: And digits right after a letter of A to Z are a name, no number: ``T20`` in ``2027-12-08T20:05:06``.
-_TOKEN = re.compile(r"[A-Za-z][0-9]+(?:\.[0-9]*)?|[0-9]+(?:\.[0-9]*)?|\.[0-9]+|[-+*/^%()\x00]")
+#: And digits right after a letter of A to Z on its own are a name, no number: ``T20`` in ``2027-12-08T20:05:06``.
+_TOKEN = re.compile(r"(?<![^\W\d_])[A-Za-z][0-9]+(?:\.[0-9]*)?|[0-9]+(?:\.[0-9]*)?|\.[0-9]+|[-+*/^%()\x00]")
 _THREE_DIGITS_ALONE = re.compile(r"[0-9]{3}(?![0-9])")
 #: What Word leaves alone wherever it stands: a currency sign with the number's own sign after it, and a power of ten.
 _LEFT_ALONE = re.compile(r"(?:^|[^0-9.\s])\s*\$\s*[-+]|[0-9.][eE][-+]?[0-9]")
@@ -424,20 +427,25 @@ def worth_of(text: str, symbols: NumberSymbols | None = None) -> Fraction | None
     Word works it out as a formula (CR-053 section 3.3; docx4j-core-ts's rounds
     ``core-ts-names``, ``core-ts-names-2`` and ``core-ts-japanese-2``):
 
-    * numbers with words, commas or colons between them are added: ``1 February
-      2027`` is 2028, ``10:30`` 40, ``12,5`` 17; but a group separator before three
-      digits alone groups, so ``1,234`` is one number;
+    * numbers with words, commas or colons between them are added: ``3 and 4`` is 7,
+      ``10:30`` 40, ``12,5`` 17; but a group separator before three digits alone
+      groups, so ``1,234`` is one number;
     * ``+ - * / ^`` act, as in any formula, with whatever else stands between
       passed over (``$5 - $3`` is 2), and ``%`` is a hundredth;
     * brackets group, ``2 * (3 + 4)`` 14, but round a number alone they make it
       negative: ``(5)`` is -5 and ``5 - (2)`` 7;
-    * digits right after a letter of A to Z don't count: ``2027-12-08T20:05:06`` is
-      2018, the 20 left out (docx4j-core-ts takes ``T20`` for a cell's name);
+    * digits right after a letter of A to Z on its own don't count, ``T20``, which
+      docx4j-core-ts takes for a cell's name; those of ``USD14.55`` do;
     * an operator with no number after it (``5 -``), a division by zero, a
       separator between digits that groups none beside an operator (``12 * 1,5``),
       a sign after a currency sign (``$-5``, where ``-$5`` is -5) and a power of ten
       (``1e3``) leave the text as it is (the last two docx4j's round ``hash-w1``).
+
+    But a text that is wholly a date is worth nothing here, where Word makes 2007
+    of ``2027-12-08`` (:func:`~docx4j_py.model.fields.date_texts.is_date_text`, by the user's decision).
     """
+    if is_date_text(text):
+        return None
     plain = _plain(text, symbols or NumberSymbols())
     if _LEFT_ALONE.search(plain):
         return None

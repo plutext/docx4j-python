@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Write ``docx4j_py/resources/date-names.json``, the month, weekday and AM/PM names a bound date is shown in.
+"""Write ``docx4j_py/resources/date-names.json``, the month, weekday and AM/PM names a bound date is shown in, and ``month-names.txt``.
 
 CR-014 phase 1b (section 2.9, Q10): a bound date is formatted in Word's date
 picture language, in the language of ``w:lid`` (docx4j CR-058's
@@ -29,6 +29,10 @@ name: ``en``, ``en-AU`` (Word's en-AU probes; CLDR's ``June``, ``July`` and
 (DF7's run language, which Word does not read, but ``w:lid`` may name), and ``tr``
 (``DateFieldLanguageTest``'s "6 Eylül 2026"). A tag is looked up whole and then by
 its language; anything else is shown in English, and the result's entry says so.
+
+``month-names.txt`` (CR-053 section 3.6) is every month's name, long and short,
+in every language CLDR has, in small letters with no trailing period, one a line.
+No date is written from it: it is how ``8 décembre 2027`` is known for a date.
 """
 
 from __future__ import annotations
@@ -36,10 +40,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docx4j_py" / "resources" / "date-names.json"
+MONTHS_OUT = ROOT / "docx4j_py" / "resources" / "month-names.txt"
 
 #: Q10's languages. CLDR's own tags, with a hyphen.
 LOCALES = ("en", "en-AU", "de", "fr", "tr")
@@ -80,21 +86,40 @@ def table() -> str:
     return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
 
 
+def month_names() -> str:
+    """The text of ``month-names.txt``: the names that are one word, of letters alone."""
+    import babel
+    from babel import Locale, dates, localedata
+    from babel.core import get_cldr_version
+
+    names = set()
+    for identifier in localedata.locale_identifiers():
+        locale = Locale.parse(identifier)
+        for width in ("wide", "abbreviated"):
+            for context in ("format", "stand-alone"):
+                names.update(n.lower().rstrip(".") for n in dates.get_month_names(width, context, locale).values())
+    words = [n for n in names if 2 <= len(n) <= 21 and all(unicodedata.category(c)[0] in "LM" for c in n)]
+    head = f"# The months' names in every language of CLDR {get_cldr_version()} (Babel {babel.__version__}), by scripts/generate_date_names.py."
+    return "\n".join([head, *sorted(words)]) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare the committed table instead of writing it")
     args = parser.parse_args()
     try:
-        text = table()
+        texts = {OUT: table(), MONTHS_OUT: month_names()}
     except ImportError:
         print("this needs Babel, which the package does not depend on: a Python holding it", file=sys.stderr)
         return 2
     if args.check:
-        same = OUT.exists() and OUT.read_text(encoding="utf-8") == text
-        print(f"{OUT.relative_to(ROOT)}: {'as generated' if same else 'differs from what this writes'}")
-        return 0 if same else 1
-    OUT.write_text(text, encoding="utf-8")
-    print(f"{OUT.relative_to(ROOT)}: {len(LOCALES)} locales")
+        same = {out: out.exists() and out.read_text(encoding="utf-8") == text for out, text in texts.items()}
+        for out, as_generated in same.items():
+            print(f"{out.relative_to(ROOT)}: {'as generated' if as_generated else 'differs from what this writes'}")
+        return 0 if all(same.values()) else 1
+    for out, text in texts.items():
+        out.write_text(text, encoding="utf-8")
+        print(f"{out.relative_to(ROOT)}: {len(text.encode())} bytes")
     return 0
 
 

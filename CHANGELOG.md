@@ -21,13 +21,14 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - `\* Upper`, `Lower`, `Caps` and `FirstCap` go by the language of the field's text: Turkish, Azeri, Greek and German have their own rules.
   - `\* CardText`, `OrdText`, `Ordinal`, `DollarText`, `Hex`, `Alphabetic` and `ArabicDash` are computed. Those in words are in English; in any other language the field keeps
     its stored result.
-  - A text of several numbers in a number format is worked out as a formula, as Word does: `12-5` is 7.
+  - A text of several numbers in a number format is worked out as a formula, as Word does: `12-5` is 7. But a text that is wholly a date, `2027-12-08`, is left as it is, where
+    Word adds its numbers up.
   - `CREATEDATE` and the other date fields apply their `\*` switches.
   - A `\#` or `\@` picture after a `\*` gives Word's own error.
   - A `\#` number picture is written as Word writes it: one in sections such as `$#,##0.00;($#,##0.00)` is applied, a `#` with no digit is a space (`  14.55`), a half is rounded
     up, and the symbols are the document's. A text with no number is left as it is, where it gave `!Syntax Error`.
-  - `DOCPROPERTY` shows a custom property that is a number or a yes or no (`14.5`, `Y`), and works a text of several numbers out as the other fields do.
-  - Six mistakes of Word's aren't copied. CR-053 section 5 lists them.
+  - `DOCPROPERTY` shows a custom property that is a number or a yes or no (`14.5`, `Y`) or a date (`12/8/2027`, or in the field's own picture, `8 December 2027`), and works a text of several numbers out as the other fields do.
+  - Some of Word's mistakes aren't copied. CR-053 section 5 lists them.
 
 ## [0.3.0] --- 2027-01-01
 

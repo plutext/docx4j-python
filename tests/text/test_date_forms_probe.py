@@ -177,7 +177,7 @@ def test_printdate_is_last_printed(zone):
     words = word_results()
     assert evaluate(' PRINTDATE \\@ "yyyy-MM-dd HH:mm:ss" ', ctx) == words["D03_PRINTDATE_UTC"] == "2025-01-02 14:04:00"
     assert evaluate(" PRINTDATE ", ctx) == words["D06_PRINTDATE_DEFAULT"] == "1/2/2025 2:04:00 PM"
-    assert evaluate(" DOCPROPERTY LastPrinted ", ctx) == "2025-01-02T03:04:05Z", "its lexical form, as docx4j's resolver"
+    assert evaluate(" DOCPROPERTY LastPrinted ", ctx) == "1/2/2025 2:04 PM", "to the minute, with no seconds"
 
 
 def test_printdate_where_the_document_was_never_printed_keeps_its_cached_result(zone):

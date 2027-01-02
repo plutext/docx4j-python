@@ -173,6 +173,8 @@ LISTED: dict[str, str] = {
     "model/content/trial.py::TrialPackage.compatibility_mode::int(self._package.compatibility_mode)": MODE,
     # custom XML, fields, Markdown in
     "model/customxml/kinds.py::_symbol_of::int(text, 16)": HEX,
+    "model/fields/date_texts.py::_month_and_day::int(month)": TEXT,
+    "model/fields/date_texts.py::_month_and_day::int(day)": TEXT,
     "model/fields/formatting.py::_parse_date::int(found.group(0))": TEXT,
     "model/fields/formatting.py::_to_the_power::float(power)": NUMBER,
     "model/fields/formatting.py::_to_the_power::float(value)": NUMBER,

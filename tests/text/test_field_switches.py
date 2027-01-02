@@ -12,6 +12,7 @@ import unicodedata
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
+from xml.sax.saxutils import quoteattr
 
 import pytest
 from mini_docx import MiniDocx
@@ -24,6 +25,7 @@ from docx4j_py.model.fields import (
     apply_formatting_switch,
     evaluate,
 )
+from docx4j_py.model.fields.date_texts import is_date_text
 from docx4j_py.model.fields.formatting import (
     NO_FORM,
     PICTURE_FIRST,
@@ -63,7 +65,7 @@ def _switch(switches: str, value: str, language: str | None = None) -> str:
 
 def test_the_fixtures_are_the_rounds() -> None:
     lines = (FIXTURES / "SHA1SUMS").read_text().splitlines()
-    assert len(lines) == 13
+    assert len(lines) == 17
     for line in lines:
         digest, name = line.split()
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
@@ -268,7 +270,8 @@ def _sums() -> list[tuple[str, str, str]]:
 
 @pytest.mark.parametrize(("text", "switch", "word"), _sums())
 def test_a_text_of_several_numbers_is_worked_out_as_a_formula(text: str, switch: str, word: str) -> None:
-    assert _switch(switch, text) == word
+    """But for the two that are dates, which Word adds up too, ``2007`` and ``0``: left as they are (section 3.6)."""
+    assert _switch(switch, text) == (text if text in ("2027-12-08", "8/12/2027") else word)
 
 
 def test_the_sums_are_all_there() -> None:
@@ -279,11 +282,15 @@ def test_the_sums_are_all_there() -> None:
 
 
 def test_every_picture_of_docx4js_round_is_words() -> None:
-    """All 599 fields of ``hash-w1``, read from its own document: the texts, the spaces, the sections, the typed properties."""
+    """The 599 fields of ``hash-w1``, read from its own document: the texts, the spaces, the sections, the typed properties.
+
+    All but the 12 of a picture on ``2027-12-08``, a date, which Word makes 2007 of (section 3.6).
+    """
     rows = [line.split("\t") for line in (FIXTURES / "hash-w1.tsv").read_text(encoding="utf-8").splitlines()]
     ours = _read("hash-w1")
     assert len(rows) == len(ours) == 599
-    assert [(code, text, word, ours[case]) for case, _, code, text, word in rows if ours[case] != word] == []
+    differs = [(text, ours[case]) for case, _, code, text, word in rows if ours[case] != word]
+    assert differs == [("2027-12-08", "2027-12-08")] * 12
 
 
 _POINT, _COMMA = NumberSymbols(".", ","), NumberSymbols(",", ".")
@@ -341,14 +348,17 @@ def test_a_plain_number_with_a_point_is_itself_in_a_document_of_commas() -> None
         assert apply_formatting_switch(package, FldSimpleModel(rf'{field} x \# "0,0"'), text) == shown
 
 
-def _with_property(value: str):
-    """A field ``DOCPROPERTY Total`` stored as ``stored``, in a document whose decimal symbol is a comma, and the property's value."""
+def _with_property(value: str, code: str = "DOCPROPERTY Total", language: str = "en-US"):
+    """A field stored as ``stored``, in a document whose decimal symbol is a comma, and the value of its property ``Total``."""
     office = "application/vnd.openxmlformats-officedocument."
     relationship = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
     w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
     types = "http://schemas.openxmlformats.org/officeDocument/2006/"
     return (
-        MiniDocx.body('<w:p><w:fldSimple w:instr=" DOCPROPERTY Total "><w:r><w:t>stored</w:t></w:r></w:fldSimple></w:p>')
+        MiniDocx.body(
+            f'<w:p><w:fldSimple w:instr={quoteattr(f" {code} ")}><w:r><w:rPr><w:lang w:val="{language}"/></w:rPr>'
+            "<w:t>stored</w:t></w:r></w:fldSimple></w:p>"
+        )
         .part(
             "settings.xml",
             office + "wordprocessingml.settings+xml",
@@ -408,8 +418,9 @@ def test_a_property_that_is_a_number_or_a_yes_or_no(value: str, text: str) -> No
         ("% 5", 5),
         ("5 € - 3 €", 2),
         ("12 eggs", 12),
-        ("2027-12-08T20:05:06", 2018),  # Word's, with a Z and without (core-ts-japanese-2's T0 and T3)
-        ("2027-12-08T20:05:06Z", 2018),
+        ("on 2027-12-08T20:05:06", 2018),  # Word's for the date alone, which is left as it is here (section 3.6)
+        ("USD14.55", Fraction("14.55")),
+        ("2027-12-08T20:05:06", None),
         ("A12", None),
         ("v2.5 of 3", 3),
         ("合計1,234円", 1234),
@@ -479,17 +490,112 @@ def test_the_order_of_a_fields_switches_is_words() -> None:
     for case, language, content, word in rows:
         found = re.fullmatch(r"=(-?[\d.]+) (.*)", content)
         mine = ours[case] if found is None else _switch(found[2], found[1], language)
+        if content == r'CREATEDATE \@ "d MMMM yyyy" \* CardText':
+            word = {"two thousand twenty-eight": "1 February 2027"}[word]  # a date isn't added up (section 3.6)
         assert mine == word, f"{case} {content}"
 
 
 def test_a_date_goes_by_its_own_rules() -> None:
-    """With no picture a number format changes nothing; with one, the numbers of what it writes are worked out."""
+    """With no picture a number format changes nothing; with one, the numbers of what it writes are worked out, unless that
+    is a date (section 3.6)."""
     ours, rows = _read("k1-punctuation"), _rows("k1-punctuation", "numbers of a date", "numbers", "other field")
     assert len(rows) == 61
     computed = [r for r in rows if not r[2].startswith("=") and not (r[2].endswith("CardText") and not r[1].startswith("en"))]
-    half = [(ours[case], word) for case, _, _, word in computed if ours[case] != word]
+    differs = [(ours[case], word) for case, _, _, word in computed if ours[case] != word]
     assert len(computed) == 54
-    assert half == [("1", NO_FORM), ("one", NO_FORM)]  # 1/2
+    assert [pair for pair in differs if not is_date_text(pair[0])] == [("1", NO_FORM), ("one", NO_FORM)]  # 1/2
+    assert [word for mine, word in differs if is_date_text(mine)] == ["2024", "two thousand twenty-four", "0", "zero", "0", "-2028", "2028"]
+
+
+# -- dates --------------------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "date",
+    [
+        "2027-12-08T20:05:06", "2027-12-08T20:05:06Z", "2027-12-08T20:05:06.123+11:00", "2027-12-08", "2027/12/08",
+        "2027-12-08 20:05", "8/12/2027", "13/04/2013", "04/13/2013", "8/12/2027 1:05:00 PM", "8-12-2027", "8.12.2027",
+        "8 December 2027", "8 Dec 2027", "8-Dec-2027", "8th December 2027", "December 8, 2027", "Wednesday, 8 December 2027",
+        "Wednesday, December 8, 2027 8:05 PM", "8. Dezember 2027", "8 d\u00e9cembre 2027", "8 de diciembre de 2027",
+        "2027\u5e7412\u67088\u65e5", " 8 December 2027 ", "8 \u0434\u0435\u043a\u0430\u0431\u0440\u044f 2027", "8\u00a0d\u00e9cembre 2027",
+    ],
+)  # fmt: skip
+def test_a_text_that_is_wholly_a_date_is_left_as_it_is(date: str) -> None:
+    """docx4j's list (``510ad47ef``) and two more; Word adds its numbers up, and the user decided not to (2 January 2027)."""
+    package = create_package()
+    package.main_document_part.document_settings_part.contents.decimal_symbol = CtSettingsDecimalSymbol(val=",")
+    for switch in (r"\* Arabic", r"\* Roman", r"\* CardText", r"\* DollarText", r"\* Hex", r'\# "#,##0.00"'):
+        for pkg in (None, package):
+            for field in ("QUOTE", "DOCPROPERTY"):
+                assert apply_formatting_switch(pkg, FldSimpleModel(f"{field} x {switch}"), date) == date, switch
+    assert _switch(r"\* Arabic \* Upper", date) == date.upper()
+
+
+@pytest.mark.parametrize(
+    ("text", "arabic"),
+    [
+        ("12 dogs 2027", "2039"), ("10:30", "40"), ("12-5", "7"), ("1 February", "1"), ("2027", "2027"), ("13/13/2027", "0"),
+        ("2027-13-45", "1969"), ("20-12-5", "3"), ("due 8 December 2027 or 9", "2044"), ("8/12/27", "0"),
+    ],
+)  # fmt: skip
+def test_what_may_not_be_a_date_is_added_up_as_word_does(text: str, arabic: str) -> None:
+    assert _switch(r"\* Arabic", text) == arabic
+
+
+def _property_dates() -> tuple[list[tuple[str, str, str, str]], dict[str, int]]:
+    """Each ``DOCPROPERTY`` of core-ts's round ``core-ts-japanese-2`` that isn't as Word has it, and how many there are."""
+    rows = [line.split("\t") for line in (FIXTURES / "property-dates" / "answers-2.tsv").read_text(encoding="utf-8").splitlines()]
+    differs, counts = [], Counter()
+    for name in ("q1-fields", "q2-fields-de", "q4-fields-odd"):
+        ours = _read(f"property-dates/{name}")
+        for case, language, code, word in [(r[1], r[3], r[4], r[5]) for r in rows if r[0] == name and "DOCPROPERTY" in r[4]]:
+            if "\\@" not in code and not re.search(" T[0-3]", code):
+                # no picture: Word's own day/month/year, its computer's, where this has the month first (section 3.6)
+                word = re.sub(r"^(\d+)/(\d+)/", lambda m: f"{int(m[2])}/{m[1]}/", word)
+            counts[name] += 1
+            if ours[case] != word:
+                differs.append((language, code, word, ours[case]))
+    return differs, counts
+
+
+def test_a_date_property_is_shown_as_word_shows_it() -> None:
+    differs, counts = _property_dates()
+    assert counts == {"q1-fields": 281, "q2-fields-de": 16, "q4-fields-odd": 6}
+    # a picture this can't write (Japanese, Chinese and Korean letters, one unquoted), or a name in another language than English
+    kept = [d for d in differs if d[3] == "stale"]
+    assert len(kept) == 190
+    for language, code, _, _ in kept:
+        picture = code.split("\\@ ", 1)[1].strip('"')
+        assert language not in ("en-US", "en-AU") or re.search("[^dMyHhms ':/,.-]", re.sub("'[^']*'", "", picture)), code
+    others = [d for d in differs if d[3] != "stale"]
+    # a number format, for which a date is 0 to Word, or its numbers added up: left as the date
+    numbers = [d for d in others if re.search(r'CardText|# "0"', d[1])]
+    assert len(numbers) == 28 and all(is_date_text(d[3]) for d in numbers)
+    # before 1900 Word ignores the picture; here it is applied, as docx4j-core-ts does
+    early = [d for d in others if re.search(" D1[2-6] ", d[1])]
+    assert len(early) == 15
+    # a vt:date, which Word doesn't read and no Word writes
+    odd = [d[2:] for d in others if d not in numbers and d not in early]
+    assert odd == [("Error! Unknown document property name.", "12/9/2027"), ("Error! Unknown document property name.", "9 December 2027 00:00:00")]
+
+
+@pytest.mark.parametrize(
+    ("code", "language", "shown"),
+    [
+        ("DOCPROPERTY Total", "en-US", "12/9/2027"),  # 13:00 UTC on the 8th, in Sydney
+        (r'DOCPROPERTY Total \@ "d MMMM yyyy, HH:mm"', "en-GB", "9 December 2027, 00:00"),
+        (r'DOCPROPERTY Total \@ "d.MM.yyyy"', "de-DE", "9.12.2027"),
+        (r'DOCPROPERTY Total \@ "d MMMM yyyy"', "de-DE", "stored"),
+        ('DOCPROPERTY Total \\@ "\u0e27 \u0e14\u0e14\u0e14\u0e14 \u0e1b\u0e1b\u0e1b\u0e1b"', "en-US", "stored"),  # no part of a date
+        (r'DOCPROPERTY Total \@ "d MMMM yyyy" \* Upper', "en-US", "9 DECEMBER 2027"),
+        (r"DOCPROPERTY total \* CardText", "en-US", "12/9/2027"),
+        (r"DOCPROPERTY Total \@ ", "en-US", "Error! Switch argument not specified."),
+    ],
+)
+def test_a_custom_property_that_is_a_date(code: str, language: str, shown: str) -> None:
+    package = _with_property("<vt:filetime>2027-12-08T13:00:00Z</vt:filetime>", code, language)
+    package.date_time_zone = "Australia/Sydney"
+    assert plain_text(extract(package, {"fields": "update"})).strip() == shown
 
 
 @pytest.mark.parametrize(

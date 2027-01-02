@@ -1,0 +1,788 @@
+q1-fields	C001	property	en-US	DOCPROPERTY H00	8/12/2027
+q1-fields	C002	property	en-US	DOCPROPERTY H00 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 00:00:00
+q1-fields	C003	property	en-US	DOCPROPERTY H00 \* Upper	8/12/2027
+q1-fields	C004	property	en-US	DOCPROPERTY H00 \* CardText	zero
+q1-fields	C005	property	en-US	DOCPROPERTY H00 \# "0"	0
+q1-fields	C006	property	en-US	DOCPROPERTY H01	8/12/2027
+q1-fields	C007	property	en-US	DOCPROPERTY H01 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 00:00:00
+q1-fields	C008	property	en-US	DOCPROPERTY H01 \* Upper	8/12/2027
+q1-fields	C009	property	en-US	DOCPROPERTY H01 \* CardText	zero
+q1-fields	C010	property	en-US	DOCPROPERTY H01 \# "0"	0
+q1-fields	C011	property	en-US	DOCPROPERTY H02	8/12/2027
+q1-fields	C012	property	en-US	DOCPROPERTY H02 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 00:00:00
+q1-fields	C013	property	en-US	DOCPROPERTY H02 \* Upper	8/12/2027
+q1-fields	C014	property	en-US	DOCPROPERTY H02 \* CardText	zero
+q1-fields	C015	property	en-US	DOCPROPERTY H02 \# "0"	0
+q1-fields	C016	property	en-US	DOCPROPERTY H03	8/12/2027
+q1-fields	C017	property	en-US	DOCPROPERTY H03 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 00:00:00
+q1-fields	C018	property	en-US	DOCPROPERTY H03 \* Upper	8/12/2027
+q1-fields	C019	property	en-US	DOCPROPERTY H03 \* CardText	zero
+q1-fields	C020	property	en-US	DOCPROPERTY H03 \# "0"	0
+q1-fields	C021	property	en-US	DOCPROPERTY H04	8/12/2027
+q1-fields	C022	property	en-US	DOCPROPERTY H04 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 00:00:00
+q1-fields	C023	property	en-US	DOCPROPERTY H04 \* Upper	8/12/2027
+q1-fields	C024	property	en-US	DOCPROPERTY H04 \* CardText	zero
+q1-fields	C025	property	en-US	DOCPROPERTY H04 \# "0"	0
+q1-fields	C026	property	en-US	DOCPROPERTY H05	9/12/2027
+q1-fields	C027	property	en-US	DOCPROPERTY H05 \@ "d MMMM yyyy HH:mm:ss"	9 December 2027 00:00:00
+q1-fields	C028	property	en-US	DOCPROPERTY H05 \* Upper	9/12/2027
+q1-fields	C029	property	en-US	DOCPROPERTY H05 \* CardText	zero
+q1-fields	C030	property	en-US	DOCPROPERTY H05 \# "0"	0
+q1-fields	C031	property	en-US	DOCPROPERTY H06	9/12/2027
+q1-fields	C032	property	en-US	DOCPROPERTY H06 \@ "d MMMM yyyy HH:mm:ss"	9 December 2027 00:00:00
+q1-fields	C033	property	en-US	DOCPROPERTY H06 \* Upper	9/12/2027
+q1-fields	C034	property	en-US	DOCPROPERTY H06 \* CardText	zero
+q1-fields	C035	property	en-US	DOCPROPERTY H06 \# "0"	0
+q1-fields	C036	property	en-US	DOCPROPERTY H07	9/12/2027
+q1-fields	C037	property	en-US	DOCPROPERTY H07 \@ "d MMMM yyyy HH:mm:ss"	9 December 2027 00:00:00
+q1-fields	C038	property	en-US	DOCPROPERTY H07 \* Upper	9/12/2027
+q1-fields	C039	property	en-US	DOCPROPERTY H07 \* CardText	zero
+q1-fields	C040	property	en-US	DOCPROPERTY H07 \# "0"	0
+q1-fields	C041	property	en-US	DOCPROPERTY H08	8/07/2027
+q1-fields	C042	property	en-US	DOCPROPERTY H08 \@ "d MMMM yyyy HH:mm:ss"	8 July 2027 00:00:00
+q1-fields	C043	property	en-US	DOCPROPERTY H08 \* Upper	8/07/2027
+q1-fields	C044	property	en-US	DOCPROPERTY H08 \* CardText	zero
+q1-fields	C045	property	en-US	DOCPROPERTY H08 \# "0"	0
+q1-fields	C046	property	en-US	DOCPROPERTY H09	9/07/2027
+q1-fields	C047	property	en-US	DOCPROPERTY H09 \@ "d MMMM yyyy HH:mm:ss"	9 July 2027 00:00:00
+q1-fields	C048	property	en-US	DOCPROPERTY H09 \* Upper	9/07/2027
+q1-fields	C049	property	en-US	DOCPROPERTY H09 \* CardText	zero
+q1-fields	C050	property	en-US	DOCPROPERTY H09 \# "0"	0
+q1-fields	C051	property	en-US	DOCPROPERTY T0	2027-12-08T20:05:06Z
+q1-fields	C052	property	en-US	DOCPROPERTY T0 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 20:05:06
+q1-fields	C053	property	en-US	DOCPROPERTY T0 \* Upper	2027-12-08T20:05:06Z
+q1-fields	C054	property	en-US	DOCPROPERTY T0 \* CardText	two thousand eighteen
+q1-fields	C055	property	en-US	DOCPROPERTY T0 \# "0"	2018
+q1-fields	C056	property	en-US	DOCPROPERTY T1	13/04/2013
+q1-fields	C057	property	en-US	DOCPROPERTY T1 \@ "d MMMM yyyy HH:mm:ss"	13 April 2013 00:00:00
+q1-fields	C058	property	en-US	DOCPROPERTY T1 \* Upper	13/04/2013
+q1-fields	C059	property	en-US	DOCPROPERTY T1 \* CardText	zero
+q1-fields	C060	property	en-US	DOCPROPERTY T1 \# "0"	0
+q1-fields	C061	property	en-US	DOCPROPERTY T2	2027-12-08
+q1-fields	C062	property	en-US	DOCPROPERTY T2 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 00:00:00
+q1-fields	C063	property	en-US	DOCPROPERTY T2 \* Upper	2027-12-08
+q1-fields	C064	property	en-US	DOCPROPERTY T2 \* CardText	two thousand seven
+q1-fields	C065	property	en-US	DOCPROPERTY T2 \# "0"	2007
+q1-fields	C066	property	en-US	DOCPROPERTY T3	2027-12-08T20:05:06
+q1-fields	C067	property	en-US	DOCPROPERTY T3 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 20:05:06
+q1-fields	C068	property	en-US	DOCPROPERTY T3 \* Upper	2027-12-08T20:05:06
+q1-fields	C069	property	en-US	DOCPROPERTY T3 \* CardText	two thousand eighteen
+q1-fields	C070	property	en-US	DOCPROPERTY T3 \# "0"	2018
+q1-fields	C071	property	de-DE	DOCPROPERTY H01	8/12/2027
+q1-fields	C072	property	de-DE	DOCPROPERTY H01 \@ "d MMMM yyyy"	8 Dezember 2027
+q1-fields	C073	property	de-DE	CREATEDATE	12/8/2027 4:04:00 PM
+q1-fields	C074	property	ja-JP	DOCPROPERTY H01	8/12/2027
+q1-fields	C075	property	ja-JP	DOCPROPERTY H01 \@ "d MMMM yyyy"	8 12月 2027
+q1-fields	C076	property	ja-JP	CREATEDATE	12/8/2027 4:04:00 PM
+q1-fields	C077	built-in property	en-US	DOCPROPERTY CreateTime	8/12/2027 4:04 PM
+q1-fields	C078	built-in property	en-US	DOCPROPERTY CreateTime \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 16:04:00
+q1-fields	C079	built-in property	en-US	DOCPROPERTY CreateTime \@ "ggge年M月d日 AMPMh時"	令和9年12月8日 午後4時
+q1-fields	C080	built-in property	en-US	DOCPROPERTY LastSavedTime	9/12/2027 7:05 AM
+q1-fields	C081	built-in property	en-US	DOCPROPERTY LastSavedTime \@ "d MMMM yyyy HH:mm:ss"	9 December 2027 07:05:00
+q1-fields	C082	built-in property	en-US	DOCPROPERTY LastSavedTime \@ "ggge年M月d日 AMPMh時"	令和9年12月9日 午前7時
+q1-fields	C083	built-in property	en-US	DOCPROPERTY LastPrinted	8/12/2027 12:02 PM
+q1-fields	C084	built-in property	en-US	DOCPROPERTY LastPrinted \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 12:02:00
+q1-fields	C085	built-in property	en-US	DOCPROPERTY LastPrinted \@ "ggge年M月d日 AMPMh時"	令和9年12月8日 午後12時
+q1-fields	C086	date field	en-US	CREATEDATE	12/8/2027 4:04:00 PM
+q1-fields	C087	date field	en-US	CREATEDATE \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 16:04:00
+q1-fields	C088	date field	en-US	SAVEDATE	12/9/2027 7:05:00 AM
+q1-fields	C089	date field	en-US	SAVEDATE \@ "d MMMM yyyy HH:mm:ss"	9 December 2027 07:05:00
+q1-fields	C090	date field	en-US	PRINTDATE	12/8/2027 12:02:00 PM
+q1-fields	C091	date field	en-US	PRINTDATE \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 12:02:00
+q1-fields	C092	afternoon	ja-JP	CREATEDATE \@ "AMPM"	午後
+q1-fields	C093	afternoon	ja-JP	CREATEDATE \@ "AMPMh時m分"	午後4時4分
+q1-fields	C094	afternoon	ja-JP	CREATEDATE \@ "ampm"	午後
+q1-fields	C095	afternoon	ja-JP	CREATEDATE \@ "am/pm"	午後
+q1-fields	C096	afternoon	ja-JP	CREATEDATE \@ "AM/PM"	午後
+q1-fields	C097	afternoon	ja-JP	CREATEDATE \@ "am/pmh時m分"	午後4時4分
+q1-fields	C098	afternoon	ja-JP	CREATEDATE \@ "A/P"	八/P
+q1-fields	C099	afternoon	ja-JP	CREATEDATE \@ "a/p"	午後
+q1-fields	C100	afternoon	ja-JP	CREATEDATE \@ "tt"	tt
+q1-fields	C101	afternoon	ja-JP	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C102	afternoon	en-US	CREATEDATE \@ "AMPM"	午後
+q1-fields	C103	afternoon	en-US	CREATEDATE \@ "AMPMh時m分"	午後4時4分
+q1-fields	C104	afternoon	en-US	CREATEDATE \@ "ampm"	午後
+q1-fields	C105	afternoon	en-US	CREATEDATE \@ "am/pm"	PM
+q1-fields	C106	afternoon	en-US	CREATEDATE \@ "AM/PM"	PM
+q1-fields	C107	afternoon	en-US	CREATEDATE \@ "am/pmh時m分"	PM4時4分
+q1-fields	C108	afternoon	en-US	CREATEDATE \@ "A/P"	八/P
+q1-fields	C109	afternoon	en-US	CREATEDATE \@ "a/p"	PM
+q1-fields	C110	afternoon	en-US	CREATEDATE \@ "tt"	tt
+q1-fields	C111	afternoon	en-US	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C112	afternoon	zh-CN	CREATEDATE \@ "AMPM"	下午
+q1-fields	C113	afternoon	zh-CN	CREATEDATE \@ "AMPMh時m分"	下午4時4分
+q1-fields	C114	afternoon	zh-CN	CREATEDATE \@ "ampm"	下午
+q1-fields	C115	afternoon	zh-CN	CREATEDATE \@ "am/pm"	下午
+q1-fields	C116	afternoon	zh-CN	CREATEDATE \@ "AM/PM"	下午
+q1-fields	C117	afternoon	zh-CN	CREATEDATE \@ "am/pmh時m分"	下午4時4分
+q1-fields	C118	afternoon	zh-CN	CREATEDATE \@ "A/P"	八/P
+q1-fields	C119	afternoon	zh-CN	CREATEDATE \@ "a/p"	下午
+q1-fields	C120	afternoon	zh-CN	CREATEDATE \@ "tt"	tt
+q1-fields	C121	afternoon	zh-CN	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C122	afternoon	zh-TW	CREATEDATE \@ "AMPM"	下午
+q1-fields	C123	afternoon	zh-TW	CREATEDATE \@ "AMPMh時m分"	下午4時4分
+q1-fields	C124	afternoon	zh-TW	CREATEDATE \@ "ampm"	下午
+q1-fields	C125	afternoon	zh-TW	CREATEDATE \@ "am/pm"	下午
+q1-fields	C126	afternoon	zh-TW	CREATEDATE \@ "AM/PM"	下午
+q1-fields	C127	afternoon	zh-TW	CREATEDATE \@ "am/pmh時m分"	下午4時4分
+q1-fields	C128	afternoon	zh-TW	CREATEDATE \@ "A/P"	八/P
+q1-fields	C129	afternoon	zh-TW	CREATEDATE \@ "a/p"	下午
+q1-fields	C130	afternoon	zh-TW	CREATEDATE \@ "tt"	tt
+q1-fields	C131	afternoon	zh-TW	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C132	afternoon	ko-KR	CREATEDATE \@ "AMPM"	오후
+q1-fields	C133	afternoon	ko-KR	CREATEDATE \@ "AMPMh時m分"	오후4時4分
+q1-fields	C134	afternoon	ko-KR	CREATEDATE \@ "ampm"	오후
+q1-fields	C135	afternoon	ko-KR	CREATEDATE \@ "am/pm"	오후
+q1-fields	C136	afternoon	ko-KR	CREATEDATE \@ "AM/PM"	오후
+q1-fields	C137	afternoon	ko-KR	CREATEDATE \@ "am/pmh時m分"	오후4時4分
+q1-fields	C138	afternoon	ko-KR	CREATEDATE \@ "A/P"	八/P
+q1-fields	C139	afternoon	ko-KR	CREATEDATE \@ "a/p"	오후
+q1-fields	C140	afternoon	ko-KR	CREATEDATE \@ "tt"	tt
+q1-fields	C141	afternoon	ko-KR	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C142	afternoon	de-DE	CREATEDATE \@ "AMPM"	午後
+q1-fields	C143	afternoon	de-DE	CREATEDATE \@ "AMPMh時m分"	午後4時4分
+q1-fields	C144	afternoon	de-DE	CREATEDATE \@ "ampm"	午後
+q1-fields	C145	afternoon	de-DE	CREATEDATE \@ "am/pm"	
+q1-fields	C146	afternoon	de-DE	CREATEDATE \@ "AM/PM"	
+q1-fields	C147	afternoon	de-DE	CREATEDATE \@ "am/pmh時m分"	4時4分
+q1-fields	C148	afternoon	de-DE	CREATEDATE \@ "A/P"	八/P
+q1-fields	C149	afternoon	de-DE	CREATEDATE \@ "a/p"	
+q1-fields	C150	afternoon	de-DE	CREATEDATE \@ "tt"	tt
+q1-fields	C151	afternoon	de-DE	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C152	afternoon	ar-SA	CREATEDATE \@ "AMPM"	午後
+q1-fields	C153	afternoon	ar-SA	CREATEDATE \@ "AMPMh時m分"	午後4時4分
+q1-fields	C154	afternoon	ar-SA	CREATEDATE \@ "ampm"	午後
+q1-fields	C155	afternoon	ar-SA	CREATEDATE \@ "am/pm"	م
+q1-fields	C156	afternoon	ar-SA	CREATEDATE \@ "AM/PM"	م
+q1-fields	C157	afternoon	ar-SA	CREATEDATE \@ "am/pmh時m分"	م4時4分
+q1-fields	C158	afternoon	ar-SA	CREATEDATE \@ "A/P"	八/P
+q1-fields	C159	afternoon	ar-SA	CREATEDATE \@ "a/p"	م
+q1-fields	C160	afternoon	ar-SA	CREATEDATE \@ "tt"	tt
+q1-fields	C161	afternoon	ar-SA	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C162	afternoon	pl-PL	CREATEDATE \@ "AMPM"	午後
+q1-fields	C163	afternoon	pl-PL	CREATEDATE \@ "AMPMh時m分"	午後4時4分
+q1-fields	C164	afternoon	pl-PL	CREATEDATE \@ "ampm"	午後
+q1-fields	C165	afternoon	pl-PL	CREATEDATE \@ "am/pm"	PM
+q1-fields	C166	afternoon	pl-PL	CREATEDATE \@ "AM/PM"	PM
+q1-fields	C167	afternoon	pl-PL	CREATEDATE \@ "am/pmh時m分"	PM4時4分
+q1-fields	C168	afternoon	pl-PL	CREATEDATE \@ "A/P"	八/P
+q1-fields	C169	afternoon	pl-PL	CREATEDATE \@ "a/p"	PM
+q1-fields	C170	afternoon	pl-PL	CREATEDATE \@ "tt"	tt
+q1-fields	C171	afternoon	pl-PL	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C172	afternoon	ja	CREATEDATE \@ "AMPM"	午後
+q1-fields	C173	afternoon	ja	CREATEDATE \@ "AMPMh時m分"	午後4時4分
+q1-fields	C174	afternoon	ja	CREATEDATE \@ "ampm"	午後
+q1-fields	C175	afternoon	ja	CREATEDATE \@ "am/pm"	午後
+q1-fields	C176	afternoon	ja	CREATEDATE \@ "AM/PM"	午後
+q1-fields	C177	afternoon	ja	CREATEDATE \@ "am/pmh時m分"	午後4時4分
+q1-fields	C178	afternoon	ja	CREATEDATE \@ "A/P"	八/P
+q1-fields	C179	afternoon	ja	CREATEDATE \@ "a/p"	午後
+q1-fields	C180	afternoon	ja	CREATEDATE \@ "tt"	tt
+q1-fields	C181	afternoon	ja	CREATEDATE \@ "h:mm tt"	4:04 tt
+q1-fields	C182	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "e年"	元年
+q1-fields	C183	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "ee年"	元年
+q1-fields	C184	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "ggge年"	令和元年
+q1-fields	C185	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "gggee年"	令和元年
+q1-fields	C186	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "gge年"	令元年
+q1-fields	C187	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "ge年"	R元年
+q1-fields	C188	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "ggg e年"	令和 元年
+q1-fields	C189	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "ggge 年"	令和元 年
+q1-fields	C190	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "ggge'年'"	令和元年
+q1-fields	C191	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "ggge"	令和1
+q1-fields	C192	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "E年"	元年
+q1-fields	C193	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "EE年"	二○一九年
+q1-fields	C194	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "GE年"	令元年
+q1-fields	C195	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "GGE年"	令和元年
+q1-fields	C196	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "GGGE年M月d日"	令和令元年5月1日
+q1-fields	C197	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "GGGE"	令和令一
+q1-fields	C198	date 2019-05-01	ja-JP	DOCPROPERTY D00 \@ "E"	一
+q1-fields	C199	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "e年"	元年
+q1-fields	C200	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "ee年"	元年
+q1-fields	C201	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "ggge年"	昭和元年
+q1-fields	C202	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "gggee年"	昭和元年
+q1-fields	C203	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "gge年"	昭元年
+q1-fields	C204	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "ge年"	S元年
+q1-fields	C205	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "ggg e年"	昭和 元年
+q1-fields	C206	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "ggge 年"	昭和元 年
+q1-fields	C207	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "ggge'年'"	昭和元年
+q1-fields	C208	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "ggge"	昭和1
+q1-fields	C209	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "E年"	元年
+q1-fields	C210	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "EE年"	一九二六年
+q1-fields	C211	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "GE年"	昭元年
+q1-fields	C212	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "GGE年"	昭和元年
+q1-fields	C213	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "GGGE年M月d日"	昭和昭元年12月25日
+q1-fields	C214	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "GGGE"	昭和昭一
+q1-fields	C215	date 1926-12-25	ja-JP	DOCPROPERTY D02 \@ "E"	一
+q1-fields	C216	date 2020-01-01	ja-JP	DOCPROPERTY D03 \@ "E年"	二年
+q1-fields	C217	date 2020-01-01	ja-JP	DOCPROPERTY D03 \@ "e年"	2年
+q1-fields	C218	date 2020-01-01	ja-JP	DOCPROPERTY D03 \@ "GGGE年M月d日"	令和令二年1月1日
+q1-fields	C219	date 1998-02-03	ja-JP	DOCPROPERTY D04 \@ "GGGE年"	平成平十年
+q1-fields	C220	date 1998-02-03	ja-JP	DOCPROPERTY D04 \@ "ggge年"	平成10年
+q1-fields	C221	date 2008-02-03	ja-JP	DOCPROPERTY D05 \@ "GGGE年"	平成平二十年
+q1-fields	C222	date 2008-02-03	ja-JP	DOCPROPERTY D05 \@ "ggge年"	平成20年
+q1-fields	C223	date 2019-04-30	ja-JP	DOCPROPERTY D06 \@ "GGGE年"	平成平三十一年
+q1-fields	C224	date 2019-04-30	ja-JP	DOCPROPERTY D06 \@ "ggge年"	平成31年
+q1-fields	C225	date 1951-02-03	ja-JP	DOCPROPERTY D07 \@ "GGGE年"	昭和昭二十六年
+q1-fields	C226	date 1951-02-03	ja-JP	DOCPROPERTY D07 \@ "ggge年"	昭和26年
+q1-fields	C227	date 2027-11-21	ja-JP	DOCPROPERTY D08 \@ "O月A日"	十一月二十一日
+q1-fields	C228	date 2027-10-31	ja-JP	DOCPROPERTY D09 \@ "O月A日"	十月三十一日
+q1-fields	C229	date 2027-01-30	ja-JP	DOCPROPERTY D10 \@ "O月A日"	一月三十日
+q1-fields	C230	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "G"	令
+q1-fields	C231	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "GG"	令和
+q1-fields	C232	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "GGG"	令和令
+q1-fields	C233	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "GGGG"	令和令和
+q1-fields	C234	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "o"	o
+q1-fields	C235	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "oo"	oo
+q1-fields	C236	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "w"	水
+q1-fields	C237	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "u"	u
+q1-fields	C238	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "gE"	R九
+q1-fields	C239	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "eE"	9九
+q1-fields	C240	date 2027-12-08	ja-JP	DOCPROPERTY D11 \@ "aA"	a八
+q1-fields	C241	date 2027-12-08	zh-HK	DOCPROPERTY D11 \@ "ggge年M月d日"	e年12月8日
+q1-fields	C242	date 2027-12-08	zh-HK	DOCPROPERTY D11 \@ "g"	␀
+q1-fields	C243	date 2027-12-08	zh-HK	DOCPROPERTY D11 \@ "e"	2027
+q1-fields	C244	date 2027-12-08	zh-HK	DOCPROPERTY D11 \@ "aaa"	aaa
+q1-fields	C245	date 2027-12-08	zh-HK	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七年十二月八日
+q1-fields	C246	date 2027-12-08	zh-HK	DOCPROPERTY D11 \@ "AMPMh時m分"	上午12時0分
+q1-fields	C247	date 2027-12-08	zh-MO	DOCPROPERTY D11 \@ "ggge年M月d日"	e年12月8日
+q1-fields	C248	date 2027-12-08	zh-MO	DOCPROPERTY D11 \@ "g"	␀
+q1-fields	C249	date 2027-12-08	zh-MO	DOCPROPERTY D11 \@ "e"	2027
+q1-fields	C250	date 2027-12-08	zh-MO	DOCPROPERTY D11 \@ "aaa"	aaa
+q1-fields	C251	date 2027-12-08	zh-MO	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七年十二月八日
+q1-fields	C252	date 2027-12-08	zh-MO	DOCPROPERTY D11 \@ "AMPMh時m分"	上午12時0分
+q1-fields	C253	date 2027-12-08	zh-SG	DOCPROPERTY D11 \@ "ggge年M月d日"	令和2027年12月8日
+q1-fields	C254	date 2027-12-08	zh-SG	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C255	date 2027-12-08	zh-SG	DOCPROPERTY D11 \@ "e"	2027
+q1-fields	C256	date 2027-12-08	zh-SG	DOCPROPERTY D11 \@ "aaa"	aaa
+q1-fields	C257	date 2027-12-08	zh-SG	DOCPROPERTY D11 \@ "EEEE年O月A日"	二〇二七年十二月八日
+q1-fields	C258	date 2027-12-08	zh-SG	DOCPROPERTY D11 \@ "AMPMh時m分"	上午12時0分
+q1-fields	C259	date 2027-12-08	zh-Hant	DOCPROPERTY D11 \@ "ggge年M月d日"	e年12月8日
+q1-fields	C260	date 2027-12-08	zh-Hant	DOCPROPERTY D11 \@ "g"	␀
+q1-fields	C261	date 2027-12-08	zh-Hant	DOCPROPERTY D11 \@ "e"	2027
+q1-fields	C262	date 2027-12-08	zh-Hant	DOCPROPERTY D11 \@ "aaa"	aaa
+q1-fields	C263	date 2027-12-08	zh-Hant	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七年十二月八日
+q1-fields	C264	date 2027-12-08	zh-Hant	DOCPROPERTY D11 \@ "AMPMh時m分"	上午12時0分
+q1-fields	C265	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "ggge年M月d日"	e年12月8日
+q1-fields	C266	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "g"	␀
+q1-fields	C267	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "e"	2027
+q1-fields	C268	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "aaa"	aaa
+q1-fields	C269	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七年十二月八日
+q1-fields	C270	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "AMPMh時m分"	上午12時0分
+q1-fields	C271	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "gggg"	
+q1-fields	C272	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "G"	␀
+q1-fields	C273	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "GGG"	
+q1-fields	C274	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "ee"	2027
+q1-fields	C275	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "aa"	aa
+q1-fields	C276	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "aaaaa"	aaaaa
+q1-fields	C277	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "E"	二○二七
+q1-fields	C278	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "O"	十二
+q1-fields	C279	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "OO"	十二十二
+q1-fields	C280	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "A"	八
+q1-fields	C281	date 2027-12-08	zh-TW	DOCPROPERTY D11 \@ "AAA"	八八八
+q1-fields	C282	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "ggge年M月d日"	令和2027年12月8日
+q1-fields	C283	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C284	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "e"	2027
+q1-fields	C285	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "aaa"	aaa
+q1-fields	C286	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "EEEE年O月A日"	二〇二七年十二月八日
+q1-fields	C287	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "AMPMh時m分"	上午12時0分
+q1-fields	C288	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "gggg"	令和R
+q1-fields	C289	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "G"	令
+q1-fields	C290	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "GGG"	令和令
+q1-fields	C291	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "ee"	2027
+q1-fields	C292	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "aa"	aa
+q1-fields	C293	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "aaaaa"	aaaaa
+q1-fields	C294	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "E"	二〇二七
+q1-fields	C295	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "O"	十二
+q1-fields	C296	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "OO"	十二十二
+q1-fields	C297	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "A"	八
+q1-fields	C298	date 2027-12-08	zh-CN	DOCPROPERTY D11 \@ "AAA"	八八八
+q1-fields	C299	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "ggge年M月d日"	단기e年12月8日
+q1-fields	C300	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "g"	␀
+q1-fields	C301	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "e"	9
+q1-fields	C302	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "aaa"	수
+q1-fields	C303	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "EEEE年O月A日"	Error! Unknown character in picture string.
+q1-fields	C304	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "AMPMh時m分"	오전12時0分
+q1-fields	C305	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "gggg"	단기단기
+q1-fields	C306	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "G"	␀
+q1-fields	C307	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "GGG"	단기
+q1-fields	C308	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "ee"	09
+q1-fields	C309	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "aa"	a
+q1-fields	C310	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "aaaaa"	수a
+q1-fields	C311	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "E"	Error! Unknown character in picture string.
+q1-fields	C312	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "O"	十二
+q1-fields	C313	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "OO"	十二十二
+q1-fields	C314	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "A"	八
+q1-fields	C315	date 2027-12-08	ko-KR	DOCPROPERTY D11 \@ "AAA"	八八八
+q1-fields	C316	date 2027-12-08	ko	DOCPROPERTY D11 \@ "ggge年M月d日"	令和9年12月8日
+q1-fields	C317	date 2027-12-08	ko	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C318	date 2027-12-08	ko	DOCPROPERTY D11 \@ "e"	9
+q1-fields	C319	date 2027-12-08	ko	DOCPROPERTY D11 \@ "aaa"	a
+q1-fields	C320	date 2027-12-08	ko	DOCPROPERTY D11 \@ "EEEE年O月A日"	Error! Unknown character in picture string.
+q1-fields	C321	date 2027-12-08	ko	DOCPROPERTY D11 \@ "AMPMh時m分"	오전12時0分
+q1-fields	C322	date 2027-12-08	pl-PL	DOCPROPERTY D11 \@ "ggge年M月d日"	令和9年12月8日
+q1-fields	C323	date 2027-12-08	pl-PL	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C324	date 2027-12-08	pl-PL	DOCPROPERTY D11 \@ "e"	9
+q1-fields	C325	date 2027-12-08	pl-PL	DOCPROPERTY D11 \@ "aaa"	水
+q1-fields	C326	date 2027-12-08	pl-PL	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+q1-fields	C327	date 2027-12-08	pl-PL	DOCPROPERTY D11 \@ "AMPMh時m分"	午前12時0分
+q1-fields	C328	date 2027-12-08	ar-SA	DOCPROPERTY D11 \@ "ggge年M月d日"	令和9年12月8日
+q1-fields	C329	date 2027-12-08	ar-SA	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C330	date 2027-12-08	ar-SA	DOCPROPERTY D11 \@ "e"	9
+q1-fields	C331	date 2027-12-08	ar-SA	DOCPROPERTY D11 \@ "aaa"	水
+q1-fields	C332	date 2027-12-08	ar-SA	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+q1-fields	C333	date 2027-12-08	ar-SA	DOCPROPERTY D11 \@ "AMPMh時m分"	午前12時0分
+q1-fields	C334	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "ggge年M月d日"	令和9年12月8日
+q1-fields	C335	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C336	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "e"	9
+q1-fields	C337	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "aaa"	水
+q1-fields	C338	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+q1-fields	C339	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "AMPMh時m分"	午前12時0分
+q1-fields	C340	date 2027-12-08	pt-BR	DOCPROPERTY D11 \@ "ggge年M月d日"	令和9年12月8日
+q1-fields	C341	date 2027-12-08	pt-BR	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C342	date 2027-12-08	pt-BR	DOCPROPERTY D11 \@ "e"	9
+q1-fields	C343	date 2027-12-08	pt-BR	DOCPROPERTY D11 \@ "aaa"	水
+q1-fields	C344	date 2027-12-08	pt-BR	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+q1-fields	C345	date 2027-12-08	pt-BR	DOCPROPERTY D11 \@ "AMPMh時m分"	午前12時0分
+q1-fields	C346	date 2027-12-08	ii-CN	DOCPROPERTY D11 \@ "ggge年M月d日"	令和2027年12月8日
+q1-fields	C347	date 2027-12-08	ii-CN	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C348	date 2027-12-08	ii-CN	DOCPROPERTY D11 \@ "e"	2027
+q1-fields	C349	date 2027-12-08	ii-CN	DOCPROPERTY D11 \@ "aaa"	aaa
+q1-fields	C350	date 2027-12-08	ii-CN	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七年十二月八日
+q1-fields	C351	date 2027-12-08	ii-CN	DOCPROPERTY D11 \@ "AMPMh時m分"	ꂵꆪꈌꈐ12時0分
+q1-fields	C352	date 2027-12-08	mn-MN	DOCPROPERTY D11 \@ "ggge年M月d日"	令和9年12月8日
+q1-fields	C353	date 2027-12-08	mn-MN	DOCPROPERTY D11 \@ "g"	R
+q1-fields	C354	date 2027-12-08	mn-MN	DOCPROPERTY D11 \@ "e"	9
+q1-fields	C355	date 2027-12-08	mn-MN	DOCPROPERTY D11 \@ "aaa"	水
+q1-fields	C356	date 2027-12-08	mn-MN	DOCPROPERTY D11 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+q1-fields	C357	date 2027-12-08	mn-MN	DOCPROPERTY D11 \@ "AMPMh時m分"	午前12時0分
+q1-fields	C358	date 1899-12-31	en-US	DOCPROPERTY D12 \@ "d MMMM yyyy"	31/12/1899
+q1-fields	C359	date 1899-12-31	en-US	DOCPROPERTY D12 \@ "dddd"	31/12/1899
+q1-fields	C360	date 1899-12-31	en-US	DOCPROPERTY D12 \@ "d/MM/yy"	31/12/1899
+q1-fields	C361	date 1900-01-01	en-US	DOCPROPERTY D13 \@ "d MMMM yyyy"	1/01/1900
+q1-fields	C362	date 1900-01-01	en-US	DOCPROPERTY D13 \@ "dddd"	1/01/1900
+q1-fields	C363	date 1900-01-01	en-US	DOCPROPERTY D13 \@ "d/MM/yy"	1/01/1900
+q1-fields	C364	date 1900-01-02	en-US	DOCPROPERTY D14 \@ "d MMMM yyyy"	2/01/1900
+q1-fields	C365	date 1900-01-02	en-US	DOCPROPERTY D14 \@ "dddd"	2/01/1900
+q1-fields	C366	date 1900-01-02	en-US	DOCPROPERTY D14 \@ "d/MM/yy"	2/01/1900
+q1-fields	C367	date 1867-12-31	en-US	DOCPROPERTY D15 \@ "d MMMM yyyy"	31/12/1867
+q1-fields	C368	date 1867-12-31	en-US	DOCPROPERTY D15 \@ "dddd"	31/12/1867
+q1-fields	C369	date 1867-12-31	en-US	DOCPROPERTY D15 \@ "d/MM/yy"	31/12/1867
+q1-fields	C370	date 1601-01-01	en-US	DOCPROPERTY D16 \@ "d MMMM yyyy"	1/01/1601
+q1-fields	C371	date 1601-01-01	en-US	DOCPROPERTY D16 \@ "dddd"	1/01/1601
+q1-fields	C372	date 1601-01-01	en-US	DOCPROPERTY D16 \@ "d/MM/yy"	1/01/1601
+q1-fields	C373	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "d de MMMM de yyyy"	8 89 diciembre 89 2027
+q1-fields	C374	date 2027-12-08	pt-BR	DOCPROPERTY D11 \@ "d de MMMM de yyyy"	8 89 dezembro 89 2027
+q1-fields	C375	date 2027-12-08	es-ES	DOCPROPERTY D11 \@ "d 'de' MMMM 'de' yyyy"	8 de diciembre de 2027
+q1-fields	C376	date 2027-12-08	en-US	DOCPROPERTY D11 \@ "dddd the d of MMMM"	Wednesday t129 8 of December
+q1-fields	C377	date 2027-12-08	en-US	DOCPROPERTY D11 \@ "d MMMM yyyy x"	8 December 2027 x
+q1-fields	C378	date 2027-12-08	en-US	DOCPROPERTY D11 \@ "Date: d MMMM"	8at9: 8 December
+q1-fields	C379	date 2027-12-08	ca-ES	DOCPROPERTY D11 \@ "d de MMMM"	8 89 desembre
+q1-fields	C380	numbers in a text	en-US	QUOTE "1/0" \* Arabic	1/0
+q1-fields	C381	numbers in a text	en-US	QUOTE "0/0" \* Arabic	0/0
+q1-fields	C382	numbers in a text	en-US	QUOTE "1/0 and 5" \* Arabic	1/0 and 5
+q1-fields	C383	numbers in a text	en-US	QUOTE "5 and 1/0" \* Arabic	5 and 1/0
+q1-fields	C384	numbers in a text	en-US	QUOTE "5 / 0 * 2" \* Arabic	5 / 0 * 2
+q1-fields	C385	numbers in a text	en-US	QUOTE "3 * -2" \* Arabic	-6
+q1-fields	C386	numbers in a text	en-US	QUOTE "6 / -2" \* Arabic	-3
+q1-fields	C387	numbers in a text	en-US	QUOTE "3 - -2" \* Arabic	5
+q1-fields	C388	numbers in a text	en-US	QUOTE "3 + -2" \* Arabic	1
+q1-fields	C389	numbers in a text	en-US	QUOTE "3 -- 2" \* Arabic	5
+q1-fields	C390	numbers in a text	en-US	QUOTE "--5" \* Arabic	5
+q1-fields	C391	numbers in a text	en-US	QUOTE "-5" \* Arabic	-5
+q1-fields	C392	numbers in a text	en-US	QUOTE "- 5" \* Arabic	-5
+q1-fields	C393	numbers in a text	en-US	QUOTE "5 -" \* Arabic	5 -
+q1-fields	C394	numbers in a text	en-US	QUOTE "-2 * -3" \* Arabic	6
+q1-fields	C395	numbers in a text	en-US	QUOTE "3 - 2 * 4" \* Arabic	-5
+q1-fields	C396	numbers in a text	en-US	QUOTE "2 + 3 * 4" \* Arabic	14
+q1-fields	C397	numbers in a text	en-US	QUOTE "2 * 3 + 4 * 5" \* Arabic	26
+q1-fields	C398	numbers in a text	en-US	QUOTE "8 / 2 / 2" \* Arabic	2
+q1-fields	C399	numbers in a text	en-US	QUOTE "8 / 2 * 4" \* Arabic	16
+q1-fields	C400	numbers in a text	en-US	QUOTE "5 - (2)" \* Arabic	7
+q1-fields	C401	numbers in a text	en-US	QUOTE "(5 + 3)" \* Arabic	8
+q1-fields	C402	numbers in a text	en-US	QUOTE "(5 - 8)" \* Arabic	-3
+q1-fields	C403	numbers in a text	en-US	QUOTE "2 * (3 + 4)" \* Arabic	14
+q1-fields	C404	numbers in a text	en-US	QUOTE "2 ^ 3" \* Arabic	8
+q1-fields	C405	numbers in a text	en-US	QUOTE "200% of 3" \* Arabic	5
+q1-fields	C406	numbers in a text	en-US	QUOTE "50% * 4" \* Arabic	2
+q1-fields	C407	numbers in a text	en-US	QUOTE "3 = 3" \* Arabic	6
+q1-fields	C408	numbers in a text	en-US	QUOTE "3 > 2" \* Arabic	5
+q1-fields	C409	numbers in a text	en-US	QUOTE "2(3)" \* Arabic	-1
+q1-fields	C410	numbers in a text	en-US	QUOTE "2 (3)" \* Arabic	-1
+q1-fields	C411	numbers in a text	en-US	QUOTE "1.5 + 1.5" \* Arabic	3
+q1-fields	C412	numbers in a text	en-US	QUOTE "3 x 4" \* Arabic	7
+q1-fields	C413	numbers in a text	en-US	QUOTE "1-2-3" \* Arabic	-4
+q1-fields	C414	numbers in a text	en-US	QUOTE "2027-12-08" \* Arabic	2007
+q1-fields	C415	numbers in a text	en-US	QUOTE "8/12/2027" \* Arabic	0
+q1-fields	C416	numbers in a text	en-US	QUOTE "5-10 days" \* Arabic	-5
+q1-fields	C417	numbers in a text	en-US	QUOTE "rows 3 - 7" \* Arabic	-4
+q1-fields	C418	numbers in a text	en-US	QUOTE "pages 3–7" \* Arabic	10
+q1-fields	C419	numbers in a text	en-US	QUOTE "$5 - $3" \* Arabic	2
+q1-fields	C420	numbers in a text	en-US	QUOTE "1,000 - 1" \* Arabic	999
+q1-fields	C421	numbers in a text	en-US	QUOTE "1,000,000 * 2" \* Arabic	2000000
+q1-fields	C422	numbers in a text	en-US	QUOTE "12 * 1,5" \* Arabic	12 * 1,5
+q1-fields	C423	numbers in a text	en-US	QUOTE "1/0" \* CardText	1/0
+q1-fields	C424	numbers in a text	en-US	QUOTE "0/0" \* CardText	0/0
+q1-fields	C425	numbers in a text	en-US	QUOTE "1/0 and 5" \* CardText	1/0 and 5
+q1-fields	C426	numbers in a text	en-US	QUOTE "5 and 1/0" \* CardText	5 and 1/0
+q1-fields	C427	numbers in a text	en-US	QUOTE "5 / 0 * 2" \* CardText	5 / 0 * 2
+q1-fields	C428	numbers in a text	en-US	QUOTE "3 * -2" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C429	numbers in a text	en-US	QUOTE "6 / -2" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C430	numbers in a text	en-US	QUOTE "3 - -2" \* CardText	five
+q1-fields	C431	numbers in a text	en-US	QUOTE "3 + -2" \* CardText	one
+q1-fields	C432	numbers in a text	en-US	QUOTE "3 -- 2" \* CardText	five
+q1-fields	C433	numbers in a text	en-US	QUOTE "--5" \* CardText	five
+q1-fields	C434	numbers in a text	en-US	QUOTE "-5" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C435	numbers in a text	en-US	QUOTE "- 5" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C436	numbers in a text	en-US	QUOTE "5 -" \* CardText	5 -
+q1-fields	C437	numbers in a text	en-US	QUOTE "-2 * -3" \* CardText	six
+q1-fields	C438	numbers in a text	en-US	QUOTE "3 - 2 * 4" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C439	numbers in a text	en-US	QUOTE "2 + 3 * 4" \* CardText	fourteen
+q1-fields	C440	numbers in a text	en-US	QUOTE "2 * 3 + 4 * 5" \* CardText	twenty-six
+q1-fields	C441	numbers in a text	en-US	QUOTE "8 / 2 / 2" \* CardText	two
+q1-fields	C442	numbers in a text	en-US	QUOTE "8 / 2 * 4" \* CardText	sixteen
+q1-fields	C443	numbers in a text	en-US	QUOTE "5 - (2)" \* CardText	seven
+q1-fields	C444	numbers in a text	en-US	QUOTE "(5 + 3)" \* CardText	eight
+q1-fields	C445	numbers in a text	en-US	QUOTE "(5 - 8)" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C446	numbers in a text	en-US	QUOTE "2 * (3 + 4)" \* CardText	fourteen
+q1-fields	C447	numbers in a text	en-US	QUOTE "2 ^ 3" \* CardText	eight
+q1-fields	C448	numbers in a text	en-US	QUOTE "200% of 3" \* CardText	five
+q1-fields	C449	numbers in a text	en-US	QUOTE "50% * 4" \* CardText	two
+q1-fields	C450	numbers in a text	en-US	QUOTE "3 = 3" \* CardText	six
+q1-fields	C451	numbers in a text	en-US	QUOTE "3 > 2" \* CardText	five
+q1-fields	C452	numbers in a text	en-US	QUOTE "2(3)" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C453	numbers in a text	en-US	QUOTE "2 (3)" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C454	numbers in a text	en-US	QUOTE "1.5 + 1.5" \* CardText	three
+q1-fields	C455	numbers in a text	en-US	QUOTE "3 x 4" \* CardText	seven
+q1-fields	C456	numbers in a text	en-US	QUOTE "1-2-3" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C457	numbers in a text	en-US	QUOTE "2027-12-08" \* CardText	two thousand seven
+q1-fields	C458	numbers in a text	en-US	QUOTE "8/12/2027" \* CardText	zero
+q1-fields	C459	numbers in a text	en-US	QUOTE "5-10 days" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C460	numbers in a text	en-US	QUOTE "rows 3 - 7" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C461	numbers in a text	en-US	QUOTE "pages 3–7" \* CardText	ten
+q1-fields	C462	numbers in a text	en-US	QUOTE "$5 - $3" \* CardText	two
+q1-fields	C463	numbers in a text	en-US	QUOTE "1,000 - 1" \* CardText	nine hundred ninety-nine
+q1-fields	C464	numbers in a text	en-US	QUOTE "1,000,000 * 2" \* CardText	Error! Number cannot be represented in specified format.
+q1-fields	C465	numbers in a text	en-US	QUOTE "12 * 1,5" \* CardText	12 * 1,5
+q1-fields	C466	numbers in a text	en-US	QUOTE "1/0" \# "0.0"	1/0
+q1-fields	C467	numbers in a text	en-US	QUOTE "3 - -2" \# "0.0"	5.0
+q1-fields	C468	numbers in a text	en-US	QUOTE "2 * (3 + 4)" \# "0.0"	14.0
+q2-fields-de	C001	property	de-DE	DOCPROPERTY H01	8/12/2027
+q2-fields-de	C002	property	de-DE	DOCPROPERTY H06	9/12/2027
+q2-fields-de	C003	property	de-DE	DOCPROPERTY D15	31/12/1867
+q2-fields-de	C004	property	de-DE	DOCPROPERTY CreateTime	8/12/2027 4:04 PM
+q2-fields-de	C005	property	de-DE	DOCPROPERTY LastSavedTime	9/12/2027 7:05 AM
+q2-fields-de	C006	property	de-DE	DOCPROPERTY LastPrinted	8/12/2027 12:02 PM
+q2-fields-de	C007	property	de-DE	CREATEDATE	08.12.2027 16:04:00
+q2-fields-de	C008	property	de-DE	SAVEDATE	09.12.2027 07:05:00
+q2-fields-de	C009	property	de-DE	PRINTDATE	08.12.2027 12:02:00
+q2-fields-de	C010	property	de-DE	DOCPROPERTY H01 \@ "d MMMM yyyy"	8 Dezember 2027
+q2-fields-de	C011	property	de-DE	DOCPROPERTY H01 \@ "dddd"	Mittwoch
+q2-fields-de	C012	property	en-US	DOCPROPERTY H01	8/12/2027
+q2-fields-de	C013	property	en-US	DOCPROPERTY H06	9/12/2027
+q2-fields-de	C014	property	en-US	DOCPROPERTY D15	31/12/1867
+q2-fields-de	C015	property	en-US	DOCPROPERTY CreateTime	8/12/2027 4:04 PM
+q2-fields-de	C016	property	en-US	DOCPROPERTY LastSavedTime	9/12/2027 7:05 AM
+q2-fields-de	C017	property	en-US	DOCPROPERTY LastPrinted	8/12/2027 12:02 PM
+q2-fields-de	C018	property	en-US	CREATEDATE	08.12.2027 16:04:00
+q2-fields-de	C019	property	en-US	SAVEDATE	09.12.2027 07:05:00
+q2-fields-de	C020	property	en-US	PRINTDATE	08.12.2027 12:02:00
+q2-fields-de	C021	property	en-US	DOCPROPERTY H01 \@ "d MMMM yyyy"	8 December 2027
+q2-fields-de	C022	property	en-US	DOCPROPERTY H01 \@ "dddd"	Wednesday
+q4-fields-odd	C001	property	en-US	DOCPROPERTY H01	8/12/2027
+q4-fields-odd	C002	property	en-US	DOCPROPERTY H01 \@ "d MMMM yyyy HH:mm:ss"	8 December 2027 00:00:00
+q4-fields-odd	C003	property	en-US	DOCPROPERTY X0	9/12/2027
+q4-fields-odd	C004	property	en-US	DOCPROPERTY X0 \@ "d MMMM yyyy HH:mm:ss"	9 December 2027 00:00:00
+q4-fields-odd	C005	property	en-US	DOCPROPERTY X1	Error! Unknown document property name.
+q4-fields-odd	C006	property	en-US	DOCPROPERTY X1 \@ "d MMMM yyyy HH:mm:ss"	Error! Unknown document property name.
+q3-controls	C001	afternoon	ja-JP	AMPM	午後
+q3-controls	C002	afternoon	ja-JP	AMPMh時m分	午後4時4分
+q3-controls	C003	afternoon	ja-JP	ampm	午後
+q3-controls	C004	afternoon	ja-JP	am/pm	PM
+q3-controls	C005	afternoon	ja-JP	AM/PM	PM
+q3-controls	C006	afternoon	ja-JP	am/pmh時m分	PM4時4分
+q3-controls	C007	afternoon	ja-JP	A/P	八/P
+q3-controls	C008	afternoon	ja-JP	a/p	PM
+q3-controls	C009	afternoon	ja-JP	tt	tt
+q3-controls	C010	afternoon	ja-JP	h:mm tt	4:04 tt
+q3-controls	C011	afternoon	en-US	AMPM	午後
+q3-controls	C012	afternoon	en-US	AMPMh時m分	午後4時4分
+q3-controls	C013	afternoon	en-US	ampm	午後
+q3-controls	C014	afternoon	en-US	am/pm	PM
+q3-controls	C015	afternoon	en-US	AM/PM	PM
+q3-controls	C016	afternoon	en-US	am/pmh時m分	PM4時4分
+q3-controls	C017	afternoon	en-US	A/P	八/P
+q3-controls	C018	afternoon	en-US	a/p	PM
+q3-controls	C019	afternoon	en-US	tt	tt
+q3-controls	C020	afternoon	en-US	h:mm tt	4:04 tt
+q3-controls	C021	afternoon	zh-CN	AMPM	下午
+q3-controls	C022	afternoon	zh-CN	AMPMh時m分	下午4時4分
+q3-controls	C023	afternoon	zh-CN	ampm	下午
+q3-controls	C024	afternoon	zh-CN	am/pm	PM
+q3-controls	C025	afternoon	zh-CN	AM/PM	PM
+q3-controls	C026	afternoon	zh-CN	am/pmh時m分	PM4時4分
+q3-controls	C027	afternoon	zh-CN	A/P	八/P
+q3-controls	C028	afternoon	zh-CN	a/p	PM
+q3-controls	C029	afternoon	zh-CN	tt	tt
+q3-controls	C030	afternoon	zh-CN	h:mm tt	4:04 tt
+q3-controls	C031	afternoon	zh-TW	AMPM	下午
+q3-controls	C032	afternoon	zh-TW	AMPMh時m分	下午4時4分
+q3-controls	C033	afternoon	zh-TW	ampm	下午
+q3-controls	C034	afternoon	zh-TW	am/pm	PM
+q3-controls	C035	afternoon	zh-TW	AM/PM	PM
+q3-controls	C036	afternoon	zh-TW	am/pmh時m分	PM4時4分
+q3-controls	C037	afternoon	zh-TW	A/P	八/P
+q3-controls	C038	afternoon	zh-TW	a/p	PM
+q3-controls	C039	afternoon	zh-TW	tt	tt
+q3-controls	C040	afternoon	zh-TW	h:mm tt	4:04 tt
+q3-controls	C041	afternoon	ko-KR	AMPM	오후
+q3-controls	C042	afternoon	ko-KR	AMPMh時m分	오후4時4分
+q3-controls	C043	afternoon	ko-KR	ampm	오후
+q3-controls	C044	afternoon	ko-KR	am/pm	PM
+q3-controls	C045	afternoon	ko-KR	AM/PM	PM
+q3-controls	C046	afternoon	ko-KR	am/pmh時m分	PM4時4分
+q3-controls	C047	afternoon	ko-KR	A/P	八/P
+q3-controls	C048	afternoon	ko-KR	a/p	PM
+q3-controls	C049	afternoon	ko-KR	tt	tt
+q3-controls	C050	afternoon	ko-KR	h:mm tt	4:04 tt
+q3-controls	C051	afternoon	de-DE	AMPM	午後
+q3-controls	C052	afternoon	de-DE	AMPMh時m分	午後4時4分
+q3-controls	C053	afternoon	de-DE	ampm	午後
+q3-controls	C054	afternoon	de-DE	am/pm	2027-12-08T16:04:06
+q3-controls	C055	afternoon	de-DE	AM/PM	2027-12-08T16:04:06
+q3-controls	C056	afternoon	de-DE	am/pmh時m分	4時4分
+q3-controls	C057	afternoon	de-DE	A/P	八/P
+q3-controls	C058	afternoon	de-DE	a/p	2027-12-08T16:04:06
+q3-controls	C059	afternoon	de-DE	tt	tt
+q3-controls	C060	afternoon	de-DE	h:mm tt	4:04 tt
+q3-controls	C061	afternoon	ar-SA	AMPM	午後
+q3-controls	C062	afternoon	ar-SA	AMPMh時m分	午後4時4分
+q3-controls	C063	afternoon	ar-SA	ampm	午後
+q3-controls	C064	afternoon	ar-SA	am/pm	م
+q3-controls	C065	afternoon	ar-SA	AM/PM	م
+q3-controls	C066	afternoon	ar-SA	am/pmh時m分	م4時4分
+q3-controls	C067	afternoon	ar-SA	A/P	八/P
+q3-controls	C068	afternoon	ar-SA	a/p	م
+q3-controls	C069	afternoon	ar-SA	tt	tt
+q3-controls	C070	afternoon	ar-SA	h:mm tt	4:04 tt
+q3-controls	C071	afternoon	pl-PL	AMPM	午後
+q3-controls	C072	afternoon	pl-PL	AMPMh時m分	午後4時4分
+q3-controls	C073	afternoon	pl-PL	ampm	午後
+q3-controls	C074	afternoon	pl-PL	am/pm	PM
+q3-controls	C075	afternoon	pl-PL	AM/PM	PM
+q3-controls	C076	afternoon	pl-PL	am/pmh時m分	PM4時4分
+q3-controls	C077	afternoon	pl-PL	A/P	八/P
+q3-controls	C078	afternoon	pl-PL	a/p	PM
+q3-controls	C079	afternoon	pl-PL	tt	tt
+q3-controls	C080	afternoon	pl-PL	h:mm tt	4:04 tt
+q3-controls	C081	afternoon	ja	AMPM	午後
+q3-controls	C082	afternoon	ja	AMPMh時m分	午後4時4分
+q3-controls	C083	afternoon	ja	ampm	午後
+q3-controls	C084	afternoon	ja	am/pm	PM
+q3-controls	C085	afternoon	ja	AM/PM	PM
+q3-controls	C086	afternoon	ja	am/pmh時m分	PM4時4分
+q3-controls	C087	afternoon	ja	A/P	八/P
+q3-controls	C088	afternoon	ja	a/p	PM
+q3-controls	C089	afternoon	ja	tt	tt
+q3-controls	C090	afternoon	ja	h:mm tt	4:04 tt
+q3-controls	C091	stored 2027-12-08T16:04:06	en-US	d MMMM yyyy HH:mm:ss	8 December 2027 16:04:00
+q3-controls	C092	stored 2027-12-08T20:05:06Z	en-US	d MMMM yyyy HH:mm:ss	9 December 2027 07:05:00
+q3-controls	C093	stored 2027-12-08T00:00:00	en-US	d MMMM yyyy HH:mm:ss	8 December 2027 00:00:00
+q3-controls	C094	stored 0999-02-03	en-US	d MMMM yyyy HH:mm:ss	1 January 1900 00:00:00
+q3-controls	C095	date 2019-05-01	ja-JP	e年	元年
+q3-controls	C096	date 2019-05-01	ja-JP	ee年	元年
+q3-controls	C097	date 2019-05-01	ja-JP	ggge年	令和元年
+q3-controls	C098	date 2019-05-01	ja-JP	gggee年	令和元年
+q3-controls	C099	date 2019-05-01	ja-JP	gge年	令元年
+q3-controls	C100	date 2019-05-01	ja-JP	ge年	R元年
+q3-controls	C101	date 2019-05-01	ja-JP	ggg e年	令和 元年
+q3-controls	C102	date 2019-05-01	ja-JP	ggge 年	令和元 年
+q3-controls	C103	date 2019-05-01	ja-JP	ggge'年'	令和元年
+q3-controls	C104	date 2019-05-01	ja-JP	ggge	令和1
+q3-controls	C105	date 2019-05-01	ja-JP	E年	元年
+q3-controls	C106	date 2019-05-01	ja-JP	EE年	二○一九年
+q3-controls	C107	date 2019-05-01	ja-JP	GE年	令元年
+q3-controls	C108	date 2019-05-01	ja-JP	GGE年	令和元年
+q3-controls	C109	date 2019-05-01	ja-JP	GGGE年M月d日	令和令元年5月1日
+q3-controls	C110	date 2019-05-01	ja-JP	GGGE	令和令一
+q3-controls	C111	date 2019-05-01	ja-JP	E	一
+q3-controls	C112	date 1926-12-25	ja-JP	e年	元年
+q3-controls	C113	date 1926-12-25	ja-JP	ee年	元年
+q3-controls	C114	date 1926-12-25	ja-JP	ggge年	昭和元年
+q3-controls	C115	date 1926-12-25	ja-JP	gggee年	昭和元年
+q3-controls	C116	date 1926-12-25	ja-JP	gge年	昭元年
+q3-controls	C117	date 1926-12-25	ja-JP	ge年	S元年
+q3-controls	C118	date 1926-12-25	ja-JP	ggg e年	昭和 元年
+q3-controls	C119	date 1926-12-25	ja-JP	ggge 年	昭和元 年
+q3-controls	C120	date 1926-12-25	ja-JP	ggge'年'	昭和元年
+q3-controls	C121	date 1926-12-25	ja-JP	ggge	昭和1
+q3-controls	C122	date 1926-12-25	ja-JP	E年	元年
+q3-controls	C123	date 1926-12-25	ja-JP	EE年	一九二六年
+q3-controls	C124	date 1926-12-25	ja-JP	GE年	昭元年
+q3-controls	C125	date 1926-12-25	ja-JP	GGE年	昭和元年
+q3-controls	C126	date 1926-12-25	ja-JP	GGGE年M月d日	昭和昭元年12月25日
+q3-controls	C127	date 1926-12-25	ja-JP	GGGE	昭和昭一
+q3-controls	C128	date 1926-12-25	ja-JP	E	一
+q3-controls	C129	date 2020-01-01	ja-JP	E年	二年
+q3-controls	C130	date 2020-01-01	ja-JP	e年	2年
+q3-controls	C131	date 2020-01-01	ja-JP	GGGE年M月d日	令和令二年1月1日
+q3-controls	C132	date 1998-02-03	ja-JP	GGGE年	平成平十年
+q3-controls	C133	date 1998-02-03	ja-JP	ggge年	平成10年
+q3-controls	C134	date 2008-02-03	ja-JP	GGGE年	平成平二十年
+q3-controls	C135	date 2008-02-03	ja-JP	ggge年	平成20年
+q3-controls	C136	date 2019-04-30	ja-JP	GGGE年	平成平三十一年
+q3-controls	C137	date 2019-04-30	ja-JP	ggge年	平成31年
+q3-controls	C138	date 1951-02-03	ja-JP	GGGE年	昭和昭二十六年
+q3-controls	C139	date 1951-02-03	ja-JP	ggge年	昭和26年
+q3-controls	C140	date 2027-11-21	ja-JP	O月A日	十一月二十一日
+q3-controls	C141	date 2027-10-31	ja-JP	O月A日	十月三十一日
+q3-controls	C142	date 2027-01-30	ja-JP	O月A日	一月三十日
+q3-controls	C143	date 2027-12-08	ja-JP	G	令
+q3-controls	C144	date 2027-12-08	ja-JP	GG	令和
+q3-controls	C145	date 2027-12-08	ja-JP	GGG	令和令
+q3-controls	C146	date 2027-12-08	ja-JP	GGGG	令和令和
+q3-controls	C147	date 2027-12-08	ja-JP	o	o
+q3-controls	C148	date 2027-12-08	ja-JP	oo	oo
+q3-controls	C149	date 2027-12-08	ja-JP	w	水
+q3-controls	C150	date 2027-12-08	ja-JP	u	u
+q3-controls	C151	date 2027-12-08	ja-JP	gE	R九
+q3-controls	C152	date 2027-12-08	ja-JP	eE	9九
+q3-controls	C153	date 2027-12-08	ja-JP	aA	a八
+q3-controls	C154	date 2027-12-08	zh-HK	ggge年M月d日	e年12月8日
+q3-controls	C155	date 2027-12-08	zh-HK	g	     
+q3-controls	C156	date 2027-12-08	zh-HK	e	2027
+q3-controls	C157	date 2027-12-08	zh-HK	aaa	aaa
+q3-controls	C158	date 2027-12-08	zh-HK	EEEE年O月A日	二○二七年十二月八日
+q3-controls	C159	date 2027-12-08	zh-HK	AMPMh時m分	上午12時0分
+q3-controls	C160	date 2027-12-08	zh-MO	ggge年M月d日	e年12月8日
+q3-controls	C161	date 2027-12-08	zh-MO	g	     
+q3-controls	C162	date 2027-12-08	zh-MO	e	2027
+q3-controls	C163	date 2027-12-08	zh-MO	aaa	aaa
+q3-controls	C164	date 2027-12-08	zh-MO	EEEE年O月A日	二○二七年十二月八日
+q3-controls	C165	date 2027-12-08	zh-MO	AMPMh時m分	上午12時0分
+q3-controls	C166	date 2027-12-08	zh-SG	ggge年M月d日	令和2027年12月8日
+q3-controls	C167	date 2027-12-08	zh-SG	g	R
+q3-controls	C168	date 2027-12-08	zh-SG	e	2027
+q3-controls	C169	date 2027-12-08	zh-SG	aaa	aaa
+q3-controls	C170	date 2027-12-08	zh-SG	EEEE年O月A日	二〇二七年十二月八日
+q3-controls	C171	date 2027-12-08	zh-SG	AMPMh時m分	上午12時0分
+q3-controls	C172	date 2027-12-08	zh-Hant	ggge年M月d日	e年12月8日
+q3-controls	C173	date 2027-12-08	zh-Hant	g	     
+q3-controls	C174	date 2027-12-08	zh-Hant	e	2027
+q3-controls	C175	date 2027-12-08	zh-Hant	aaa	aaa
+q3-controls	C176	date 2027-12-08	zh-Hant	EEEE年O月A日	二○二七年十二月八日
+q3-controls	C177	date 2027-12-08	zh-Hant	AMPMh時m分	上午12時0分
+q3-controls	C178	date 2027-12-08	zh-TW	ggge年M月d日	e年12月8日
+q3-controls	C179	date 2027-12-08	zh-TW	g	     
+q3-controls	C180	date 2027-12-08	zh-TW	e	2027
+q3-controls	C181	date 2027-12-08	zh-TW	aaa	aaa
+q3-controls	C182	date 2027-12-08	zh-TW	EEEE年O月A日	二○二七年十二月八日
+q3-controls	C183	date 2027-12-08	zh-TW	AMPMh時m分	上午12時0分
+q3-controls	C184	date 2027-12-08	zh-TW	gggg	2027-12-08
+q3-controls	C185	date 2027-12-08	zh-TW	G	     
+q3-controls	C186	date 2027-12-08	zh-TW	GGG	     
+q3-controls	C187	date 2027-12-08	zh-TW	ee	2027
+q3-controls	C188	date 2027-12-08	zh-TW	aa	aa
+q3-controls	C189	date 2027-12-08	zh-TW	aaaaa	aaaaa
+q3-controls	C190	date 2027-12-08	zh-TW	E	二○二七
+q3-controls	C191	date 2027-12-08	zh-TW	O	十二
+q3-controls	C192	date 2027-12-08	zh-TW	OO	十二十二
+q3-controls	C193	date 2027-12-08	zh-TW	A	八
+q3-controls	C194	date 2027-12-08	zh-TW	AAA	八八八
+q3-controls	C195	date 2027-12-08	zh-CN	ggge年M月d日	令和2027年12月8日
+q3-controls	C196	date 2027-12-08	zh-CN	g	R
+q3-controls	C197	date 2027-12-08	zh-CN	e	2027
+q3-controls	C198	date 2027-12-08	zh-CN	aaa	aaa
+q3-controls	C199	date 2027-12-08	zh-CN	EEEE年O月A日	二〇二七年十二月八日
+q3-controls	C200	date 2027-12-08	zh-CN	AMPMh時m分	上午12時0分
+q3-controls	C201	date 2027-12-08	zh-CN	gggg	令和R
+q3-controls	C202	date 2027-12-08	zh-CN	G	令
+q3-controls	C203	date 2027-12-08	zh-CN	GGG	令和令
+q3-controls	C204	date 2027-12-08	zh-CN	ee	2027
+q3-controls	C205	date 2027-12-08	zh-CN	aa	aa
+q3-controls	C206	date 2027-12-08	zh-CN	aaaaa	aaaaa
+q3-controls	C207	date 2027-12-08	zh-CN	E	二〇二七
+q3-controls	C208	date 2027-12-08	zh-CN	O	十二
+q3-controls	C209	date 2027-12-08	zh-CN	OO	十二十二
+q3-controls	C210	date 2027-12-08	zh-CN	A	八
+q3-controls	C211	date 2027-12-08	zh-CN	AAA	八八八
+q3-controls	C212	date 2027-12-08	ko-KR	ggge年M月d日	단기e年12月8日
+q3-controls	C213	date 2027-12-08	ko-KR	g	     
+q3-controls	C214	date 2027-12-08	ko-KR	e	9
+q3-controls	C215	date 2027-12-08	ko-KR	aaa	수
+q3-controls	C216	date 2027-12-08	ko-KR	EEEE年O月A日	2027-12-08
+q3-controls	C217	date 2027-12-08	ko-KR	AMPMh時m分	오전12時0分
+q3-controls	C218	date 2027-12-08	ko-KR	gggg	단기단기
+q3-controls	C219	date 2027-12-08	ko-KR	G	     
+q3-controls	C220	date 2027-12-08	ko-KR	GGG	단기
+q3-controls	C221	date 2027-12-08	ko-KR	ee	09
+q3-controls	C222	date 2027-12-08	ko-KR	aa	a
+q3-controls	C223	date 2027-12-08	ko-KR	aaaaa	수a
+q3-controls	C224	date 2027-12-08	ko-KR	E	2027-12-08
+q3-controls	C225	date 2027-12-08	ko-KR	O	十二
+q3-controls	C226	date 2027-12-08	ko-KR	OO	十二十二
+q3-controls	C227	date 2027-12-08	ko-KR	A	八
+q3-controls	C228	date 2027-12-08	ko-KR	AAA	八八八
+q3-controls	C229	date 2027-12-08	ko	ggge年M月d日	令和9年12月8日
+q3-controls	C230	date 2027-12-08	ko	g	R
+q3-controls	C231	date 2027-12-08	ko	e	9
+q3-controls	C232	date 2027-12-08	ko	aaa	a
+q3-controls	C233	date 2027-12-08	ko	EEEE年O月A日	2027-12-08
+q3-controls	C234	date 2027-12-08	ko	AMPMh時m分	오전12時0分
+q3-controls	C235	date 2027-12-08	pl-PL	ggge年M月d日	令和9年12月8日
+q3-controls	C236	date 2027-12-08	pl-PL	g	R
+q3-controls	C237	date 2027-12-08	pl-PL	e	9
+q3-controls	C238	date 2027-12-08	pl-PL	aaa	水
+q3-controls	C239	date 2027-12-08	pl-PL	EEEE年O月A日	二○二七二○二七年十二月八日
+q3-controls	C240	date 2027-12-08	pl-PL	AMPMh時m分	午前12時0分
+q3-controls	C241	date 2027-12-08	ar-SA	ggge年M月d日	令和9年12月8日
+q3-controls	C242	date 2027-12-08	ar-SA	g	R
+q3-controls	C243	date 2027-12-08	ar-SA	e	9
+q3-controls	C244	date 2027-12-08	ar-SA	aaa	水
+q3-controls	C245	date 2027-12-08	ar-SA	EEEE年O月A日	二○二七二○二七年十二月八日
+q3-controls	C246	date 2027-12-08	ar-SA	AMPMh時m分	午前12時0分
+q3-controls	C247	date 2027-12-08	es-ES	ggge年M月d日	令和9年12月8日
+q3-controls	C248	date 2027-12-08	es-ES	g	R
+q3-controls	C249	date 2027-12-08	es-ES	e	9
+q3-controls	C250	date 2027-12-08	es-ES	aaa	水
+q3-controls	C251	date 2027-12-08	es-ES	EEEE年O月A日	二○二七二○二七年十二月八日
+q3-controls	C252	date 2027-12-08	es-ES	AMPMh時m分	午前12時0分
+q3-controls	C253	date 2027-12-08	pt-BR	ggge年M月d日	令和9年12月8日
+q3-controls	C254	date 2027-12-08	pt-BR	g	R
+q3-controls	C255	date 2027-12-08	pt-BR	e	9
+q3-controls	C256	date 2027-12-08	pt-BR	aaa	水
+q3-controls	C257	date 2027-12-08	pt-BR	EEEE年O月A日	二○二七二○二七年十二月八日
+q3-controls	C258	date 2027-12-08	pt-BR	AMPMh時m分	午前12時0分
+q3-controls	C259	date 2027-12-08	ii-CN	ggge年M月d日	令和2027年12月8日
+q3-controls	C260	date 2027-12-08	ii-CN	g	R
+q3-controls	C261	date 2027-12-08	ii-CN	e	2027
+q3-controls	C262	date 2027-12-08	ii-CN	aaa	aaa
+q3-controls	C263	date 2027-12-08	ii-CN	EEEE年O月A日	二○二七年十二月八日
+q3-controls	C264	date 2027-12-08	ii-CN	AMPMh時m分	ꂵꆪꈌꈐ12時0分
+q3-controls	C265	date 2027-12-08	mn-MN	ggge年M月d日	令和9年12月8日
+q3-controls	C266	date 2027-12-08	mn-MN	g	R
+q3-controls	C267	date 2027-12-08	mn-MN	e	9
+q3-controls	C268	date 2027-12-08	mn-MN	aaa	水
+q3-controls	C269	date 2027-12-08	mn-MN	EEEE年O月A日	二○二七二○二七年十二月八日
+q3-controls	C270	date 2027-12-08	mn-MN	AMPMh時m分	午前12時0分
+q3-controls	C271	date 1899-12-31	en-US	d MMMM yyyy	1 January 1900
+q3-controls	C272	date 1899-12-31	en-US	dddd	Monday
+q3-controls	C273	date 1899-12-31	en-US	d/MM/yy	1/01/00
+q3-controls	C274	date 1900-01-01	en-US	d MMMM yyyy	1 January 1900
+q3-controls	C275	date 1900-01-01	en-US	dddd	Monday
+q3-controls	C276	date 1900-01-01	en-US	d/MM/yy	1/01/00
+q3-controls	C277	date 1900-01-02	en-US	d MMMM yyyy	2 January 1900
+q3-controls	C278	date 1900-01-02	en-US	dddd	Tuesday
+q3-controls	C279	date 1900-01-02	en-US	d/MM/yy	2/01/00
+q3-controls	C280	date 1867-12-31	en-US	d MMMM yyyy	1 January 1900
+q3-controls	C281	date 1867-12-31	en-US	dddd	Monday
+q3-controls	C282	date 1867-12-31	en-US	d/MM/yy	1/01/00
+q3-controls	C283	date 1601-01-01	en-US	d MMMM yyyy	1 January 1900
+q3-controls	C284	date 1601-01-01	en-US	dddd	Monday
+q3-controls	C285	date 1601-01-01	en-US	d/MM/yy	1/01/00
+q3-controls	C286	date 2027-12-08	es-ES	d de MMMM de yyyy	8 89 diciembre 89 2027
+q3-controls	C287	date 2027-12-08	pt-BR	d de MMMM de yyyy	8 89 dezembro 89 2027
+q3-controls	C288	date 2027-12-08	es-ES	d 'de' MMMM 'de' yyyy	8 de diciembre de 2027
+q3-controls	C289	date 2027-12-08	en-US	dddd the d of MMMM	Wednesday t129 8 of December
+q3-controls	C290	date 2027-12-08	en-US	d MMMM yyyy x	8 December 2027 x
+q3-controls	C291	date 2027-12-08	en-US	Date: d MMMM	8at9: 8 December
+q3-controls	C292	date 2027-12-08	ca-ES	d de MMMM	8 89 desembre

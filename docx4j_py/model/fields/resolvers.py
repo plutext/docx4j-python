@@ -210,6 +210,27 @@ class DocPropertyResolver:
         """The custom properties, read on first use; None where absent or unreadable."""
         return self._tree("custom")
 
+    def _custom_property(self, key: str) -> Any:
+        """The custom property of a name: exactly, else in any case, as Word 365 finds one named Client for client,
+        CLIENT and "cLiEnT" (docx4j #244, ea5461ee9); None for none."""
+        custom = self.custom
+        properties = (custom.property or ()) if custom is not None else ()
+        found = next((p for p in properties if p.name == key), None)
+        if found is None:
+            found = next((p for p in properties if p.name is not None and _same_name(p.name, key)), None)
+        return found
+
+    def custom_date(self, key: str) -> str | None:
+        """The lexical form of a custom property that is a date (``vt:filetime`` or ``vt:date``); None for any other name or type."""
+        if any(_built_in(names, key) is not None for names in (_CORE, _EXTENDED, _UNSUPPORTED)):
+            return None
+        content = getattr(self._custom_property(key), "content", None)
+        if type(content).__name__ not in ("Filetime", "Date"):
+            return None
+        from docx4j_py.model.text.metadata import date_text
+
+        return date_text(content.value)
+
     def value(self, key: str) -> str | None:
         """A property's value as text; None for one docx4j does not read (``Bytes``).
 
@@ -236,14 +257,7 @@ class DocPropertyResolver:
         elif _built_in(_UNSUPPORTED, key) is not None:
             return None
         else:
-            custom = self.custom
-            if custom is not None:
-                # exactly, else in any case: Word 365 finds a property named Client for client, CLIENT and
-                # "cLiEnT" (docx4j #244, ea5461ee9)
-                properties = custom.property or ()
-                value = next((p for p in properties if p.name == key), None)
-                if value is None:
-                    value = next((p for p in properties if p.name is not None and _same_name(p.name, key)), None)
+            value = self._custom_property(key)
         if value is None:
             built_in = core if core is not None else extended
             if built_in is not None:

@@ -534,15 +534,15 @@ def test_the_clock_lines_keep_their_cached_results(name: str) -> None:
 
 def test_the_control_s_pictures_are_word_s_at_the_vm_s_zone() -> None:
     """Q9: DOCPROPERTY CreateTime with ``\\@`` reads the instant as CREATEDATE does, to the minute in the package's zone.
-    PRINTDATE keeps its cached result; DOCPROPERTY of a date with no picture is the property's lexical form, where Word
-    writes its locale's date (docx4j's open item)."""
+    PRINTDATE keeps its cached result; DOCPROPERTY of a date with no picture is the US short date and time, where Word
+    writes its computer's (CR-053 section 3.6; the property's lexical form until then)."""
     ours, warned = _cd_read("cd-00-control")
     word = _cd_word("cd-00-control")
     assert {line: ours[line] for line in PICTURES} == {line: word[line] for line in PICTURES}
     assert ours["docproperty-createtime-picture"] == "2001-02-03 15:05:00"
     assert (ours["printdate"], ours["printdate-picture"]) == ("PRINTDATE_STALE", "PRINTDATE_PICTURE_STALE")
-    assert ours["docproperty-createtime"] == "2001-02-03T04:05:06Z" and word["docproperty-createtime"] == "3/02/2001 3:05 PM"
-    assert ours["docproperty-lastsavedtime"] == "2002-03-04T05:06:07Z"
+    assert ours["docproperty-createtime"] == "2/3/2001 3:05 PM" and word["docproperty-createtime"] == "3/02/2001 3:05 PM"
+    assert ours["docproperty-lastsavedtime"] == "3/4/2002 4:06 PM"
     assert warned == []
 
 
@@ -579,7 +579,7 @@ def test_q9_on_the_public_route() -> None:
     assert evaluate(picture, context) == "2001-02-03 15:05:00"
     assert evaluate(' DOCPROPERTY lastsavedtime \\@ "d MMMM yyyy HH:mm" ', context) == "4 March 2002 16:06"
     assert evaluate(' DOCPROPERTY LastPrinted \\@ "HH:mm:ss" ', context) == "17:07:00", "to the minute"
-    assert evaluate(" DOCPROPERTY CreateTime ", context) == "2001-02-03T04:05:06Z", "no picture: as before"
+    assert evaluate(" DOCPROPERTY CreateTime ", context) == "2/3/2001 3:05 PM", "no picture"
     assert registry.formats_itself(FieldInstruction(picture))
     assert not registry.formats_itself("DOCPROPERTY")
     assert not registry.formats_itself(FieldInstruction(' DOCPROPERTY Company \\@ "yyyy" '))

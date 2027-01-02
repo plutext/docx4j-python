@@ -12,6 +12,8 @@ for updating fields (Word 16.0.20326.20440, 1 and 2 January 2027).
 - **`hash-w1.docx`**, **`hash-w1.tsv`**: docx4j's round `hash-w1` (2 January 2027, the same build): 599 fields, a `\#` picture on 37 texts in
   `QUOTE`, `REF` and `DOCPROPERTY`, and on four custom properties that are a number or a yes or no. The document is docx4j's, unedited; the table
   is the case, the field, its code, the text and what Word wrote, the same in both runs, read from Word's two saves for this fixture.
+- **`property-dates/`**: three documents of `DOCPROPERTY` fields whose property is a date, and what Word wrote (`answers-2.tsv`), copied unedited from
+  docx4j-core-ts `6df76b8`, `test/language/japanese/`: the round `core-ts-japanese-2`. Word ran in Sydney, on an Australian Windows.
 
 `tests/text/test_field_switches.py` reads them. It names each place this package differs from Word on purpose.
 

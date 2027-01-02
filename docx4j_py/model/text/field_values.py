@@ -123,8 +123,8 @@ class FieldValues:
         """A field's computed result, or None to keep its cached one.
 
         `section` is the main story's (from 1), or None; `language` gives the
-        language of the field's own runs, asked only where a ``\\*`` switch may
-        go by it (CR-053).
+        language of the field's own runs, asked only where a ``\\*`` switch or a
+        property's date may go by it (CR-053).
         """
         from docx4j_py.model.fields import FieldInstruction, apply_formatting_switch
         from docx4j_py.model.fields import evaluators as registry
@@ -141,7 +141,8 @@ class FieldValues:
         evaluator = registry.get(name)
         if evaluator is None:
             return None
-        context.language = language() if language is not None and instruction.has_switch("\\*") else None
+        by_language = instruction.has_switch("\\*") or (name == "DOCPROPERTY" and instruction.has_switch("\\@"))
+        context.language = language() if language is not None and by_language else None
         try:
             value = evaluator(instruction, context)
         except PropertyAbsentError as absent:
