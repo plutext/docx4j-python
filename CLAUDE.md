@@ -277,7 +277,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   a `\#` picture is `_format_number`'s, docx4j's writer in the document's symbols (`NumberSymbols`), never `DecimalFormat`; a text that is wholly
   a date is no number (`date_texts.is_date_text`, the user's decision), and a custom date property is its day in the package's zone;
   a date's names, punctuation and AM/PM are `word_dates.date_in_picture`'s by the field's own language, and with no picture `short_date*` by the document's (`word-date-names.tsv`,
-  `windows-date-time-formats.tsv`, both by `scripts/generate_word_dates.py` from the sibling checkouts, never hand-edited; a linked date control's are the same, its Word check `cr053-c` built, not run);
+  `windows-date-time-formats.tsv`, both by `scripts/generate_word_dates.py` from the sibling checkouts, never hand-edited; a linked date control's are the same, Word-checked, round `cr053-c`);
   capital and small letters go by the language of the field's own runs through `model/letter_case.py`, never `str.upper`. `\* Caps` keeps Word's rule for a text's
   last word (the user, 2027-01-02). Word's plain mistakes, and the accents it drops, aren't copied (the portfolio's `docs/words_mistakes_across_ports.md`; section 5
   lists ours): a new departure is the user's to decide, and goes on both lists.

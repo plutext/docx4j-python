@@ -149,6 +149,26 @@ def test_a_date_control_in_fifteen_languages_is_words() -> None:
     assert [case for case in word if filled[case] != word[case]] == IN_FIFTEEN
 
 
+def test_word_keeps_the_dates_this_package_put_in_linked_controls() -> None:
+    """Word's saves of this package's own documents, round ``cr053-c`` (CR-053 section 3.8)."""
+    rows = [line.split("\t") for line in (FIXTURES / "dates" / "cr053-c.tsv").read_text("utf-8").splitlines()]
+    asked, differs, without_date = Counter(), Counter(), Counter()
+    for name, _, language, picture, date, ours, word, _, words_picture, full_date in rows:
+        when = datetime.datetime.fromisoformat(date)
+        shown = format_word_date(picture, when, language or "de-DE")  # default-de's controls name none
+        assert ours == (shown or date)
+        assert shown == format_word_date(words_picture, when, language or "de-DE"), "Word puts a language's own comma in the picture"
+        asked[name] += 1
+        differs[name, language] += ours != word
+        without_date[name] += not full_date
+    assert asked == {"names": 129, "formats": 30, "default-de": 4, "departures": 22, "unlinked": 30}
+    # Thai, and a control with no language, which Word writes by its computer's region; a date with no name in it is the same
+    assert {k: n for k, n in differs.items() if n and k[0] != "departures"} == {("formats", "th-TH"): 2, ("default-de", ""): 3}
+    assert sum(n for (name, _), n in differs.items() if name == "departures") == 16
+    # w:fullDate, which Word drops where it can't read the text back: seldom from a linked control
+    assert without_date == {"names": 2, "formats": 0, "default-de": 0, "departures": 0, "unlinked": 9}
+
+
 @pytest.mark.parametrize("language", ["ja-JP", "ko", "zh-TW", "ii-CN"])
 def test_a_date_control_in_an_east_asian_language_is_in_english(language: str) -> None:
     assert format_word_date("dddd d MMMM, h:mm am/pm", FIRST, language) == "Monday 1 February, 3:05 PM"

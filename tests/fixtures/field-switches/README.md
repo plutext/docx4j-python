@@ -16,6 +16,8 @@ for updating fields (Word 16.0.20326.20440, 1 and 2 January 2027).
 - **`dates/`**: copied unedited from docx4j-core-ts `ce04fb5`. From `test/language/names/`, `names.tsv` and `names-2.tsv` (the month and day names Word wrote in 649 languages and
   regions, for twelve dates in six pictures), `o1-pictures-fields.docx`, `e1-first-fields.docx` and the same pictures in linked date controls, `o1-pictures-controls.docx` and
   `e1-first-controls.docx`. From `test/language/`, `w3-fields.docx` and `w2-controls.docx` with Word's text of each, the round `core-ts-language`.
+  `cr053-c.tsv` is this package's own round (2 January 2027, the same build): 215 date controls in five documents it made and filled, each run twice, both alike. A document, a case, the
+  language, the picture, the date, this package's text, Word's text, and the language, the picture and the `w:fullDate` in Word's save.
 
 `tests/text/test_field_dates.py` and `test_field_switches.py` read them. They name each place this package differs from Word on purpose.
 

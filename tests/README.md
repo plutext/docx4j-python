@@ -982,6 +982,10 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > tracked changes ours has, and its PDFs show what the table below says to look for. The PDFs can't show what only Word's window does (the title
 > bar, the panes, Ctrl+click, tooltips), and nobody looked at those this time. On saving `7-comments.docx` Word's Compatibility Checker said
 > "Comments which have been collapsed will no longer be collapsed", 1 occurrence, and its save has the resolved thread as `w15:done="0"`.
+>
+> **2027-01-02, CR-053's round `cr053-c` (five documents in `out/cr053-c/`, built over `9f3e3b2`; the user: "yes"): passed** (Word
+> 16.0.20326.20440, through the bridge, 10 jobs and the control set, all silent). Date controls linked to a date, filled by this package in 43
+> languages: Word has the same text in all 129, and elsewhere differs only where CR-053 sections 3.8 and 5 say so.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

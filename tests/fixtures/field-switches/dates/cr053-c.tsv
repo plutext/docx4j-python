@@ -1,0 +1,215 @@
+names	C001	en-US	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-US	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C002	en-US	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	en-US	MMMM yyyy	2027-09-07T00:00:00Z
+names	C003	en-US	dddd, d MMM yyyy	2027-09-07T00:00:00	Tuesday, 7 Sep 2027	Tuesday, 7 Sep 2027	en-US	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C004	en-GB	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-GB	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C005	en-GB	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	en-GB	MMMM yyyy	2027-09-07T00:00:00Z
+names	C006	en-GB	dddd, d MMM yyyy	2027-09-07T00:00:00	Tuesday, 7 Sep 2027	Tuesday, 7 Sep 2027	en-GB	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C007	de-DE	d MMMM yyyy	2027-02-01T15:05:00	1 Februar 2027	1 Februar 2027	de-DE	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C008	de-DE	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	de-DE	MMMM yyyy	2027-09-07T00:00:00Z
+names	C009	de-DE	dddd, d MMM yyyy	2027-09-07T00:00:00	Dienstag, 7 Sep 2027	Dienstag, 7 Sep 2027	de-DE	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C010	de-AT	d MMMM yyyy	2027-02-01T15:05:00	1 Februar 2027	1 Februar 2027	de-AT	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C011	de-AT	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	de-AT	MMMM yyyy	2027-09-07T00:00:00Z
+names	C012	de-AT	dddd, d MMM yyyy	2027-09-07T00:00:00	Dienstag, 7 Sep 2027	Dienstag, 7 Sep 2027	de-AT	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C013	fr-FR	d MMMM yyyy	2027-02-01T15:05:00	1er février 2027	1er février 2027	fr-FR	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C014	fr-FR	MMMM yyyy	2027-09-07T00:00:00	septembre 2027	septembre 2027	fr-FR	MMMM yyyy	2027-09-07T00:00:00Z
+names	C015	fr-FR	dddd, d MMM yyyy	2027-09-07T00:00:00	mardi, 7 sept. 2027	mardi, 7 sept. 2027	fr-FR	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C016	fr-CA	d MMMM yyyy	2027-02-01T15:05:00	1er février 2027	1er février 2027	fr-CA	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C017	fr-CA	MMMM yyyy	2027-09-07T00:00:00	septembre 2027	septembre 2027	fr-CA	MMMM yyyy	2027-09-07T00:00:00Z
+names	C018	fr-CA	dddd, d MMM yyyy	2027-09-07T00:00:00	mardi, 7 sept. 2027	mardi, 7 sept. 2027	fr-CA	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C019	es-ES	d MMMM yyyy	2027-02-01T15:05:00	1 febrero 2027	1 febrero 2027	es-ES	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C020	es-ES	MMMM yyyy	2027-09-07T00:00:00	septiembre 2027	septiembre 2027	es-ES	MMMM yyyy	2027-09-07T00:00:00Z
+names	C021	es-ES	dddd, d MMM yyyy	2027-09-07T00:00:00	martes, 7 sep. 2027	martes, 7 sep. 2027	es-ES	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C022	es-MX	d MMMM yyyy	2027-02-01T15:05:00	1 febrero 2027	1 febrero 2027	es-MX	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C023	es-MX	MMMM yyyy	2027-09-07T00:00:00	septiembre 2027	septiembre 2027	es-MX	MMMM yyyy	2027-09-07T00:00:00Z
+names	C024	es-MX	dddd, d MMM yyyy	2027-09-07T00:00:00	martes, 7 sep. 2027	martes, 7 sep. 2027	es-MX	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C025	it-IT	d MMMM yyyy	2027-02-01T15:05:00	1 febbraio 2027	1 febbraio 2027	it-IT	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C026	it-IT	MMMM yyyy	2027-09-07T00:00:00	settembre 2027	settembre 2027	it-IT	MMMM yyyy	2027-09-07T00:00:00Z
+names	C027	it-IT	dddd, d MMM yyyy	2027-09-07T00:00:00	martedì, 7 set 2027	martedì, 7 set 2027	it-IT	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C028	pt-BR	d MMMM yyyy	2027-02-01T15:05:00	1 fevereiro 2027	1 fevereiro 2027	pt-BR	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C029	pt-BR	MMMM yyyy	2027-09-07T00:00:00	setembro 2027	setembro 2027	pt-BR	MMMM yyyy	2027-09-07T00:00:00Z
+names	C030	pt-BR	dddd, d MMM yyyy	2027-09-07T00:00:00	terça-feira, 7 set 2027	terça-feira, 7 set 2027	pt-BR	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C031	pt-PT	d MMMM yyyy	2027-02-01T15:05:00	1 fevereiro 2027	1 fevereiro 2027	pt-PT	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C032	pt-PT	MMMM yyyy	2027-09-07T00:00:00	setembro 2027	setembro 2027	pt-PT	MMMM yyyy	2027-09-07T00:00:00Z
+names	C033	pt-PT	dddd, d MMM yyyy	2027-09-07T00:00:00	terça-feira, 7 set 2027	terça-feira, 7 set 2027	pt-PT	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C034	nl-NL	d MMMM yyyy	2027-02-01T15:05:00	1 februari 2027	1 februari 2027	nl-NL	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C035	nl-NL	MMMM yyyy	2027-09-07T00:00:00	september 2027	september 2027	nl-NL	MMMM yyyy	2027-09-07T00:00:00Z
+names	C036	nl-NL	dddd, d MMM yyyy	2027-09-07T00:00:00	dinsdag, 7 sep 2027	dinsdag, 7 sep 2027	nl-NL	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C037	sv-SE	d MMMM yyyy	2027-02-01T15:05:00	1 februari 2027	1 februari 2027	sv-SE	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C038	sv-SE	MMMM yyyy	2027-09-07T00:00:00	september 2027	september 2027	sv-SE	MMMM yyyy	2027-09-07T00:00:00Z
+names	C039	sv-SE	dddd, d MMM yyyy	2027-09-07T00:00:00	tisdag, 7 sep 2027	tisdag, 7 sep 2027	sv-SE	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C040	nb-NO	d MMMM yyyy	2027-02-01T15:05:00	1 februar 2027	1 februar 2027	nb-NO	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C041	nb-NO	MMMM yyyy	2027-09-07T00:00:00	september 2027	september 2027	nb-NO	MMMM yyyy	2027-09-07T00:00:00Z
+names	C042	nb-NO	dddd, d MMM yyyy	2027-09-07T00:00:00	tirsdag, 7 sep 2027	tirsdag, 7 sep 2027	nb-NO	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C043	da-DK	d MMMM yyyy	2027-02-01T15:05:00	1 februar 2027	1 februar 2027	da-DK	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C044	da-DK	MMMM yyyy	2027-09-07T00:00:00	september 2027	september 2027	da-DK	MMMM yyyy	2027-09-07T00:00:00Z
+names	C045	da-DK	dddd, d MMM yyyy	2027-09-07T00:00:00	tirsdag, 7 sep 2027	tirsdag, 7 sep 2027	da-DK	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C046	fi-FI	d MMMM yyyy	2027-02-01T15:05:00	1 helmikuu 2027	1 helmikuu 2027	fi-FI	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C047	fi-FI	MMMM yyyy	2027-09-07T00:00:00	syyskuu 2027	syyskuu 2027	fi-FI	MMMM yyyy	2027-09-07T00:00:00Z
+names	C048	fi-FI	dddd, d MMM yyyy	2027-09-07T00:00:00	tiistai, 7 syys 2027	tiistai, 7 syys 2027	fi-FI	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C049	pl-PL	d MMMM yyyy	2027-02-01T15:05:00	1 lutego 2027	1 lutego 2027	pl-PL	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C050	pl-PL	MMMM yyyy	2027-09-07T00:00:00	wrzesień 2027	wrzesień 2027	pl-PL	MMMM yyyy	2027-09-07T00:00:00Z
+names	C051	pl-PL	dddd, d MMM yyyy	2027-09-07T00:00:00	wtorek, 7 wrz 2027	wtorek, 7 wrz 2027	pl-PL	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C052	cs-CZ	d MMMM yyyy	2027-02-01T15:05:00	1 února 2027	1 února 2027	cs-CZ	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C053	cs-CZ	MMMM yyyy	2027-09-07T00:00:00	září 2027	září 2027	cs-CZ	MMMM yyyy	2027-09-07T00:00:00Z
+names	C054	cs-CZ	dddd, d MMM yyyy	2027-09-07T00:00:00	úterý, 7 zář 2027	úterý, 7 zář 2027	cs-CZ	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C055	sk-SK	d MMMM yyyy	2027-02-01T15:05:00	1 februára 2027	1 februára 2027	sk-SK	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C056	sk-SK	MMMM yyyy	2027-09-07T00:00:00	september 2027	september 2027	sk-SK	MMMM yyyy	2027-09-07T00:00:00Z
+names	C057	sk-SK	dddd, d MMM yyyy	2027-09-07T00:00:00	utorok, 7 sep 2027	utorok, 7 sep 2027	sk-SK	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C058	hu-HU	d MMMM yyyy	2027-02-01T15:05:00	1 február 2027	1 február 2027	hu-HU	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C059	hu-HU	MMMM yyyy	2027-09-07T00:00:00	szeptember 2027	szeptember 2027	hu-HU	MMMM yyyy	2027-09-07T00:00:00Z
+names	C060	hu-HU	dddd, d MMM yyyy	2027-09-07T00:00:00	kedd, 7 szept. 2027	kedd, 7 szept. 2027	hu-HU	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C061	ro-RO	d MMMM yyyy	2027-02-01T15:05:00	1 februarie 2027	1 februarie 2027	ro-RO	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C062	ro-RO	MMMM yyyy	2027-09-07T00:00:00	septembrie 2027	septembrie 2027	ro-RO	MMMM yyyy	2027-09-07T00:00:00Z
+names	C063	ro-RO	dddd, d MMM yyyy	2027-09-07T00:00:00	marți, 7 sept. 2027	marți, 7 sept. 2027	ro-RO	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C064	bg-BG	d MMMM yyyy	2027-02-01T15:05:00	1 февруари 2027	1 февруари 2027	bg-BG	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C065	bg-BG	MMMM yyyy	2027-09-07T00:00:00	септември 2027	септември 2027	bg-BG	MMMM yyyy	2027-09-07T00:00:00Z
+names	C066	bg-BG	dddd, d MMM yyyy	2027-09-07T00:00:00	вторник, 7 сеп 2027	вторник, 7 сеп 2027	bg-BG	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C067	ru-RU	d MMMM yyyy	2027-02-01T15:05:00	1 февраля 2027	1 февраля 2027	ru-RU	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C068	ru-RU	MMMM yyyy	2027-09-07T00:00:00	сентябрь 2027	сентябрь 2027	ru-RU	MMMM yyyy	2027-09-07T00:00:00Z
+names	C069	ru-RU	dddd, d MMM yyyy	2027-09-07T00:00:00	вторник, 7 сен 2027	вторник, 7 сен 2027	ru-RU	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C070	uk-UA	d MMMM yyyy	2027-02-01T15:05:00	1 лютого 2027	1 лютого 2027	uk-UA	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C071	uk-UA	MMMM yyyy	2027-09-07T00:00:00	вересень 2027	вересень 2027	uk-UA	MMMM yyyy	2027-09-07T00:00:00Z
+names	C072	uk-UA	dddd, d MMM yyyy	2027-09-07T00:00:00	вівторок, 7 вер 2027	вівторок, 7 вер 2027	uk-UA	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C073	lt-LT	d MMMM yyyy	2027-02-01T15:05:00	1 vasario 2027	1 vasario 2027	lt-LT	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C074	lt-LT	MMMM yyyy	2027-09-07T00:00:00	rugsėjis 2027	rugsėjis 2027	lt-LT	MMMM yyyy	2027-09-07T00:00:00Z
+names	C075	lt-LT	dddd, d MMM yyyy	2027-09-07T00:00:00	antradienis, 7 rugs. 2027	antradienis, 7 rugs. 2027	lt-LT	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C076	lv-LV	d MMMM yyyy	2027-02-01T15:05:00	1 februāris 2027	1 februāris 2027	lv-LV	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C077	lv-LV	MMMM yyyy	2027-09-07T00:00:00	septembris 2027	septembris 2027	lv-LV	MMMM yyyy	2027-09-07T00:00:00Z
+names	C078	lv-LV	dddd, d MMM yyyy	2027-09-07T00:00:00	otrdiena, 7 sept. 2027	otrdiena, 7 sept. 2027	lv-LV	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C079	et-EE	d MMMM yyyy	2027-02-01T15:05:00	1 veebruar 2027	1 veebruar 2027	et-EE	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C080	et-EE	MMMM yyyy	2027-09-07T00:00:00	september 2027	september 2027	et-EE	MMMM yyyy	2027-09-07T00:00:00Z
+names	C081	et-EE	dddd, d MMM yyyy	2027-09-07T00:00:00	teisipäev, 7 sept 2027	teisipäev, 7 sept 2027	et-EE	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C082	el-GR	d MMMM yyyy	2027-02-01T15:05:00	1 Φεβρουαρίου 2027	1 Φεβρουαρίου 2027	el-GR	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C083	el-GR	MMMM yyyy	2027-09-07T00:00:00	Σεπτέμβριος 2027	Σεπτέμβριος 2027	el-GR	MMMM yyyy	2027-09-07T00:00:00Z
+names	C084	el-GR	dddd, d MMM yyyy	2027-09-07T00:00:00	Τρίτη, 7 Σεπ 2027	Τρίτη, 7 Σεπ 2027	el-GR	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C085	tr-TR	d MMMM yyyy	2027-02-01T15:05:00	1 Şubat 2027	1 Şubat 2027	tr-TR	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C086	tr-TR	MMMM yyyy	2027-09-07T00:00:00	Eylül 2027	Eylül 2027	tr-TR	MMMM yyyy	2027-09-07T00:00:00Z
+names	C087	tr-TR	dddd, d MMM yyyy	2027-09-07T00:00:00	Salı, 7 Eyl 2027	Salı, 7 Eyl 2027	tr-TR	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C088	ar-SA	d MMMM yyyy	2027-02-01T15:05:00	1 شباط 2027	1 شباط 2027	ar-SA	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C089	ar-SA	MMMM yyyy	2027-09-07T00:00:00	أيلول 2027	أيلول 2027	ar-SA	MMMM yyyy	2027-09-07T00:00:00Z
+names	C090	ar-SA	dddd, d MMM yyyy	2027-09-07T00:00:00	الثلاثاء، 7 أيلول 2027	الثلاثاء، 7 أيلول 2027	ar-SA	dddd، d MMM yyyy	2027-09-07T00:00:00Z
+names	C091	ar-EG	d MMMM yyyy	2027-02-01T15:05:00	1 شباط 2027	1 شباط 2027	ar-EG	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C092	ar-EG	MMMM yyyy	2027-09-07T00:00:00	أيلول 2027	أيلول 2027	ar-EG	MMMM yyyy	2027-09-07T00:00:00Z
+names	C093	ar-EG	dddd, d MMM yyyy	2027-09-07T00:00:00	الثلاثاء، 7 أيلول 2027	الثلاثاء، 7 أيلول 2027	ar-EG	dddd، d MMM yyyy	2027-09-07T00:00:00Z
+names	C094	he-IL	d MMMM yyyy	2027-02-01T15:05:00	1 פברואר 2027	1 פברואר 2027	he-IL	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C095	he-IL	MMMM yyyy	2027-09-07T00:00:00	ספטמבר 2027	ספטמבר 2027	he-IL	MMMM yyyy	2027-09-07T00:00:00Z
+names	C096	he-IL	dddd, d MMM yyyy	2027-09-07T00:00:00	יום שלישי, 7 ספטמבר 2027	יום שלישי, 7 ספטמבר 2027	he-IL	dddd, d MMM yyyy	
+names	C097	fa-IR	d MMMM yyyy	2027-02-01T15:05:00	1 فوريه 2027	1 فوريه 2027	fa-IR	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C098	fa-IR	MMMM yyyy	2027-09-07T00:00:00	سپتامبر 2027	سپتامبر 2027	fa-IR	MMMM yyyy	2027-09-07T00:00:00Z
+names	C099	fa-IR	dddd, d MMM yyyy	2027-09-07T00:00:00	سه شنبه، 7 سپتامبر 2027	سه شنبه، 7 سپتامبر 2027	fa-IR	dddd، d MMM yyyy	
+names	C100	ur-PK	d MMMM yyyy	2027-02-01T15:05:00	1 فروری 2027	1 فروری 2027	ur-PK	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C101	ur-PK	MMMM yyyy	2027-09-07T00:00:00	ستمبر 2027	ستمبر 2027	ur-PK	MMMM yyyy	2027-09-07T00:00:00Z
+names	C102	ur-PK	dddd, d MMM yyyy	2027-09-07T00:00:00	منگل، 7 ستمبر 2027	منگل، 7 ستمبر 2027	ur-PK	dddd، d MMM yyyy	2027-09-07T00:00:00Z
+names	C103	hi-IN	d MMMM yyyy	2027-02-01T15:05:00	1 फरवरी 2027	1 फरवरी 2027	hi-IN	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C104	hi-IN	MMMM yyyy	2027-09-07T00:00:00	सितम्बर 2027	सितम्बर 2027	hi-IN	MMMM yyyy	2027-09-07T00:00:00Z
+names	C105	hi-IN	dddd, d MMM yyyy	2027-09-07T00:00:00	मंगलवार, 7 सितम्बर 2027	मंगलवार, 7 सितम्बर 2027	hi-IN	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C106	id-ID	d MMMM yyyy	2027-02-01T15:05:00	1 Februari 2027	1 Februari 2027	id-ID	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C107	id-ID	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	id-ID	MMMM yyyy	2027-09-07T00:00:00Z
+names	C108	id-ID	dddd, d MMM yyyy	2027-09-07T00:00:00	Selasa, 7 Sep 2027	Selasa, 7 Sep 2027	id-ID	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C109	vi-VN	d MMMM yyyy	2027-02-01T15:05:00	1 Tháng Hai 2027	1 Tháng Hai 2027	vi-VN	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C110	vi-VN	MMMM yyyy	2027-09-07T00:00:00	Tháng Chín 2027	Tháng Chín 2027	vi-VN	MMMM yyyy	2027-09-07T00:00:00Z
+names	C111	vi-VN	dddd, d MMM yyyy	2027-09-07T00:00:00	Thứ Ba, 7 Thg9 2027	Thứ Ba, 7 Thg9 2027	vi-VN	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C112	ja-JP	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	ja-JP	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C113	ja-JP	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	ja-JP	MMMM yyyy	2027-09-07T00:00:00Z
+names	C114	ja-JP	dddd, d MMM yyyy	2027-09-07T00:00:00	Tuesday, 7 Sep 2027	Tuesday, 7 Sep 2027	ja-JP	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C115	zh-CN	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	zh-CN	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C116	zh-CN	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	zh-CN	MMMM yyyy	2027-09-07T00:00:00Z
+names	C117	zh-CN	dddd, d MMM yyyy	2027-09-07T00:00:00	Tuesday, 7 Sep 2027	Tuesday, 7 Sep 2027	zh-CN	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C118	zh-TW	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	zh-TW	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C119	zh-TW	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	zh-TW	MMMM yyyy	2027-09-07T00:00:00Z
+names	C120	zh-TW	dddd, d MMM yyyy	2027-09-07T00:00:00	Tuesday, 7 Sep 2027	Tuesday, 7 Sep 2027	zh-TW	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C121	ko-KR	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	ko-KR	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C122	ko-KR	MMMM yyyy	2027-09-07T00:00:00	September 2027	September 2027	ko-KR	MMMM yyyy	2027-09-07T00:00:00Z
+names	C123	ko-KR	dddd, d MMM yyyy	2027-09-07T00:00:00	Tuesday, 7 Sep 2027	Tuesday, 7 Sep 2027	ko-KR	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C124	sr-Latn-RS	d MMMM yyyy	2027-02-01T15:05:00	1 februar 2027	1 februar 2027	sr-Latn-RS	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C125	sr-Latn-RS	MMMM yyyy	2027-09-07T00:00:00	septembar 2027	septembar 2027	sr-Latn-RS	MMMM yyyy	2027-09-07T00:00:00Z
+names	C126	sr-Latn-RS	dddd, d MMM yyyy	2027-09-07T00:00:00	utorak, 7 sep 2027	utorak, 7 sep 2027	sr-Latn-RS	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+names	C127	sr-Cyrl-RS	d MMMM yyyy	2027-02-01T15:05:00	1 фебруар 2027	1 фебруар 2027	sr-Cyrl-RS	d MMMM yyyy	2027-02-01T15:05:00Z
+names	C128	sr-Cyrl-RS	MMMM yyyy	2027-09-07T00:00:00	септембар 2027	септембар 2027	sr-Cyrl-RS	MMMM yyyy	2027-09-07T00:00:00Z
+names	C129	sr-Cyrl-RS	dddd, d MMM yyyy	2027-09-07T00:00:00	уторак, 7 септ. 2027	уторак, 7 септ. 2027	sr-Cyrl-RS	dddd, d MMM yyyy	2027-09-07T00:00:00Z
+formats	C001	en-AU	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-AU	d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C002	en-AU	dddd, d MMMM yyyy	2027-02-01T15:05:00	Monday, 1 February 2027	Monday, 1 February 2027	en-AU	dddd, d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C003	en-AU	h:mm am/pm	2027-02-01T15:05:00	3:05 PM	3:05 PM	en-AU	h:mm am/pm	2027-02-01T15:05:00Z
+formats	C004	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00	Montag, 1. Februar 2027	Montag, 1. Februar 2027	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00Z
+formats	C005	de-DE	dddd', den 'd. MMMM yyyy	2027-02-01T15:05:00	Montag, den 1. Februar 2027	Montag, den 1. Februar 2027	de-DE	dddd', den 'd. MMMM yyyy	2027-02-01T15:05:00Z
+formats	C006	de-DE	d. MMMM yyyy	2027-02-01T15:05:00	1. Februar 2027	1. Februar 2027	de-DE	d. MMMM yyyy	2027-02-01T15:05:00Z
+formats	C007	de-DE	h:mm am/pm	2027-02-01T15:05:00	3:05 	3:05 	de-DE	h:mm am/pm	2027-02-01T15:05:00Z
+formats	C008	de-DE	am/pm	2027-02-01T15:05:00	2027-02-01T15:05:00	2027-02-01T15:05:00	de-DE	am/pm	2027-02-01T15:05:00Z
+formats	C009	fr-FR	d MMMM yyyy	2027-02-01T15:05:00	1er février 2027	1er février 2027	fr-FR	d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C010	fr-FR	dddd d MMMM yyyy	2027-02-01T15:05:00	lundi 1er février 2027	lundi 1er février 2027	fr-FR	dddd d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C011	es-ES	d' de 'MMMM' de 'yyyy	2027-02-01T15:05:00	1 de febrero de 2027	1 de febrero de 2027	es-ES	d' de 'MMMM' de 'yyyy	2027-02-01T15:05:00Z
+formats	C012	pl-PL	MMMM yyyy	2027-02-01T15:05:00	luty 2027	luty 2027	pl-PL	MMMM yyyy	2027-02-01T15:05:00Z
+formats	C013	pl-PL	dddd, d MMMM yyyy	2027-02-01T15:05:00	poniedziałek, 1 lutego 2027	poniedziałek, 1 lutego 2027	pl-PL	dddd, d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C014	cs-CZ	h:mm am/pm	2027-02-01T15:05:00	3:05 odp.	3:05 odp.	cs-CZ	h:mm am/pm	2027-02-01T15:05:00Z
+formats	C015	lt-LT	yyyy 'm.' MMMM d 'd.'	2027-02-01T15:05:00	2027 m. vasario 1 d.	2027 m. vasario 1 d.	lt-LT	yyyy 'm.' MMMM d 'd.'	2027-02-01T15:05:00Z
+formats	C016	ar-EG	dddd, d MMMM yyyy	2027-02-01T15:05:00	الإثنين، 1 شباط 2027	الإثنين، 1 شباط 2027	ar-EG	dddd، d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C017	he-IL	d-M-yyyy	2027-02-01T15:05:00	1–2–2027	1–2–2027	he-IL	d–M–yyyy	2027-02-01T15:05:00Z
+formats	C018	th-TH	d MMMM yyyy	2027-02-01T15:05:00	1 กุมภาพันธ์ 2027	1 February 2027	th-TH	d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C019	th-TH	d MMM yyyy	2027-02-01T15:05:00	1 ก.พ. 2027	1 Feb 2027	th-TH	d MMM yyyy	2027-02-01T15:05:00Z
+formats	C020	ko-KR	yyyy년 M월 d일 dddd	2027-02-01T15:05:00	2027년 2월 1일 Monday	2027년 2월 1일 Monday	ko-KR	yyyy년 M월 d일 dddd	2027-02-01T15:05:00Z
+formats	C021	ko-KR	yyyy년 M월 d일	2027-02-01T15:05:00	2027년 2월 1일	2027년 2월 1일	ko-KR	yyyy년 M월 d일	2027-02-01T15:05:00Z
+formats	C022	ja-JP	yyyy年M月d日	2027-02-01T15:05:00	2027年2月1日	2027年2月1日	ja-JP	yyyy年M月d日	2027-02-01T15:05:00Z
+formats	C023	ja-JP	yyyy年M月d日 dddd	2027-02-01T15:05:00	2027年2月1日 Monday	2027年2月1日 Monday	ja-JP	yyyy年M月d日 dddd	2027-02-01T15:05:00Z
+formats	C024	zh-CN	yyyy年M月d日	2027-02-01T15:05:00	2027年2月1日	2027年2月1日	zh-CN	yyyy年M月d日	2027-02-01T15:05:00Z
+formats	C025	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00	Montag, 1. Februar 2027	Montag, 1. Februar 2027	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00Z
+formats	C026	pl-PL	d MMMM yyyy	2027-02-01T15:05:00	1 lutego 2027	1 lutego 2027	pl-PL	d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C027	en-AU	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-AU	d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C028	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00	Montag, 1. Februar 2027	Montag, 1. Februar 2027	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00Z
+formats	C029	pl-PL	d MMMM yyyy	2027-02-01T15:05:00	1 lutego 2027	1 lutego 2027	pl-PL	d MMMM yyyy	2027-02-01T15:05:00Z
+formats	C030	en-AU	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-AU	d MMMM yyyy	2027-02-01T15:05:00Z
+default-de	C001		d. MMMM yyyy	2027-02-01T15:05:00	1. Februar 2027	1. February 2027	en-AU	d. MMMM yyyy	2027-02-01T15:05:00Z
+default-de	C002		dddd	2027-02-01T15:05:00	Montag	Monday	en-AU	dddd	2027-02-01T15:05:00Z
+default-de	C003		d/MM/yyyy	2027-02-01T15:05:00	1/02/2027	1/02/2027	en-AU	d/MM/yyyy	2027-02-01T15:05:00Z
+default-de	C004		h:mm am/pm	2027-02-01T15:05:00	3:05 	3:05 PM	en-AU	h:mm am/pm	2027-02-01T15:05:00Z
+departures	C001	hr-HR	d MMMM yyyy	2027-02-01T15:05:00	1 veljače 2027	1 veljače 2027	hr-HR	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C002	hr-HR	MMMM yyyy	2027-06-05T00:00:00	lipanj 2027	lipnja 2027	hr-HR	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C003	hr-BA	d MMMM yyyy	2027-02-01T15:05:00	1 veljače 2027	1 veljača 2027	hr-BA	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C004	hr-BA	MMMM yyyy	2027-06-05T00:00:00	lipanj 2027	lipanj 2027	hr-BA	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C005	be-BY	d MMMM yyyy	2027-02-01T15:05:00	1 лютага 2027	1 лютыа 2027	be-BY	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C006	be-BY	MMMM yyyy	2027-06-05T00:00:00	чэрвень 2027	чэрвень 2027	be-BY	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C007	tk-TM	d MMMM yyyy	2027-02-01T15:05:00	1 Fewral 2027	1 Fewral 2027	tk-TM	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C008	tk-TM	MMMM yyyy	2027-06-05T00:00:00	iýun 2027	lýun 2027	tk-TM	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C009	az-Cyrl-AZ	d MMMM yyyy	2027-02-01T15:05:00	1 феврал 2027	1 феврал 2027	az-Cyrl-AZ	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C010	az-Cyrl-AZ	MMMM yyyy	2027-06-05T00:00:00	ијун 2027	ијун 2027	az-Cyrl-AZ	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C011	ps-AF	d MMMM yyyy	2027-02-01T15:05:00	1 فېبروري 2027	1 كب 2027	ps-AF	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C012	ps-AF	MMMM yyyy	2027-06-05T00:00:00	جون 2027	چنګا ښزمرى 2027	ps-AF	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C013	th-TH	d MMMM yyyy	2027-02-01T15:05:00	1 กุมภาพันธ์ 2027	1 February 2027	th-TH	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C014	th-TH	MMMM yyyy	2027-06-05T00:00:00	มิถุนายน 2027	June 2027	th-TH	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C015	de-BE	d MMMM yyyy	2027-02-01T15:05:00	1 Februar 2027	1 February 2027	(none)	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C016	de-BE	MMMM yyyy	2027-06-05T00:00:00	Juni 2027	June 2027	(none)	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C017	fr-BF	d MMMM yyyy	2027-02-01T15:05:00	1er février 2027	1 February 2027	(none)	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C018	fr-BF	MMMM yyyy	2027-06-05T00:00:00	juin 2027	June 2027	(none)	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C019	el-CY	d MMMM yyyy	2027-02-01T15:05:00	1 Φεβρουαρίου 2027	1 February 2027	(none)	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C020	el-CY	MMMM yyyy	2027-06-05T00:00:00	Ιούνιος 2027	June 2027	(none)	MMMM yyyy	2027-06-05T00:00:00Z
+departures	C021	tr-CY	d MMMM yyyy	2027-02-01T15:05:00	1 Şubat 2027	1 February 2027	(none)	d MMMM yyyy	2027-02-01T15:05:00Z
+departures	C022	tr-CY	MMMM yyyy	2027-06-05T00:00:00	Haziran 2027	June 2027	(none)	MMMM yyyy	2027-06-05T00:00:00Z
+unlinked	C001	en-AU	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-AU	d MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C002	en-AU	dddd, d MMMM yyyy	2027-02-01T15:05:00	Monday, 1 February 2027	Monday, 1 February 2027	en-AU	dddd, d MMMM yyyy	2027-02-01T00:00:00Z
+unlinked	C003	en-AU	h:mm am/pm	2027-02-01T15:05:00	3:05 PM	3:05 PM	en-AU	h:mm am/pm	2027-02-01T15:05:00Z
+unlinked	C004	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00	Montag, 1. Februar 2027	Montag, 1. Februar 2027	de-DE	dddd, d. MMMM yyyy	
+unlinked	C005	de-DE	dddd', den 'd. MMMM yyyy	2027-02-01T15:05:00	Montag, den 1. Februar 2027	Montag, den 1. Februar 2027	de-DE	dddd', den 'd. MMMM yyyy	
+unlinked	C006	de-DE	d. MMMM yyyy	2027-02-01T15:05:00	1. Februar 2027	1. Februar 2027	de-DE	d. MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C007	de-DE	h:mm am/pm	2027-02-01T15:05:00	3:05 	3:05 	de-DE	h:mm am/pm	2027-02-01T15:05:00Z
+unlinked	C008	de-DE	am/pm	2027-02-01T15:05:00	2027-02-01T15:05:00	2027-02-01T15:05:00	de-DE	am/pm	2027-02-01T15:05:00Z
+unlinked	C009	fr-FR	d MMMM yyyy	2027-02-01T15:05:00	1er février 2027	1er février 2027	fr-FR	d MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C010	fr-FR	dddd d MMMM yyyy	2027-02-01T15:05:00	lundi 1er février 2027	lundi 1er février 2027	fr-FR	dddd d MMMM yyyy	
+unlinked	C011	es-ES	d' de 'MMMM' de 'yyyy	2027-02-01T15:05:00	1 de febrero de 2027	1 de febrero de 2027	es-ES	d' de 'MMMM' de 'yyyy	2027-02-01T15:05:00Z
+unlinked	C012	pl-PL	MMMM yyyy	2027-02-01T15:05:00	luty 2027	luty 2027	pl-PL	MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C013	pl-PL	dddd, d MMMM yyyy	2027-02-01T15:05:00	poniedziałek, 1 lutego 2027	poniedziałek, 1 lutego 2027	pl-PL	dddd, d MMMM yyyy	
+unlinked	C014	cs-CZ	h:mm am/pm	2027-02-01T15:05:00	3:05 odp.	3:05 odp.	cs-CZ	h:mm am/pm	2027-02-01T15:05:00Z
+unlinked	C015	lt-LT	yyyy 'm.' MMMM d 'd.'	2027-02-01T15:05:00	2027 m. vasario 1 d.	2027 m. vasario 1 d.	lt-LT	yyyy 'm.' MMMM d 'd.'	2027-02-01T15:05:00Z
+unlinked	C016	ar-EG	dddd, d MMMM yyyy	2027-02-01T15:05:00	الإثنين، 1 شباط 2027	الإثنين، 1 شباط 2027	ar-EG	dddd، d MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C017	he-IL	d-M-yyyy	2027-02-01T15:05:00	1–2–2027	1–2–2027	he-IL	d–M–yyyy	2027-02-01T15:05:00Z
+unlinked	C018	th-TH	d MMMM yyyy	2027-02-01T15:05:00	1 กุมภาพันธ์ 2027	1 กุมภาพันธ์ 2027	th-TH	d MMMM yyyy	
+unlinked	C019	th-TH	d MMM yyyy	2027-02-01T15:05:00	1 ก.พ. 2027	1 ก.พ. 2027	th-TH	d MMM yyyy	
+unlinked	C020	ko-KR	yyyy년 M월 d일 dddd	2027-02-01T15:05:00	2027년 2월 1일 Monday	2027년 2월 1일 Monday	ko-KR	yyyy년 M월 d일 dddd	
+unlinked	C021	ko-KR	yyyy년 M월 d일	2027-02-01T15:05:00	2027년 2월 1일	2027년 2월 1일	ko-KR	yyyy년 M월 d일	2027-02-01T15:05:00Z
+unlinked	C022	ja-JP	yyyy年M月d日	2027-02-01T15:05:00	2027年2月1日	2027年2月1日	ja-JP	yyyy年M月d日	2027-02-01T15:05:00Z
+unlinked	C023	ja-JP	yyyy年M月d日 dddd	2027-02-01T15:05:00	2027年2月1日 Monday	2027年2月1日 Monday	ja-JP	yyyy年M月d日 dddd	2027-01-02T00:00:00Z
+unlinked	C024	zh-CN	yyyy年M月d日	2027-02-01T15:05:00	2027年2月1日	2027年2月1日	zh-CN	yyyy年M月d日	2027-02-01T15:05:00Z
+unlinked	C025	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00	Montag, 1. Februar 2027	Montag, 1. Februar 2027	de-DE	dddd, d. MMMM yyyy	
+unlinked	C026	pl-PL	d MMMM yyyy	2027-02-01T15:05:00	1 lutego 2027	1 lutego 2027	pl-PL	d MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C027	en-AU	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-AU	d MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C028	de-DE	dddd, d. MMMM yyyy	2027-02-01T15:05:00	Montag, 1. Februar 2027	Montag, 1. Februar 2027	de-DE	dddd, d. MMMM yyyy	
+unlinked	C029	pl-PL	d MMMM yyyy	2027-02-01T15:05:00	1 lutego 2027	1 lutego 2027	pl-PL	d MMMM yyyy	2027-02-01T15:05:00Z
+unlinked	C030	en-AU	d MMMM yyyy	2027-02-01T15:05:00	1 February 2027	1 February 2027	en-AU	d MMMM yyyy	2027-02-01T15:05:00Z

@@ -1,13 +1,13 @@
 # CR-053: A field's `\*` switches as Word 365 applies them: words in capitals, letters by a language, numbers, and their order
 
 **Status:** Done 2027-01-02, on the branch `field-switches`, for the release after 0.3.0. Sections 1 to 7 change nothing written to a file. Section 3.8 does,
-and its Word check, the round `cr053-c`, is built and not yet run.
+and its Word check, the round `cr053-c`, passed the same day.
 Approved by the user the same day: "yes" to fixing the number fault and porting the `\* Caps` rule with docx4j-core-ts's language and switch
 handling, as local commits after 0.3.0, "yes" to starting before that on a separate branch, "yes" to fixing the remaining `\#` number
 pictures and document property values on the same branch (section 3.5), "yes" to showing date properties as Word shows them and leaving a
 text that is wholly a date as it is (section 3.6), and "yes" to Word's month and day names in every language, and the document's language's own short
 date where a field has no picture, with the same few differences from Word as they approved for docx4j-core-ts (section 3.7), and "yes" to the same names in linked date
-controls, with a Word check prepared (section 3.8).
+controls, with a Word check, which they approved running (section 3.8).
 
 **Depends on:** nothing. docx4j-core-ts's CR-042 sections 13 and 14 (`73b94e5`) are the reference, and Word's answers in its rounds
 `core-ts-names`, `core-ts-names-2` and `core-ts-japanese-2` the evidence.
@@ -174,9 +174,22 @@ it was filled, with the same text.
 
 `model/fields/date_names.py`, `resources/date-names.json` and `scripts/generate_date_names.py` are gone. `month-names.txt` is written by `scripts/generate_word_dates.py`.
 
-**The Word check** is the round `cr053-c`, in `out/cr053-c/`: five new documents with 215 controls that this package made and filled, each opened and saved twice. It asks whether Word opens them
-silently, whether it leaves the text as it is, and whether it keeps `w:fullDate`. In docx4j-core-ts's round of new documents Word dropped that from unlinked controls whose text it couldn't read back, such as a German
-date with its weekday. One document has such controls linked, and one has the same with their links taken off.
+**The Word check, the round `cr053-c`, passed on 2 January 2027** (Word 16.0.20326.20440, through the bridge, the user: "yes"). Five new documents with 215 controls that this package made and filled, each
+opened and saved twice, both runs alike. All opened silently. Word's answers are in `tests/fixtures/field-switches/dates/cr053-c.tsv`.
+
+| | Controls | Word's text |
+|---|---|---|
+| 43 languages in three pictures | 129 | the same in all |
+| 24 pictures, and controls round a paragraph and in a cell | 30 | the same in 28; the other two are Thai, which Word has in English |
+| Languages where section 5 differs on purpose | 22 | Word's own in 16, its misspellings among them |
+| No `w:lid`, in a German document | 4 | English, by its computer's region, where this has the document's German; the numbers alone the same |
+| The 30 with their links taken off | 30 | the same in all: Word doesn't rewrite an unlinked one |
+
+- **Word writes a linked control again each time it opens the file**, so a reader may see its text in place of this package's in the second, third and fourth rows.
+- **`w:fullDate` stays** in 183 of the 185 linked controls. It went from two, a Hebrew and a Persian date with the weekday. The link still has the date. Of the 30 unlinked, nine lost it, all with a
+  weekday or in Thai, and two had it changed: an English one lost its time of day, and a Japanese one with its weekday (`2027年2月1日 Monday`) got 2 January 2027 for 1 February.
+- **Word puts the language's comma or hyphen into `w:dateFormat` itself**, `dddd، d MMMM yyyy` and `d–M–yyyy`. Read again here, they give the same text.
+- **Word takes a region it doesn't know out of the file**: `de-BE`, `fr-BF`, `el-CY` and `tr-CY` come back as `<w:lid/>` with no language.
 
 ## 4. Letters
 
