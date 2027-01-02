@@ -274,6 +274,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   block's `text` or `get_text()`. D (the suite re-pinned at docx4j 17.3.10) is proposed, waiting for that tag.
 - **CR-053** (a field's `\*` switches as Word applies them, the port of docx4j-core-ts's CR-042 sections 13 and 14): done 2027-01-02, for the release
   after 0.3.0. Every `\*` applies in order, a number format always to the field's own number (`formatting.worth_of` works a text out as a formula);
+  a `\#` picture is `_format_number`'s, docx4j's writer in the document's symbols (`NumberSymbols`), never `DecimalFormat`;
   capital and small letters go by the language of the field's own runs through `model/letter_case.py`, never `str.upper`. `\* Caps` keeps Word's rule for a text's
   last word (the user, 2027-01-02). Word's plain mistakes, and the accents it drops, aren't copied (the portfolio's `docs/words_mistakes_across_ports.md`; section 5
   lists ours): a new departure is the user's to decide, and goes on both lists.

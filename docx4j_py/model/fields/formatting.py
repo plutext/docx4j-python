@@ -13,12 +13,11 @@ date field's instant. The switches, in docx4j's order:
   pattern converted to Java's (``MMMM``, ``dddd``, ``h``/``H``, ``am/pm``,
   ``'text'``; ``h`` 1 to 12, as Word 365 showed it, docx4j ``9b9d053cb``); a value
   it cannot infer is left as it is;
-* ``\\#`` (number), where the value is no date: Word's ``0``, ``#``, ``x``,
-  ``.``, ``,``, ``%`` and literal text as a Java ``DecimalFormat`` (rounding
-  half even, as Java's does), the number drawn out of a ``DOCPROPERTY``'s
-  text (``€180,000.00 EUR``); a value that is no number ``!Syntax Error``;
-  a pattern docx4j refuses (``x`` before the point, a character between
-  digits, Word's anomalous fraction-only results) raises
+* ``\\#`` (number), where the value is no date: Word's picture (:func:`_format_number`),
+  in the document's symbols, applied to what the text is worth
+  (:func:`worth_of`), so ``€180,000.00 EUR`` is a number and ``3 and 4`` is 7;
+  a text with no number is left as it is, and a picture docx4j refuses (two
+  points, Word's anomalous fraction-only results) raises
   :class:`FieldFormattingError`, and the caller keeps the value;
 * ``\\*`` (general), every one in order since CR-053, as docx4j-core-ts applies
   them: ``Caps``, ``FirstCap``, ``Upper`` and ``Lower`` by the language of the
@@ -30,8 +29,8 @@ date field's instant. The switches, in docx4j's order:
   must be first formatting switch.".
 
 An empty ``\\@`` or ``\\#`` argument is Word's ``Error! Switch argument not
-specified.``. Not a general number-format engine: what Java's formats here do
-not take raises, and the caller keeps the value.
+specified.``. What Java's date formats here do not take raises, and the caller
+keeps the value.
 """
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ import datetime
 import re
 import unicodedata
 from collections.abc import Callable
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import Decimal
 from fractions import Fraction
 from typing import Any, NamedTuple
 
@@ -51,7 +50,6 @@ from docx4j_py.model.fields.instruction import (
 )
 from docx4j_py.model.java_text import (
     MONTHS,
-    DecimalFormat,
     UnsupportedFormat,
     simple_date_format,
 )
@@ -84,7 +82,6 @@ __all__ = [
 ]
 
 SWITCH_ARGUMENT_MISSING = "Error! Switch argument not specified."
-SYNTAX_ERROR = "!Syntax Error"
 #: Word's result where a field's ``\\@`` or ``\\#`` comes after a ``\\*``, ``\\* MERGEFORMAT`` among them.
 PICTURE_FIRST = "Error! Picture switch must be first formatting switch."
 #: Word's result for a number a ``\\*`` format has no form of.
@@ -371,11 +368,10 @@ def format_date(instruction: FieldInstruction, when: datetime.datetime) -> str:
 
 
 # ---------------------------------------------------------------------------
-# numbers: docx4j's NumberExtractor and Java's Double.parseDouble
+# numbers: docx4j's NumberExtractor, and what a text is worth
 # ---------------------------------------------------------------------------
 
 _NUMBER_IN_TEXT = re.compile(r"([\+-]?(\.\d+))|([\+-]?[0](\.\d+))|([\+-]?(\d+)(\.\d*)?)")
-_JAVA_DOUBLE = re.compile(r"\s*[+-]?(NaN|Infinity|((\d+\.?\d*|\.\d+)([eE][+-]?\d+)?)[fFdD]?)\s*")
 
 
 def extract_number(value: str, decimal_symbol: str | None = None) -> str:
@@ -386,14 +382,6 @@ def extract_number(value: str, decimal_symbol: str | None = None) -> str:
         prepared = prepared.replace(symbol, ".")
     found = _NUMBER_IN_TEXT.search(prepared)
     return found.group(0) if found else value
-
-
-def _parse_double(value: str) -> float:
-    """Java's ``Double.parseDouble``."""
-    if not _JAVA_DOUBLE.fullmatch(value):
-        raise ValueError(f"{value!r} is not a number")
-    text = value.strip().rstrip("fFdD")
-    return float(text.replace("Infinity", "inf"))
 
 
 class NumberSymbols(NamedTuple):
@@ -417,7 +405,8 @@ class NumberSymbols(NamedTuple):
 
 #: What a formula in a text is made of: a number, an operator or a bracket, or a separator between two digits that groups
 #: none (:func:`_plain`). Anything else, a word or a colon, is passed over.
-_TOKEN = re.compile(r"[0-9]+(?:\.[0-9]*)?|\.[0-9]+|[-+*/^%()\x00]")
+#: And digits right after a letter of A to Z are a name, no number: ``T20`` in ``2027-12-08T20:05:06``.
+_TOKEN = re.compile(r"[A-Za-z][0-9]+(?:\.[0-9]*)?|[0-9]+(?:\.[0-9]*)?|\.[0-9]+|[-+*/^%()\x00]")
 _THREE_DIGITS_ALONE = re.compile(r"[0-9]{3}(?![0-9])")
 #: What Word leaves alone wherever it stands: a currency sign with the number's own sign after it, and a power of ten.
 _LEFT_ALONE = re.compile(r"(?:^|[^0-9.\s])\s*\$\s*[-+]|[0-9.][eE][-+]?[0-9]")
@@ -442,6 +431,8 @@ def worth_of(text: str, symbols: NumberSymbols | None = None) -> Fraction | None
       passed over (``$5 - $3`` is 2), and ``%`` is a hundredth;
     * brackets group, ``2 * (3 + 4)`` 14, but round a number alone they make it
       negative: ``(5)`` is -5 and ``5 - (2)`` 7;
+    * digits right after a letter of A to Z don't count: ``2027-12-08T20:05:06`` is
+      2018, the 20 left out (docx4j-core-ts takes ``T20`` for a cell's name);
     * an operator with no number after it (``5 -``), a division by zero, a
       separator between digits that groups none beside an operator (``12 * 1,5``),
       a sign after a currency sign (``$-5``, where ``-$5`` is -5) and a power of ten
@@ -450,7 +441,7 @@ def worth_of(text: str, symbols: NumberSymbols | None = None) -> Fraction | None
     plain = _plain(text, symbols or NumberSymbols())
     if _LEFT_ALONE.search(plain):
         return None
-    tokens = _TOKEN.findall(plain)
+    tokens = [t for t in _TOKEN.findall(plain) if not t[0].isalpha()]
     if len(tokens) > _MOST_TOKENS or not any(_is_number(t) for t in tokens):
         return None
     if "\x00" in tokens:
@@ -572,88 +563,191 @@ def _half_up(number: Fraction, places: int = 0) -> int:
 # ---------------------------------------------------------------------------
 
 
-def _format_number(pattern: str, number: float) -> str:
-    """Word's numeric picture as a Java ``DecimalFormat``. docx4j ``formatNumber``."""
-    if not pattern:
-        pattern = "#.##########"
-    decimal_point = x = False
-    before = after = "\0"
-    non_filler = False
-    rounding = 0
-    before_count = 0
-    out: list[str] = []
-    start = -1
-    quoted = False
-    i = 0
-    while i < len(pattern):
-        c = pattern[i]
+#: What stands in a picture for its ``-`` or ``+`` before or after the number, until it is known whether there is a sign.
+_SIGN = "\ue000"
+#: A number a picture isn't applied to: past a double, where Word's own numbers end.
+_TOO_LARGE = 10**308
+#: And the most places after the point: this package's own limit.
+_MOST_DECIMALS = 1000
+
+
+class _Item(NamedTuple):
+    """A character of a picture's number: a place, `kind` ``0`` or ``#``, or a literal, with no `kind`."""
+
+    kind: str
+    text: str = ""
+
+
+def _format_number(picture: str, number: Fraction, symbols: NumberSymbols) -> str:
+    """A ``\\#`` picture applied to a number, in the document's symbols. docx4j ``formatNumber`` (``5bb246c52``); CR-053 section 3.5.
+
+    A picture in sections, ``positive;negative;zero``, is read by the number's
+    sign: a negative number takes the second, which writes it without one, and
+    zero the third where there is one.
+
+    Raises:
+        FieldFormattingError: a picture this doesn't write (:func:`_format_section`), or a number past a double's range.
+    """
+    if picture.count("'") % 2:
+        return "Error! Picture string contains unmatched quotes."
+    if abs(number) >= _TOO_LARGE:
+        raise FieldFormattingError("a number too large for a picture")
+    sections = _sections(picture)
+    if len(sections) == 1:
+        return _format_section(picture, number, symbols)
+    if number < 0:
+        return _format_section(sections[1], -number, symbols)
+    return _format_section(sections[2 if number == 0 and len(sections) > 2 else 0], number, symbols)
+
+
+def _unquoted(picture: str) -> list[bool]:
+    """For each character of a picture, whether it stands outside a ``'literal'``; False for a quote itself."""
+    out, outside = [], True
+    for c in picture:
         if c == "'":
-            if quoted:
-                out.append(pattern[start:i])
-                k = i + 1
-                while k < len(pattern) and pattern[k] == " ":
-                    out.append(" ")
-                    k += 1
-                out.append("'")
-                i = k - 1
-                quoted = False
-                start = -1
-            else:
-                if start > -1:
-                    out.append(pattern[start:i])
-                quoted = True
-                start = i
-                if before != "\0" or after != "\0":
-                    non_filler = True
-        elif not quoted:
-            if c == "x":
-                if not decimal_point:
-                    raise FieldFormattingError("'x' digit dropper before the decimal point")
-                x = True
-                rounding += 1
-                if after == "\0":
-                    out.append("#")
-                    after = "#"
-                else:
-                    out.append(after)
-            elif c in "0#":
-                if non_filler:
-                    raise FieldFormattingError("Can't format arbitrary character between [0|#]*")
-                if decimal_point:
-                    rounding += 1
-                    if after == "\0":
-                        after = c
-                    out.append(after)
-                else:
-                    if before == "\0":
-                        before = c
-                    out.append(before)
-                    before_count += 1
-            elif c in "%‰E¤":
-                out.append(f"'{c}'")
-                if before != "\0" or after != "\0":
-                    non_filler = True
-            elif c in "+-":
-                pass  # dropped
-            else:
-                out.append(c)
-                if c == ".":
-                    decimal_point = True
-                elif c not in ", " and (before != "\0" or after != "\0"):
-                    non_filler = True
-        i += 1
-    if start > -1:
-        out.append(_date_item(pattern[start:]))
-    if before_count < 1 and (number < 0 or number >= 1):
-        # Word loses the sign, or gives the fraction alone
-        raise FieldFormattingError("Refusing to replicate Word's anomalous result")
-    try:
-        formatter = DecimalFormat("".join(out), ROUND_HALF_EVEN)
-    except UnsupportedFormat as error:
-        raise FieldFormattingError(f"{error} from {pattern}") from error
-    if x:
-        formatter.max_frac = rounding
-    return formatter.format(Decimal(repr(number)))
+            outside = not outside
+        out.append(outside and c != "'")
+    return out
+
+
+def _sections(picture: str) -> list[str]:
+    """A picture's sections, split at each ``;`` outside a quoted literal."""
+    cuts = [at for at, outside in enumerate(_unquoted(picture)) if outside and picture[at] == ";"]
+    return [picture[start:end] for start, end in zip([0, *(at + 1 for at in cuts)], [*cuts, len(picture)])]
+
+
+def _format_section(picture: str, number: Fraction, symbols: NumberSymbols) -> str:
+    """One section of a picture, applied to a number.
+
+    The number runs from the section's first place to its last. Before the point
+    each ``0`` is a digit and each ``#`` a digit or a space; the digits beyond the
+    places go before the first, unless that is an ``x``, which drops them. After
+    the point a ``#`` on a trailing zero is a space, those at the end not written,
+    and an ``x`` is a place like the one before it. A group separator anywhere
+    groups by threes, and any other character among the places stands at its own,
+    counted from the point: ``#,##0/00`` of 1234568 is ``1,234,5/68``. A half is
+    rounded away from zero. A negative number's sign is the picture's own ``-`` or
+    ``+``, else goes before the first place, spaces and all: ``-   5.00``.
+
+    Raises:
+        FieldFormattingError: two points, or too many places after one; an ``x`` before the point that isn't the first place, or that the number doesn't
+            reach; or no place before the point where Word's result loses the sign or the whole part.
+    """
+    negative = number < 0
+    outside = _unquoted(picture)
+    places = [at for at, c in enumerate(picture) if outside[at] and c in "0#x"]
+    if not places:
+        return _signed_text(_literal_text(picture), negative)
+    start, end = places[0], places[-1] + 1
+    while start > 0 and _is_mark(picture[start - 1], symbols):
+        start -= 1
+    while end < len(picture) and _is_mark(picture[end], symbols):
+        end += 1
+
+    whole: list[_Item] = []
+    fraction: list[_Item] = []
+    point = drops = False
+    grouping = ""
+    for at in range(start, end):
+        c = picture[at]
+        items = fraction if point else whole
+        if not outside[at]:
+            if c != "'":
+                items.append(_Item("", c))
+        elif c == symbols.decimal:
+            if point:
+                raise FieldFormattingError(f"two decimal points in {picture}")
+            point = True
+        elif symbols.groups(c):
+            grouping = grouping or c
+        elif c == "x" and point:
+            fraction.append(_Item(next((i.kind for i in reversed(fraction) if i.kind), "#")))
+        elif c == "x":
+            if any(i.kind for i in whole):
+                raise FieldFormattingError("an x before the decimal point that isn't the first place")
+            drops = True
+            whole.append(_Item("#"))
+        elif c in "0#":
+            items.append(_Item(c))
+        else:
+            items.append(_Item("", c))
+    if not any(i.kind for i in whole) and not 0 <= number < 1:
+        raise FieldFormattingError("Word loses the sign or the whole part here")
+
+    fraction_places = sum(1 for i in fraction if i.kind)
+    if fraction_places > _MOST_DECIMALS:
+        raise FieldFormattingError("too many places after the decimal point")
+    rounded = str(_half_up(abs(number), fraction_places)).rjust(fraction_places + 1, "0")
+    digits = rounded[: len(rounded) - fraction_places].lstrip("0")
+    decimals = rounded[len(rounded) - fraction_places :]
+    if drops and len(digits) < sum(1 for i in whole if i.kind):
+        raise FieldFormattingError("an x before the decimal point that the number doesn't reach")
+
+    text = _before_the_point(whole, digits, grouping, drops)
+    after = _after_the_point(fraction, decimals)
+    if point and (after or not fraction_places):
+        text += symbols.decimal + after
+    before, rest = _literal_text(picture[:start]), _literal_text(picture[end:])
+    if negative and _SIGN not in before + rest:
+        text = "-" + text
+    return _signed_text(before + text + rest, negative)
+
+
+def _is_mark(c: str, symbols: NumberSymbols) -> bool:
+    return c == symbols.decimal or symbols.groups(c)
+
+
+def _before_the_point(items: list[_Item], digits: str, grouping: str, drops: bool) -> str:
+    """The places before the point filled from the right, each literal at its own; what digits are left go first."""
+    out: list[str] = []  # from the right
+    written = used = 0
+
+    def write(digit: str) -> None:
+        nonlocal written
+        if grouping and written and written % 3 == 0:
+            out.append(grouping)
+        out.append(digit)
+        written += 1
+
+    for item in reversed(items):
+        if not item.kind:
+            out.append(item.text)
+            continue
+        used += 1
+        if used <= len(digits):
+            write(digits[-used])
+        elif item.kind == "0":
+            write("0")
+        else:
+            out.append(" ")
+    if not drops:
+        for digit in reversed(digits[: max(len(digits) - used, 0)]):
+            write(digit)
+    return "".join(reversed(out))
+
+
+def _after_the_point(items: list[_Item], decimals: str) -> str:
+    """The places after the point, a ``#`` on a trailing zero a space; spaces at the end are not written."""
+    significant = len(decimals.rstrip("0"))
+    out: list[str] = []
+    at = 0
+    for item in items:
+        if item.kind:
+            out.append(" " if item.kind == "#" and at >= significant else decimals[at])
+            at += 1
+        else:
+            out.append(item.text)
+    return "".join(out).rstrip(" ")
+
+
+def _literal_text(picture: str) -> str:
+    """A picture's text before or after its number: no quotes, and :data:`_SIGN` for a ``-`` or ``+`` outside them."""
+    return "".join(_SIGN if outside and c in "-+" else c for c, outside in zip(picture, _unquoted(picture)) if c != "'")
+
+
+def _signed_text(text: str, negative: bool) -> str:
+    """The picture's first ``-`` or ``+`` a negative number's sign, and the others nothing."""
+    return (text.replace(_SIGN, "-", 1) if negative else text).replace(_SIGN, "")
 
 
 #: What stops ``\\* FirstCap``, besides a letter, a mark and a decimal digit.
@@ -853,17 +947,26 @@ def apply_formatting_switch(package: Any, model: FieldInstruction, value: str, l
         return SWITCH_ARGUMENT_MISSING
     if _is_late("\\#", parameters):
         return _apply_general(parameters, PICTURE_FIRST, symbols, lang, after="\\#", own=value)
-    if model.name in _FIRST_NUMBER:
-        try:
-            number = _number(package, value)
-        except ValueError:
-            return SYNTAX_ERROR
-    else:
-        worth = worth_of(value, symbols)
-        if worth is None:  # no number, or a formula that can't be worked out: the text, as Word leaves it
-            return _apply_general(parameters, value, symbols, lang)
-        number = float(worth)
-    return _apply_general(parameters, _format_number(number_format, number), symbols, lang, after="\\#", own=value)
+    worth = _own_number(model, value, symbols)
+    if worth is None:  # no number, or a formula that can't be worked out: the text, as Word leaves it
+        return _apply_general(parameters, value, symbols, lang)
+    return _apply_general(parameters, _format_number(number_format, worth, symbols), symbols, lang, after="\\#", own=value)
+
+
+def _own_number(model: FieldInstruction, value: str, symbols: NumberSymbols) -> Fraction | None:
+    """The number a ``\\#`` picture writes: what the text is worth, or None.
+
+    But a plain number with a point that its document would read as two, ``12.5``
+    where the decimal symbol is ``,``, is that number, as docx4j has it; not a
+    ``DOCPROPERTY``'s or ``MERGEFIELD``'s.
+    """
+    if symbols.decimal != "." and model.name not in ("DOCPROPERTY", "MERGEFIELD") and _PLAIN_NUMBER.fullmatch(value.strip()):
+        return Fraction(Decimal(value.strip()))
+    return worth_of(value, symbols)
+
+
+#: A plain number with a point that groups no digits.
+_PLAIN_NUMBER = re.compile(r"[-+]?[0-9]{1,300}\.(?![0-9]{3}$)[0-9]{1,300}")
 
 
 def apply_switches_to_date(package: Any, model: FieldInstruction, shown: str, lang: str | None = None) -> str:
@@ -929,15 +1032,6 @@ def _apply_general(
     if shown is None:
         raise FieldValueError(f"a number in words in {language}, which aren't known here")
     return shown
-
-
-#: The fields whose ``\\#`` picture takes the first number in the text, as docx4j's do. Word works theirs out too (CR-053 section 6).
-_FIRST_NUMBER = frozenset({"DOCPROPERTY", "MERGEFIELD"})
-
-
-def _number(package: Any, value: str) -> float:
-    """The first number in a ``DOCPROPERTY``'s or ``MERGEFIELD``'s text."""
-    return _parse_double(extract_number(value, _decimal_symbol(package)))
 
 
 def _decimal_symbol(package: Any) -> str | None:

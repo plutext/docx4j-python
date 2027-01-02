@@ -35,9 +35,15 @@ whose read raised its own refusal (``XmlPart.unreadable``, CR-031) is kept in
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 
-from docx4j_py.model.fields.formatting import FieldFormattingError, FieldValueError, PropertyAbsentError
+from docx4j_py.model.fields.formatting import (
+    FieldFormattingError,
+    FieldValueError,
+    NumberSymbols,
+    PropertyAbsentError,
+)
 
 __all__ = ["UNKNOWN_PROPERTY", "DocPropertyResolver", "DocVariableResolver"]
 
@@ -139,6 +145,27 @@ def built_in_date(key: str | None) -> bool:
     return key is not None and _built_in(_DATES, key) is not None
 
 
+def _typed_value(kind: str, value: Any, package: Any) -> str | None:
+    """A custom property that is a number or a yes or no in the file, as Word shows it; None for any other, or one not read as its type.
+
+    ``14.5``, ``7`` and ``Y`` are Word's (docx4j's round ``hash-w1``), the point
+    in the document's symbol, ``N`` by analogy. Not a number outside 1E-4 to
+    1E15, whose form in Word isn't measured.
+    """
+    if kind == "Bool" and isinstance(value, bool):
+        return "Y" if value else "N"
+    if isinstance(value, bool):
+        return None
+    if kind == "I4" and isinstance(value, int):
+        return str(value)
+    if kind == "R8" and isinstance(value, (int, float)) and (value == 0 or 1e-4 <= abs(value) < 1e15):
+        text = format(Decimal(repr(value)), "f")
+        if "." in text:
+            text = text.rstrip("0").rstrip(".")
+        return text.replace(".", NumberSymbols.of(package).decimal)
+    return None
+
+
 class DocPropertyResolver:
     """The values ``DOCPROPERTY`` reads: custom, core and application properties. docx4j ``DocPropertyResolver``.
 
@@ -146,10 +173,11 @@ class DocPropertyResolver:
     reading that asks for a title never reads the custom part.
     """
 
-    __slots__ = ("_parts", "_trees", "unreadable_parts")
+    __slots__ = ("_package", "_parts", "_trees", "unreadable_parts")
 
     def __init__(self, package: Any) -> None:
         """A resolver over a package's three properties parts, none of them read yet."""
+        self._package = package
         #: The core, application and custom properties parts, where the package has them.
         self._parts: dict[str, Any] = {
             "core": getattr(package, "doc_props_core_part", None),
@@ -238,6 +266,8 @@ class DocPropertyResolver:
                 from docx4j_py.model.text.metadata import date_text
 
                 return date_text(content.value)
+            if (text := _typed_value(kind, content.value, self._package)) is not None:
+                return text
             raise FieldFormattingError(f"{key}: a custom property of type {kind}")
         if hasattr(value, "to_string"):
             return value.to_string()

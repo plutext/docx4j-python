@@ -10,11 +10,11 @@ import hashlib
 import re
 import unicodedata
 from collections import Counter
-from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
+from mini_docx import MiniDocx
 
 from docx4j_py import create_package, load
 from docx4j_py.fragments import wml
@@ -27,14 +27,15 @@ from docx4j_py.model.fields import (
 from docx4j_py.model.fields.formatting import (
     NO_FORM,
     PICTURE_FIRST,
-    SYNTAX_ERROR,
     FieldFormattingError,
     FieldValueError,
     NumberSymbols,
+    _format_number,
     worth_of,
 )
 from docx4j_py.model.letter_case import lower_case, title_case, upper_case
 from docx4j_py.model.text import extract, plain_text
+from docx4j_py.wml import CtSettingsDecimalSymbol
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "field-switches"
 ANSWERS = [
@@ -62,7 +63,7 @@ def _switch(switches: str, value: str, language: str | None = None) -> str:
 
 def test_the_fixtures_are_the_rounds() -> None:
     lines = (FIXTURES / "SHA1SUMS").read_text().splitlines()
-    assert len(lines) == 12
+    assert len(lines) == 13
     for line in lines:
         digest, name = line.split()
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
@@ -274,13 +275,115 @@ def test_the_sums_are_all_there() -> None:
     assert len(_sums()) == 89
 
 
-def test_a_picture_on_a_text_reads_it_alike() -> None:
-    r"""docx4j's round ``hash-w1``: 37 texts under ``\# "0.0"``, ``$-5``, ``1e3`` and one with no number left as they are."""
-    rows = [line.split("\t") for line in (FIXTURES / "picture-texts.tsv").read_text(encoding="utf-8").splitlines()]
-    assert len(rows) == 37
-    assert [(text, word, _switch(r'\# "0.0"', text)) for text, word in rows if _switch(r'\# "0.0"', text) != word] == []
-    field = FldSimpleModel(r'DOCPROPERTY x \# "0.0"')  # which takes the first number still (CR-053 section 6)
-    assert [apply_formatting_switch(None, field, text) for text in ("hello", "3 and 4")] == [SYNTAX_ERROR, "3.0"]
+# -- pictures: \\# ---------------------------------------------------------------------------------------------------
+
+
+def test_every_picture_of_docx4js_round_is_words() -> None:
+    """All 599 fields of ``hash-w1``, read from its own document: the texts, the spaces, the sections, the typed properties."""
+    rows = [line.split("\t") for line in (FIXTURES / "hash-w1.tsv").read_text(encoding="utf-8").splitlines()]
+    ours = _read("hash-w1")
+    assert len(rows) == len(ours) == 599
+    assert [(code, text, word, ours[case]) for case, _, code, text, word in rows if ours[case] != word] == []
+
+
+_POINT, _COMMA = NumberSymbols(".", ","), NumberSymbols(",", ".")
+_Q, _R, _N = Fraction(52000000) / Fraction("3.4528"), Fraction(52000000, 34528), Fraction("1234567.891")
+
+
+@pytest.mark.parametrize(
+    ("symbols", "number", "picture", "word"),
+    [
+        (_POINT, _Q, "#.##0,00", "15,060,240.96386"),
+        (_POINT, _Q, "#,##0.00", "15,060,240.96"),
+        (_POINT, _R, "#.##0,00", "1,506.02410"),
+        (_POINT, _N, "#.##0", "1234567.891"),
+        (_POINT, _N, "##,##,##0.00", "1,234,567.89"),
+        (_POINT, _N, "#'##0.00", "Error! Picture string contains unmatched quotes."),
+        (_POINT, _N, "#,##0/00", "1,234,5/68"),
+        (_POINT, Fraction(1234567, 891), "#,##0/00", "  1,3/86"),
+        (_POINT, _N, "#,##0~~00", "1,234,5~~68"),
+        (_POINT, Fraction("-1234.5"), "#,##0.00;(#,##0.00)", "(1,234.50)"),
+        (_POINT, Fraction("-1234.5"), "$#,##0.00", "$-1,234.50"),
+        (_COMMA, _Q, "#.##0,00", "15.060.240,96"),
+        (_COMMA, _R, "#,##0.00", "1.506,02410"),
+        (_COMMA, _N, "0,00", "1234567,89"),
+        (_COMMA, Fraction(1234567891), "0.00", "1.234.567.891"),
+        (_COMMA, Fraction(1234567891), "#,##0", "1234567891,  0"),
+        (_COMMA, _N, "#\u00a0##0,00", "1\u00a0234\u00a0567,89"),
+        (_POINT, _N, "#\u2019##0.00", "1\u2019234\u2019567.89"),
+    ],
+)
+def test_pictures_in_a_documents_symbols(symbols: NumberSymbols, number: Fraction, picture: str, word: str) -> None:
+    """docx4j's rounds ``cr089-at2`` to ``at4``, Word under en-AU and de-DE; the last two under lt-LT and de-CH, whose separators they are."""
+    assert _format_number(picture, number, symbols) == word
+
+
+def test_an_x_before_the_point_drops_the_digits_to_its_left() -> None:
+    """Microsoft's rule and its example; a number that doesn't reach the ``x``, and an ``x`` past the first place, are refused."""
+    assert _switch(r"\# x##", "111053 + 111439") == "492"
+    for picture, text in (("x##", "5"), ("#x#", "1234")):
+        with pytest.raises(FieldFormattingError):
+            _switch(rf"\# {picture}", text)
+
+
+def test_a_picture_that_cant_be_written_is_refused() -> None:
+    for picture, text in (("0.0.0", "5"), (".00", "95.4"), (".00", "-0.5"), ("0", "9" * 400), ("0", "10^1000"), ("0." + "0" * 5000, "5")):
+        with pytest.raises(FieldFormattingError):
+            _switch(rf"\# {picture}", text)
+    assert _switch(r"\# 0", "9" * 300) == "9" * 300
+
+
+def test_a_plain_number_with_a_point_is_itself_in_a_document_of_commas() -> None:
+    """docx4j's rule, for a picture and not for a ``DOCPROPERTY``: in a text Word takes ``.`` for a group separator there."""
+    package = create_package()
+    package.main_document_part.document_settings_part.contents.decimal_symbol = CtSettingsDecimalSymbol(val=",")
+    for field, text, shown in (("REF", "12.5", "12,5"), ("REF", "1.234", "1234,0"), ("DOCPROPERTY", "12.5", "17,0")):
+        assert apply_formatting_switch(package, FldSimpleModel(rf'{field} x \# "0,0"'), text) == shown
+
+
+def _with_property(value: str):
+    """A field ``DOCPROPERTY Total`` stored as ``stored``, in a document whose decimal symbol is a comma, and the property's value."""
+    office = "application/vnd.openxmlformats-officedocument."
+    relationship = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    types = "http://schemas.openxmlformats.org/officeDocument/2006/"
+    return (
+        MiniDocx.body('<w:p><w:fldSimple w:instr=" DOCPROPERTY Total "><w:r><w:t>stored</w:t></w:r></w:fldSimple></w:p>')
+        .part(
+            "settings.xml",
+            office + "wordprocessingml.settings+xml",
+            relationship + "settings",
+            "rIdSettings",
+            f'<w:settings {w}><w:decimalSymbol w:val=","/></w:settings>',
+        )
+        .package_part(
+            "docProps/custom.xml",
+            office + "custom-properties+xml",
+            relationship + "custom-properties",
+            "rIdCustom",
+            f'<Properties xmlns="{types}custom-properties" xmlns:vt="{types}docPropsVTypes">'
+            f'<property fmtid="{{D5CDD505-2E9C-101B-9397-08002B2CF9AE}}" pid="2" name="Total">{value}</property></Properties>',
+        )
+        .load()
+    )
+
+
+@pytest.mark.parametrize(
+    ("value", "text"),
+    [
+        ("<vt:r8>14.5</vt:r8>", "14,5"),
+        ("<vt:r8>14.0</vt:r8>", "14"),
+        ("<vt:i4>-7</vt:i4>", "-7"),
+        ("<vt:bool>true</vt:bool>", "Y"),
+        ("<vt:bool>0</vt:bool>", "N"),
+        ("<vt:r8>1e300</vt:r8>", "stored"),
+        ("<vt:i4>seven</vt:i4>", "stored"),
+    ],
+)
+def test_a_property_that_is_a_number_or_a_yes_or_no(value: str, text: str) -> None:
+    """In the document's own decimal symbol; one whose form in Word isn't known keeps the field's stored result."""
+    package = _with_property(value)
+    assert plain_text(extract(package, {"fields": "update"})).strip() == text
 
 
 @pytest.mark.parametrize(
@@ -305,6 +408,11 @@ def test_a_picture_on_a_text_reads_it_alike() -> None:
         ("% 5", 5),
         ("5 € - 3 €", 2),
         ("12 eggs", 12),
+        ("2027-12-08T20:05:06", 2018),  # Word's, with a Z and without (core-ts-japanese-2's T0 and T3)
+        ("2027-12-08T20:05:06Z", 2018),
+        ("A12", None),
+        ("v2.5 of 3", 3),
+        ("合計1,234円", 1234),
         ("* 5", None),
         ("3 * * 2", None),
         ("", None),
@@ -364,25 +472,14 @@ def test_a_number_in_another_languages_words_keeps_the_stored_result(language: s
 # -- the order of the switches -------------------------------------------------------------------------------------------
 
 
-def _unless_refused(apply: Callable[[], str]) -> str | None:
-    try:
-        return apply()
-    except FieldFormattingError:
-        return None
-
-
 def test_the_order_of_a_fields_switches_is_words() -> None:
     """All 123: ``=`` fields, which aren't computed yet (CR-026), through their switches alone, the rest as the text reads them."""
-    ours, rows, refused = _read("s1-switches"), _rows("s1-switches"), []
+    ours, rows = _read("s1-switches"), _rows("s1-switches")
     assert len(rows) == 123
     for case, language, content, word in rows:
         found = re.fullmatch(r"=(-?[\d.]+) (.*)", content)
-        mine = ours[case] if found is None else _unless_refused(lambda f=found, tag=language: _switch(f[2], f[1], tag))
-        if mine is None:
-            refused.append(content)
-        else:
-            assert mine == word, f"{case} {content}"
-    assert refused == [r'=-121 \# "0;(0)" \* CardText']  # a picture of two sections, which docx4j refused at the port (CR-026)
+        mine = ours[case] if found is None else _switch(found[2], found[1], language)
+        assert mine == word, f"{case} {content}"
 
 
 def test_a_date_goes_by_its_own_rules() -> None:

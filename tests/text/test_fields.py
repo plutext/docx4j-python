@@ -4,7 +4,10 @@ docx4j's ``FormattingSwitchHelperNumericTests``, ``...GeneralTests`` and
 ``...NoSwitchTests`` at ``198d015a3``: every case they run with docx4j's
 default properties, by their data (the switch, the value, the result, each
 under ``MERGEFIELD`` and ``DOCPROPERTY``); a case docx4j expects to refuse
-raises :class:`~docx4j_py.model.fields.FieldFormattingError` here too. The
+raises :class:`~docx4j_py.model.fields.FieldFormattingError` here too, and the
+numeric ones are as at ``5bb246c52`` (CR-053 section 3.5), but for
+``testNumber42`` and ``43``, an ``x`` before the point, which docx4j refuses and
+Word drops the digits before. The
 four cases that set ``docx4j.Fields.Numbers.JavaStylePercentHandling`` are
 not ported, the property being off by default. And dates in docx4j's
 international inference (``FormattingSwitchHelperDateTests`` assumes its US
@@ -34,12 +37,12 @@ CASES = [
     ('Numeric.testNumberNotSpecified', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ', '123', 'Error! Switch argument not specified.'),
     ('Numeric.testNumber31', ('DOCPROPERTY', 'MERGEFIELD'), '\\# 00.00', '9', '09.00'),
     ('Numeric.testNumber32', ('DOCPROPERTY', 'MERGEFIELD'), '\\# 00.00', '9.006', '09.01'),
-    ('Numeric.testNumber33', ('DOCPROPERTY', 'MERGEFIELD'), '\\# $###', '15', '$15'),
-    ('Numeric.testNumber34', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##', '9', '9'),
-    ('Numeric.testNumber35', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##', '9.006', '9.01'),
-    ('Numeric.testNumber36', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##0000', '9.006', '9.006'),
-    ('Numeric.testNumber37', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##00#0', '9.006', '9.006'),
-    ('Numeric.testNumber38', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ####.0000', '123.456', '123.4560'),
+    ('Numeric.testNumber33', ('DOCPROPERTY', 'MERGEFIELD'), '\\# $###', '15', '$ 15'),
+    ('Numeric.testNumber34', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##', '9', ' 9'),
+    ('Numeric.testNumber35', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##', '9.006', ' 9.01'),
+    ('Numeric.testNumber36', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##0000', '9.006', ' 9.006000'),
+    ('Numeric.testNumber37', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##.##00#0', '9.006', ' 9.0060 0'),
+    ('Numeric.testNumber38', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ####.0000', '123.456', ' 123.4560'),
     ('Numeric.testNumber39', ('DOCPROPERTY', 'MERGEFIELD'), '\\# 0000.####', '123.456', '0123.456'),
     ('Numeric.testNumber40', ('DOCPROPERTY', 'MERGEFIELD'), '\\# #.0000', '123.456', '123.4560'),
     ('Numeric.testNumber41', ('DOCPROPERTY', 'MERGEFIELD'), '\\# 0.####', '123.456', '123.456'),
@@ -50,19 +53,19 @@ CASES = [
     ('Numeric.testNumber48', ('DOCPROPERTY', 'MERGEFIELD'), '\\# .###x', '.75', '.75'),
     ('Numeric.testNumber55', ('DOCPROPERTY', 'MERGEFIELD'), '\\# 0.00xx', '0.125678', '0.1257'),
     ('Numeric.testNumber56', ('DOCPROPERTY', 'MERGEFIELD'), '\\# 0.x0x', '0.125678', '0.126'),
-    ('Numeric.testNumber57', ('DOCPROPERTY', 'MERGEFIELD'), '\\# $###.00', '95.4', '$95.40'),
+    ('Numeric.testNumber57', ('DOCPROPERTY', 'MERGEFIELD'), '\\# $###.00', '95.4', '$ 95.40'),
     ('Numeric.testNumber60', ('DOCPROPERTY', 'MERGEFIELD'), '\\# $#,###,###', '2456800', '$2,456,800'),
     ('Numeric.testNumber61', ('DOCPROPERTY', 'MERGEFIELD'), '\\# -##', '-10', '-10'),
     ('Numeric.testNumber62', ('DOCPROPERTY', 'MERGEFIELD'), '\\# -##', '10', '10'),
     ('Numeric.testNumber63', ('DOCPROPERTY', 'MERGEFIELD'), '\\# +##', '10', '10'),
     ('Numeric.testNumber64', ('DOCPROPERTY', 'MERGEFIELD'), '\\# +##', '-10', '-10'),
     ('Numeric.testNumber65', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ##%', '33', '33%'),
-    ('Numeric.testNumber68', ('DOCPROPERTY', 'MERGEFIELD'), '\\# "$##0.00 \'is the sales tax\'"', '3.89', '$3.89 is the sales tax'),
-    ('Numeric.testNumber69', ('DOCPROPERTY', 'MERGEFIELD'), '\\# "$##0.00 \'is the ##.00 goodness\'"', '3.89', '$3.89 is the ##.00 goodness'),
-    ('Numeric.testNumber70', ('DOCPROPERTY', 'MERGEFIELD'), '\\# "$##0.00 is the \'##.00\' goodness"', '3.89', '$3.89 is the ##.00 goodness'),
+    ('Numeric.testNumber68', ('DOCPROPERTY', 'MERGEFIELD'), '\\# "$##0.00 \'is the sales tax\'"', '3.89', '$  3.89 is the sales tax'),
+    ('Numeric.testNumber69', ('DOCPROPERTY', 'MERGEFIELD'), '\\# "$##0.00 \'is the ##.00 goodness\'"', '3.89', '$  3.89 is the ##.00 goodness'),
+    ('Numeric.testNumber70', ('DOCPROPERTY', 'MERGEFIELD'), '\\# "$##0.00 is the \'##.00\' goodness"', '3.89', '$  3.89 is the ##.00 goodness'),
     ('Numeric.testNumber72', ('DOCPROPERTY', 'MERGEFIELD'), '\\# 00', '€180,000.00 EUR', '180000'),
-    ('Numeric.testNumber42', ('DOCPROPERTY', 'MERGEFIELD'), '\\# x#.#x', '123456', 'class org.docx4j.model.fields.FieldFormattingException'),
-    ('Numeric.testNumber43', ('DOCPROPERTY', 'MERGEFIELD'), '\\# x#.#x', '123.456', 'class org.docx4j.model.fields.FieldFormattingException'),
+    ('Numeric.testNumber42', ('DOCPROPERTY', 'MERGEFIELD'), '\\# x#.#x', '123456', '56'),
+    ('Numeric.testNumber43', ('DOCPROPERTY', 'MERGEFIELD'), '\\# x#.#x', '123.456', '23.46'),
     ('Numeric.testNumber49', ('DOCPROPERTY', 'MERGEFIELD'), '\\# .###x', '-0.75', 'class org.docx4j.model.fields.FieldFormattingException'),
     ('Numeric.testNumber50', ('DOCPROPERTY', 'MERGEFIELD'), '\\# .###x', '-.75', 'class org.docx4j.model.fields.FieldFormattingException'),
     ('Numeric.testNumber51', ('DOCPROPERTY', 'MERGEFIELD'), '\\# .###', '-0.75', 'class org.docx4j.model.fields.FieldFormattingException'),
@@ -71,9 +74,9 @@ CASES = [
     ('Numeric.testNumber54', ('DOCPROPERTY', 'MERGEFIELD'), '\\# .000', '-.75', 'class org.docx4j.model.fields.FieldFormattingException'),
     ('Numeric.testNumber58', ('DOCPROPERTY', 'MERGEFIELD'), '\\# .00', '95.4', 'class org.docx4j.model.fields.FieldFormattingException'),
     ('Numeric.testNumber59', ('DOCPROPERTY', 'MERGEFIELD'), '\\# .##', '95.4', 'class org.docx4j.model.fields.FieldFormattingException'),
-    ('Numeric.testNumber66', ('DOCPROPERTY', 'MERGEFIELD'), '\\# #%#', '33', 'class org.docx4j.model.fields.FieldFormattingException'),
-    ('Numeric.testNumber67', ('DOCPROPERTY', 'MERGEFIELD'), '\\# #$#', '33', 'class org.docx4j.model.fields.FieldFormattingException'),
-    ('Numeric.testNumber71', ('DOCPROPERTY', 'MERGEFIELD'), "\\# #'y'#", '34', 'class org.docx4j.model.fields.FieldFormattingException'),
+    ('Numeric.testNumber66', ('DOCPROPERTY', 'MERGEFIELD'), '\\# #%#', '33', '3%3'),
+    ('Numeric.testNumber67', ('DOCPROPERTY', 'MERGEFIELD'), '\\# #$#', '33', '3$3'),
+    ('Numeric.testNumber71', ('DOCPROPERTY', 'MERGEFIELD'), "\\# #'y'#", '34', '3y4'),
     ('Numeric.testNumber1', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ', 'AA', 'Error! Switch argument not specified.'),
     ('Numeric.testNumber2', ('DOCPROPERTY', 'MERGEFIELD'), '\\# ', '123.4500', 'Error! Switch argument not specified.'),
     ('General.testStringNotSpecified', ('DOCPROPERTY', 'MERGEFIELD'), '\\* ', 'mary smith', 'Error! Switch argument not specified.'),

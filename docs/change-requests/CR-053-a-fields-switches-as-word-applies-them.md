@@ -2,14 +2,15 @@
 
 **Status:** Done 2027-01-02, on the branch `field-switches`, for the release after 0.3.0. No Word check: nothing written to a file changes.
 Approved by the user the same day: "yes" to fixing the number fault and porting the `\* Caps` rule with docx4j-core-ts's language and switch
-handling, as local commits after 0.3.0, and "yes" to starting before that on a separate branch.
+handling, as local commits after 0.3.0, "yes" to starting before that on a separate branch, and "yes" to fixing the remaining `\#` number
+pictures and document property values on the same branch (section 3.5).
 
 **Depends on:** nothing. docx4j-core-ts's CR-042 sections 13 and 14 (`73b94e5`) are the reference, and Word's answers in its rounds
 `core-ts-names`, `core-ts-names-2` and `core-ts-japanese-2` the evidence.
 
 ## 0. Summary
 
-Under `fields: update` the text model computes a field and applies its switches. Word's rounds of 1 and 2 January 2027 showed five things
+Under `fields: update` the text model computes a field and applies its switches. Word's rounds of 1 and 2 January 2027 showed seven things
 wrong with the switches.
 
 | | 0.3.0 | Word, and now here |
@@ -19,6 +20,8 @@ wrong with the switches.
 | `\* Upper` and its like in Turkish, Azeri, Greek and German | English's letters | the language's: `İSTANBUL` |
 | Number formats but those three (`CardText`, `OrdText`, `Ordinal`, `DollarText`, `Hex`, `Alphabetic`, `ArabicDash`) | the digits, as they were | `one hundred twenty-one` |
 | A `\#` or `\@` picture after a `\*` | applied | Word's error |
+| `\# "$#,##0.00;($#,##0.00)"` of -5 | `-5`, the picture ignored | `($   5.00)` |
+| `DOCPROPERTY` of a number or a yes or no property | the stored result | `14.5`, `Y` |
 
 The first is a fault in 0.2.0 and 0.3.0, and was docx4j's too (fixed there in `e50b3c88e`). `cached`, the default, is unchanged: it shows the
 result Word stored. So are files: no field is written back by this package.
@@ -66,11 +69,10 @@ As before, but a fraction or a raised digit is passed over (`½Usa`), and a loos
 - **A text is worked out as a formula** (`worth_of`). Numbers with words, commas or colons between them are added, so `1 February 2027` is 2028
   and `10:30` is 40. `+ - * / ^ %` and brackets act. Brackets round a number alone make it negative, so `5 - (2)` is 7. A formula that can't be
   worked out (`5 -`, `1/0`, `12 * 1,5`) leaves the text as it is, and so do a sign after a currency sign (`$-5`, though `-$5` is -5) and a
-  power of ten (`1e3`). All 89 cases of the round `core-ts-japanese-2` are Word's. Neither core-ts's
+  power of ten (`1e3`). Digits right after a letter don't count, so `2027-12-08T20:05:06` is 2018. All 89 cases of the round `core-ts-japanese-2` are Word's. Neither core-ts's
   nor docx4j's rule gave all of them when this was built.
 - **A `\#` picture on a text** reads it the same way, and a text with no number stays as it is, where both gave `!Syntax Error`. So
-  `REF Total \# "0.00"` reads `1,234.50`. All 37 texts of docx4j's round `hash-w1` are Word's under `\# "0.0"`, in `QUOTE` and in `REF`. A `DOCPROPERTY`
-  still takes the first number in its text, as docx4j's did at the port (section 6).
+  `REF Total \# "0.00"` reads `1,234.50`, and a `DOCPROPERTY` holding `3 and 4` is 7, where it took the 3 (section 3.5).
 - **The symbols are the document's**, `w:decimalSymbol` and the group separator that goes with it.
 - **Words are English's.** In any other language a field with `CardText`, `OrdText`, `Ordinal` or `DollarText` keeps the result Word stored.
 
@@ -81,6 +83,23 @@ nothing. With one it writes the numbers of the date as shown: `\@ "HH:mm" \* Ara
 
 Month and day names are English still, as CR-025 D7 has it. Word's own names in every language are in core-ts's `names.tsv` and
 `names-2.tsv`; using them is a separate piece of work, not approved.
+
+### 3.5 Number pictures, and property values
+
+The picture is now docx4j's own writer (17.3.8 and `5bb246c52`), where it was Java's `DecimalFormat`. All 599 fields of docx4j's round `hash-w1` are
+Word's; 0.3.0 had 159 of them. Another 18 pictures from its rounds `cr089-at2` to `at4` are too.
+
+- **Each `#` with no digit is a space:** `#,##0.00` of 14.55 is `  14.55`. After the point it is one only before another digit.
+- **Sections, `positive;negative;zero`:** the second is for a number below zero and writes it without a sign, the third for zero. `;` was refused.
+- **The sign** is the picture's own `-` or `+`, else goes before the first place, spaces and all: `-   5.00`, `$-1,234.50`.
+- **A half is rounded away from zero:** `0%` of 14.5 is `15%`. It went to the even digit.
+- **Any other character keeps its place**, counted from the point: `#,##0/00` of 1234568 is `1,234,5/68`. It was refused.
+- **The symbols are the document's**, in the picture and in what it writes. An odd number of `'` is Word's "Error! Picture string contains unmatched quotes."
+- **An `x` before the point** drops the digits to its left, as Microsoft describes it: `x##` of 222492 is `492`. docx4j still refuses one. Word was asked only about
+  `x0.0` of 14.55, `14.6`.
+- **A custom property that is a number or a yes or no** (`vt:r8`, `vt:i4`, `vt:bool`) has a value, `14.5`, `7` and `Y`, with a picture or without. `N` is by
+  analogy. The point is the document's decimal symbol.
+- **A plain number with a point** in a document whose decimal symbol is a comma is that number, `12.5`, as docx4j has it. To Word it may be two. Not asked.
 
 ## 4. Letters
 
@@ -114,13 +133,14 @@ beside it.
 - **`=` fields** aren't computed (CR-026), so the 28 of them in docx4j's round `caps-w1` keep their stored results. The other 224 of its 252 are
   Word's, where 213 were. The switches are ready for them: from the values of
   the 839 fields in `n1-words` and `n2-numerals` they write Word's text, but for section 5's 55.
-- **The rest of `\#`**, docx4j's round `hash-w1` (2 January 2027): of its 599 cases 251 still differ from Word, where 440 did. Not approved, and
-  not begun:
-  - what a picture writes: a space for each `#` with no digit (`  14.55`), pictures in sections (`0;(0);zero`), which are refused, and `0%` of 1,234.5,
-    which rounds a half to the even digit;
-  - what a `DOCPROPERTY` reads: Word works its text out as it does any other's, so `3 and 4` is 7, where this takes the 3;
-  - a property that is a number or a yes or no in the file (`vt:r8`, `vt:i4`, `vt:bool`), which isn't computed at all: its
-    field keeps its stored result, with a picture or without. Word gives `14.5`, `7` and `Y`.
+- **Digits after a letter** were asked of Word only as `T20`, in two texts. Here the letter is one of A to Z, since docx4j-core-ts takes `T20` for a cell's name;
+  core-ts has letters of any script, which would leave a Japanese `合計1,234円` with no number.
+- **A custom property that is a date** (`vt:filetime`) reads as its text in the file, `2027-12-08T02:05:06Z`, as docx4j's does, and a `\@` picture doesn't change it. Word shows the
+  short date, or applies the picture: `8 December 2027` (round `core-ts-japanese-2`). The same goes for a text with a `Z`. Found 2 January 2027, and not approved.
+- **Not asked of Word about a `\#` picture:** what `+` and `-` write for a number that isn't negative (nothing here, as in docx4j; Microsoft's own
+  description says a plus sign for `+`, and a space for `-`); spaces at the end of a number, which aren't written; and an `x` before the point that the number doesn't reach, which is refused.
+- **A number property past 1E15 or under 1E-4**, and a custom property of any type but text, a date, `vt:r8`, `vt:i4` and `vt:bool`, keep the field's stored
+  result. Word itself makes no others from its properties dialog.
 - **`w:caps` in the text model** is CR-029's. `upper_case` is ready for it.
 - **Not asked of Word:** a bracket with no other (`1) 5`), words between a bracket and its number (`(page 5)`), and a leading `*` or `/`. The first two
   are read as if the odd bracket or the words weren't there, and the last leaves the text alone.
@@ -129,12 +149,17 @@ beside it.
 ## 7. Checked
 
 - **`tests/text/test_field_switches.py`** holds all of it to Word's answers, each difference counted by its cause: 663 and 198 texts of letters,
-  196 in 24 languages, 1,298 by language tag, 154 of `\* Caps` and `\* FirstCap`, 839 numbers, 89 sums, 37 texts under a picture, and 123 of switch
-  order, of which one is a picture in sections, refused (section 6).
+  196 in 24 languages, 1,298 by language tag, 154 of `\* Caps` and `\* FirstCap`, 839 numbers, 89 sums, 123 of switch
+  order, and 617 number pictures.
 - **The letters are the same on Python 3.12, 3.13 and 3.14**, every character of Unicode compared. Python 3.14's tables have capitals for `ƛ` and `ɤ`, new in Unicode
   16.0, which would have differed; both are left as they are.
-- **The full suite:** 16,963 passed. The one failure, `test_the_script_would_write_what_is_committed`, was there before: it compares with
+- **The full suite, at the first commit:** 16,963 passed. The one failure, `test_the_script_would_write_what_is_committed`, was there before: it compares with
   docx4j-core-ts's newest commit and doesn't fail in CI. `ƛ` and `ɤ` were settled while it ran, and the field tests were run again after.
 - **After the first commit** (`4075033`) docx4j's round `hash-w1` showed three readings wrong, `$-5`, `1e3` and a text with no number under a picture. They were put
   right the same day, and every test of the text model, the tracked changes and the number readers run again.
-- **Tests that changed with the behaviour:** `test_integer_readers.py`'s list of number conversions alone. Every earlier test of a switch passes as it was.
+- **The full suite, with section 3.5:** 17,003 passed. Two failed: the same test as before, and a timing test of the parse, `test_the_list_check_leaves_the_parse_within_ten_percent`,
+  on a busy machine. Run by turns six times each, it missed its limit three times on the branch and four on `main`, which has none of this.
+- **The pictures (section 3.5)** were also compared with docx4j-core-ts's writer, a port of docx4j's 17.3.8, on 60,000 made-up pictures: they differ in the sign's place,
+  the rounding of a half and an `x` before the point, and nothing else.
+- **Tests that changed with the behaviour:** `test_integer_readers.py`'s list of number conversions; and in `test_fields.py` docx4j's table of numeric cases, 13 of them
+  now as docx4j's own test has them at `5bb246c52`, and its two with an `x` before the point, which it refuses. Every other earlier test of a switch passes as it was.

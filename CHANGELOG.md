@@ -24,6 +24,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - A text of several numbers in a number format is worked out as a formula, as Word does: `12-5` is 7.
   - `CREATEDATE` and the other date fields apply their `\*` switches.
   - A `\#` or `\@` picture after a `\*` gives Word's own error.
+  - A `\#` number picture is written as Word writes it: one in sections such as `$#,##0.00;($#,##0.00)` is applied, a `#` with no digit is a space (`  14.55`), a half is rounded
+    up, and the symbols are the document's. A text with no number is left as it is, where it gave `!Syntax Error`.
+  - `DOCPROPERTY` shows a custom property that is a number or a yes or no (`14.5`, `Y`), and works a text of several numbers out as the other fields do.
   - Six mistakes of Word's aren't copied. CR-053 section 5 lists them.
 
 ## [0.3.0] --- 2027-01-01
