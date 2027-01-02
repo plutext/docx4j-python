@@ -9,6 +9,23 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A field's `\* ARABIC`, `\* Roman` or `\* roman` wrote `1` for any value but a whole number** ([CR-053](docs/change-requests/CR-053-a-fields-switches-as-word-applies-them.md)), when
+  text is extracted with `fields="update"`: 2.5, `1,234` and `hello` alike. Now they are `3`, `1234` and `hello`, as in Word. 0.2.0 and 0.3.0 have the fault.
+
+### Changed
+
+- **A field's other switches are as Word 365 applies them** (CR-053), again with `fields="update"` only:
+  - `\* Caps` leaves a word in capitals alone wherever Word does (`the NASA's`, `the 1990S`).
+  - `\* Upper`, `Lower`, `Caps` and `FirstCap` go by the language of the field's text: Turkish, Azeri, Greek and German have their own rules.
+  - `\* CardText`, `OrdText`, `Ordinal`, `DollarText`, `Hex`, `Alphabetic` and `ArabicDash` are computed. Those in words are in English; in any other language the field keeps
+    its stored result.
+  - A text of several numbers in a number format is worked out as a formula, as Word does: `12-5` is 7.
+  - `CREATEDATE` and the other date fields apply their `\*` switches.
+  - A `\#` or `\@` picture after a `\*` gives Word's own error.
+  - Six mistakes of Word's aren't copied. CR-053 section 5 lists them.
+
 ## [0.3.0] --- 2027-01-01
 
 Still WordprocessingML only. This release reads damaged and unusual files as Word 365 reads them, refuses what Word can't open, and gives

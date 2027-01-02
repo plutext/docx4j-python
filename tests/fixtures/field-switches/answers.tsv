@@ -1,0 +1,1816 @@
+o1-pictures-fields	C001	date field	pl-PL	CREATEDATE \@ "MMMM d"	luty 1
+o1-pictures-fields	C002	date field	pl-PL	CREATEDATE \@ "MMMM d, yyyy"	luty 1, 2027
+o1-pictures-fields	C003	date field	pl-PL	CREATEDATE \@ "yyyy MMMM d"	2027 luty 1
+o1-pictures-fields	C004	date field	pl-PL	CREATEDATE \@ "d yyyy MMMM"	1 2027 lutego
+o1-pictures-fields	C005	date field	pl-PL	CREATEDATE \@ "dd MMMM"	01 lutego
+o1-pictures-fields	C006	date field	pl-PL	CREATEDATE \@ "d.MMMM"	1.lutego
+o1-pictures-fields	C007	date field	pl-PL	CREATEDATE \@ "d/MMMM/yyyy"	1/lutego/2027
+o1-pictures-fields	C008	date field	pl-PL	CREATEDATE \@ "d 'de' MMMM"	1 de lutego
+o1-pictures-fields	C009	date field	pl-PL	CREATEDATE \@ "MMMM 'd'"	luty d
+o1-pictures-fields	C010	date field	pl-PL	CREATEDATE \@ "'d' MMMM"	d luty
+o1-pictures-fields	C011	date field	pl-PL	CREATEDATE \@ "dddd MMMM"	poniedziałek luty
+o1-pictures-fields	C012	date field	pl-PL	CREATEDATE \@ "MMMM dddd"	luty poniedziałek
+o1-pictures-fields	C013	date field	pl-PL	CREATEDATE \@ "dddd d MMMM"	poniedziałek 1 lutego
+o1-pictures-fields	C014	date field	pl-PL	CREATEDATE \@ "dddd d"	poniedziałek 1
+o1-pictures-fields	C015	date field	pl-PL	CREATEDATE \@ "d MMMM MMMM"	1 lutego lutego
+o1-pictures-fields	C016	date field	pl-PL	CREATEDATE \@ "MMMM"	luty
+o1-pictures-fields	C017	date field	pl-PL	CREATEDATE \@ "d MMM"	1 lut
+o1-pictures-fields	C018	date field	pl-PL	CREATEDATE \@ "MMM d"	lut 1
+o1-pictures-fields	C019	date field	pl-PL	CREATEDATE \@ "dddd MMM"	poniedziałek lut
+o1-pictures-fields	C020	date field	pl-PL	CREATEDATE \@ "ddd MMMM"	pon. luty
+o1-pictures-fields	C021	date field	ru-RU	CREATEDATE \@ "MMMM d"	февраль 1
+o1-pictures-fields	C022	date field	ru-RU	CREATEDATE \@ "MMMM d, yyyy"	февраль 1, 2027
+o1-pictures-fields	C023	date field	ru-RU	CREATEDATE \@ "yyyy MMMM d"	2027 февраль 1
+o1-pictures-fields	C024	date field	ru-RU	CREATEDATE \@ "d yyyy MMMM"	1 2027 февраля
+o1-pictures-fields	C025	date field	ru-RU	CREATEDATE \@ "dd MMMM"	01 февраля
+o1-pictures-fields	C026	date field	ru-RU	CREATEDATE \@ "d.MMMM"	1.февраля
+o1-pictures-fields	C027	date field	ru-RU	CREATEDATE \@ "d/MMMM/yyyy"	1/февраля/2027
+o1-pictures-fields	C028	date field	ru-RU	CREATEDATE \@ "d 'de' MMMM"	1 de февраля
+o1-pictures-fields	C029	date field	ru-RU	CREATEDATE \@ "MMMM 'd'"	февраль d
+o1-pictures-fields	C030	date field	ru-RU	CREATEDATE \@ "'d' MMMM"	d февраль
+o1-pictures-fields	C031	date field	ru-RU	CREATEDATE \@ "dddd MMMM"	понедельник февраль
+o1-pictures-fields	C032	date field	ru-RU	CREATEDATE \@ "MMMM dddd"	февраль понедельник
+o1-pictures-fields	C033	date field	ru-RU	CREATEDATE \@ "dddd d MMMM"	понедельник 1 февраля
+o1-pictures-fields	C034	date field	ru-RU	CREATEDATE \@ "dddd d"	понедельник 1
+o1-pictures-fields	C035	date field	ru-RU	CREATEDATE \@ "d MMMM MMMM"	1 февраля февраля
+o1-pictures-fields	C036	date field	ru-RU	CREATEDATE \@ "MMMM"	февраль
+o1-pictures-fields	C037	date field	ru-RU	CREATEDATE \@ "d MMM"	1 фев
+o1-pictures-fields	C038	date field	ru-RU	CREATEDATE \@ "MMM d"	фев 1
+o1-pictures-fields	C039	date field	ru-RU	CREATEDATE \@ "dddd MMM"	понедельник фев
+o1-pictures-fields	C040	date field	ru-RU	CREATEDATE \@ "ddd MMMM"	пн февраль
+o1-pictures-fields	C041	date field	cs-CZ	CREATEDATE \@ "MMMM d"	únor 1
+o1-pictures-fields	C042	date field	cs-CZ	CREATEDATE \@ "MMMM d, yyyy"	únor 1, 2027
+o1-pictures-fields	C043	date field	cs-CZ	CREATEDATE \@ "yyyy MMMM d"	2027 únor 1
+o1-pictures-fields	C044	date field	cs-CZ	CREATEDATE \@ "d yyyy MMMM"	1 2027 února
+o1-pictures-fields	C045	date field	cs-CZ	CREATEDATE \@ "dd MMMM"	01 února
+o1-pictures-fields	C046	date field	cs-CZ	CREATEDATE \@ "d.MMMM"	1.února
+o1-pictures-fields	C047	date field	cs-CZ	CREATEDATE \@ "d/MMMM/yyyy"	1/února/2027
+o1-pictures-fields	C048	date field	cs-CZ	CREATEDATE \@ "d 'de' MMMM"	1 de února
+o1-pictures-fields	C049	date field	cs-CZ	CREATEDATE \@ "MMMM 'd'"	únor d
+o1-pictures-fields	C050	date field	cs-CZ	CREATEDATE \@ "'d' MMMM"	d únor
+o1-pictures-fields	C051	date field	cs-CZ	CREATEDATE \@ "dddd MMMM"	pondělí únor
+o1-pictures-fields	C052	date field	cs-CZ	CREATEDATE \@ "MMMM dddd"	únor pondělí
+o1-pictures-fields	C053	date field	cs-CZ	CREATEDATE \@ "dddd d MMMM"	pondělí 1 února
+o1-pictures-fields	C054	date field	cs-CZ	CREATEDATE \@ "dddd d"	pondělí 1
+o1-pictures-fields	C055	date field	cs-CZ	CREATEDATE \@ "d MMMM MMMM"	1 února února
+o1-pictures-fields	C056	date field	cs-CZ	CREATEDATE \@ "MMMM"	únor
+o1-pictures-fields	C057	date field	cs-CZ	CREATEDATE \@ "d MMM"	1 úno
+o1-pictures-fields	C058	date field	cs-CZ	CREATEDATE \@ "MMM d"	úno 1
+o1-pictures-fields	C059	date field	cs-CZ	CREATEDATE \@ "dddd MMM"	pondělí úno
+o1-pictures-fields	C060	date field	cs-CZ	CREATEDATE \@ "ddd MMMM"	po únor
+o1-pictures-fields	C061	date field	uk-UA	CREATEDATE \@ "MMMM d"	лютий 1
+o1-pictures-fields	C062	date field	uk-UA	CREATEDATE \@ "MMMM d, yyyy"	лютий 1, 2027
+o1-pictures-fields	C063	date field	uk-UA	CREATEDATE \@ "yyyy MMMM d"	2027 лютий 1
+o1-pictures-fields	C064	date field	uk-UA	CREATEDATE \@ "d yyyy MMMM"	1 2027 лютого
+o1-pictures-fields	C065	date field	uk-UA	CREATEDATE \@ "dd MMMM"	01 лютого
+o1-pictures-fields	C066	date field	uk-UA	CREATEDATE \@ "d.MMMM"	1.лютого
+o1-pictures-fields	C067	date field	uk-UA	CREATEDATE \@ "d/MMMM/yyyy"	1/лютого/2027
+o1-pictures-fields	C068	date field	uk-UA	CREATEDATE \@ "d 'de' MMMM"	1 de лютого
+o1-pictures-fields	C069	date field	uk-UA	CREATEDATE \@ "MMMM 'd'"	лютий d
+o1-pictures-fields	C070	date field	uk-UA	CREATEDATE \@ "'d' MMMM"	d лютий
+o1-pictures-fields	C071	date field	uk-UA	CREATEDATE \@ "dddd MMMM"	понеділок лютий
+o1-pictures-fields	C072	date field	uk-UA	CREATEDATE \@ "MMMM dddd"	лютий понеділок
+o1-pictures-fields	C073	date field	uk-UA	CREATEDATE \@ "dddd d MMMM"	понеділок 1 лютого
+o1-pictures-fields	C074	date field	uk-UA	CREATEDATE \@ "dddd d"	понеділок 1
+o1-pictures-fields	C075	date field	uk-UA	CREATEDATE \@ "d MMMM MMMM"	1 лютого лютого
+o1-pictures-fields	C076	date field	uk-UA	CREATEDATE \@ "MMMM"	лютий
+o1-pictures-fields	C077	date field	uk-UA	CREATEDATE \@ "d MMM"	1 лют
+o1-pictures-fields	C078	date field	uk-UA	CREATEDATE \@ "MMM d"	лют 1
+o1-pictures-fields	C079	date field	uk-UA	CREATEDATE \@ "dddd MMM"	понеділок лют
+o1-pictures-fields	C080	date field	uk-UA	CREATEDATE \@ "ddd MMMM"	Пн лютий
+o1-pictures-fields	C081	date field	hr-HR	CREATEDATE \@ "MMMM d"	veljače 1
+o1-pictures-fields	C082	date field	hr-HR	CREATEDATE \@ "MMMM d, yyyy"	veljače 1, 2027
+o1-pictures-fields	C083	date field	hr-HR	CREATEDATE \@ "yyyy MMMM d"	2027 veljače 1
+o1-pictures-fields	C084	date field	hr-HR	CREATEDATE \@ "d yyyy MMMM"	1 2027 veljače
+o1-pictures-fields	C085	date field	hr-HR	CREATEDATE \@ "dd MMMM"	01 veljače
+o1-pictures-fields	C086	date field	hr-HR	CREATEDATE \@ "d.MMMM"	1.veljače
+o1-pictures-fields	C087	date field	hr-HR	CREATEDATE \@ "d/MMMM/yyyy"	1/veljače/2027
+o1-pictures-fields	C088	date field	hr-HR	CREATEDATE \@ "d 'de' MMMM"	1 de veljače
+o1-pictures-fields	C089	date field	hr-HR	CREATEDATE \@ "MMMM 'd'"	veljače d
+o1-pictures-fields	C090	date field	hr-HR	CREATEDATE \@ "'d' MMMM"	d veljače
+o1-pictures-fields	C091	date field	hr-HR	CREATEDATE \@ "dddd MMMM"	ponedjeljak veljače
+o1-pictures-fields	C092	date field	hr-HR	CREATEDATE \@ "MMMM dddd"	veljače ponedjeljak
+o1-pictures-fields	C093	date field	hr-HR	CREATEDATE \@ "dddd d MMMM"	ponedjeljak 1 veljače
+o1-pictures-fields	C094	date field	hr-HR	CREATEDATE \@ "dddd d"	ponedjeljak 1
+o1-pictures-fields	C095	date field	hr-HR	CREATEDATE \@ "d MMMM MMMM"	1 veljače veljače
+o1-pictures-fields	C096	date field	hr-HR	CREATEDATE \@ "MMMM"	veljače
+o1-pictures-fields	C097	date field	hr-HR	CREATEDATE \@ "d MMM"	1 vlj.
+o1-pictures-fields	C098	date field	hr-HR	CREATEDATE \@ "MMM d"	vlj. 1
+o1-pictures-fields	C099	date field	hr-HR	CREATEDATE \@ "dddd MMM"	ponedjeljak vlj.
+o1-pictures-fields	C100	date field	hr-HR	CREATEDATE \@ "ddd MMMM"	pon. veljače
+o1-pictures-fields	C101	date field	fi-FI	CREATEDATE \@ "MMMM d"	helmikuu 1
+o1-pictures-fields	C102	date field	fi-FI	CREATEDATE \@ "MMMM d, yyyy"	helmikuu 1, 2027
+o1-pictures-fields	C103	date field	fi-FI	CREATEDATE \@ "yyyy MMMM d"	2027 helmikuu 1
+o1-pictures-fields	C104	date field	fi-FI	CREATEDATE \@ "d yyyy MMMM"	1 2027 helmikuu
+o1-pictures-fields	C105	date field	fi-FI	CREATEDATE \@ "dd MMMM"	01 helmikuu
+o1-pictures-fields	C106	date field	fi-FI	CREATEDATE \@ "d.MMMM"	1.helmikuu
+o1-pictures-fields	C107	date field	fi-FI	CREATEDATE \@ "d/MMMM/yyyy"	1/helmikuu/2027
+o1-pictures-fields	C108	date field	fi-FI	CREATEDATE \@ "d 'de' MMMM"	1 de helmikuu
+o1-pictures-fields	C109	date field	fi-FI	CREATEDATE \@ "MMMM 'd'"	helmikuu d
+o1-pictures-fields	C110	date field	fi-FI	CREATEDATE \@ "'d' MMMM"	d helmikuu
+o1-pictures-fields	C111	date field	fi-FI	CREATEDATE \@ "dddd MMMM"	maanantai helmikuu
+o1-pictures-fields	C112	date field	fi-FI	CREATEDATE \@ "MMMM dddd"	helmikuu maanantai
+o1-pictures-fields	C113	date field	fi-FI	CREATEDATE \@ "dddd d MMMM"	maanantai 1 helmikuu
+o1-pictures-fields	C114	date field	fi-FI	CREATEDATE \@ "dddd d"	maanantai 1
+o1-pictures-fields	C115	date field	fi-FI	CREATEDATE \@ "d MMMM MMMM"	1 helmikuu helmikuu
+o1-pictures-fields	C116	date field	fi-FI	CREATEDATE \@ "MMMM"	helmikuu
+o1-pictures-fields	C117	date field	fi-FI	CREATEDATE \@ "d MMM"	1 helmi
+o1-pictures-fields	C118	date field	fi-FI	CREATEDATE \@ "MMM d"	helmi 1
+o1-pictures-fields	C119	date field	fi-FI	CREATEDATE \@ "dddd MMM"	maanantai helmi
+o1-pictures-fields	C120	date field	fi-FI	CREATEDATE \@ "ddd MMMM"	ma helmikuu
+o1-pictures-fields	C121	date field	lt-LT	CREATEDATE \@ "MMMM d"	vasario 1
+o1-pictures-fields	C122	date field	lt-LT	CREATEDATE \@ "MMMM d, yyyy"	vasario 1, 2027
+o1-pictures-fields	C123	date field	lt-LT	CREATEDATE \@ "yyyy MMMM d"	2027 vasario 1
+o1-pictures-fields	C124	date field	lt-LT	CREATEDATE \@ "d yyyy MMMM"	1 2027 vasario
+o1-pictures-fields	C125	date field	lt-LT	CREATEDATE \@ "dd MMMM"	01 vasario
+o1-pictures-fields	C126	date field	lt-LT	CREATEDATE \@ "d.MMMM"	1.vasario
+o1-pictures-fields	C127	date field	lt-LT	CREATEDATE \@ "d/MMMM/yyyy"	1/vasario/2027
+o1-pictures-fields	C128	date field	lt-LT	CREATEDATE \@ "d 'de' MMMM"	1 de vasario
+o1-pictures-fields	C129	date field	lt-LT	CREATEDATE \@ "MMMM 'd'"	vasaris d
+o1-pictures-fields	C130	date field	lt-LT	CREATEDATE \@ "'d' MMMM"	d vasaris
+o1-pictures-fields	C131	date field	lt-LT	CREATEDATE \@ "dddd MMMM"	pirmadienis vasaris
+o1-pictures-fields	C132	date field	lt-LT	CREATEDATE \@ "MMMM dddd"	vasaris pirmadienis
+o1-pictures-fields	C133	date field	lt-LT	CREATEDATE \@ "dddd d MMMM"	pirmadienis 1 vasario
+o1-pictures-fields	C134	date field	lt-LT	CREATEDATE \@ "dddd d"	pirmadienis 1
+o1-pictures-fields	C135	date field	lt-LT	CREATEDATE \@ "d MMMM MMMM"	1 vasario vasario
+o1-pictures-fields	C136	date field	lt-LT	CREATEDATE \@ "MMMM"	vasaris
+o1-pictures-fields	C137	date field	lt-LT	CREATEDATE \@ "d MMM"	1 vas.
+o1-pictures-fields	C138	date field	lt-LT	CREATEDATE \@ "MMM d"	vas. 1
+o1-pictures-fields	C139	date field	lt-LT	CREATEDATE \@ "dddd MMM"	pirmadienis vas.
+o1-pictures-fields	C140	date field	lt-LT	CREATEDATE \@ "ddd MMMM"	pr vasaris
+o1-pictures-fields	C141	date field	el-GR	CREATEDATE \@ "MMMM d"	Φεβρουάριος 1
+o1-pictures-fields	C142	date field	el-GR	CREATEDATE \@ "MMMM d, yyyy"	Φεβρουάριος 1, 2027
+o1-pictures-fields	C143	date field	el-GR	CREATEDATE \@ "yyyy MMMM d"	2027 Φεβρουάριος 1
+o1-pictures-fields	C144	date field	el-GR	CREATEDATE \@ "d yyyy MMMM"	1 2027 Φεβρουαρίου
+o1-pictures-fields	C145	date field	el-GR	CREATEDATE \@ "dd MMMM"	01 Φεβρουαρίου
+o1-pictures-fields	C146	date field	el-GR	CREATEDATE \@ "d.MMMM"	1.Φεβρουαρίου
+o1-pictures-fields	C147	date field	el-GR	CREATEDATE \@ "d/MMMM/yyyy"	1/Φεβρουαρίου/2027
+o1-pictures-fields	C148	date field	el-GR	CREATEDATE \@ "d 'de' MMMM"	1 de Φεβρουαρίου
+o1-pictures-fields	C149	date field	el-GR	CREATEDATE \@ "MMMM 'd'"	Φεβρουάριος d
+o1-pictures-fields	C150	date field	el-GR	CREATEDATE \@ "'d' MMMM"	d Φεβρουάριος
+o1-pictures-fields	C151	date field	el-GR	CREATEDATE \@ "dddd MMMM"	Δευτέρα Φεβρουάριος
+o1-pictures-fields	C152	date field	el-GR	CREATEDATE \@ "MMMM dddd"	Φεβρουάριος Δευτέρα
+o1-pictures-fields	C153	date field	el-GR	CREATEDATE \@ "dddd d MMMM"	Δευτέρα 1 Φεβρουαρίου
+o1-pictures-fields	C154	date field	el-GR	CREATEDATE \@ "dddd d"	Δευτέρα 1
+o1-pictures-fields	C155	date field	el-GR	CREATEDATE \@ "d MMMM MMMM"	1 Φεβρουαρίου Φεβρουαρίου
+o1-pictures-fields	C156	date field	el-GR	CREATEDATE \@ "MMMM"	Φεβρουάριος
+o1-pictures-fields	C157	date field	el-GR	CREATEDATE \@ "d MMM"	1 Φεβ
+o1-pictures-fields	C158	date field	el-GR	CREATEDATE \@ "MMM d"	Φεβ 1
+o1-pictures-fields	C159	date field	el-GR	CREATEDATE \@ "dddd MMM"	Δευτέρα Φεβ
+o1-pictures-fields	C160	date field	el-GR	CREATEDATE \@ "ddd MMMM"	Δευ Φεβρουάριος
+o1-pictures-fields	C161	date field	sk-SK	CREATEDATE \@ "MMMM d"	február 1
+o1-pictures-fields	C162	date field	sk-SK	CREATEDATE \@ "MMMM d, yyyy"	február 1, 2027
+o1-pictures-fields	C163	date field	sk-SK	CREATEDATE \@ "yyyy MMMM d"	2027 február 1
+o1-pictures-fields	C164	date field	sk-SK	CREATEDATE \@ "d yyyy MMMM"	1 2027 februára
+o1-pictures-fields	C165	date field	sk-SK	CREATEDATE \@ "dd MMMM"	01 februára
+o1-pictures-fields	C166	date field	sk-SK	CREATEDATE \@ "d.MMMM"	1.februára
+o1-pictures-fields	C167	date field	sk-SK	CREATEDATE \@ "d/MMMM/yyyy"	1/februára/2027
+o1-pictures-fields	C168	date field	sk-SK	CREATEDATE \@ "d 'de' MMMM"	1 de februára
+o1-pictures-fields	C169	date field	sk-SK	CREATEDATE \@ "MMMM 'd'"	február d
+o1-pictures-fields	C170	date field	sk-SK	CREATEDATE \@ "'d' MMMM"	d február
+o1-pictures-fields	C171	date field	sk-SK	CREATEDATE \@ "dddd MMMM"	pondelok február
+o1-pictures-fields	C172	date field	sk-SK	CREATEDATE \@ "MMMM dddd"	február pondelok
+o1-pictures-fields	C173	date field	sk-SK	CREATEDATE \@ "dddd d MMMM"	pondelok 1 februára
+o1-pictures-fields	C174	date field	sk-SK	CREATEDATE \@ "dddd d"	pondelok 1
+o1-pictures-fields	C175	date field	sk-SK	CREATEDATE \@ "d MMMM MMMM"	1 februára februára
+o1-pictures-fields	C176	date field	sk-SK	CREATEDATE \@ "MMMM"	február
+o1-pictures-fields	C177	date field	sk-SK	CREATEDATE \@ "d MMM"	1 feb
+o1-pictures-fields	C178	date field	sk-SK	CREATEDATE \@ "MMM d"	feb 1
+o1-pictures-fields	C179	date field	sk-SK	CREATEDATE \@ "dddd MMM"	pondelok feb
+o1-pictures-fields	C180	date field	sk-SK	CREATEDATE \@ "ddd MMMM"	po február
+o1-pictures-fields	C181	date field	be-BY	CREATEDATE \@ "MMMM d"	люты 1
+o1-pictures-fields	C182	date field	be-BY	CREATEDATE \@ "MMMM d, yyyy"	люты 1, 2027
+o1-pictures-fields	C183	date field	be-BY	CREATEDATE \@ "yyyy MMMM d"	2027 люты 1
+o1-pictures-fields	C184	date field	be-BY	CREATEDATE \@ "d yyyy MMMM"	1 2027 лютыа
+o1-pictures-fields	C185	date field	be-BY	CREATEDATE \@ "dd MMMM"	01 лютыа
+o1-pictures-fields	C186	date field	be-BY	CREATEDATE \@ "d.MMMM"	1.лютыа
+o1-pictures-fields	C187	date field	be-BY	CREATEDATE \@ "d/MMMM/yyyy"	1/лютыа/2027
+o1-pictures-fields	C188	date field	be-BY	CREATEDATE \@ "d 'de' MMMM"	1 de лютыа
+o1-pictures-fields	C189	date field	be-BY	CREATEDATE \@ "MMMM 'd'"	люты d
+o1-pictures-fields	C190	date field	be-BY	CREATEDATE \@ "'d' MMMM"	d люты
+o1-pictures-fields	C191	date field	be-BY	CREATEDATE \@ "dddd MMMM"	панядзелак люты
+o1-pictures-fields	C192	date field	be-BY	CREATEDATE \@ "MMMM dddd"	люты панядзелак
+o1-pictures-fields	C193	date field	be-BY	CREATEDATE \@ "dddd d MMMM"	панядзелак 1 лютыа
+o1-pictures-fields	C194	date field	be-BY	CREATEDATE \@ "dddd d"	панядзелак 1
+o1-pictures-fields	C195	date field	be-BY	CREATEDATE \@ "d MMMM MMMM"	1 лютыа лютыа
+o1-pictures-fields	C196	date field	be-BY	CREATEDATE \@ "MMMM"	люты
+o1-pictures-fields	C197	date field	be-BY	CREATEDATE \@ "d MMM"	1 лют
+o1-pictures-fields	C198	date field	be-BY	CREATEDATE \@ "MMM d"	лют 1
+o1-pictures-fields	C199	date field	be-BY	CREATEDATE \@ "dddd MMM"	панядзелак лют
+o1-pictures-fields	C200	date field	be-BY	CREATEDATE \@ "ddd MMMM"	пн люты
+o1-pictures-fields	C201	date field	lv-LV	CREATEDATE \@ "MMMM d"	februāris 1
+o1-pictures-fields	C202	date field	lv-LV	CREATEDATE \@ "MMMM d, yyyy"	februāris 1, 2027
+o1-pictures-fields	C203	date field	lv-LV	CREATEDATE \@ "yyyy MMMM d"	2027 februāris 1
+o1-pictures-fields	C204	date field	lv-LV	CREATEDATE \@ "d yyyy MMMM"	1 2027 februāris
+o1-pictures-fields	C205	date field	lv-LV	CREATEDATE \@ "dd MMMM"	01 februāris
+o1-pictures-fields	C206	date field	lv-LV	CREATEDATE \@ "d.MMMM"	1.februāris
+o1-pictures-fields	C207	date field	lv-LV	CREATEDATE \@ "d/MMMM/yyyy"	1/februāris/2027
+o1-pictures-fields	C208	date field	lv-LV	CREATEDATE \@ "d 'de' MMMM"	1 de februāris
+o1-pictures-fields	C209	date field	lv-LV	CREATEDATE \@ "MMMM 'd'"	februāris d
+o1-pictures-fields	C210	date field	lv-LV	CREATEDATE \@ "'d' MMMM"	d februāris
+o1-pictures-fields	C211	date field	lv-LV	CREATEDATE \@ "dddd MMMM"	pirmdiena februāris
+o1-pictures-fields	C212	date field	lv-LV	CREATEDATE \@ "MMMM dddd"	februāris pirmdiena
+o1-pictures-fields	C213	date field	lv-LV	CREATEDATE \@ "dddd d MMMM"	pirmdiena 1 februāris
+o1-pictures-fields	C214	date field	lv-LV	CREATEDATE \@ "dddd d"	pirmdiena 1
+o1-pictures-fields	C215	date field	lv-LV	CREATEDATE \@ "d MMMM MMMM"	1 februāris februāris
+o1-pictures-fields	C216	date field	lv-LV	CREATEDATE \@ "MMMM"	februāris
+o1-pictures-fields	C217	date field	lv-LV	CREATEDATE \@ "d MMM"	1 febr.
+o1-pictures-fields	C218	date field	lv-LV	CREATEDATE \@ "MMM d"	febr. 1
+o1-pictures-fields	C219	date field	lv-LV	CREATEDATE \@ "dddd MMM"	pirmdiena febr.
+o1-pictures-fields	C220	date field	lv-LV	CREATEDATE \@ "ddd MMMM"	pirmd. februāris
+o1-pictures-fields	C221	date field	hy-AM	CREATEDATE \@ "MMMM d"	Փետրվար 1
+o1-pictures-fields	C222	date field	hy-AM	CREATEDATE \@ "MMMM d, yyyy"	Փետրվար 1, 2027
+o1-pictures-fields	C223	date field	hy-AM	CREATEDATE \@ "yyyy MMMM d"	2027 Փետրվար 1
+o1-pictures-fields	C224	date field	hy-AM	CREATEDATE \@ "d yyyy MMMM"	1 2027 Փետրվար
+o1-pictures-fields	C225	date field	hy-AM	CREATEDATE \@ "dd MMMM"	01 Փետրվար
+o1-pictures-fields	C226	date field	hy-AM	CREATEDATE \@ "d.MMMM"	1.Փետրվար
+o1-pictures-fields	C227	date field	hy-AM	CREATEDATE \@ "d/MMMM/yyyy"	1/Փետրվար/2027
+o1-pictures-fields	C228	date field	hy-AM	CREATEDATE \@ "d 'de' MMMM"	1 de Փետրվար
+o1-pictures-fields	C229	date field	hy-AM	CREATEDATE \@ "MMMM 'd'"	Փետրվար d
+o1-pictures-fields	C230	date field	hy-AM	CREATEDATE \@ "'d' MMMM"	d Փետրվար
+o1-pictures-fields	C231	date field	hy-AM	CREATEDATE \@ "dddd MMMM"	Երկուշաբթի Փետրվար
+o1-pictures-fields	C232	date field	hy-AM	CREATEDATE \@ "MMMM dddd"	Փետրվար Երկուշաբթի
+o1-pictures-fields	C233	date field	hy-AM	CREATEDATE \@ "dddd d MMMM"	Երկուշաբթի 1 Փետրվար
+o1-pictures-fields	C234	date field	hy-AM	CREATEDATE \@ "dddd d"	Երկուշաբթի 1
+o1-pictures-fields	C235	date field	hy-AM	CREATEDATE \@ "d MMMM MMMM"	1 Փետրվար Փետրվար
+o1-pictures-fields	C236	date field	hy-AM	CREATEDATE \@ "MMMM"	Փետրվար
+o1-pictures-fields	C237	date field	hy-AM	CREATEDATE \@ "d MMM"	1 Փտվ
+o1-pictures-fields	C238	date field	hy-AM	CREATEDATE \@ "MMM d"	Փտվ 1
+o1-pictures-fields	C239	date field	hy-AM	CREATEDATE \@ "dddd MMM"	Երկուշաբթի Փտվ
+o1-pictures-fields	C240	date field	hy-AM	CREATEDATE \@ "ddd MMMM"	Երկ Փետրվար
+o1-pictures-fields	C241	date field	ca-ES	CREATEDATE \@ "MMMM d"	febrer 1
+o1-pictures-fields	C242	date field	ca-ES	CREATEDATE \@ "MMMM d, yyyy"	febrer 1, 2027
+o1-pictures-fields	C243	date field	ca-ES	CREATEDATE \@ "yyyy MMMM d"	2027 febrer 1
+o1-pictures-fields	C244	date field	ca-ES	CREATEDATE \@ "d yyyy MMMM"	1 2027 febrer
+o1-pictures-fields	C245	date field	ca-ES	CREATEDATE \@ "dd MMMM"	01 febrer
+o1-pictures-fields	C246	date field	ca-ES	CREATEDATE \@ "d.MMMM"	1.febrer
+o1-pictures-fields	C247	date field	ca-ES	CREATEDATE \@ "d/MMMM/yyyy"	1/febrer/2027
+o1-pictures-fields	C248	date field	ca-ES	CREATEDATE \@ "d 'de' MMMM"	1 de febrer
+o1-pictures-fields	C249	date field	ca-ES	CREATEDATE \@ "MMMM 'd'"	febrer d
+o1-pictures-fields	C250	date field	ca-ES	CREATEDATE \@ "'d' MMMM"	d febrer
+o1-pictures-fields	C251	date field	ca-ES	CREATEDATE \@ "dddd MMMM"	dilluns febrer
+o1-pictures-fields	C252	date field	ca-ES	CREATEDATE \@ "MMMM dddd"	febrer dilluns
+o1-pictures-fields	C253	date field	ca-ES	CREATEDATE \@ "dddd d MMMM"	dilluns 1 febrer
+o1-pictures-fields	C254	date field	ca-ES	CREATEDATE \@ "dddd d"	dilluns 1
+o1-pictures-fields	C255	date field	ca-ES	CREATEDATE \@ "d MMMM MMMM"	1 febrer febrer
+o1-pictures-fields	C256	date field	ca-ES	CREATEDATE \@ "MMMM"	febrer
+o1-pictures-fields	C257	date field	ca-ES	CREATEDATE \@ "d MMM"	1 febr.
+o1-pictures-fields	C258	date field	ca-ES	CREATEDATE \@ "MMM d"	febr. 1
+o1-pictures-fields	C259	date field	ca-ES	CREATEDATE \@ "dddd MMM"	dilluns febr.
+o1-pictures-fields	C260	date field	ca-ES	CREATEDATE \@ "ddd MMMM"	dl. febrer
+o1-pictures-fields	C261	date field	en-US	CREATEDATE \@ "MMMM d"	February 1
+o1-pictures-fields	C262	date field	en-US	CREATEDATE \@ "MMMM d, yyyy"	February 1, 2027
+o1-pictures-fields	C263	date field	en-US	CREATEDATE \@ "yyyy MMMM d"	2027 February 1
+o1-pictures-fields	C264	date field	en-US	CREATEDATE \@ "d yyyy MMMM"	1 2027 February
+o1-pictures-fields	C265	date field	en-US	CREATEDATE \@ "dd MMMM"	01 February
+o1-pictures-fields	C266	date field	en-US	CREATEDATE \@ "d.MMMM"	1.February
+o1-pictures-fields	C267	date field	en-US	CREATEDATE \@ "d/MMMM/yyyy"	1/February/2027
+o1-pictures-fields	C268	date field	en-US	CREATEDATE \@ "d 'de' MMMM"	1 de February
+o1-pictures-fields	C269	date field	en-US	CREATEDATE \@ "MMMM 'd'"	February d
+o1-pictures-fields	C270	date field	en-US	CREATEDATE \@ "'d' MMMM"	d February
+o1-pictures-fields	C271	date field	en-US	CREATEDATE \@ "dddd MMMM"	Monday February
+o1-pictures-fields	C272	date field	en-US	CREATEDATE \@ "MMMM dddd"	February Monday
+o1-pictures-fields	C273	date field	en-US	CREATEDATE \@ "dddd d MMMM"	Monday 1 February
+o1-pictures-fields	C274	date field	en-US	CREATEDATE \@ "dddd d"	Monday 1
+o1-pictures-fields	C275	date field	en-US	CREATEDATE \@ "d MMMM MMMM"	1 February February
+o1-pictures-fields	C276	date field	en-US	CREATEDATE \@ "MMMM"	February
+o1-pictures-fields	C277	date field	en-US	CREATEDATE \@ "d MMM"	1 Feb
+o1-pictures-fields	C278	date field	en-US	CREATEDATE \@ "MMM d"	Feb 1
+o1-pictures-fields	C279	date field	en-US	CREATEDATE \@ "dddd MMM"	Monday Feb
+o1-pictures-fields	C280	date field	en-US	CREATEDATE \@ "ddd MMMM"	Mon February
+o1-pictures-controls	C001	date control	pl-PL	MMMM d	luty 1
+o1-pictures-controls	C002	date control	pl-PL	MMMM d, yyyy	luty 1, 2027
+o1-pictures-controls	C003	date control	pl-PL	yyyy MMMM d	2027 luty 1
+o1-pictures-controls	C004	date control	pl-PL	d yyyy MMMM	1 2027 lutego
+o1-pictures-controls	C005	date control	pl-PL	dd MMMM	01 lutego
+o1-pictures-controls	C006	date control	pl-PL	d.MMMM	1.lutego
+o1-pictures-controls	C007	date control	pl-PL	d/MMMM/yyyy	1/lutego/2027
+o1-pictures-controls	C008	date control	pl-PL	d 'de' MMMM	1 de lutego
+o1-pictures-controls	C009	date control	pl-PL	MMMM 'd'	luty d
+o1-pictures-controls	C010	date control	pl-PL	'd' MMMM	d luty
+o1-pictures-controls	C011	date control	pl-PL	dddd MMMM	poniedziałek luty
+o1-pictures-controls	C012	date control	pl-PL	MMMM dddd	luty poniedziałek
+o1-pictures-controls	C013	date control	pl-PL	dddd d MMMM	poniedziałek 1 lutego
+o1-pictures-controls	C014	date control	pl-PL	dddd d	poniedziałek 1
+o1-pictures-controls	C015	date control	pl-PL	d MMMM MMMM	1 lutego lutego
+o1-pictures-controls	C016	date control	pl-PL	MMMM	luty
+o1-pictures-controls	C017	date control	pl-PL	d MMM	1 lut
+o1-pictures-controls	C018	date control	pl-PL	MMM d	lut 1
+o1-pictures-controls	C019	date control	pl-PL	dddd MMM	poniedziałek lut
+o1-pictures-controls	C020	date control	pl-PL	ddd MMMM	pon. luty
+o1-pictures-controls	C021	date control	ru-RU	MMMM d	февраль 1
+o1-pictures-controls	C022	date control	ru-RU	MMMM d, yyyy	февраль 1, 2027
+o1-pictures-controls	C023	date control	ru-RU	yyyy MMMM d	2027 февраль 1
+o1-pictures-controls	C024	date control	ru-RU	d yyyy MMMM	1 2027 февраля
+o1-pictures-controls	C025	date control	ru-RU	dd MMMM	01 февраля
+o1-pictures-controls	C026	date control	ru-RU	d.MMMM	1.февраля
+o1-pictures-controls	C027	date control	ru-RU	d/MMMM/yyyy	1/февраля/2027
+o1-pictures-controls	C028	date control	ru-RU	d 'de' MMMM	1 de февраля
+o1-pictures-controls	C029	date control	ru-RU	MMMM 'd'	февраль d
+o1-pictures-controls	C030	date control	ru-RU	'd' MMMM	d февраль
+o1-pictures-controls	C031	date control	ru-RU	dddd MMMM	понедельник февраль
+o1-pictures-controls	C032	date control	ru-RU	MMMM dddd	февраль понедельник
+o1-pictures-controls	C033	date control	ru-RU	dddd d MMMM	понедельник 1 февраля
+o1-pictures-controls	C034	date control	ru-RU	dddd d	понедельник 1
+o1-pictures-controls	C035	date control	ru-RU	d MMMM MMMM	1 февраля февраля
+o1-pictures-controls	C036	date control	ru-RU	MMMM	февраль
+o1-pictures-controls	C037	date control	ru-RU	d MMM	1 фев
+o1-pictures-controls	C038	date control	ru-RU	MMM d	фев 1
+o1-pictures-controls	C039	date control	ru-RU	dddd MMM	понедельник фев
+o1-pictures-controls	C040	date control	ru-RU	ddd MMMM	пн февраль
+o1-pictures-controls	C041	date control	cs-CZ	MMMM d	únor 1
+o1-pictures-controls	C042	date control	cs-CZ	MMMM d, yyyy	únor 1, 2027
+o1-pictures-controls	C043	date control	cs-CZ	yyyy MMMM d	2027 únor 1
+o1-pictures-controls	C044	date control	cs-CZ	d yyyy MMMM	1 2027 února
+o1-pictures-controls	C045	date control	cs-CZ	dd MMMM	01 února
+o1-pictures-controls	C046	date control	cs-CZ	d.MMMM	1.února
+o1-pictures-controls	C047	date control	cs-CZ	d/MMMM/yyyy	1/února/2027
+o1-pictures-controls	C048	date control	cs-CZ	d 'de' MMMM	1 de února
+o1-pictures-controls	C049	date control	cs-CZ	MMMM 'd'	únor d
+o1-pictures-controls	C050	date control	cs-CZ	'd' MMMM	d únor
+o1-pictures-controls	C051	date control	cs-CZ	dddd MMMM	pondělí únor
+o1-pictures-controls	C052	date control	cs-CZ	MMMM dddd	únor pondělí
+o1-pictures-controls	C053	date control	cs-CZ	dddd d MMMM	pondělí 1 února
+o1-pictures-controls	C054	date control	cs-CZ	dddd d	pondělí 1
+o1-pictures-controls	C055	date control	cs-CZ	d MMMM MMMM	1 února února
+o1-pictures-controls	C056	date control	cs-CZ	MMMM	únor
+o1-pictures-controls	C057	date control	cs-CZ	d MMM	1 úno
+o1-pictures-controls	C058	date control	cs-CZ	MMM d	úno 1
+o1-pictures-controls	C059	date control	cs-CZ	dddd MMM	pondělí úno
+o1-pictures-controls	C060	date control	cs-CZ	ddd MMMM	po únor
+o1-pictures-controls	C061	date control	uk-UA	MMMM d	лютий 1
+o1-pictures-controls	C062	date control	uk-UA	MMMM d, yyyy	лютий 1, 2027
+o1-pictures-controls	C063	date control	uk-UA	yyyy MMMM d	2027 лютий 1
+o1-pictures-controls	C064	date control	uk-UA	d yyyy MMMM	1 2027 лютого
+o1-pictures-controls	C065	date control	uk-UA	dd MMMM	01 лютого
+o1-pictures-controls	C066	date control	uk-UA	d.MMMM	1.лютого
+o1-pictures-controls	C067	date control	uk-UA	d/MMMM/yyyy	1/лютого/2027
+o1-pictures-controls	C068	date control	uk-UA	d 'de' MMMM	1 de лютого
+o1-pictures-controls	C069	date control	uk-UA	MMMM 'd'	лютий d
+o1-pictures-controls	C070	date control	uk-UA	'd' MMMM	d лютий
+o1-pictures-controls	C071	date control	uk-UA	dddd MMMM	понеділок лютий
+o1-pictures-controls	C072	date control	uk-UA	MMMM dddd	лютий понеділок
+o1-pictures-controls	C073	date control	uk-UA	dddd d MMMM	понеділок 1 лютого
+o1-pictures-controls	C074	date control	uk-UA	dddd d	понеділок 1
+o1-pictures-controls	C075	date control	uk-UA	d MMMM MMMM	1 лютого лютого
+o1-pictures-controls	C076	date control	uk-UA	MMMM	лютий
+o1-pictures-controls	C077	date control	uk-UA	d MMM	1 лют
+o1-pictures-controls	C078	date control	uk-UA	MMM d	лют 1
+o1-pictures-controls	C079	date control	uk-UA	dddd MMM	понеділок лют
+o1-pictures-controls	C080	date control	uk-UA	ddd MMMM	Пн лютий
+o1-pictures-controls	C081	date control	hr-HR	MMMM d	veljače 1
+o1-pictures-controls	C082	date control	hr-HR	MMMM d, yyyy	veljače 1, 2027
+o1-pictures-controls	C083	date control	hr-HR	yyyy MMMM d	2027 veljače 1
+o1-pictures-controls	C084	date control	hr-HR	d yyyy MMMM	1 2027 veljače
+o1-pictures-controls	C085	date control	hr-HR	dd MMMM	01 veljače
+o1-pictures-controls	C086	date control	hr-HR	d.MMMM	1.veljače
+o1-pictures-controls	C087	date control	hr-HR	d/MMMM/yyyy	1/veljače/2027
+o1-pictures-controls	C088	date control	hr-HR	d 'de' MMMM	1 de veljače
+o1-pictures-controls	C089	date control	hr-HR	MMMM 'd'	veljače d
+o1-pictures-controls	C090	date control	hr-HR	'd' MMMM	d veljače
+o1-pictures-controls	C091	date control	hr-HR	dddd MMMM	ponedjeljak veljače
+o1-pictures-controls	C092	date control	hr-HR	MMMM dddd	veljače ponedjeljak
+o1-pictures-controls	C093	date control	hr-HR	dddd d MMMM	ponedjeljak 1 veljače
+o1-pictures-controls	C094	date control	hr-HR	dddd d	ponedjeljak 1
+o1-pictures-controls	C095	date control	hr-HR	d MMMM MMMM	1 veljače veljače
+o1-pictures-controls	C096	date control	hr-HR	MMMM	veljače
+o1-pictures-controls	C097	date control	hr-HR	d MMM	1 vlj.
+o1-pictures-controls	C098	date control	hr-HR	MMM d	vlj. 1
+o1-pictures-controls	C099	date control	hr-HR	dddd MMM	ponedjeljak vlj.
+o1-pictures-controls	C100	date control	hr-HR	ddd MMMM	pon. veljače
+o1-pictures-controls	C101	date control	fi-FI	MMMM d	helmikuu 1
+o1-pictures-controls	C102	date control	fi-FI	MMMM d, yyyy	helmikuu 1, 2027
+o1-pictures-controls	C103	date control	fi-FI	yyyy MMMM d	2027 helmikuu 1
+o1-pictures-controls	C104	date control	fi-FI	d yyyy MMMM	1 2027 helmikuu
+o1-pictures-controls	C105	date control	fi-FI	dd MMMM	01 helmikuu
+o1-pictures-controls	C106	date control	fi-FI	d.MMMM	1.helmikuu
+o1-pictures-controls	C107	date control	fi-FI	d/MMMM/yyyy	1/helmikuu/2027
+o1-pictures-controls	C108	date control	fi-FI	d 'de' MMMM	1 de helmikuu
+o1-pictures-controls	C109	date control	fi-FI	MMMM 'd'	helmikuu d
+o1-pictures-controls	C110	date control	fi-FI	'd' MMMM	d helmikuu
+o1-pictures-controls	C111	date control	fi-FI	dddd MMMM	maanantai helmikuu
+o1-pictures-controls	C112	date control	fi-FI	MMMM dddd	helmikuu maanantai
+o1-pictures-controls	C113	date control	fi-FI	dddd d MMMM	maanantai 1 helmikuu
+o1-pictures-controls	C114	date control	fi-FI	dddd d	maanantai 1
+o1-pictures-controls	C115	date control	fi-FI	d MMMM MMMM	1 helmikuu helmikuu
+o1-pictures-controls	C116	date control	fi-FI	MMMM	helmikuu
+o1-pictures-controls	C117	date control	fi-FI	d MMM	1 helmi
+o1-pictures-controls	C118	date control	fi-FI	MMM d	helmi 1
+o1-pictures-controls	C119	date control	fi-FI	dddd MMM	maanantai helmi
+o1-pictures-controls	C120	date control	fi-FI	ddd MMMM	ma helmikuu
+o1-pictures-controls	C121	date control	lt-LT	MMMM d	vasario 1
+o1-pictures-controls	C122	date control	lt-LT	MMMM d, yyyy	vasario 1, 2027
+o1-pictures-controls	C123	date control	lt-LT	yyyy MMMM d	2027 vasario 1
+o1-pictures-controls	C124	date control	lt-LT	d yyyy MMMM	1 2027 vasario
+o1-pictures-controls	C125	date control	lt-LT	dd MMMM	01 vasario
+o1-pictures-controls	C126	date control	lt-LT	d.MMMM	1.vasario
+o1-pictures-controls	C127	date control	lt-LT	d/MMMM/yyyy	1/vasario/2027
+o1-pictures-controls	C128	date control	lt-LT	d 'de' MMMM	1 de vasario
+o1-pictures-controls	C129	date control	lt-LT	MMMM 'd'	vasaris d
+o1-pictures-controls	C130	date control	lt-LT	'd' MMMM	d vasaris
+o1-pictures-controls	C131	date control	lt-LT	dddd MMMM	pirmadienis vasaris
+o1-pictures-controls	C132	date control	lt-LT	MMMM dddd	vasaris pirmadienis
+o1-pictures-controls	C133	date control	lt-LT	dddd d MMMM	pirmadienis 1 vasario
+o1-pictures-controls	C134	date control	lt-LT	dddd d	pirmadienis 1
+o1-pictures-controls	C135	date control	lt-LT	d MMMM MMMM	1 vasario vasario
+o1-pictures-controls	C136	date control	lt-LT	MMMM	vasaris
+o1-pictures-controls	C137	date control	lt-LT	d MMM	1 vas.
+o1-pictures-controls	C138	date control	lt-LT	MMM d	vas. 1
+o1-pictures-controls	C139	date control	lt-LT	dddd MMM	pirmadienis vas.
+o1-pictures-controls	C140	date control	lt-LT	ddd MMMM	pr vasaris
+o1-pictures-controls	C141	date control	el-GR	MMMM d	Φεβρουάριος 1
+o1-pictures-controls	C142	date control	el-GR	MMMM d, yyyy	Φεβρουάριος 1, 2027
+o1-pictures-controls	C143	date control	el-GR	yyyy MMMM d	2027 Φεβρουάριος 1
+o1-pictures-controls	C144	date control	el-GR	d yyyy MMMM	1 2027 Φεβρουαρίου
+o1-pictures-controls	C145	date control	el-GR	dd MMMM	01 Φεβρουαρίου
+o1-pictures-controls	C146	date control	el-GR	d.MMMM	1.Φεβρουαρίου
+o1-pictures-controls	C147	date control	el-GR	d/MMMM/yyyy	1/Φεβρουαρίου/2027
+o1-pictures-controls	C148	date control	el-GR	d 'de' MMMM	1 de Φεβρουαρίου
+o1-pictures-controls	C149	date control	el-GR	MMMM 'd'	Φεβρουάριος d
+o1-pictures-controls	C150	date control	el-GR	'd' MMMM	d Φεβρουάριος
+o1-pictures-controls	C151	date control	el-GR	dddd MMMM	Δευτέρα Φεβρουάριος
+o1-pictures-controls	C152	date control	el-GR	MMMM dddd	Φεβρουάριος Δευτέρα
+o1-pictures-controls	C153	date control	el-GR	dddd d MMMM	Δευτέρα 1 Φεβρουαρίου
+o1-pictures-controls	C154	date control	el-GR	dddd d	Δευτέρα 1
+o1-pictures-controls	C155	date control	el-GR	d MMMM MMMM	1 Φεβρουαρίου Φεβρουαρίου
+o1-pictures-controls	C156	date control	el-GR	MMMM	Φεβρουάριος
+o1-pictures-controls	C157	date control	el-GR	d MMM	1 Φεβ
+o1-pictures-controls	C158	date control	el-GR	MMM d	Φεβ 1
+o1-pictures-controls	C159	date control	el-GR	dddd MMM	Δευτέρα Φεβ
+o1-pictures-controls	C160	date control	el-GR	ddd MMMM	Δευ Φεβρουάριος
+o1-pictures-controls	C161	date control	sk-SK	MMMM d	február 1
+o1-pictures-controls	C162	date control	sk-SK	MMMM d, yyyy	február 1, 2027
+o1-pictures-controls	C163	date control	sk-SK	yyyy MMMM d	2027 február 1
+o1-pictures-controls	C164	date control	sk-SK	d yyyy MMMM	1 2027 februára
+o1-pictures-controls	C165	date control	sk-SK	dd MMMM	01 februára
+o1-pictures-controls	C166	date control	sk-SK	d.MMMM	1.februára
+o1-pictures-controls	C167	date control	sk-SK	d/MMMM/yyyy	1/februára/2027
+o1-pictures-controls	C168	date control	sk-SK	d 'de' MMMM	1 de februára
+o1-pictures-controls	C169	date control	sk-SK	MMMM 'd'	február d
+o1-pictures-controls	C170	date control	sk-SK	'd' MMMM	d február
+o1-pictures-controls	C171	date control	sk-SK	dddd MMMM	pondelok február
+o1-pictures-controls	C172	date control	sk-SK	MMMM dddd	február pondelok
+o1-pictures-controls	C173	date control	sk-SK	dddd d MMMM	pondelok 1 februára
+o1-pictures-controls	C174	date control	sk-SK	dddd d	pondelok 1
+o1-pictures-controls	C175	date control	sk-SK	d MMMM MMMM	1 februára februára
+o1-pictures-controls	C176	date control	sk-SK	MMMM	február
+o1-pictures-controls	C177	date control	sk-SK	d MMM	1 feb
+o1-pictures-controls	C178	date control	sk-SK	MMM d	feb 1
+o1-pictures-controls	C179	date control	sk-SK	dddd MMM	pondelok feb
+o1-pictures-controls	C180	date control	sk-SK	ddd MMMM	po február
+o1-pictures-controls	C181	date control	be-BY	MMMM d	люты 1
+o1-pictures-controls	C182	date control	be-BY	MMMM d, yyyy	люты 1, 2027
+o1-pictures-controls	C183	date control	be-BY	yyyy MMMM d	2027 люты 1
+o1-pictures-controls	C184	date control	be-BY	d yyyy MMMM	1 2027 лютыа
+o1-pictures-controls	C185	date control	be-BY	dd MMMM	01 лютыа
+o1-pictures-controls	C186	date control	be-BY	d.MMMM	1.лютыа
+o1-pictures-controls	C187	date control	be-BY	d/MMMM/yyyy	1/лютыа/2027
+o1-pictures-controls	C188	date control	be-BY	d 'de' MMMM	1 de лютыа
+o1-pictures-controls	C189	date control	be-BY	MMMM 'd'	люты d
+o1-pictures-controls	C190	date control	be-BY	'd' MMMM	d люты
+o1-pictures-controls	C191	date control	be-BY	dddd MMMM	панядзелак люты
+o1-pictures-controls	C192	date control	be-BY	MMMM dddd	люты панядзелак
+o1-pictures-controls	C193	date control	be-BY	dddd d MMMM	панядзелак 1 лютыа
+o1-pictures-controls	C194	date control	be-BY	dddd d	панядзелак 1
+o1-pictures-controls	C195	date control	be-BY	d MMMM MMMM	1 лютыа лютыа
+o1-pictures-controls	C196	date control	be-BY	MMMM	люты
+o1-pictures-controls	C197	date control	be-BY	d MMM	1 лют
+o1-pictures-controls	C198	date control	be-BY	MMM d	лют 1
+o1-pictures-controls	C199	date control	be-BY	dddd MMM	панядзелак лют
+o1-pictures-controls	C200	date control	be-BY	ddd MMMM	пн люты
+o1-pictures-controls	C201	date control	lv-LV	MMMM d	februāris 1
+o1-pictures-controls	C202	date control	lv-LV	MMMM d, yyyy	februāris 1, 2027
+o1-pictures-controls	C203	date control	lv-LV	yyyy MMMM d	2027 februāris 1
+o1-pictures-controls	C204	date control	lv-LV	d yyyy MMMM	1 2027 februāris
+o1-pictures-controls	C205	date control	lv-LV	dd MMMM	01 februāris
+o1-pictures-controls	C206	date control	lv-LV	d.MMMM	1.februāris
+o1-pictures-controls	C207	date control	lv-LV	d/MMMM/yyyy	1/februāris/2027
+o1-pictures-controls	C208	date control	lv-LV	d 'de' MMMM	1 de februāris
+o1-pictures-controls	C209	date control	lv-LV	MMMM 'd'	februāris d
+o1-pictures-controls	C210	date control	lv-LV	'd' MMMM	d februāris
+o1-pictures-controls	C211	date control	lv-LV	dddd MMMM	pirmdiena februāris
+o1-pictures-controls	C212	date control	lv-LV	MMMM dddd	februāris pirmdiena
+o1-pictures-controls	C213	date control	lv-LV	dddd d MMMM	pirmdiena 1 februāris
+o1-pictures-controls	C214	date control	lv-LV	dddd d	pirmdiena 1
+o1-pictures-controls	C215	date control	lv-LV	d MMMM MMMM	1 februāris februāris
+o1-pictures-controls	C216	date control	lv-LV	MMMM	februāris
+o1-pictures-controls	C217	date control	lv-LV	d MMM	1 febr.
+o1-pictures-controls	C218	date control	lv-LV	MMM d	febr. 1
+o1-pictures-controls	C219	date control	lv-LV	dddd MMM	pirmdiena febr.
+o1-pictures-controls	C220	date control	lv-LV	ddd MMMM	pirmd. februāris
+o1-pictures-controls	C221	date control	hy-AM	MMMM d	Փետրվար 1
+o1-pictures-controls	C222	date control	hy-AM	MMMM d, yyyy	Փետրվար 1, 2027
+o1-pictures-controls	C223	date control	hy-AM	yyyy MMMM d	2027 Փետրվար 1
+o1-pictures-controls	C224	date control	hy-AM	d yyyy MMMM	1 2027 Փետրվար
+o1-pictures-controls	C225	date control	hy-AM	dd MMMM	01 Փետրվար
+o1-pictures-controls	C226	date control	hy-AM	d.MMMM	1.Փետրվար
+o1-pictures-controls	C227	date control	hy-AM	d/MMMM/yyyy	1/Փետրվար/2027
+o1-pictures-controls	C228	date control	hy-AM	d 'de' MMMM	1 de Փետրվար
+o1-pictures-controls	C229	date control	hy-AM	MMMM 'd'	Փետրվար d
+o1-pictures-controls	C230	date control	hy-AM	'd' MMMM	d Փետրվար
+o1-pictures-controls	C231	date control	hy-AM	dddd MMMM	Երկուշաբթի Փետրվար
+o1-pictures-controls	C232	date control	hy-AM	MMMM dddd	Փետրվար Երկուշաբթի
+o1-pictures-controls	C233	date control	hy-AM	dddd d MMMM	Երկուշաբթի 1 Փետրվար
+o1-pictures-controls	C234	date control	hy-AM	dddd d	Երկուշաբթի 1
+o1-pictures-controls	C235	date control	hy-AM	d MMMM MMMM	1 Փետրվար Փետրվար
+o1-pictures-controls	C236	date control	hy-AM	MMMM	Փետրվար
+o1-pictures-controls	C237	date control	hy-AM	d MMM	1 Փտվ
+o1-pictures-controls	C238	date control	hy-AM	MMM d	Փտվ 1
+o1-pictures-controls	C239	date control	hy-AM	dddd MMM	Երկուշաբթի Փտվ
+o1-pictures-controls	C240	date control	hy-AM	ddd MMMM	Երկ Փետրվար
+o1-pictures-controls	C241	date control	ca-ES	MMMM d	febrer 1
+o1-pictures-controls	C242	date control	ca-ES	MMMM d, yyyy	febrer 1, 2027
+o1-pictures-controls	C243	date control	ca-ES	yyyy MMMM d	2027 febrer 1
+o1-pictures-controls	C244	date control	ca-ES	d yyyy MMMM	1 2027 febrer
+o1-pictures-controls	C245	date control	ca-ES	dd MMMM	01 febrer
+o1-pictures-controls	C246	date control	ca-ES	d.MMMM	1.febrer
+o1-pictures-controls	C247	date control	ca-ES	d/MMMM/yyyy	1/febrer/2027
+o1-pictures-controls	C248	date control	ca-ES	d 'de' MMMM	1 de febrer
+o1-pictures-controls	C249	date control	ca-ES	MMMM 'd'	febrer d
+o1-pictures-controls	C250	date control	ca-ES	'd' MMMM	d febrer
+o1-pictures-controls	C251	date control	ca-ES	dddd MMMM	dilluns febrer
+o1-pictures-controls	C252	date control	ca-ES	MMMM dddd	febrer dilluns
+o1-pictures-controls	C253	date control	ca-ES	dddd d MMMM	dilluns 1 febrer
+o1-pictures-controls	C254	date control	ca-ES	dddd d	dilluns 1
+o1-pictures-controls	C255	date control	ca-ES	d MMMM MMMM	1 febrer febrer
+o1-pictures-controls	C256	date control	ca-ES	MMMM	febrer
+o1-pictures-controls	C257	date control	ca-ES	d MMM	1 febr.
+o1-pictures-controls	C258	date control	ca-ES	MMM d	febr. 1
+o1-pictures-controls	C259	date control	ca-ES	dddd MMM	dilluns febr.
+o1-pictures-controls	C260	date control	ca-ES	ddd MMMM	dl. febrer
+o1-pictures-controls	C261	date control	en-US	MMMM d	February 1
+o1-pictures-controls	C262	date control	en-US	MMMM d, yyyy	February 1, 2027
+o1-pictures-controls	C263	date control	en-US	yyyy MMMM d	2027 February 1
+o1-pictures-controls	C264	date control	en-US	d yyyy MMMM	1 2027 February
+o1-pictures-controls	C265	date control	en-US	dd MMMM	01 February
+o1-pictures-controls	C266	date control	en-US	d.MMMM	1.February
+o1-pictures-controls	C267	date control	en-US	d/MMMM/yyyy	1/February/2027
+o1-pictures-controls	C268	date control	en-US	d 'de' MMMM	1 de February
+o1-pictures-controls	C269	date control	en-US	MMMM 'd'	February d
+o1-pictures-controls	C270	date control	en-US	'd' MMMM	d February
+o1-pictures-controls	C271	date control	en-US	dddd MMMM	Monday February
+o1-pictures-controls	C272	date control	en-US	MMMM dddd	February Monday
+o1-pictures-controls	C273	date control	en-US	dddd d MMMM	Monday 1 February
+o1-pictures-controls	C274	date control	en-US	dddd d	Monday 1
+o1-pictures-controls	C275	date control	en-US	d MMMM MMMM	1 February February
+o1-pictures-controls	C276	date control	en-US	MMMM	February
+o1-pictures-controls	C277	date control	en-US	d MMM	1 Feb
+o1-pictures-controls	C278	date control	en-US	MMM d	Feb 1
+o1-pictures-controls	C279	date control	en-US	dddd MMM	Monday Feb
+o1-pictures-controls	C280	date control	en-US	ddd MMMM	Mon February
+g1-capitals	C001	case switch	el-GR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Upper	ΑΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C002	case switch	el-GR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Lower	άνοιξη άνοιξη άνοιξη έλα ήταν ίσως όλοι ύδωρ ώρα
+g1-capitals	C003	case switch	el-GR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Caps	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ Ώρα
+g1-capitals	C004	case switch	el-GR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* FirstCap	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C005	w:caps	el-GR	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΑΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C006	w:smallCaps	el-GR	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΑΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C007	case switch	el-GR	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Upper	ΠΡΟΪΟΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΙΑ Ϊ Ϋ ΑΫ
+g1-capitals	C008	case switch	el-GR	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Lower	προϊόν μαΐου ταΰτη αϋπνία ϊ ϋ αϋ
+g1-capitals	C009	case switch	el-GR	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Caps	Προϊόν Μαΐου Ταΰτη Αϋπνία Ϊ Ϋ Αϋ
+g1-capitals	C010	case switch	el-GR	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* FirstCap	Προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ
+g1-capitals	C011	w:caps	el-GR	προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ	ΠΡΟΪΟΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΙΑ Ϊ Ϋ ΑΫ
+g1-capitals	C012	w:smallCaps	el-GR	προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ	ΠΡΟΪΟΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΙΑ Ϊ Ϋ ΑΫ
+g1-capitals	C013	case switch	el-GR	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* Upper	ΡΟΛΟΙ ΜΑΙΟΣ ΑΥΛΟΣ ΝΕΡΑΙΔΑ ΆΥΛΟΣ
+g1-capitals	C014	case switch	el-GR	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* Lower	ρολόι μάιος άυλος νεράιδα άυλος
+g1-capitals	C015	case switch	el-GR	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* Caps	Ρολόι Μάιος Άυλος Νεράιδα Άυλος
+g1-capitals	C016	case switch	el-GR	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* FirstCap	Ρολόι μάιος άυλος νεράιδα Άυλος
+g1-capitals	C017	w:caps	el-GR	ρολόι μάιος άυλος νεράιδα Άυλος	ΡΟΛΟΙ ΜΑΙΟΣ ΑΥΛΟΣ ΝΕΡΑΙΔΑ ΆΥΛΟΣ
+g1-capitals	C018	w:smallCaps	el-GR	ρολόι μάιος άυλος νεράιδα Άυλος	ΡΟΛΟΙ ΜΑΙΟΣ ΑΥΛΟΣ ΝΕΡΑΙΔΑ ΆΥΛΟΣ
+g1-capitals	C019	case switch	el-GR	QUOTE "καφές ή τσάι Ή νερό ή" \* Upper	ΚΑΦΕΣ Η ΤΣΑΙ Ή ΝΕΡΟ Η
+g1-capitals	C020	case switch	el-GR	QUOTE "καφές ή τσάι Ή νερό ή" \* Lower	καφές ή τσάι ή νερό ή
+g1-capitals	C021	case switch	el-GR	QUOTE "καφές ή τσάι Ή νερό ή" \* Caps	Καφές Ή Τσάι Ή Νερό Ή
+g1-capitals	C022	case switch	el-GR	QUOTE "καφές ή τσάι Ή νερό ή" \* FirstCap	Καφές ή τσάι Ή νερό ή
+g1-capitals	C023	w:caps	el-GR	καφές ή τσάι Ή νερό ή	ΚΑΦΕΣ Η ΤΣΑΙ Ή ΝΕΡΟ Η
+g1-capitals	C024	w:smallCaps	el-GR	καφές ή τσάι Ή νερό ή	ΚΑΦΕΣ Η ΤΣΑΙ Ή ΝΕΡΟ Η
+g1-capitals	C025	case switch	el-GR	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* Upper	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ
+g1-capitals	C026	case switch	el-GR	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* Lower	οδος, οδος. οδος’ οδος2 ας-ας ς σας’ς σσ
+g1-capitals	C027	case switch	el-GR	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* Caps	Οδος, Οδος. Οδος’ Οδος2 Ας-Ας Σ Σας’ς Σσ
+g1-capitals	C028	case switch	el-GR	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* FirstCap	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ
+g1-capitals	C029	w:caps	el-GR	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ' ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ'Σ ΣΣ
+g1-capitals	C030	w:smallCaps	el-GR	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ' ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ'Σ ΣΣ
+g1-capitals	C031	case switch	el-GR	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* Upper	ΆΝΟΙΞΗ ΈΛΑ ΪΟ Ϊ́Ο Ϋ
+g1-capitals	C032	case switch	el-GR	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* Lower	άνοιξη έλα ϊο ΐο ϋ
+g1-capitals	C033	case switch	el-GR	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* Caps	Άνοιξη ΈΛΑ Ϊο Ϊ́ο Ϋ
+g1-capitals	C034	case switch	el-GR	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* FirstCap	Άνοιξη ΈΛΑ ϊο ΐο ϋ
+g1-capitals	C035	w:caps	el-GR	άνοιξη ΈΛΑ ϊο ΐο ϋ	ΆΝΟΙΞΗ ΈΛΑ ΪΟ Ϊ́Ο Ϋ
+g1-capitals	C036	w:smallCaps	el-GR	άνοιξη ΈΛΑ ϊο ΐο ϋ	ΆΝΟΙΞΗ ΈΛΑ ΪΟ Ϊ́Ο Ϋ
+g1-capitals	C037	case switch	el-GR	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* Upper	ἄΝΘΡΩΠΟΣ ἈΘῆΝΑΙ ῥΟΔΟΝ ῬΟΔΟΣ ὧΔΕ ὁ ὶ ῒ ᾶ
+g1-capitals	C038	case switch	el-GR	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* Lower	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ
+g1-capitals	C039	case switch	el-GR	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* Caps	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ
+g1-capitals	C040	case switch	el-GR	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* FirstCap	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ
+g1-capitals	C041	w:caps	el-GR	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ	ἄΝΘΡΩΠΟΣ ἈΘῆΝΑΙ ῥΟΔΟΝ ῬΟΔΟΣ ὧΔΕ ὁ ὶ ῒ ᾶ
+g1-capitals	C042	w:smallCaps	el-GR	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ	ἄΝΘΡΩΠΟΣ ἈΘῆΝΑΙ ῥΟΔΟΝ ῬΟΔΟΣ ὧΔΕ ὁ ὶ ῒ ᾶ
+g1-capitals	C043	case switch	el-GR	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* Upper	ᾠΔΗ ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C044	case switch	el-GR	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* Lower	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C045	case switch	el-GR	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* Caps	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C046	case switch	el-GR	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* FirstCap	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C047	w:caps	el-GR	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ	ᾠΔΗ ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C048	w:smallCaps	el-GR	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ	ᾠΔΗ ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C049	case switch	el-GR	QUOTE "café Été ñandú Ü" \* Upper	CAFE ÉTE ÑANDU Ü
+g1-capitals	C050	case switch	el-GR	QUOTE "café Été ñandú Ü" \* Lower	café été ñandú ü
+g1-capitals	C051	case switch	el-GR	QUOTE "café Été ñandú Ü" \* Caps	Café Été Ñandú Ü
+g1-capitals	C052	case switch	el-GR	QUOTE "café Été ñandú Ü" \* FirstCap	Café Été ñandú Ü
+g1-capitals	C053	w:caps	el-GR	café Été ñandú Ü	CAFE ÉTE ÑANDU Ü
+g1-capitals	C054	w:smallCaps	el-GR	café Été ñandú Ü	CAFE ÉTE ÑANDU Ü
+g1-capitals	C055	case switch	en-US	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Upper	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C056	case switch	en-US	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Lower	άνοιξη άνοιξη άνοιξη έλα ήταν ίσωσ όλοι ύδωρ ώρα
+g1-capitals	C057	case switch	en-US	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Caps	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ Ώρα
+g1-capitals	C058	case switch	en-US	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* FirstCap	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C059	w:caps	en-US	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C060	w:smallCaps	en-US	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C061	case switch	en-US	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Upper	ΠΡΟΪΌΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΊΑ Ϊ Ϋ ΑΫ
+g1-capitals	C062	case switch	en-US	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Lower	προϊόν μαΐου ταΰτη αϋπνία ϊ ϋ αϋ
+g1-capitals	C063	case switch	en-US	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Caps	Προϊόν Μαΐου Ταΰτη Αϋπνία Ϊ Ϋ Αϋ
+g1-capitals	C064	case switch	en-US	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* FirstCap	Προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ
+g1-capitals	C065	w:caps	en-US	προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ	ΠΡΟΪΌΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΊΑ Ϊ Ϋ ΑΫ
+g1-capitals	C066	w:smallCaps	en-US	προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ	ΠΡΟΪΌΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΊΑ Ϊ Ϋ ΑΫ
+g1-capitals	C067	case switch	en-US	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* Upper	ΡΟΛΌΙ ΜΆΙΟΣ ΆΥΛΟΣ ΝΕΡΆΙΔΑ ΆΥΛΟΣ
+g1-capitals	C068	case switch	en-US	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* Lower	ρολόι μάιος άυλος νεράιδα άυλος
+g1-capitals	C069	case switch	en-US	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* Caps	Ρολόι Μάιος Άυλος Νεράιδα Άυλος
+g1-capitals	C070	case switch	en-US	QUOTE "ρολόι μάιος άυλος νεράιδα Άυλος" \* FirstCap	Ρολόι μάιος άυλος νεράιδα Άυλος
+g1-capitals	C071	w:caps	en-US	ρολόι μάιος άυλος νεράιδα Άυλος	ΡΟΛΌΙ ΜΆΙΟΣ ΆΥΛΟΣ ΝΕΡΆΙΔΑ ΆΥΛΟΣ
+g1-capitals	C072	w:smallCaps	en-US	ρολόι μάιος άυλος νεράιδα Άυλος	ΡΟΛΌΙ ΜΆΙΟΣ ΆΥΛΟΣ ΝΕΡΆΙΔΑ ΆΥΛΟΣ
+g1-capitals	C073	case switch	en-US	QUOTE "καφές ή τσάι Ή νερό ή" \* Upper	ΚΑΦΈΣ Ή ΤΣΆΙ Ή ΝΕΡΌ Ή
+g1-capitals	C074	case switch	en-US	QUOTE "καφές ή τσάι Ή νερό ή" \* Lower	καφές ή τσάι ή νερό ή
+g1-capitals	C075	case switch	en-US	QUOTE "καφές ή τσάι Ή νερό ή" \* Caps	Καφές Ή Τσάι Ή Νερό Ή
+g1-capitals	C076	case switch	en-US	QUOTE "καφές ή τσάι Ή νερό ή" \* FirstCap	Καφές ή τσάι Ή νερό ή
+g1-capitals	C077	w:caps	en-US	καφές ή τσάι Ή νερό ή	ΚΑΦΈΣ Ή ΤΣΆΙ Ή ΝΕΡΌ Ή
+g1-capitals	C078	w:smallCaps	en-US	καφές ή τσάι Ή νερό ή	ΚΑΦΈΣ Ή ΤΣΆΙ Ή ΝΕΡΌ Ή
+g1-capitals	C079	case switch	en-US	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* Upper	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ
+g1-capitals	C080	case switch	en-US	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* Lower	οδοσ, οδοσ. οδοσ’ οδοσ2 ασ-ασ σ σασ’σ σσ
+g1-capitals	C081	case switch	en-US	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* Caps	Οδοσ, Οδοσ. Οδοσ’ Οδοσ2 Ασ-Ασ Σ Σασ’σ Σσ
+g1-capitals	C082	case switch	en-US	QUOTE "ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ" \* FirstCap	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ
+g1-capitals	C083	w:caps	en-US	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ' ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ'Σ ΣΣ
+g1-capitals	C084	w:smallCaps	en-US	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ’ ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ’Σ ΣΣ	ΟΔΟΣ, ΟΔΟΣ. ΟΔΟΣ' ΟΔΟΣ2 ΑΣ-ΑΣ Σ ΣΑΣ'Σ ΣΣ
+g1-capitals	C085	case switch	en-US	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* Upper	ΆΝΟΙΞΗ ΈΛΑ ΪΟ Ϊ́Ο Ϋ
+g1-capitals	C086	case switch	en-US	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* Lower	άνοιξη έλα ϊο ΐο ϋ
+g1-capitals	C087	case switch	en-US	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* Caps	Άνοιξη ΈΛΑ Ϊο Ϊ́ο Ϋ
+g1-capitals	C088	case switch	en-US	QUOTE "άνοιξη ΈΛΑ ϊο ΐο ϋ" \* FirstCap	Άνοιξη ΈΛΑ ϊο ΐο ϋ
+g1-capitals	C089	w:caps	en-US	άνοιξη ΈΛΑ ϊο ΐο ϋ	ΆΝΟΙΞΗ ΈΛΑ ΪΟ Ϊ́Ο Ϋ
+g1-capitals	C090	w:smallCaps	en-US	άνοιξη ΈΛΑ ϊο ΐο ϋ	ΆΝΟΙΞΗ ΈΛΑ ΪΟ Ϊ́Ο Ϋ
+g1-capitals	C091	case switch	en-US	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* Upper	ἄΝΘΡΩΠΟΣ ἈΘῆΝΑΙ ῥΌΔΟΝ ῬΌΔΟΣ ὧΔΕ ὁ ὶ ῒ ᾶ
+g1-capitals	C092	case switch	en-US	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* Lower	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ
+g1-capitals	C093	case switch	en-US	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* Caps	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ
+g1-capitals	C094	case switch	en-US	QUOTE "ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ" \* FirstCap	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ
+g1-capitals	C095	w:caps	en-US	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ	ἄΝΘΡΩΠΟΣ ἈΘῆΝΑΙ ῥΌΔΟΝ ῬΌΔΟΣ ὧΔΕ ὁ ὶ ῒ ᾶ
+g1-capitals	C096	w:smallCaps	en-US	ἄνθρωπος Ἀθῆναι ῥόδον Ῥόδος ὧδε ὁ ὶ ῒ ᾶ	ἄΝΘΡΩΠΟΣ ἈΘῆΝΑΙ ῥΌΔΟΝ ῬΌΔΟΣ ὧΔΕ ὁ ὶ ῒ ᾶ
+g1-capitals	C097	case switch	en-US	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* Upper	ᾠΔΉ ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C098	case switch	en-US	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* Lower	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C099	case switch	en-US	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* Caps	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C100	case switch	en-US	QUOTE "ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ" \* FirstCap	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C101	w:caps	en-US	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ	ᾠΔΉ ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C102	w:smallCaps	en-US	ᾠδή ᾳ ᾴ ῷ ᾼ ᾈ ᾮ	ᾠΔΉ ᾳ ᾴ ῷ ᾼ ᾈ ᾮ
+g1-capitals	C103	case switch	en-US	QUOTE "café Été ñandú Ü" \* Upper	CAFÉ ÉTÉ ÑANDÚ Ü
+g1-capitals	C104	case switch	en-US	QUOTE "café Été ñandú Ü" \* Lower	café été ñandú ü
+g1-capitals	C105	case switch	en-US	QUOTE "café Été ñandú Ü" \* Caps	Café Été Ñandú Ü
+g1-capitals	C106	case switch	en-US	QUOTE "café Été ñandú Ü" \* FirstCap	Café Été ñandú Ü
+g1-capitals	C107	w:caps	en-US	café Été ñandú Ü	CAFÉ ÉTÉ ÑANDÚ Ü
+g1-capitals	C108	w:smallCaps	en-US	café Été ñandú Ü	CAFÉ ÉTÉ ÑANDÚ Ü
+g1-capitals	C109	case switch	el	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Upper	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C110	case switch	el	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Lower	άνοιξη άνοιξη άνοιξη έλα ήταν ίσωσ όλοι ύδωρ ώρα
+g1-capitals	C111	case switch	el	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Caps	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ Ώρα
+g1-capitals	C112	case switch	el	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* FirstCap	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C113	w:caps	el	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C114	w:smallCaps	el	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C115	case switch	el	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Upper	ΠΡΟΪΌΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΊΑ Ϊ Ϋ ΑΫ
+g1-capitals	C116	case switch	el	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Lower	προϊόν μαΐου ταΰτη αϋπνία ϊ ϋ αϋ
+g1-capitals	C117	case switch	el	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* Caps	Προϊόν Μαΐου Ταΰτη Αϋπνία Ϊ Ϋ Αϋ
+g1-capitals	C118	case switch	el	QUOTE "προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ" \* FirstCap	Προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ
+g1-capitals	C119	w:caps	el	προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ	ΠΡΟΪΌΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΊΑ Ϊ Ϋ ΑΫ
+g1-capitals	C120	w:smallCaps	el	προϊόν Μαΐου ταΰτη αϋπνία Ϊ Ϋ ΑΫ	ΠΡΟΪΌΝ ΜΑΪΟΥ ΤΑΫΤΗ ΑΫΠΝΊΑ Ϊ Ϋ ΑΫ
+g1-capitals	C121	case switch	el-CY	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Upper	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C122	case switch	el-CY	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Lower	άνοιξη άνοιξη άνοιξη έλα ήταν ίσωσ όλοι ύδωρ ώρα
+g1-capitals	C123	case switch	el-CY	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Caps	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ Ώρα
+g1-capitals	C124	case switch	el-CY	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* FirstCap	Άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C125	w:caps	el-CY	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C126	w:smallCaps	el-CY	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C127	case switch	fr-FR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Upper	ΑΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C128	case switch	fr-FR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Lower	άνοιξη άνοιξη άνοιξη έλα ήταν ίσωσ όλοι ύδωρ ώρα
+g1-capitals	C129	case switch	fr-FR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* Caps	Ανοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ Ώρα
+g1-capitals	C130	case switch	fr-FR	QUOTE "άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ" \* FirstCap	Ανοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C131	w:caps	fr-FR	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΑΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C132	w:smallCaps	fr-FR	άνοιξη Άνοιξη ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ	ΑΝΟΙΞΗ ΆΝΟΙΞΗ ΆΝΟΙΞΗ ΈΛΑ ΉΤΑΝ ΊΣΩΣ ΌΛΟΙ ΎΔΩΡ ΏΡΑ
+g1-capitals	C133	case switch	fr-FR	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Upper	ECOLE ÉTE DÉJÀ NAÏVE GARÇON FORET NOËL OU
+g1-capitals	C134	case switch	fr-FR	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Lower	école été déjà naïve garçon forêt noël où
+g1-capitals	C135	case switch	fr-FR	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Caps	Ecole Été DÉJÀ Naïve Garçon Forêt Noël Où
+g1-capitals	C136	case switch	fr-FR	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* FirstCap	Ecole Été DÉJÀ naïve garçon forêt Noël où
+g1-capitals	C137	w:caps	fr-FR	école Été DÉJÀ naïve garçon forêt Noël où	ECOLE ÉTE DÉJÀ NAÏVE GARÇON FORET NOËL OU
+g1-capitals	C138	w:smallCaps	fr-FR	école Été DÉJÀ naïve garçon forêt Noël où	ECOLE ÉTE DÉJÀ NAÏVE GARÇON FORET NOËL OU
+g1-capitals	C139	case switch	fr-FR	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Upper	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C140	case switch	fr-FR	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Lower	cœur œuvre æquo ÿ ÿ
+g1-capitals	C141	case switch	fr-FR	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Caps	Cœur Œuvre Æquo Ÿ Ÿ
+g1-capitals	C142	case switch	fr-FR	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* FirstCap	Cœur Œuvre æquo ÿ Ÿ
+g1-capitals	C143	w:caps	fr-FR	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C144	w:smallCaps	fr-FR	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C145	case switch	fr-CA	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Upper	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C146	case switch	fr-CA	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Lower	école été déjà naïve garçon forêt noël où
+g1-capitals	C147	case switch	fr-CA	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Caps	École Été DÉJÀ Naïve Garçon Forêt Noël Où
+g1-capitals	C148	case switch	fr-CA	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* FirstCap	École Été DÉJÀ naïve garçon forêt Noël où
+g1-capitals	C149	w:caps	fr-CA	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C150	w:smallCaps	fr-CA	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C151	case switch	fr-CA	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Upper	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C152	case switch	fr-CA	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Lower	cœur œuvre æquo ÿ ÿ
+g1-capitals	C153	case switch	fr-CA	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Caps	Cœur Œuvre Æquo Ÿ Ÿ
+g1-capitals	C154	case switch	fr-CA	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* FirstCap	Cœur Œuvre æquo ÿ Ÿ
+g1-capitals	C155	w:caps	fr-CA	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C156	w:smallCaps	fr-CA	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C157	case switch	fr-BE	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Upper	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C158	case switch	fr-BE	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Lower	école été déjà naïve garçon forêt noël où
+g1-capitals	C159	case switch	fr-BE	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Caps	École Été DÉJÀ Naïve Garçon Forêt Noël Où
+g1-capitals	C160	case switch	fr-BE	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* FirstCap	École Été DÉJÀ naïve garçon forêt Noël où
+g1-capitals	C161	w:caps	fr-BE	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C162	w:smallCaps	fr-BE	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C163	case switch	fr-BE	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Upper	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C164	case switch	fr-BE	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Lower	cœur œuvre æquo ÿ ÿ
+g1-capitals	C165	case switch	fr-BE	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Caps	Cœur Œuvre Æquo Ÿ Ÿ
+g1-capitals	C166	case switch	fr-BE	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* FirstCap	Cœur Œuvre æquo ÿ Ÿ
+g1-capitals	C167	w:caps	fr-BE	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C168	w:smallCaps	fr-BE	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C169	case switch	fr-CH	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Upper	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C170	case switch	fr-CH	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Lower	école été déjà naïve garçon forêt noël où
+g1-capitals	C171	case switch	fr-CH	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Caps	École Été DÉJÀ Naïve Garçon Forêt Noël Où
+g1-capitals	C172	case switch	fr-CH	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* FirstCap	École Été DÉJÀ naïve garçon forêt Noël où
+g1-capitals	C173	w:caps	fr-CH	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C174	w:smallCaps	fr-CH	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C175	case switch	fr-CH	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Upper	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C176	case switch	fr-CH	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Lower	cœur œuvre æquo ÿ ÿ
+g1-capitals	C177	case switch	fr-CH	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Caps	Cœur Œuvre Æquo Ÿ Ÿ
+g1-capitals	C178	case switch	fr-CH	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* FirstCap	Cœur Œuvre æquo ÿ Ÿ
+g1-capitals	C179	w:caps	fr-CH	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C180	w:smallCaps	fr-CH	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C181	case switch	en-US	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Upper	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C182	case switch	en-US	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Lower	école été déjà naïve garçon forêt noël où
+g1-capitals	C183	case switch	en-US	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* Caps	École Été DÉJÀ Naïve Garçon Forêt Noël Où
+g1-capitals	C184	case switch	en-US	QUOTE "école Été DÉJÀ naïve garçon forêt Noël où" \* FirstCap	École Été DÉJÀ naïve garçon forêt Noël où
+g1-capitals	C185	w:caps	en-US	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C186	w:smallCaps	en-US	école Été DÉJÀ naïve garçon forêt Noël où	ÉCOLE ÉTÉ DÉJÀ NAÏVE GARÇON FORÊT NOËL OÙ
+g1-capitals	C187	case switch	en-US	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Upper	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C188	case switch	en-US	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Lower	cœur œuvre æquo ÿ ÿ
+g1-capitals	C189	case switch	en-US	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* Caps	Cœur Œuvre Æquo Ÿ Ÿ
+g1-capitals	C190	case switch	en-US	QUOTE "cœur Œuvre æquo ÿ Ÿ" \* FirstCap	Cœur Œuvre æquo ÿ Ÿ
+g1-capitals	C191	w:caps	en-US	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C192	w:smallCaps	en-US	cœur Œuvre æquo ÿ Ÿ	CŒUR ŒUVRE ÆQUO Ÿ Ÿ
+g1-capitals	C193	case switch	es-ES	QUOTE "acción Ángel ñandú ÜBER" \* Upper	ACCIÓN ÁNGEL ÑANDÚ ÜBER
+g1-capitals	C194	case switch	es-ES	QUOTE "acción Ángel ñandú ÜBER" \* Lower	acción ángel ñandú über
+g1-capitals	C195	case switch	es-ES	QUOTE "acción Ángel ñandú ÜBER" \* Caps	Acción Ángel Ñandú Über
+g1-capitals	C196	case switch	es-ES	QUOTE "acción Ángel ñandú ÜBER" \* FirstCap	Acción Ángel ñandú ÜBER
+g1-capitals	C197	w:caps	es-ES	acción Ángel ñandú ÜBER	ACCIÓN ÁNGEL ÑANDÚ ÜBER
+g1-capitals	C198	w:smallCaps	es-ES	acción Ángel ñandú ÜBER	ACCIÓN ÁNGEL ÑANDÚ ÜBER
+g1-capitals	C199	case switch	it-IT	QUOTE "città È così" \* Upper	CITTÀ È COSÌ
+g1-capitals	C200	case switch	it-IT	QUOTE "città È così" \* Lower	città è così
+g1-capitals	C201	case switch	it-IT	QUOTE "città È così" \* Caps	Città È Così
+g1-capitals	C202	case switch	it-IT	QUOTE "città È così" \* FirstCap	Città È così
+g1-capitals	C203	w:caps	it-IT	città È così	CITTÀ È COSÌ
+g1-capitals	C204	w:smallCaps	it-IT	città È così	CITTÀ È COSÌ
+g1-capitals	C205	case switch	pt-PT	QUOTE "ação Às avó" \* Upper	AÇÃO ÀS AVÓ
+g1-capitals	C206	case switch	pt-PT	QUOTE "ação Às avó" \* Lower	ação às avó
+g1-capitals	C207	case switch	pt-PT	QUOTE "ação Às avó" \* Caps	Ação Às Avó
+g1-capitals	C208	case switch	pt-PT	QUOTE "ação Às avó" \* FirstCap	Ação Às avó
+g1-capitals	C209	w:caps	pt-PT	ação Às avó	AÇÃO ÀS AVÓ
+g1-capitals	C210	w:smallCaps	pt-PT	ação Às avó	AÇÃO ÀS AVÓ
+g1-capitals	C211	case switch	vi-VN	QUOTE "tiếng Việt Đà" \* Upper	TIẾNG VIỆT ĐÀ
+g1-capitals	C212	case switch	vi-VN	QUOTE "tiếng Việt Đà" \* Lower	tiếng việt đà
+g1-capitals	C213	case switch	vi-VN	QUOTE "tiếng Việt Đà" \* Caps	Tiếng Việt Đà
+g1-capitals	C214	case switch	vi-VN	QUOTE "tiếng Việt Đà" \* FirstCap	Tiếng Việt Đà
+g1-capitals	C215	w:caps	vi-VN	tiếng Việt Đà	TIẾNG VIỆT ĐÀ
+g1-capitals	C216	w:smallCaps	vi-VN	tiếng Việt Đà	TIẾNG VIỆT ĐÀ
+g1-capitals	C217	case switch	cs-CZ	QUOTE "žluťoučký Úl" \* Upper	ŽLUŤOUČKÝ ÚL
+g1-capitals	C218	case switch	cs-CZ	QUOTE "žluťoučký Úl" \* Lower	žluťoučký úl
+g1-capitals	C219	case switch	cs-CZ	QUOTE "žluťoučký Úl" \* Caps	Žluťoučký Úl
+g1-capitals	C220	case switch	cs-CZ	QUOTE "žluťoučký Úl" \* FirstCap	Žluťoučký Úl
+g1-capitals	C221	w:caps	cs-CZ	žluťoučký Úl	ŽLUŤOUČKÝ ÚL
+g1-capitals	C222	w:smallCaps	cs-CZ	žluťoučký Úl	ŽLUŤOUČKÝ ÚL
+g1-capitals	C223	case switch	de-DE	QUOTE "straße ẞ STRAẞE maß" \* Upper	STRASSE ẞ STRAẞE MASS
+g1-capitals	C224	case switch	de-DE	QUOTE "straße ẞ STRAẞE maß" \* Lower	straße ẞ straẞe maß
+g1-capitals	C225	case switch	de-DE	QUOTE "straße ẞ STRAẞE maß" \* Caps	Straße ẞ STRAẞE Maß
+g1-capitals	C226	case switch	de-DE	QUOTE "straße ẞ STRAẞE maß" \* FirstCap	Straße ẞ STRAẞE maß
+g1-capitals	C227	w:caps	de-DE	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C228	w:smallCaps	de-DE	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C229	case switch	de-AT	QUOTE "straße ẞ STRAẞE maß" \* Upper	STRAßE ẞ STRAẞE MAß
+g1-capitals	C230	case switch	de-AT	QUOTE "straße ẞ STRAẞE maß" \* Lower	straße ẞ straẞe maß
+g1-capitals	C231	case switch	de-AT	QUOTE "straße ẞ STRAẞE maß" \* Caps	Straße ẞ STRAẞE Maß
+g1-capitals	C232	case switch	de-AT	QUOTE "straße ẞ STRAẞE maß" \* FirstCap	Straße ẞ STRAẞE maß
+g1-capitals	C233	w:caps	de-AT	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C234	w:smallCaps	de-AT	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C235	case switch	de-CH	QUOTE "straße ẞ STRAẞE maß" \* Upper	STRASSE ẞ STRAẞE MASS
+g1-capitals	C236	case switch	de-CH	QUOTE "straße ẞ STRAẞE maß" \* Lower	straße ẞ straẞe maß
+g1-capitals	C237	case switch	de-CH	QUOTE "straße ẞ STRAẞE maß" \* Caps	Straße ẞ STRAẞE Maß
+g1-capitals	C238	case switch	de-CH	QUOTE "straße ẞ STRAẞE maß" \* FirstCap	Straße ẞ STRAẞE maß
+g1-capitals	C239	w:caps	de-CH	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C240	w:smallCaps	de-CH	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C241	case switch	en-US	QUOTE "straße ẞ STRAẞE maß" \* Upper	STRAßE ẞ STRAẞE MAß
+g1-capitals	C242	case switch	en-US	QUOTE "straße ẞ STRAẞE maß" \* Lower	straße ẞ straẞe maß
+g1-capitals	C243	case switch	en-US	QUOTE "straße ẞ STRAẞE maß" \* Caps	Straße ẞ STRAẞE Maß
+g1-capitals	C244	case switch	en-US	QUOTE "straße ẞ STRAẞE maß" \* FirstCap	Straße ẞ STRAẞE maß
+g1-capitals	C245	w:caps	en-US	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C246	w:smallCaps	en-US	straße ẞ STRAẞE maß	STRAßE ẞ STRAẞE MAß
+g1-capitals	C247	case switch	ka-GE	QUOTE "ქართული ენა" \* Upper	ქართული ენა
+g1-capitals	C248	case switch	ka-GE	QUOTE "ქართული ენა" \* Lower	ქართული ენა
+g1-capitals	C249	case switch	ka-GE	QUOTE "ქართული ენა" \* Caps	ქართული ენა
+g1-capitals	C250	case switch	ka-GE	QUOTE "ქართული ენა" \* FirstCap	ქართული ენა
+g1-capitals	C251	w:caps	ka-GE	ქართული ენა	ქართული ენა
+g1-capitals	C252	w:smallCaps	ka-GE	ქართული ენა	ქართული ენა
+g1-capitals	C253	case switch	hy-AM	QUOTE "և երևան բարև" \* Upper	և ԵՐևԱՆ ԲԱՐև
+g1-capitals	C254	case switch	hy-AM	QUOTE "և երևան բարև" \* Lower	և երևան բարև
+g1-capitals	C255	case switch	hy-AM	QUOTE "և երևան բարև" \* Caps	և Երևան Բարև
+g1-capitals	C256	case switch	hy-AM	QUOTE "և երևան բարև" \* FirstCap	և երևան բարև
+g1-capitals	C257	w:caps	hy-AM	և երևան բարև	և ԵՐևԱՆ ԲԱՐև
+g1-capitals	C258	w:smallCaps	hy-AM	և երևան բարև	և ԵՐևԱՆ ԲԱՐև
+g1-capitals	C259	case switch	hr-HR	QUOTE "ǆep ǅep ǉudi ǌ" \* Upper	ǄEP ǄEP ǇUDI Ǌ
+g1-capitals	C260	case switch	hr-HR	QUOTE "ǆep ǅep ǉudi ǌ" \* Lower	ǆep ǆep ǉudi ǌ
+g1-capitals	C261	case switch	hr-HR	QUOTE "ǆep ǅep ǉudi ǌ" \* Caps	ǅep ǅep ǈudi ǋ
+g1-capitals	C262	case switch	hr-HR	QUOTE "ǆep ǅep ǉudi ǌ" \* FirstCap	ǅep ǅep ǉudi ǌ
+g1-capitals	C263	w:caps	hr-HR	ǆep ǅep ǉudi ǌ	ǄEP ǄEP ǇUDI Ǌ
+g1-capitals	C264	w:smallCaps	hr-HR	ǆep ǅep ǉudi ǌ	ǄEP ǄEP ǇUDI Ǌ
+g1-capitals	C265	case switch	nl-NL	QUOTE "ĳs Ĳs ij IJS" \* Upper	ĲS ĲS IJ IJS
+g1-capitals	C266	case switch	nl-NL	QUOTE "ĳs Ĳs ij IJS" \* Lower	ĳs ĳs ij ijs
+g1-capitals	C267	case switch	nl-NL	QUOTE "ĳs Ĳs ij IJS" \* Caps	Ĳs Ĳs Ij Ijs
+g1-capitals	C268	case switch	nl-NL	QUOTE "ĳs Ĳs ij IJS" \* FirstCap	Ĳs Ĳs ij IJS
+g1-capitals	C269	w:caps	nl-NL	ĳs Ĳs ij IJS	ĲS ĲS IJ IJS
+g1-capitals	C270	w:smallCaps	nl-NL	ĳs Ĳs ij IJS	ĲS ĲS IJ IJS
+g1-capitals	C271	case switch	en-US	QUOTE "ﬁn ﬂat ŉ ǰ ẖ" \* Upper	ﬁN ﬂAT ŉ ǰ ẖ
+g1-capitals	C272	case switch	en-US	QUOTE "ﬁn ﬂat ŉ ǰ ẖ" \* Lower	ﬁn ﬂat ŉ ǰ ẖ
+g1-capitals	C273	case switch	en-US	QUOTE "ﬁn ﬂat ŉ ǰ ẖ" \* Caps	ﬁn ﬂat ŉ ǰ ẖ
+g1-capitals	C274	case switch	en-US	QUOTE "ﬁn ﬂat ŉ ǰ ẖ" \* FirstCap	ﬁn ﬂat ŉ ǰ ẖ
+g1-capitals	C275	w:caps	en-US	ﬁn ﬂat ŉ ǰ ẖ	ﬁN ﬂAT ŉ ǰ ẖ
+g1-capitals	C276	w:smallCaps	en-US	ﬁn ﬂat ŉ ǰ ẖ	ﬁN ﬂAT ŉ ǰ ẖ
+g1-capitals	C277	case switch	en-US	QUOTE "µm ſo ıs ⅷ ⓐ ꭓ" \* Upper	µM ſO IS ⅷ ⓐ ꭓ
+g1-capitals	C278	case switch	en-US	QUOTE "µm ſo ıs ⅷ ⓐ ꭓ" \* Lower	µm ſo ıs ⅷ ⓐ ꭓ
+g1-capitals	C279	case switch	en-US	QUOTE "µm ſo ıs ⅷ ⓐ ꭓ" \* Caps	µm ſo Is ⅷ ⓐ ꭓ
+g1-capitals	C280	case switch	en-US	QUOTE "µm ſo ıs ⅷ ⓐ ꭓ" \* FirstCap	µm ſo ıs ⅷ ⓐ ꭓ
+g1-capitals	C281	w:caps	en-US	µm ſo ıs ⅷ ⓐ ꭓ	µM ſO IS ⅷ Ⓐ ꭓ
+g1-capitals	C282	w:smallCaps	en-US	µm ſo ıs ⅷ ⓐ ꭓ	µM ſO IS ⅷ ⓐ ꭓ
+g1-capitals	C283	case switch	tr	QUOTE "istanbul ILIK" \* Upper	İSTANBUL ILIK
+g1-capitals	C284	case switch	tr	QUOTE "istanbul ILIK" \* Lower	istanbul ılık
+g1-capitals	C285	case switch	tr	QUOTE "istanbul ILIK" \* Caps	İstanbul Ilık
+g1-capitals	C286	case switch	tr	QUOTE "istanbul ILIK" \* FirstCap	İstanbul ILIK
+g1-capitals	C287	w:caps	tr	istanbul ILIK	İSTANBUL ILIK
+g1-capitals	C288	w:smallCaps	tr	istanbul ILIK	İSTANBUL ILIK
+g1-capitals	C289	case switch	lt-LT	QUOTE "i̇̀ ė Į Ì" \* Upper	İ̀ Ė Į Ì
+g1-capitals	C290	case switch	lt-LT	QUOTE "i̇̀ ė Į Ì" \* Lower	i̇̀ ė į ì
+g1-capitals	C291	case switch	lt-LT	QUOTE "i̇̀ ė Į Ì" \* Caps	İ̀ Ė Į Ì
+g1-capitals	C292	case switch	lt-LT	QUOTE "i̇̀ ė Į Ì" \* FirstCap	İ̀ ė Į Ì
+g1-capitals	C293	w:caps	lt-LT	i̇̀ ė Į Ì	İ̀ Ė Į Ì
+g1-capitals	C294	w:smallCaps	lt-LT	i̇̀ ė Į Ì	İ̀ Ė Į Ì
+n1-words	C001	field CardText	en-US	=-1000000 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C002	field CardText	en-US	=-121 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C003	field CardText	en-US	=-21 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C004	field CardText	en-US	=-1.5 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C005	field CardText	en-US	=-1 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C006	field CardText	en-US	=-0.5 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C007	field CardText	en-US	=0 \* CardText	zero
+n1-words	C008	field CardText	en-US	=0.004 \* CardText	zero
+n1-words	C009	field CardText	en-US	=0.005 \* CardText	zero
+n1-words	C010	field CardText	en-US	=0.01 \* CardText	zero
+n1-words	C011	field CardText	en-US	=0.1 \* CardText	zero
+n1-words	C012	field CardText	en-US	=0.4 \* CardText	zero
+n1-words	C013	field CardText	en-US	=0.5 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C014	field CardText	en-US	=0.55 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C015	field CardText	en-US	=0.99 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C016	field CardText	en-US	=0.995 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C017	field CardText	en-US	=0.999 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C018	field CardText	en-US	=1 \* CardText	one
+n1-words	C019	field CardText	en-US	=1.004 \* CardText	one
+n1-words	C020	field CardText	en-US	=1.005 \* CardText	one
+n1-words	C021	field CardText	en-US	=1.05 \* CardText	one
+n1-words	C022	field CardText	en-US	=1.49 \* CardText	one
+n1-words	C023	field CardText	en-US	=1.5 \* CardText	two
+n1-words	C024	field CardText	en-US	=2.5 \* CardText	three
+n1-words	C025	field CardText	en-US	=14.55 \* CardText	fifteen
+n1-words	C026	field CardText	en-US	=14.554 \* CardText	fifteen
+n1-words	C027	field CardText	en-US	=14.555 \* CardText	fifteen
+n1-words	C028	field CardText	en-US	=14.999 \* CardText	fifteen
+n1-words	C029	field CardText	en-US	=99.99 \* CardText	one hundred
+n1-words	C030	field CardText	en-US	=121.49 \* CardText	one hundred twenty-one
+n1-words	C031	field CardText	en-US	=121.5 \* CardText	one hundred twenty-two
+n1-words	C032	field CardText	en-US	=780 \* CardText	seven hundred eighty
+n1-words	C033	field CardText	en-US	=781 \* CardText	seven hundred eighty-one
+n1-words	C034	field CardText	en-US	=1000.5 \* CardText	one thousand one
+n1-words	C035	field CardText	en-US	=1234.56 \* CardText	one thousand two hundred thirty-five
+n1-words	C036	field CardText	en-US	=3999 \* CardText	three thousand nine hundred ninety-nine
+n1-words	C037	field CardText	en-US	=4000 \* CardText	four thousand
+n1-words	C038	field CardText	en-US	=5000 \* CardText	five thousand
+n1-words	C039	field CardText	en-US	=32766 \* CardText	thirty-two thousand seven hundred sixty-six
+n1-words	C040	field CardText	en-US	=32767 \* CardText	thirty-two thousand seven hundred sixty-seven
+n1-words	C041	field CardText	en-US	=32768 \* CardText	thirty-two thousand seven hundred sixty-eight
+n1-words	C042	field CardText	en-US	=40000 \* CardText	forty thousand
+n1-words	C043	field CardText	en-US	=65535 \* CardText	sixty-five thousand five hundred thirty-five
+n1-words	C044	field CardText	en-US	=65536 \* CardText	sixty-five thousand five hundred thirty-six
+n1-words	C045	field CardText	en-US	=99999.99 \* CardText	one hundred thousand
+n1-words	C046	field CardText	en-US	=100000 \* CardText	one hundred thousand
+n1-words	C047	field CardText	en-US	=123456 \* CardText	one hundred twenty-three thousand four hundred fifty-six
+n1-words	C048	field CardText	en-US	=999998.5 \* CardText	nine hundred ninety-nine thousand nine hundred ninety-nine
+n1-words	C049	field CardText	en-US	=999999 \* CardText	nine hundred ninety-nine thousand nine hundred ninety-nine
+n1-words	C050	field CardText	en-US	=999999.4 \* CardText	nine hundred ninety-nine thousand nine hundred ninety-nine
+n1-words	C051	field CardText	en-US	=999999.5 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C052	field CardText	en-US	=999999.99 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C053	field CardText	en-US	=999999.999 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C054	field CardText	en-US	=1000000 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C055	field CardText	en-US	=1000001 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C056	field CardText	en-US	=1234567 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C057	field CardText	en-US	=2000000 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C058	field CardText	en-US	=12345678 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C059	field CardText	en-US	=1000000000 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C060	field CardText	en-US	=2147483647 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C061	field CardText	en-US	=2147483648 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C062	field CardText	en-US	=1000000000000 \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C063	field OrdText	en-US	=-1000000 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C064	field OrdText	en-US	=-121 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C065	field OrdText	en-US	=-21 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C066	field OrdText	en-US	=-1.5 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C067	field OrdText	en-US	=-1 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C068	field OrdText	en-US	=-0.5 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C069	field OrdText	en-US	=0 \* OrdText	zeroth
+n1-words	C070	field OrdText	en-US	=0.004 \* OrdText	zeroth
+n1-words	C071	field OrdText	en-US	=0.005 \* OrdText	zeroth
+n1-words	C072	field OrdText	en-US	=0.01 \* OrdText	zeroth
+n1-words	C073	field OrdText	en-US	=0.1 \* OrdText	zeroth
+n1-words	C074	field OrdText	en-US	=0.4 \* OrdText	zeroth
+n1-words	C075	field OrdText	en-US	=0.5 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C076	field OrdText	en-US	=0.55 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C077	field OrdText	en-US	=0.99 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C078	field OrdText	en-US	=0.995 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C079	field OrdText	en-US	=0.999 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C080	field OrdText	en-US	=1 \* OrdText	first
+n1-words	C081	field OrdText	en-US	=1.004 \* OrdText	first
+n1-words	C082	field OrdText	en-US	=1.005 \* OrdText	first
+n1-words	C083	field OrdText	en-US	=1.05 \* OrdText	first
+n1-words	C084	field OrdText	en-US	=1.49 \* OrdText	first
+n1-words	C085	field OrdText	en-US	=1.5 \* OrdText	second
+n1-words	C086	field OrdText	en-US	=2.5 \* OrdText	third
+n1-words	C087	field OrdText	en-US	=14.55 \* OrdText	fifteenth
+n1-words	C088	field OrdText	en-US	=14.554 \* OrdText	fifteenth
+n1-words	C089	field OrdText	en-US	=14.555 \* OrdText	fifteenth
+n1-words	C090	field OrdText	en-US	=14.999 \* OrdText	fifteenth
+n1-words	C091	field OrdText	en-US	=99.99 \* OrdText	one hundredth
+n1-words	C092	field OrdText	en-US	=121.49 \* OrdText	one hundred twenty-first
+n1-words	C093	field OrdText	en-US	=121.5 \* OrdText	one hundred twenty-second
+n1-words	C094	field OrdText	en-US	=780 \* OrdText	seven hundred eightieth
+n1-words	C095	field OrdText	en-US	=781 \* OrdText	seven hundred eighty-first
+n1-words	C096	field OrdText	en-US	=1000.5 \* OrdText	one thousand first
+n1-words	C097	field OrdText	en-US	=1234.56 \* OrdText	one thousand two hundred thirty-fifth
+n1-words	C098	field OrdText	en-US	=3999 \* OrdText	three thousand nine hundred ninety-ninth
+n1-words	C099	field OrdText	en-US	=4000 \* OrdText	four thousandth
+n1-words	C100	field OrdText	en-US	=5000 \* OrdText	five thousandth
+n1-words	C101	field OrdText	en-US	=32766 \* OrdText	thirty-two thousand seven hundred sixty-sixth
+n1-words	C102	field OrdText	en-US	=32767 \* OrdText	thirty-two thousand seven hundred sixty-seventh
+n1-words	C103	field OrdText	en-US	=32768 \* OrdText	thirty-two thousand seven hundred sixty-eighth
+n1-words	C104	field OrdText	en-US	=40000 \* OrdText	forty thousandth
+n1-words	C105	field OrdText	en-US	=65535 \* OrdText	sixty-five thousand five hundred thirty-fifth
+n1-words	C106	field OrdText	en-US	=65536 \* OrdText	sixty-five thousand five hundred thirty-sixth
+n1-words	C107	field OrdText	en-US	=99999.99 \* OrdText	one hundred thousandth
+n1-words	C108	field OrdText	en-US	=100000 \* OrdText	one hundred thousandth
+n1-words	C109	field OrdText	en-US	=123456 \* OrdText	one hundred twenty-three thousand four hundred fifty-sixth
+n1-words	C110	field OrdText	en-US	=999998.5 \* OrdText	nine hundred ninety-nine thousand nine hundred ninety-ninth
+n1-words	C111	field OrdText	en-US	=999999 \* OrdText	nine hundred ninety-nine thousand nine hundred ninety-ninth
+n1-words	C112	field OrdText	en-US	=999999.4 \* OrdText	nine hundred ninety-nine thousand nine hundred ninety-ninth
+n1-words	C113	field OrdText	en-US	=999999.5 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C114	field OrdText	en-US	=999999.99 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C115	field OrdText	en-US	=999999.999 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C116	field OrdText	en-US	=1000000 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C117	field OrdText	en-US	=1000001 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C118	field OrdText	en-US	=1234567 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C119	field OrdText	en-US	=2000000 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C120	field OrdText	en-US	=12345678 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C121	field OrdText	en-US	=1000000000 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C122	field OrdText	en-US	=2147483647 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C123	field OrdText	en-US	=2147483648 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C124	field OrdText	en-US	=1000000000000 \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C125	field Ordinal	en-US	=-1000000 \* Ordinal	-1000000th
+n1-words	C126	field Ordinal	en-US	=-121 \* Ordinal	-121st
+n1-words	C127	field Ordinal	en-US	=-21 \* Ordinal	-21st
+n1-words	C128	field Ordinal	en-US	=-1.5 \* Ordinal	-2nd
+n1-words	C129	field Ordinal	en-US	=-1 \* Ordinal	-1st
+n1-words	C130	field Ordinal	en-US	=-0.5 \* Ordinal	-1st
+n1-words	C131	field Ordinal	en-US	=0 \* Ordinal	0th
+n1-words	C132	field Ordinal	en-US	=0.004 \* Ordinal	0th
+n1-words	C133	field Ordinal	en-US	=0.005 \* Ordinal	0th
+n1-words	C134	field Ordinal	en-US	=0.01 \* Ordinal	0th
+n1-words	C135	field Ordinal	en-US	=0.1 \* Ordinal	0th
+n1-words	C136	field Ordinal	en-US	=0.4 \* Ordinal	0th
+n1-words	C137	field Ordinal	en-US	=0.5 \* Ordinal	Error! Number cannot be represented in specified format.
+n1-words	C138	field Ordinal	en-US	=0.55 \* Ordinal	Error! Number cannot be represented in specified format.
+n1-words	C139	field Ordinal	en-US	=0.99 \* Ordinal	Error! Number cannot be represented in specified format.
+n1-words	C140	field Ordinal	en-US	=0.995 \* Ordinal	Error! Number cannot be represented in specified format.
+n1-words	C141	field Ordinal	en-US	=0.999 \* Ordinal	Error! Number cannot be represented in specified format.
+n1-words	C142	field Ordinal	en-US	=1 \* Ordinal	1st
+n1-words	C143	field Ordinal	en-US	=1.004 \* Ordinal	1st
+n1-words	C144	field Ordinal	en-US	=1.005 \* Ordinal	1st
+n1-words	C145	field Ordinal	en-US	=1.05 \* Ordinal	1st
+n1-words	C146	field Ordinal	en-US	=1.49 \* Ordinal	1st
+n1-words	C147	field Ordinal	en-US	=1.5 \* Ordinal	2nd
+n1-words	C148	field Ordinal	en-US	=2.5 \* Ordinal	3rd
+n1-words	C149	field Ordinal	en-US	=14.55 \* Ordinal	15th
+n1-words	C150	field Ordinal	en-US	=14.554 \* Ordinal	15th
+n1-words	C151	field Ordinal	en-US	=14.555 \* Ordinal	15th
+n1-words	C152	field Ordinal	en-US	=14.999 \* Ordinal	15th
+n1-words	C153	field Ordinal	en-US	=99.99 \* Ordinal	100th
+n1-words	C154	field Ordinal	en-US	=121.49 \* Ordinal	121st
+n1-words	C155	field Ordinal	en-US	=121.5 \* Ordinal	122nd
+n1-words	C156	field Ordinal	en-US	=780 \* Ordinal	780th
+n1-words	C157	field Ordinal	en-US	=781 \* Ordinal	781st
+n1-words	C158	field Ordinal	en-US	=1000.5 \* Ordinal	1001st
+n1-words	C159	field Ordinal	en-US	=1234.56 \* Ordinal	1235th
+n1-words	C160	field Ordinal	en-US	=3999 \* Ordinal	3999th
+n1-words	C161	field Ordinal	en-US	=4000 \* Ordinal	4000th
+n1-words	C162	field Ordinal	en-US	=5000 \* Ordinal	5000th
+n1-words	C163	field Ordinal	en-US	=32766 \* Ordinal	32766th
+n1-words	C164	field Ordinal	en-US	=32767 \* Ordinal	32767th
+n1-words	C165	field Ordinal	en-US	=32768 \* Ordinal	32768th
+n1-words	C166	field Ordinal	en-US	=40000 \* Ordinal	40000th
+n1-words	C167	field Ordinal	en-US	=65535 \* Ordinal	65535th
+n1-words	C168	field Ordinal	en-US	=65536 \* Ordinal	65536th
+n1-words	C169	field Ordinal	en-US	=99999.99 \* Ordinal	100000th
+n1-words	C170	field Ordinal	en-US	=100000 \* Ordinal	100000th
+n1-words	C171	field Ordinal	en-US	=123456 \* Ordinal	123456th
+n1-words	C172	field Ordinal	en-US	=999998.5 \* Ordinal	999999th
+n1-words	C173	field Ordinal	en-US	=999999 \* Ordinal	999999th
+n1-words	C174	field Ordinal	en-US	=999999.4 \* Ordinal	999999th
+n1-words	C175	field Ordinal	en-US	=999999.5 \* Ordinal	1000000th
+n1-words	C176	field Ordinal	en-US	=999999.99 \* Ordinal	1000000th
+n1-words	C177	field Ordinal	en-US	=999999.999 \* Ordinal	1000000th
+n1-words	C178	field Ordinal	en-US	=1000000 \* Ordinal	1000000th
+n1-words	C179	field Ordinal	en-US	=1000001 \* Ordinal	1000001st
+n1-words	C180	field Ordinal	en-US	=1234567 \* Ordinal	1234567th
+n1-words	C181	field Ordinal	en-US	=2000000 \* Ordinal	2000000th
+n1-words	C182	field Ordinal	en-US	=12345678 \* Ordinal	12345678th
+n1-words	C183	field Ordinal	en-US	=1000000000 \* Ordinal	1000000000th
+n1-words	C184	field Ordinal	en-US	=2147483647 \* Ordinal	2147483647th
+n1-words	C185	field Ordinal	en-US	=2147483648 \* Ordinal	Error! Number cannot be represented in specified format.
+n1-words	C186	field Ordinal	en-US	=1000000000000 \* Ordinal	Error! Number cannot be represented in specified format.
+n1-words	C187	field DollarText	en-US	=-1000000 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C188	field DollarText	en-US	=-121 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C189	field DollarText	en-US	=-21 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C190	field DollarText	en-US	=-1.5 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C191	field DollarText	en-US	=-1 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C192	field DollarText	en-US	=-0.5 \* DollarText	zero and 50/100
+n1-words	C193	field DollarText	en-US	=0 \* DollarText	zero and 00/100
+n1-words	C194	field DollarText	en-US	=0.004 \* DollarText	zero and 00/100
+n1-words	C195	field DollarText	en-US	=0.005 \* DollarText	zero and 01/100
+n1-words	C196	field DollarText	en-US	=0.01 \* DollarText	zero and 01/100
+n1-words	C197	field DollarText	en-US	=0.1 \* DollarText	zero and 10/100
+n1-words	C198	field DollarText	en-US	=0.4 \* DollarText	zero and 40/100
+n1-words	C199	field DollarText	en-US	=0.5 \* DollarText	zero and 50/100
+n1-words	C200	field DollarText	en-US	=0.55 \* DollarText	zero and 55/100
+n1-words	C201	field DollarText	en-US	=0.99 \* DollarText	zero and 99/100
+n1-words	C202	field DollarText	en-US	=0.995 \* DollarText	zero and 00/100
+n1-words	C203	field DollarText	en-US	=0.999 \* DollarText	zero and 00/100
+n1-words	C204	field DollarText	en-US	=1 \* DollarText	one and 00/100
+n1-words	C205	field DollarText	en-US	=1.004 \* DollarText	one and 00/100
+n1-words	C206	field DollarText	en-US	=1.005 \* DollarText	one and 01/100
+n1-words	C207	field DollarText	en-US	=1.05 \* DollarText	one and 05/100
+n1-words	C208	field DollarText	en-US	=1.49 \* DollarText	one and 49/100
+n1-words	C209	field DollarText	en-US	=1.5 \* DollarText	one and 50/100
+n1-words	C210	field DollarText	en-US	=2.5 \* DollarText	two and 50/100
+n1-words	C211	field DollarText	en-US	=14.55 \* DollarText	fourteen and 55/100
+n1-words	C212	field DollarText	en-US	=14.554 \* DollarText	fourteen and 55/100
+n1-words	C213	field DollarText	en-US	=14.555 \* DollarText	fourteen and 56/100
+n1-words	C214	field DollarText	en-US	=14.999 \* DollarText	fourteen and 00/100
+n1-words	C215	field DollarText	en-US	=99.99 \* DollarText	ninety-nine and 99/100
+n1-words	C216	field DollarText	en-US	=121.49 \* DollarText	one hundred twenty-one and 49/100
+n1-words	C217	field DollarText	en-US	=121.5 \* DollarText	one hundred twenty-one and 50/100
+n1-words	C218	field DollarText	en-US	=780 \* DollarText	seven hundred eighty and 00/100
+n1-words	C219	field DollarText	en-US	=781 \* DollarText	seven hundred eighty-one and 00/100
+n1-words	C220	field DollarText	en-US	=1000.5 \* DollarText	one thousand and 50/100
+n1-words	C221	field DollarText	en-US	=1234.56 \* DollarText	one thousand two hundred thirty-four and 56/100
+n1-words	C222	field DollarText	en-US	=3999 \* DollarText	three thousand nine hundred ninety-nine and 00/100
+n1-words	C223	field DollarText	en-US	=4000 \* DollarText	four thousand and 00/100
+n1-words	C224	field DollarText	en-US	=5000 \* DollarText	five thousand and 00/100
+n1-words	C225	field DollarText	en-US	=32766 \* DollarText	thirty-two thousand seven hundred sixty-six and 00/100
+n1-words	C226	field DollarText	en-US	=32767 \* DollarText	thirty-two thousand seven hundred sixty-seven and 00/100
+n1-words	C227	field DollarText	en-US	=32768 \* DollarText	thirty-two thousand seven hundred sixty-eight and 00/100
+n1-words	C228	field DollarText	en-US	=40000 \* DollarText	forty thousand and 00/100
+n1-words	C229	field DollarText	en-US	=65535 \* DollarText	sixty-five thousand five hundred thirty-five and 00/100
+n1-words	C230	field DollarText	en-US	=65536 \* DollarText	sixty-five thousand five hundred thirty-six and 00/100
+n1-words	C231	field DollarText	en-US	=99999.99 \* DollarText	ninety-nine thousand nine hundred ninety-nine and 99/100
+n1-words	C232	field DollarText	en-US	=100000 \* DollarText	one hundred thousand and 00/100
+n1-words	C233	field DollarText	en-US	=123456 \* DollarText	one hundred twenty-three thousand four hundred fifty-six and 00/100
+n1-words	C234	field DollarText	en-US	=999998.5 \* DollarText	nine hundred ninety-nine thousand nine hundred ninety-eight and 50/100
+n1-words	C235	field DollarText	en-US	=999999 \* DollarText	nine hundred ninety-nine thousand nine hundred ninety-nine and 00/100
+n1-words	C236	field DollarText	en-US	=999999.4 \* DollarText	nine hundred ninety-nine thousand nine hundred ninety-nine and 40/100
+n1-words	C237	field DollarText	en-US	=999999.5 \* DollarText	nine hundred ninety-nine thousand nine hundred ninety-nine and 50/100
+n1-words	C238	field DollarText	en-US	=999999.99 \* DollarText	nine hundred ninety-nine thousand nine hundred ninety-nine and 99/100
+n1-words	C239	field DollarText	en-US	=999999.999 \* DollarText	nine hundred ninety-nine thousand nine hundred ninety-nine and 00/100
+n1-words	C240	field DollarText	en-US	=1000000 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C241	field DollarText	en-US	=1000001 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C242	field DollarText	en-US	=1234567 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C243	field DollarText	en-US	=2000000 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C244	field DollarText	en-US	=12345678 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C245	field DollarText	en-US	=1000000000 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C246	field DollarText	en-US	=2147483647 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C247	field DollarText	en-US	=2147483648 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C248	field DollarText	en-US	=1000000000000 \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C249	text CardText	en-US	QUOTE "121" \* CardText	one hundred twenty-one
+n1-words	C250	text CardText	en-US	QUOTE "1,234" \* CardText	one thousand two hundred thirty-four
+n1-words	C251	text CardText	en-US	QUOTE "121.5" \* CardText	one hundred twenty-two
+n1-words	C252	text CardText	en-US	QUOTE "$14.55" \* CardText	fifteen
+n1-words	C253	text CardText	en-US	QUOTE "14.55" \* CardText	fifteen
+n1-words	C254	text CardText	en-US	QUOTE "-5" \* CardText	Error! Number cannot be represented in specified format.
+n1-words	C255	text CardText	en-US	QUOTE "abc" \* CardText	abc
+n1-words	C256	text CardText	en-US	QUOTE "12 dogs" \* CardText	twelve
+n1-words	C257	text CardText	en-US	QUOTE "dogs 12" \* CardText	twelve
+n1-words	C258	text CardText	en-US	QUOTE "121st" \* CardText	one hundred twenty-one
+n1-words	C259	text CardText	en-US	QUOTE "" \* CardText	
+n1-words	C260	text OrdText	en-US	QUOTE "121" \* OrdText	one hundred twenty-first
+n1-words	C261	text OrdText	en-US	QUOTE "1,234" \* OrdText	one thousand two hundred thirty-fourth
+n1-words	C262	text OrdText	en-US	QUOTE "121.5" \* OrdText	one hundred twenty-second
+n1-words	C263	text OrdText	en-US	QUOTE "$14.55" \* OrdText	fifteenth
+n1-words	C264	text OrdText	en-US	QUOTE "14.55" \* OrdText	fifteenth
+n1-words	C265	text OrdText	en-US	QUOTE "-5" \* OrdText	Error! Number cannot be represented in specified format.
+n1-words	C266	text OrdText	en-US	QUOTE "abc" \* OrdText	abc
+n1-words	C267	text OrdText	en-US	QUOTE "12 dogs" \* OrdText	twelfth
+n1-words	C268	text OrdText	en-US	QUOTE "dogs 12" \* OrdText	twelfth
+n1-words	C269	text OrdText	en-US	QUOTE "121st" \* OrdText	one hundred twenty-first
+n1-words	C270	text OrdText	en-US	QUOTE "" \* OrdText	
+n1-words	C271	text Ordinal	en-US	QUOTE "121" \* Ordinal	121st
+n1-words	C272	text Ordinal	en-US	QUOTE "1,234" \* Ordinal	1234th
+n1-words	C273	text Ordinal	en-US	QUOTE "121.5" \* Ordinal	122nd
+n1-words	C274	text Ordinal	en-US	QUOTE "$14.55" \* Ordinal	15th
+n1-words	C275	text Ordinal	en-US	QUOTE "14.55" \* Ordinal	15th
+n1-words	C276	text Ordinal	en-US	QUOTE "-5" \* Ordinal	-5th
+n1-words	C277	text Ordinal	en-US	QUOTE "abc" \* Ordinal	abc
+n1-words	C278	text Ordinal	en-US	QUOTE "12 dogs" \* Ordinal	12th
+n1-words	C279	text Ordinal	en-US	QUOTE "dogs 12" \* Ordinal	12th
+n1-words	C280	text Ordinal	en-US	QUOTE "121st" \* Ordinal	121st
+n1-words	C281	text Ordinal	en-US	QUOTE "" \* Ordinal	
+n1-words	C282	text DollarText	en-US	QUOTE "121" \* DollarText	one hundred twenty-one and 00/100
+n1-words	C283	text DollarText	en-US	QUOTE "1,234" \* DollarText	one thousand two hundred thirty-four and 00/100
+n1-words	C284	text DollarText	en-US	QUOTE "121.5" \* DollarText	one hundred twenty-one and 50/100
+n1-words	C285	text DollarText	en-US	QUOTE "$14.55" \* DollarText	fourteen and 55/100
+n1-words	C286	text DollarText	en-US	QUOTE "14.55" \* DollarText	fourteen and 55/100
+n1-words	C287	text DollarText	en-US	QUOTE "-5" \* DollarText	Error! Number cannot be represented in specified format.
+n1-words	C288	text DollarText	en-US	QUOTE "abc" \* DollarText	abc
+n1-words	C289	text DollarText	en-US	QUOTE "12 dogs" \* DollarText	twelve and 00/100
+n1-words	C290	text DollarText	en-US	QUOTE "dogs 12" \* DollarText	twelve and 00/100
+n1-words	C291	text DollarText	en-US	QUOTE "121st" \* DollarText	one hundred twenty-one and 00/100
+n1-words	C292	text DollarText	en-US	QUOTE "" \* DollarText	
+n1-words	C293	field CardText Caps	en-US	=-21 \* CardText \* Caps	Error! Number Cannot Be Represented In Specified Format.
+n1-words	C294	field CardText FirstCap	en-US	=-21 \* CardText \* FirstCap	Error! Number cannot be represented in specified format.
+n1-words	C295	field CardText Upper	en-US	=-21 \* CardText \* Upper	ERROR! NUMBER CANNOT BE REPRESENTED IN SPECIFIED FORMAT.
+n1-words	C296	field CardText Caps	en-US	=14.55 \* CardText \* Caps	Fifteen
+n1-words	C297	field CardText FirstCap	en-US	=14.55 \* CardText \* FirstCap	Fifteen
+n1-words	C298	field CardText Upper	en-US	=14.55 \* CardText \* Upper	FIFTEEN
+n1-words	C299	field CardText Caps	en-US	=1234567 \* CardText \* Caps	Error! Number Cannot Be Represented In Specified Format.
+n1-words	C300	field CardText FirstCap	en-US	=1234567 \* CardText \* FirstCap	Error! Number cannot be represented in specified format.
+n1-words	C301	field CardText Upper	en-US	=1234567 \* CardText \* Upper	ERROR! NUMBER CANNOT BE REPRESENTED IN SPECIFIED FORMAT.
+n1-words	C302	field OrdText Caps	en-US	=-21 \* OrdText \* Caps	Error! Number Cannot Be Represented In Specified Format.
+n1-words	C303	field OrdText FirstCap	en-US	=-21 \* OrdText \* FirstCap	Error! Number cannot be represented in specified format.
+n1-words	C304	field OrdText Upper	en-US	=-21 \* OrdText \* Upper	ERROR! NUMBER CANNOT BE REPRESENTED IN SPECIFIED FORMAT.
+n1-words	C305	field OrdText Caps	en-US	=14.55 \* OrdText \* Caps	Fifteenth
+n1-words	C306	field OrdText FirstCap	en-US	=14.55 \* OrdText \* FirstCap	Fifteenth
+n1-words	C307	field OrdText Upper	en-US	=14.55 \* OrdText \* Upper	FIFTEENTH
+n1-words	C308	field OrdText Caps	en-US	=1234567 \* OrdText \* Caps	Error! Number Cannot Be Represented In Specified Format.
+n1-words	C309	field OrdText FirstCap	en-US	=1234567 \* OrdText \* FirstCap	Error! Number cannot be represented in specified format.
+n1-words	C310	field OrdText Upper	en-US	=1234567 \* OrdText \* Upper	ERROR! NUMBER CANNOT BE REPRESENTED IN SPECIFIED FORMAT.
+n1-words	C311	field Ordinal Caps	en-US	=-21 \* Ordinal \* Caps	-21st
+n1-words	C312	field Ordinal FirstCap	en-US	=-21 \* Ordinal \* FirstCap	-21st
+n1-words	C313	field Ordinal Upper	en-US	=-21 \* Ordinal \* Upper	-21ST
+n1-words	C314	field Ordinal Caps	en-US	=14.55 \* Ordinal \* Caps	15th
+n1-words	C315	field Ordinal FirstCap	en-US	=14.55 \* Ordinal \* FirstCap	15th
+n1-words	C316	field Ordinal Upper	en-US	=14.55 \* Ordinal \* Upper	15TH
+n1-words	C317	field Ordinal Caps	en-US	=1234567 \* Ordinal \* Caps	1234567th
+n1-words	C318	field Ordinal FirstCap	en-US	=1234567 \* Ordinal \* FirstCap	1234567th
+n1-words	C319	field Ordinal Upper	en-US	=1234567 \* Ordinal \* Upper	1234567TH
+n1-words	C320	field DollarText Caps	en-US	=-21 \* DollarText \* Caps	Error! Number Cannot Be Represented In Specified Format.
+n1-words	C321	field DollarText FirstCap	en-US	=-21 \* DollarText \* FirstCap	Error! Number cannot be represented in specified format.
+n1-words	C322	field DollarText Upper	en-US	=-21 \* DollarText \* Upper	ERROR! NUMBER CANNOT BE REPRESENTED IN SPECIFIED FORMAT.
+n1-words	C323	field DollarText Caps	en-US	=14.55 \* DollarText \* Caps	Fourteen And 55/100
+n1-words	C324	field DollarText FirstCap	en-US	=14.55 \* DollarText \* FirstCap	Fourteen and 55/100
+n1-words	C325	field DollarText Upper	en-US	=14.55 \* DollarText \* Upper	FOURTEEN AND 55/100
+n1-words	C326	field DollarText Caps	en-US	=1234567 \* DollarText \* Caps	Error! Number Cannot Be Represented In Specified Format.
+n1-words	C327	field DollarText FirstCap	en-US	=1234567 \* DollarText \* FirstCap	Error! Number cannot be represented in specified format.
+n1-words	C328	field DollarText Upper	en-US	=1234567 \* DollarText \* Upper	ERROR! NUMBER CANNOT BE REPRESENTED IN SPECIFIED FORMAT.
+n2-numerals	C001	field Arabic	en-US	=-1000000 \* Arabic	-1000000
+n2-numerals	C002	field Arabic	en-US	=-121 \* Arabic	-121
+n2-numerals	C003	field Arabic	en-US	=-21 \* Arabic	-21
+n2-numerals	C004	field Arabic	en-US	=-1.5 \* Arabic	-2
+n2-numerals	C005	field Arabic	en-US	=-1 \* Arabic	-1
+n2-numerals	C006	field Arabic	en-US	=-0.5 \* Arabic	-1
+n2-numerals	C007	field Arabic	en-US	=0 \* Arabic	0
+n2-numerals	C008	field Arabic	en-US	=0.004 \* Arabic	0
+n2-numerals	C009	field Arabic	en-US	=0.005 \* Arabic	0
+n2-numerals	C010	field Arabic	en-US	=0.01 \* Arabic	0
+n2-numerals	C011	field Arabic	en-US	=0.1 \* Arabic	0
+n2-numerals	C012	field Arabic	en-US	=0.4 \* Arabic	0
+n2-numerals	C013	field Arabic	en-US	=0.5 \* Arabic	Error! Number cannot be represented in specified format.
+n2-numerals	C014	field Arabic	en-US	=0.55 \* Arabic	Error! Number cannot be represented in specified format.
+n2-numerals	C015	field Arabic	en-US	=0.99 \* Arabic	Error! Number cannot be represented in specified format.
+n2-numerals	C016	field Arabic	en-US	=0.995 \* Arabic	Error! Number cannot be represented in specified format.
+n2-numerals	C017	field Arabic	en-US	=0.999 \* Arabic	Error! Number cannot be represented in specified format.
+n2-numerals	C018	field Arabic	en-US	=1 \* Arabic	1
+n2-numerals	C019	field Arabic	en-US	=1.004 \* Arabic	1
+n2-numerals	C020	field Arabic	en-US	=1.005 \* Arabic	1
+n2-numerals	C021	field Arabic	en-US	=1.05 \* Arabic	1
+n2-numerals	C022	field Arabic	en-US	=1.49 \* Arabic	1
+n2-numerals	C023	field Arabic	en-US	=1.5 \* Arabic	2
+n2-numerals	C024	field Arabic	en-US	=2.5 \* Arabic	3
+n2-numerals	C025	field Arabic	en-US	=14.55 \* Arabic	15
+n2-numerals	C026	field Arabic	en-US	=14.554 \* Arabic	15
+n2-numerals	C027	field Arabic	en-US	=14.555 \* Arabic	15
+n2-numerals	C028	field Arabic	en-US	=14.999 \* Arabic	15
+n2-numerals	C029	field Arabic	en-US	=99.99 \* Arabic	100
+n2-numerals	C030	field Arabic	en-US	=121.49 \* Arabic	121
+n2-numerals	C031	field Arabic	en-US	=121.5 \* Arabic	122
+n2-numerals	C032	field Arabic	en-US	=780 \* Arabic	780
+n2-numerals	C033	field Arabic	en-US	=781 \* Arabic	781
+n2-numerals	C034	field Arabic	en-US	=1000.5 \* Arabic	1001
+n2-numerals	C035	field Arabic	en-US	=1234.56 \* Arabic	1235
+n2-numerals	C036	field Arabic	en-US	=3999 \* Arabic	3999
+n2-numerals	C037	field Arabic	en-US	=4000 \* Arabic	4000
+n2-numerals	C038	field Arabic	en-US	=5000 \* Arabic	5000
+n2-numerals	C039	field Arabic	en-US	=32766 \* Arabic	32766
+n2-numerals	C040	field Arabic	en-US	=32767 \* Arabic	32767
+n2-numerals	C041	field Arabic	en-US	=32768 \* Arabic	32768
+n2-numerals	C042	field Arabic	en-US	=40000 \* Arabic	40000
+n2-numerals	C043	field Arabic	en-US	=65535 \* Arabic	65535
+n2-numerals	C044	field Arabic	en-US	=65536 \* Arabic	65536
+n2-numerals	C045	field Arabic	en-US	=99999.99 \* Arabic	100000
+n2-numerals	C046	field Arabic	en-US	=100000 \* Arabic	100000
+n2-numerals	C047	field Arabic	en-US	=123456 \* Arabic	123456
+n2-numerals	C048	field Arabic	en-US	=999998.5 \* Arabic	999999
+n2-numerals	C049	field Arabic	en-US	=999999 \* Arabic	999999
+n2-numerals	C050	field Arabic	en-US	=999999.4 \* Arabic	999999
+n2-numerals	C051	field Arabic	en-US	=999999.5 \* Arabic	1000000
+n2-numerals	C052	field Arabic	en-US	=999999.99 \* Arabic	1000000
+n2-numerals	C053	field Arabic	en-US	=999999.999 \* Arabic	1000000
+n2-numerals	C054	field Arabic	en-US	=1000000 \* Arabic	1000000
+n2-numerals	C055	field Arabic	en-US	=1000001 \* Arabic	1000001
+n2-numerals	C056	field Arabic	en-US	=1234567 \* Arabic	1234567
+n2-numerals	C057	field Arabic	en-US	=2000000 \* Arabic	2000000
+n2-numerals	C058	field Arabic	en-US	=12345678 \* Arabic	12345678
+n2-numerals	C059	field Arabic	en-US	=1000000000 \* Arabic	1000000000
+n2-numerals	C060	field Arabic	en-US	=2147483647 \* Arabic	2147483647
+n2-numerals	C061	field Arabic	en-US	=2147483648 \* Arabic	Error! Number cannot be represented in specified format.
+n2-numerals	C062	field Arabic	en-US	=1000000000000 \* Arabic	Error! Number cannot be represented in specified format.
+n2-numerals	C063	field ArabicDash	en-US	=-1000000 \* ArabicDash	- -1000000 -
+n2-numerals	C064	field ArabicDash	en-US	=-121 \* ArabicDash	- -121 -
+n2-numerals	C065	field ArabicDash	en-US	=-21 \* ArabicDash	- -21 -
+n2-numerals	C066	field ArabicDash	en-US	=-1.5 \* ArabicDash	- -2 -
+n2-numerals	C067	field ArabicDash	en-US	=-1 \* ArabicDash	- -1 -
+n2-numerals	C068	field ArabicDash	en-US	=-0.5 \* ArabicDash	- -1 -
+n2-numerals	C069	field ArabicDash	en-US	=0 \* ArabicDash	- 0 -
+n2-numerals	C070	field ArabicDash	en-US	=0.004 \* ArabicDash	- 0 -
+n2-numerals	C071	field ArabicDash	en-US	=0.005 \* ArabicDash	- 0 -
+n2-numerals	C072	field ArabicDash	en-US	=0.01 \* ArabicDash	- 0 -
+n2-numerals	C073	field ArabicDash	en-US	=0.1 \* ArabicDash	- 0 -
+n2-numerals	C074	field ArabicDash	en-US	=0.4 \* ArabicDash	- 0 -
+n2-numerals	C075	field ArabicDash	en-US	=0.5 \* ArabicDash	Error! Number cannot be represented in specified format.
+n2-numerals	C076	field ArabicDash	en-US	=0.55 \* ArabicDash	Error! Number cannot be represented in specified format.
+n2-numerals	C077	field ArabicDash	en-US	=0.99 \* ArabicDash	Error! Number cannot be represented in specified format.
+n2-numerals	C078	field ArabicDash	en-US	=0.995 \* ArabicDash	Error! Number cannot be represented in specified format.
+n2-numerals	C079	field ArabicDash	en-US	=0.999 \* ArabicDash	Error! Number cannot be represented in specified format.
+n2-numerals	C080	field ArabicDash	en-US	=1 \* ArabicDash	- 1 -
+n2-numerals	C081	field ArabicDash	en-US	=1.004 \* ArabicDash	- 1 -
+n2-numerals	C082	field ArabicDash	en-US	=1.005 \* ArabicDash	- 1 -
+n2-numerals	C083	field ArabicDash	en-US	=1.05 \* ArabicDash	- 1 -
+n2-numerals	C084	field ArabicDash	en-US	=1.49 \* ArabicDash	- 1 -
+n2-numerals	C085	field ArabicDash	en-US	=1.5 \* ArabicDash	- 2 -
+n2-numerals	C086	field ArabicDash	en-US	=2.5 \* ArabicDash	- 3 -
+n2-numerals	C087	field ArabicDash	en-US	=14.55 \* ArabicDash	- 15 -
+n2-numerals	C088	field ArabicDash	en-US	=14.554 \* ArabicDash	- 15 -
+n2-numerals	C089	field ArabicDash	en-US	=14.555 \* ArabicDash	- 15 -
+n2-numerals	C090	field ArabicDash	en-US	=14.999 \* ArabicDash	- 15 -
+n2-numerals	C091	field ArabicDash	en-US	=99.99 \* ArabicDash	- 100 -
+n2-numerals	C092	field ArabicDash	en-US	=121.49 \* ArabicDash	- 121 -
+n2-numerals	C093	field ArabicDash	en-US	=121.5 \* ArabicDash	- 122 -
+n2-numerals	C094	field ArabicDash	en-US	=780 \* ArabicDash	- 780 -
+n2-numerals	C095	field ArabicDash	en-US	=781 \* ArabicDash	- 781 -
+n2-numerals	C096	field ArabicDash	en-US	=1000.5 \* ArabicDash	- 1001 -
+n2-numerals	C097	field ArabicDash	en-US	=1234.56 \* ArabicDash	- 1235 -
+n2-numerals	C098	field ArabicDash	en-US	=3999 \* ArabicDash	- 3999 -
+n2-numerals	C099	field ArabicDash	en-US	=4000 \* ArabicDash	- 4000 -
+n2-numerals	C100	field ArabicDash	en-US	=5000 \* ArabicDash	- 5000 -
+n2-numerals	C101	field ArabicDash	en-US	=32766 \* ArabicDash	- 32766 -
+n2-numerals	C102	field ArabicDash	en-US	=32767 \* ArabicDash	- 32767 -
+n2-numerals	C103	field ArabicDash	en-US	=32768 \* ArabicDash	- 32768 -
+n2-numerals	C104	field ArabicDash	en-US	=40000 \* ArabicDash	- 40000 -
+n2-numerals	C105	field ArabicDash	en-US	=65535 \* ArabicDash	- 65535 -
+n2-numerals	C106	field ArabicDash	en-US	=65536 \* ArabicDash	- 65536 -
+n2-numerals	C107	field ArabicDash	en-US	=99999.99 \* ArabicDash	- 100000 -
+n2-numerals	C108	field ArabicDash	en-US	=100000 \* ArabicDash	- 100000 -
+n2-numerals	C109	field ArabicDash	en-US	=123456 \* ArabicDash	- 123456 -
+n2-numerals	C110	field ArabicDash	en-US	=999998.5 \* ArabicDash	- 999999 -
+n2-numerals	C111	field ArabicDash	en-US	=999999 \* ArabicDash	- 999999 -
+n2-numerals	C112	field ArabicDash	en-US	=999999.4 \* ArabicDash	- 999999 -
+n2-numerals	C113	field ArabicDash	en-US	=999999.5 \* ArabicDash	- 1000000 -
+n2-numerals	C114	field ArabicDash	en-US	=999999.99 \* ArabicDash	- 1000000 -
+n2-numerals	C115	field ArabicDash	en-US	=999999.999 \* ArabicDash	- 1000000 -
+n2-numerals	C116	field ArabicDash	en-US	=1000000 \* ArabicDash	- 1000000 -
+n2-numerals	C117	field ArabicDash	en-US	=1000001 \* ArabicDash	- 1000001 -
+n2-numerals	C118	field ArabicDash	en-US	=1234567 \* ArabicDash	- 1234567 -
+n2-numerals	C119	field ArabicDash	en-US	=2000000 \* ArabicDash	- 2000000 -
+n2-numerals	C120	field ArabicDash	en-US	=12345678 \* ArabicDash	- 12345678 -
+n2-numerals	C121	field ArabicDash	en-US	=1000000000 \* ArabicDash	- 1000000000 -
+n2-numerals	C122	field ArabicDash	en-US	=2147483647 \* ArabicDash	- 2147483647 -
+n2-numerals	C123	field ArabicDash	en-US	=2147483648 \* ArabicDash	Error! Number cannot be represented in specified format.
+n2-numerals	C124	field ArabicDash	en-US	=1000000000000 \* ArabicDash	Error! Number cannot be represented in specified format.
+n2-numerals	C125	field roman	en-US	=-1000000 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C126	field roman	en-US	=-121 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C127	field roman	en-US	=-21 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C128	field roman	en-US	=-1.5 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C129	field roman	en-US	=-1 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C130	field roman	en-US	=-0.5 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C131	field roman	en-US	=0 \* roman	 
+n2-numerals	C132	field roman	en-US	=0.004 \* roman	 
+n2-numerals	C133	field roman	en-US	=0.005 \* roman	 
+n2-numerals	C134	field roman	en-US	=0.01 \* roman	 
+n2-numerals	C135	field roman	en-US	=0.1 \* roman	 
+n2-numerals	C136	field roman	en-US	=0.4 \* roman	 
+n2-numerals	C137	field roman	en-US	=0.5 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C138	field roman	en-US	=0.55 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C139	field roman	en-US	=0.99 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C140	field roman	en-US	=0.995 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C141	field roman	en-US	=0.999 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C142	field roman	en-US	=1 \* roman	i
+n2-numerals	C143	field roman	en-US	=1.004 \* roman	i
+n2-numerals	C144	field roman	en-US	=1.005 \* roman	i
+n2-numerals	C145	field roman	en-US	=1.05 \* roman	i
+n2-numerals	C146	field roman	en-US	=1.49 \* roman	i
+n2-numerals	C147	field roman	en-US	=1.5 \* roman	ii
+n2-numerals	C148	field roman	en-US	=2.5 \* roman	iii
+n2-numerals	C149	field roman	en-US	=14.55 \* roman	xv
+n2-numerals	C150	field roman	en-US	=14.554 \* roman	xv
+n2-numerals	C151	field roman	en-US	=14.555 \* roman	xv
+n2-numerals	C152	field roman	en-US	=14.999 \* roman	xv
+n2-numerals	C153	field roman	en-US	=99.99 \* roman	c
+n2-numerals	C154	field roman	en-US	=121.49 \* roman	cxxi
+n2-numerals	C155	field roman	en-US	=121.5 \* roman	cxxii
+n2-numerals	C156	field roman	en-US	=780 \* roman	dcclxxx
+n2-numerals	C157	field roman	en-US	=781 \* roman	dcclxxxi
+n2-numerals	C158	field roman	en-US	=1000.5 \* roman	mi
+n2-numerals	C159	field roman	en-US	=1234.56 \* roman	mccxxxv
+n2-numerals	C160	field roman	en-US	=3999 \* roman	mmmcmxcix
+n2-numerals	C161	field roman	en-US	=4000 \* roman	mmmm
+n2-numerals	C162	field roman	en-US	=5000 \* roman	mmmmm
+n2-numerals	C163	field roman	en-US	=32766 \* roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdcclxvi
+n2-numerals	C164	field roman	en-US	=32767 \* roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdcclxvii
+n2-numerals	C165	field roman	en-US	=32768 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C166	field roman	en-US	=40000 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C167	field roman	en-US	=65535 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C168	field roman	en-US	=65536 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C169	field roman	en-US	=99999.99 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C170	field roman	en-US	=100000 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C171	field roman	en-US	=123456 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C172	field roman	en-US	=999998.5 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C173	field roman	en-US	=999999 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C174	field roman	en-US	=999999.4 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C175	field roman	en-US	=999999.5 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C176	field roman	en-US	=999999.99 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C177	field roman	en-US	=999999.999 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C178	field roman	en-US	=1000000 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C179	field roman	en-US	=1000001 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C180	field roman	en-US	=1234567 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C181	field roman	en-US	=2000000 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C182	field roman	en-US	=12345678 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C183	field roman	en-US	=1000000000 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C184	field roman	en-US	=2147483647 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C185	field roman	en-US	=2147483648 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C186	field roman	en-US	=1000000000000 \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C187	field Roman	en-US	=-1000000 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C188	field Roman	en-US	=-121 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C189	field Roman	en-US	=-21 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C190	field Roman	en-US	=-1.5 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C191	field Roman	en-US	=-1 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C192	field Roman	en-US	=-0.5 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C193	field Roman	en-US	=0 \* Roman	 
+n2-numerals	C194	field Roman	en-US	=0.004 \* Roman	 
+n2-numerals	C195	field Roman	en-US	=0.005 \* Roman	 
+n2-numerals	C196	field Roman	en-US	=0.01 \* Roman	 
+n2-numerals	C197	field Roman	en-US	=0.1 \* Roman	 
+n2-numerals	C198	field Roman	en-US	=0.4 \* Roman	 
+n2-numerals	C199	field Roman	en-US	=0.5 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C200	field Roman	en-US	=0.55 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C201	field Roman	en-US	=0.99 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C202	field Roman	en-US	=0.995 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C203	field Roman	en-US	=0.999 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C204	field Roman	en-US	=1 \* Roman	I
+n2-numerals	C205	field Roman	en-US	=1.004 \* Roman	I
+n2-numerals	C206	field Roman	en-US	=1.005 \* Roman	I
+n2-numerals	C207	field Roman	en-US	=1.05 \* Roman	I
+n2-numerals	C208	field Roman	en-US	=1.49 \* Roman	I
+n2-numerals	C209	field Roman	en-US	=1.5 \* Roman	II
+n2-numerals	C210	field Roman	en-US	=2.5 \* Roman	III
+n2-numerals	C211	field Roman	en-US	=14.55 \* Roman	XV
+n2-numerals	C212	field Roman	en-US	=14.554 \* Roman	XV
+n2-numerals	C213	field Roman	en-US	=14.555 \* Roman	XV
+n2-numerals	C214	field Roman	en-US	=14.999 \* Roman	XV
+n2-numerals	C215	field Roman	en-US	=99.99 \* Roman	C
+n2-numerals	C216	field Roman	en-US	=121.49 \* Roman	CXXI
+n2-numerals	C217	field Roman	en-US	=121.5 \* Roman	CXXII
+n2-numerals	C218	field Roman	en-US	=780 \* Roman	DCCLXXX
+n2-numerals	C219	field Roman	en-US	=781 \* Roman	DCCLXXXI
+n2-numerals	C220	field Roman	en-US	=1000.5 \* Roman	MI
+n2-numerals	C221	field Roman	en-US	=1234.56 \* Roman	MCCXXXV
+n2-numerals	C222	field Roman	en-US	=3999 \* Roman	MMMCMXCIX
+n2-numerals	C223	field Roman	en-US	=4000 \* Roman	MMMM
+n2-numerals	C224	field Roman	en-US	=5000 \* Roman	MMMMM
+n2-numerals	C225	field Roman	en-US	=32766 \* Roman	MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMDCCLXVI
+n2-numerals	C226	field Roman	en-US	=32767 \* Roman	MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMDCCLXVII
+n2-numerals	C227	field Roman	en-US	=32768 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C228	field Roman	en-US	=40000 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C229	field Roman	en-US	=65535 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C230	field Roman	en-US	=65536 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C231	field Roman	en-US	=99999.99 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C232	field Roman	en-US	=100000 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C233	field Roman	en-US	=123456 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C234	field Roman	en-US	=999998.5 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C235	field Roman	en-US	=999999 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C236	field Roman	en-US	=999999.4 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C237	field Roman	en-US	=999999.5 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C238	field Roman	en-US	=999999.99 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C239	field Roman	en-US	=999999.999 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C240	field Roman	en-US	=1000000 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C241	field Roman	en-US	=1000001 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C242	field Roman	en-US	=1234567 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C243	field Roman	en-US	=2000000 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C244	field Roman	en-US	=12345678 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C245	field Roman	en-US	=1000000000 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C246	field Roman	en-US	=2147483647 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C247	field Roman	en-US	=2147483648 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C248	field Roman	en-US	=1000000000000 \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C249	field alphabetic	en-US	=-1000000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C250	field alphabetic	en-US	=-121 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C251	field alphabetic	en-US	=-21 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C252	field alphabetic	en-US	=-1.5 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C253	field alphabetic	en-US	=-1 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C254	field alphabetic	en-US	=-0.5 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C255	field alphabetic	en-US	=0 \* alphabetic	 
+n2-numerals	C256	field alphabetic	en-US	=0.004 \* alphabetic	 
+n2-numerals	C257	field alphabetic	en-US	=0.005 \* alphabetic	 
+n2-numerals	C258	field alphabetic	en-US	=0.01 \* alphabetic	 
+n2-numerals	C259	field alphabetic	en-US	=0.1 \* alphabetic	 
+n2-numerals	C260	field alphabetic	en-US	=0.4 \* alphabetic	 
+n2-numerals	C261	field alphabetic	en-US	=0.5 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C262	field alphabetic	en-US	=0.55 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C263	field alphabetic	en-US	=0.99 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C264	field alphabetic	en-US	=0.995 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C265	field alphabetic	en-US	=0.999 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C266	field alphabetic	en-US	=1 \* alphabetic	a
+n2-numerals	C267	field alphabetic	en-US	=1.004 \* alphabetic	a
+n2-numerals	C268	field alphabetic	en-US	=1.005 \* alphabetic	a
+n2-numerals	C269	field alphabetic	en-US	=1.05 \* alphabetic	a
+n2-numerals	C270	field alphabetic	en-US	=1.49 \* alphabetic	a
+n2-numerals	C271	field alphabetic	en-US	=1.5 \* alphabetic	b
+n2-numerals	C272	field alphabetic	en-US	=2.5 \* alphabetic	c
+n2-numerals	C273	field alphabetic	en-US	=14.55 \* alphabetic	o
+n2-numerals	C274	field alphabetic	en-US	=14.554 \* alphabetic	o
+n2-numerals	C275	field alphabetic	en-US	=14.555 \* alphabetic	o
+n2-numerals	C276	field alphabetic	en-US	=14.999 \* alphabetic	o
+n2-numerals	C277	field alphabetic	en-US	=99.99 \* alphabetic	vvvv
+n2-numerals	C278	field alphabetic	en-US	=121.49 \* alphabetic	qqqqq
+n2-numerals	C279	field alphabetic	en-US	=121.5 \* alphabetic	rrrrr
+n2-numerals	C280	field alphabetic	en-US	=780 \* alphabetic	zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+n2-numerals	C281	field alphabetic	en-US	=781 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C282	field alphabetic	en-US	=1000.5 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C283	field alphabetic	en-US	=1234.56 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C284	field alphabetic	en-US	=3999 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C285	field alphabetic	en-US	=4000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C286	field alphabetic	en-US	=5000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C287	field alphabetic	en-US	=32766 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C288	field alphabetic	en-US	=32767 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C289	field alphabetic	en-US	=32768 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C290	field alphabetic	en-US	=40000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C291	field alphabetic	en-US	=65535 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C292	field alphabetic	en-US	=65536 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C293	field alphabetic	en-US	=99999.99 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C294	field alphabetic	en-US	=100000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C295	field alphabetic	en-US	=123456 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C296	field alphabetic	en-US	=999998.5 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C297	field alphabetic	en-US	=999999 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C298	field alphabetic	en-US	=999999.4 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C299	field alphabetic	en-US	=999999.5 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C300	field alphabetic	en-US	=999999.99 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C301	field alphabetic	en-US	=999999.999 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C302	field alphabetic	en-US	=1000000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C303	field alphabetic	en-US	=1000001 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C304	field alphabetic	en-US	=1234567 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C305	field alphabetic	en-US	=2000000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C306	field alphabetic	en-US	=12345678 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C307	field alphabetic	en-US	=1000000000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C308	field alphabetic	en-US	=2147483647 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C309	field alphabetic	en-US	=2147483648 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C310	field alphabetic	en-US	=1000000000000 \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C311	field Alphabetic	en-US	=-1000000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C312	field Alphabetic	en-US	=-121 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C313	field Alphabetic	en-US	=-21 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C314	field Alphabetic	en-US	=-1.5 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C315	field Alphabetic	en-US	=-1 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C316	field Alphabetic	en-US	=-0.5 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C317	field Alphabetic	en-US	=0 \* Alphabetic	 
+n2-numerals	C318	field Alphabetic	en-US	=0.004 \* Alphabetic	 
+n2-numerals	C319	field Alphabetic	en-US	=0.005 \* Alphabetic	 
+n2-numerals	C320	field Alphabetic	en-US	=0.01 \* Alphabetic	 
+n2-numerals	C321	field Alphabetic	en-US	=0.1 \* Alphabetic	 
+n2-numerals	C322	field Alphabetic	en-US	=0.4 \* Alphabetic	 
+n2-numerals	C323	field Alphabetic	en-US	=0.5 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C324	field Alphabetic	en-US	=0.55 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C325	field Alphabetic	en-US	=0.99 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C326	field Alphabetic	en-US	=0.995 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C327	field Alphabetic	en-US	=0.999 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C328	field Alphabetic	en-US	=1 \* Alphabetic	A
+n2-numerals	C329	field Alphabetic	en-US	=1.004 \* Alphabetic	A
+n2-numerals	C330	field Alphabetic	en-US	=1.005 \* Alphabetic	A
+n2-numerals	C331	field Alphabetic	en-US	=1.05 \* Alphabetic	A
+n2-numerals	C332	field Alphabetic	en-US	=1.49 \* Alphabetic	A
+n2-numerals	C333	field Alphabetic	en-US	=1.5 \* Alphabetic	B
+n2-numerals	C334	field Alphabetic	en-US	=2.5 \* Alphabetic	C
+n2-numerals	C335	field Alphabetic	en-US	=14.55 \* Alphabetic	O
+n2-numerals	C336	field Alphabetic	en-US	=14.554 \* Alphabetic	O
+n2-numerals	C337	field Alphabetic	en-US	=14.555 \* Alphabetic	O
+n2-numerals	C338	field Alphabetic	en-US	=14.999 \* Alphabetic	O
+n2-numerals	C339	field Alphabetic	en-US	=99.99 \* Alphabetic	VVVV
+n2-numerals	C340	field Alphabetic	en-US	=121.49 \* Alphabetic	QQQQQ
+n2-numerals	C341	field Alphabetic	en-US	=121.5 \* Alphabetic	RRRRR
+n2-numerals	C342	field Alphabetic	en-US	=780 \* Alphabetic	ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+n2-numerals	C343	field Alphabetic	en-US	=781 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C344	field Alphabetic	en-US	=1000.5 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C345	field Alphabetic	en-US	=1234.56 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C346	field Alphabetic	en-US	=3999 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C347	field Alphabetic	en-US	=4000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C348	field Alphabetic	en-US	=5000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C349	field Alphabetic	en-US	=32766 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C350	field Alphabetic	en-US	=32767 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C351	field Alphabetic	en-US	=32768 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C352	field Alphabetic	en-US	=40000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C353	field Alphabetic	en-US	=65535 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C354	field Alphabetic	en-US	=65536 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C355	field Alphabetic	en-US	=99999.99 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C356	field Alphabetic	en-US	=100000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C357	field Alphabetic	en-US	=123456 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C358	field Alphabetic	en-US	=999998.5 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C359	field Alphabetic	en-US	=999999 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C360	field Alphabetic	en-US	=999999.4 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C361	field Alphabetic	en-US	=999999.5 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C362	field Alphabetic	en-US	=999999.99 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C363	field Alphabetic	en-US	=999999.999 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C364	field Alphabetic	en-US	=1000000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C365	field Alphabetic	en-US	=1000001 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C366	field Alphabetic	en-US	=1234567 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C367	field Alphabetic	en-US	=2000000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C368	field Alphabetic	en-US	=12345678 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C369	field Alphabetic	en-US	=1000000000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C370	field Alphabetic	en-US	=2147483647 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C371	field Alphabetic	en-US	=2147483648 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C372	field Alphabetic	en-US	=1000000000000 \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C373	field Hex	en-US	=-1000000 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C374	field Hex	en-US	=-121 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C375	field Hex	en-US	=-21 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C376	field Hex	en-US	=-1.5 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C377	field Hex	en-US	=-1 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C378	field Hex	en-US	=-0.5 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C379	field Hex	en-US	=0 \* Hex	0
+n2-numerals	C380	field Hex	en-US	=0.004 \* Hex	0
+n2-numerals	C381	field Hex	en-US	=0.005 \* Hex	0
+n2-numerals	C382	field Hex	en-US	=0.01 \* Hex	0
+n2-numerals	C383	field Hex	en-US	=0.1 \* Hex	0
+n2-numerals	C384	field Hex	en-US	=0.4 \* Hex	0
+n2-numerals	C385	field Hex	en-US	=0.5 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C386	field Hex	en-US	=0.55 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C387	field Hex	en-US	=0.99 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C388	field Hex	en-US	=0.995 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C389	field Hex	en-US	=0.999 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C390	field Hex	en-US	=1 \* Hex	1
+n2-numerals	C391	field Hex	en-US	=1.004 \* Hex	1
+n2-numerals	C392	field Hex	en-US	=1.005 \* Hex	1
+n2-numerals	C393	field Hex	en-US	=1.05 \* Hex	1
+n2-numerals	C394	field Hex	en-US	=1.49 \* Hex	1
+n2-numerals	C395	field Hex	en-US	=1.5 \* Hex	2
+n2-numerals	C396	field Hex	en-US	=2.5 \* Hex	3
+n2-numerals	C397	field Hex	en-US	=14.55 \* Hex	F
+n2-numerals	C398	field Hex	en-US	=14.554 \* Hex	F
+n2-numerals	C399	field Hex	en-US	=14.555 \* Hex	F
+n2-numerals	C400	field Hex	en-US	=14.999 \* Hex	F
+n2-numerals	C401	field Hex	en-US	=99.99 \* Hex	64
+n2-numerals	C402	field Hex	en-US	=121.49 \* Hex	79
+n2-numerals	C403	field Hex	en-US	=121.5 \* Hex	7A
+n2-numerals	C404	field Hex	en-US	=780 \* Hex	30C
+n2-numerals	C405	field Hex	en-US	=781 \* Hex	30D
+n2-numerals	C406	field Hex	en-US	=1000.5 \* Hex	3E9
+n2-numerals	C407	field Hex	en-US	=1234.56 \* Hex	4D3
+n2-numerals	C408	field Hex	en-US	=3999 \* Hex	F9F
+n2-numerals	C409	field Hex	en-US	=4000 \* Hex	FA0
+n2-numerals	C410	field Hex	en-US	=5000 \* Hex	1388
+n2-numerals	C411	field Hex	en-US	=32766 \* Hex	7FFE
+n2-numerals	C412	field Hex	en-US	=32767 \* Hex	7FFF
+n2-numerals	C413	field Hex	en-US	=32768 \* Hex	8000
+n2-numerals	C414	field Hex	en-US	=40000 \* Hex	9C40
+n2-numerals	C415	field Hex	en-US	=65535 \* Hex	FFFF
+n2-numerals	C416	field Hex	en-US	=65536 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C417	field Hex	en-US	=99999.99 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C418	field Hex	en-US	=100000 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C419	field Hex	en-US	=123456 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C420	field Hex	en-US	=999998.5 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C421	field Hex	en-US	=999999 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C422	field Hex	en-US	=999999.4 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C423	field Hex	en-US	=999999.5 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C424	field Hex	en-US	=999999.99 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C425	field Hex	en-US	=999999.999 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C426	field Hex	en-US	=1000000 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C427	field Hex	en-US	=1000001 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C428	field Hex	en-US	=1234567 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C429	field Hex	en-US	=2000000 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C430	field Hex	en-US	=12345678 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C431	field Hex	en-US	=1000000000 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C432	field Hex	en-US	=2147483647 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C433	field Hex	en-US	=2147483648 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C434	field Hex	en-US	=1000000000000 \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C435	text Arabic	en-US	QUOTE "121" \* Arabic	121
+n2-numerals	C436	text Arabic	en-US	QUOTE "1,234" \* Arabic	1234
+n2-numerals	C437	text Arabic	en-US	QUOTE "121.5" \* Arabic	122
+n2-numerals	C438	text Arabic	en-US	QUOTE "$14.55" \* Arabic	15
+n2-numerals	C439	text Arabic	en-US	QUOTE "14.55" \* Arabic	15
+n2-numerals	C440	text Arabic	en-US	QUOTE "-5" \* Arabic	-5
+n2-numerals	C441	text Arabic	en-US	QUOTE "abc" \* Arabic	abc
+n2-numerals	C442	text Arabic	en-US	QUOTE "12 dogs" \* Arabic	12
+n2-numerals	C443	text Arabic	en-US	QUOTE "dogs 12" \* Arabic	12
+n2-numerals	C444	text Arabic	en-US	QUOTE "121st" \* Arabic	121
+n2-numerals	C445	text Arabic	en-US	QUOTE "" \* Arabic	
+n2-numerals	C446	text ArabicDash	en-US	QUOTE "121" \* ArabicDash	- 121 -
+n2-numerals	C447	text ArabicDash	en-US	QUOTE "1,234" \* ArabicDash	- 1234 -
+n2-numerals	C448	text ArabicDash	en-US	QUOTE "121.5" \* ArabicDash	- 122 -
+n2-numerals	C449	text ArabicDash	en-US	QUOTE "$14.55" \* ArabicDash	- 15 -
+n2-numerals	C450	text ArabicDash	en-US	QUOTE "14.55" \* ArabicDash	- 15 -
+n2-numerals	C451	text ArabicDash	en-US	QUOTE "-5" \* ArabicDash	- -5 -
+n2-numerals	C452	text ArabicDash	en-US	QUOTE "abc" \* ArabicDash	abc
+n2-numerals	C453	text ArabicDash	en-US	QUOTE "12 dogs" \* ArabicDash	- 12 -
+n2-numerals	C454	text ArabicDash	en-US	QUOTE "dogs 12" \* ArabicDash	- 12 -
+n2-numerals	C455	text ArabicDash	en-US	QUOTE "121st" \* ArabicDash	- 121 -
+n2-numerals	C456	text ArabicDash	en-US	QUOTE "" \* ArabicDash	
+n2-numerals	C457	text roman	en-US	QUOTE "121" \* roman	cxxi
+n2-numerals	C458	text roman	en-US	QUOTE "1,234" \* roman	mccxxxiv
+n2-numerals	C459	text roman	en-US	QUOTE "121.5" \* roman	cxxii
+n2-numerals	C460	text roman	en-US	QUOTE "$14.55" \* roman	xv
+n2-numerals	C461	text roman	en-US	QUOTE "14.55" \* roman	xv
+n2-numerals	C462	text roman	en-US	QUOTE "-5" \* roman	Error! Number cannot be represented in specified format.
+n2-numerals	C463	text roman	en-US	QUOTE "abc" \* roman	abc
+n2-numerals	C464	text roman	en-US	QUOTE "12 dogs" \* roman	xii
+n2-numerals	C465	text roman	en-US	QUOTE "dogs 12" \* roman	xii
+n2-numerals	C466	text roman	en-US	QUOTE "121st" \* roman	cxxi
+n2-numerals	C467	text roman	en-US	QUOTE "" \* roman	
+n2-numerals	C468	text Roman	en-US	QUOTE "121" \* Roman	CXXI
+n2-numerals	C469	text Roman	en-US	QUOTE "1,234" \* Roman	MCCXXXIV
+n2-numerals	C470	text Roman	en-US	QUOTE "121.5" \* Roman	CXXII
+n2-numerals	C471	text Roman	en-US	QUOTE "$14.55" \* Roman	XV
+n2-numerals	C472	text Roman	en-US	QUOTE "14.55" \* Roman	XV
+n2-numerals	C473	text Roman	en-US	QUOTE "-5" \* Roman	Error! Number cannot be represented in specified format.
+n2-numerals	C474	text Roman	en-US	QUOTE "abc" \* Roman	abc
+n2-numerals	C475	text Roman	en-US	QUOTE "12 dogs" \* Roman	XII
+n2-numerals	C476	text Roman	en-US	QUOTE "dogs 12" \* Roman	XII
+n2-numerals	C477	text Roman	en-US	QUOTE "121st" \* Roman	CXXI
+n2-numerals	C478	text Roman	en-US	QUOTE "" \* Roman	
+n2-numerals	C479	text alphabetic	en-US	QUOTE "121" \* alphabetic	qqqqq
+n2-numerals	C480	text alphabetic	en-US	QUOTE "1,234" \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C481	text alphabetic	en-US	QUOTE "121.5" \* alphabetic	rrrrr
+n2-numerals	C482	text alphabetic	en-US	QUOTE "$14.55" \* alphabetic	o
+n2-numerals	C483	text alphabetic	en-US	QUOTE "14.55" \* alphabetic	o
+n2-numerals	C484	text alphabetic	en-US	QUOTE "-5" \* alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C485	text alphabetic	en-US	QUOTE "abc" \* alphabetic	abc
+n2-numerals	C486	text alphabetic	en-US	QUOTE "12 dogs" \* alphabetic	l
+n2-numerals	C487	text alphabetic	en-US	QUOTE "dogs 12" \* alphabetic	l
+n2-numerals	C488	text alphabetic	en-US	QUOTE "121st" \* alphabetic	qqqqq
+n2-numerals	C489	text alphabetic	en-US	QUOTE "" \* alphabetic	
+n2-numerals	C490	text Alphabetic	en-US	QUOTE "121" \* Alphabetic	QQQQQ
+n2-numerals	C491	text Alphabetic	en-US	QUOTE "1,234" \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C492	text Alphabetic	en-US	QUOTE "121.5" \* Alphabetic	RRRRR
+n2-numerals	C493	text Alphabetic	en-US	QUOTE "$14.55" \* Alphabetic	O
+n2-numerals	C494	text Alphabetic	en-US	QUOTE "14.55" \* Alphabetic	O
+n2-numerals	C495	text Alphabetic	en-US	QUOTE "-5" \* Alphabetic	Error! Number cannot be represented in specified format.
+n2-numerals	C496	text Alphabetic	en-US	QUOTE "abc" \* Alphabetic	abc
+n2-numerals	C497	text Alphabetic	en-US	QUOTE "12 dogs" \* Alphabetic	L
+n2-numerals	C498	text Alphabetic	en-US	QUOTE "dogs 12" \* Alphabetic	L
+n2-numerals	C499	text Alphabetic	en-US	QUOTE "121st" \* Alphabetic	QQQQQ
+n2-numerals	C500	text Alphabetic	en-US	QUOTE "" \* Alphabetic	
+n2-numerals	C501	text Hex	en-US	QUOTE "121" \* Hex	79
+n2-numerals	C502	text Hex	en-US	QUOTE "1,234" \* Hex	4D2
+n2-numerals	C503	text Hex	en-US	QUOTE "121.5" \* Hex	7A
+n2-numerals	C504	text Hex	en-US	QUOTE "$14.55" \* Hex	F
+n2-numerals	C505	text Hex	en-US	QUOTE "14.55" \* Hex	F
+n2-numerals	C506	text Hex	en-US	QUOTE "-5" \* Hex	Error! Number cannot be represented in specified format.
+n2-numerals	C507	text Hex	en-US	QUOTE "abc" \* Hex	abc
+n2-numerals	C508	text Hex	en-US	QUOTE "12 dogs" \* Hex	C
+n2-numerals	C509	text Hex	en-US	QUOTE "dogs 12" \* Hex	C
+n2-numerals	C510	text Hex	en-US	QUOTE "121st" \* Hex	79
+n2-numerals	C511	text Hex	en-US	QUOTE "" \* Hex	
+s1-switches	C001	picture and switch	en-US	=121 \# "0.00"	121.00
+s1-switches	C002	picture and switch	en-US	=121 \* MERGEFORMAT \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C003	picture and switch	en-US	=121 \# "0.00" \* MERGEFORMAT	121.00
+s1-switches	C004	picture and switch	en-US	=121 \* Arabic \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C005	picture and switch	en-US	=121 \* Upper \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C006	picture and switch	en-US	=121 \* Caps \# "0 'dogs'"	Error! Picture switch must be first formatting switch.
+s1-switches	C007	picture and switch	en-US	=121 \# "0 'dogs'" \* Caps	121 Dogs
+s1-switches	C008	picture and switch	en-US	=121 \# "0 'dogs'" \* Upper	121 DOGS
+s1-switches	C009	picture and switch	en-US	=121 \* roman \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C010	picture and switch	en-US	=121 \# "0.00" \* roman	cxxi
+s1-switches	C011	picture and switch	en-US	=121 \# "0" \* roman	cxxi
+s1-switches	C012	picture and switch	en-US	=121 \# "000" \* roman	cxxi
+s1-switches	C013	picture and switch	en-US	=121.4 \# "0" \* roman	cxxi
+s1-switches	C014	picture and switch	en-US	=121.6 \# "0" \* roman	cxxii
+s1-switches	C015	picture and switch	en-US	=121.6 \# "0.0" \* CardText	one hundred twenty-two
+s1-switches	C016	picture and switch	en-US	=121 \# "0.00" \* CardText	one hundred twenty-one
+s1-switches	C017	picture and switch	en-US	=121 \# "0" \* CardText	one hundred twenty-one
+s1-switches	C018	picture and switch	en-US	=121 \* CardText \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C019	picture and switch	en-US	=1234 \# "#,##0" \* CardText	one thousand two hundred thirty-four
+s1-switches	C020	picture and switch	en-US	=1234 \# "#,##0" \* Arabic	1234
+s1-switches	C021	picture and switch	en-US	=1234 \# "#,##0" \* roman	mccxxxiv
+s1-switches	C022	picture and switch	en-US	=1234 \# "$#,##0.00" \* DollarText	one thousand two hundred thirty-four and 00/100
+s1-switches	C023	picture and switch	en-US	=1234.56 \# "$#,##0.00" \* DollarText	one thousand two hundred thirty-four and 56/100
+s1-switches	C024	picture and switch	en-US	=1234.56 \* DollarText \# "$#,##0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C025	picture and switch	en-US	=121 \# "0 'dogs'" \* CardText	one hundred twenty-one
+s1-switches	C026	picture and switch	en-US	=121 \# "0 'dogs'" \* roman	cxxi
+s1-switches	C027	picture and switch	en-US	=121 \# "'room' 0" \* CardText	one hundred twenty-one
+s1-switches	C028	picture and switch	en-US	=-121 \# "0;(0)" \* CardText	Error! Number cannot be represented in specified format.
+s1-switches	C029	picture and switch	en-US	=121 \* MERGEFORMAT \# "0.00" \* Upper	ERROR! PICTURE SWITCH MUST BE FIRST FORMATTING SWITCH.
+s1-switches	C030	picture and switch	en-US	=121 \* CardText \* MERGEFORMAT \# "0"	Error! Picture switch must be first formatting switch.
+s1-switches	C031	picture and switch	en-US	=121 \* MERGEFORMAT \# "0" \* CardText	one hundred twenty-one
+s1-switches	C032	picture and switch	en-US	=121 \# "0.00" \* Hex	79
+s1-switches	C033	picture and switch	en-US	=121 \# "0.00" \* Ordinal	121st
+s1-switches	C034	picture and switch	en-US	=121 \# "0" \* Ordinal	121st
+s1-switches	C035	picture and switch	en-US	=121 \* CHARFORMAT \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C036	picture and switch	en-US	QUOTE "121" \* MERGEFORMAT \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C037	picture and switch	en-US	QUOTE "121" \# "0.00" \* CardText	one hundred twenty-one
+s1-switches	C038	picture and switch	en-US	QUOTE "121" \* roman \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C039	picture and switch	en-US	SEQ dog \* MERGEFORMAT \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C040	picture and switch	en-US	SEQ dog \# "0.00" \* roman	ii
+s1-switches	C041	picture and switch	en-US	SEQ dog \* roman \# "0.00"	Error! Picture switch must be first formatting switch.
+s1-switches	C042	picture and switch	en-US	CREATEDATE \* MERGEFORMAT \@ "d MMMM yyyy"	Error! Picture switch must be first formatting switch.
+s1-switches	C043	picture and switch	en-US	CREATEDATE \* CHARFORMAT \@ "d MMMM yyyy"	Error! Picture switch must be first formatting switch.
+s1-switches	C044	picture and switch	en-US	CREATEDATE \@ "d MMMM yyyy" \* CardText	two thousand twenty-eight
+s1-switches	C045	picture and switch	en-US	CREATEDATE \@ "yyyy" \* CardText	two thousand twenty-seven
+s1-switches	C046	picture and switch	en-US	CREATEDATE \@ "d" \* Ordinal	1st
+s1-switches	C047	picture and switch	en-US	CREATEDATE \@ "d" \* roman	i
+s1-switches	C048	picture and switch	en-US	QUOTE "3 May 2026" \* MERGEFORMAT \@ "d MMMM yyyy"	Error! Picture switch must be first formatting switch.
+s1-switches	C049	possessive	en-US	QUOTE "the NASA'S" \* Caps	The NASA'S
+s1-switches	C050	possessive	en-US	QUOTE "the NASA'S" \* FirstCap	The NASA'S
+s1-switches	C051	possessive	en-US	QUOTE "the NASA'S" \* Lower \* Caps	The Nasa's
+s1-switches	C052	possessive	en-US	QUOTE "the NASA’S" \* Caps	The NASA’S
+s1-switches	C053	possessive	en-US	QUOTE "the NASA’S" \* FirstCap	The NASA’S
+s1-switches	C054	possessive	en-US	QUOTE "the NASA’S" \* Lower \* Caps	The Nasa’s
+s1-switches	C055	possessive	en-US	QUOTE "the NASA'S budget" \* Caps	The NASA'S Budget
+s1-switches	C056	possessive	en-US	QUOTE "the NASA'S budget" \* FirstCap	The NASA'S budget
+s1-switches	C057	possessive	en-US	QUOTE "the NASA'S budget" \* Lower \* Caps	The Nasa's Budget
+s1-switches	C058	possessive	en-US	QUOTE "the NASA’S budget" \* Caps	The NASA’S Budget
+s1-switches	C059	possessive	en-US	QUOTE "the NASA’S budget" \* FirstCap	The NASA’S budget
+s1-switches	C060	possessive	en-US	QUOTE "the NASA’S budget" \* Lower \* Caps	The Nasa’s Budget
+s1-switches	C061	possessive	en-US	QUOTE "NASA'S" \* Caps	Nasa's
+s1-switches	C062	possessive	en-US	QUOTE "NASA'S" \* FirstCap	NASA'S
+s1-switches	C063	possessive	en-US	QUOTE "NASA'S" \* Lower \* Caps	Nasa's
+s1-switches	C064	possessive	en-US	QUOTE "NASA’S" \* Caps	Nasa’s
+s1-switches	C065	possessive	en-US	QUOTE "NASA’S" \* FirstCap	NASA’S
+s1-switches	C066	possessive	en-US	QUOTE "NASA’S" \* Lower \* Caps	Nasa’s
+s1-switches	C067	possessive	en-US	QUOTE "THE NASA’S" \* Caps	The Nasa’s
+s1-switches	C068	possessive	en-US	QUOTE "THE NASA’S" \* FirstCap	THE NASA’S
+s1-switches	C069	possessive	en-US	QUOTE "THE NASA’S" \* Lower \* Caps	The Nasa’s
+s1-switches	C070	possessive	en-US	QUOTE "the JAMES'" \* Caps	The JAMES'
+s1-switches	C071	possessive	en-US	QUOTE "the JAMES'" \* FirstCap	The JAMES'
+s1-switches	C072	possessive	en-US	QUOTE "the JAMES'" \* Lower \* Caps	The James'
+s1-switches	C073	possessive	en-US	QUOTE "the JAMES’" \* Caps	The JAMES’
+s1-switches	C074	possessive	en-US	QUOTE "the JAMES’" \* FirstCap	The JAMES’
+s1-switches	C075	possessive	en-US	QUOTE "the JAMES’" \* Lower \* Caps	The James’
+s1-switches	C076	possessive	en-US	QUOTE "the ROCK’N’ROLL" \* Caps	The ROCK’N’ROLL
+s1-switches	C077	possessive	en-US	QUOTE "the ROCK’N’ROLL" \* FirstCap	The ROCK’N’ROLL
+s1-switches	C078	possessive	en-US	QUOTE "the ROCK’N’ROLL" \* Lower \* Caps	The Rock’n’roll
+s1-switches	C079	possessive	en-US	QUOTE "the ROCK'N'ROLL" \* Caps	The ROCK'N'ROLL
+s1-switches	C080	possessive	en-US	QUOTE "the ROCK'N'ROLL" \* FirstCap	The ROCK'N'ROLL
+s1-switches	C081	possessive	en-US	QUOTE "the ROCK'N'ROLL" \* Lower \* Caps	The Rock'n'roll
+s1-switches	C082	possessive	en-US	QUOTE "the O’NEIL’S" \* Caps	The O’NEIL’S
+s1-switches	C083	possessive	en-US	QUOTE "the O’NEIL’S" \* FirstCap	The O’NEIL’S
+s1-switches	C084	possessive	en-US	QUOTE "the O’NEIL’S" \* Lower \* Caps	The O’neil’s
+s1-switches	C085	possessive	en-US	QUOTE "the O'NEIL'S" \* Caps	The O'NEIL'S
+s1-switches	C086	possessive	en-US	QUOTE "the O'NEIL'S" \* FirstCap	The O'NEIL'S
+s1-switches	C087	possessive	en-US	QUOTE "the O'NEIL'S" \* Lower \* Caps	The O'neil's
+s1-switches	C088	possessive	en-US	QUOTE "the 'S" \* Caps	The 'S
+s1-switches	C089	possessive	en-US	QUOTE "the 'S" \* FirstCap	The 'S
+s1-switches	C090	possessive	en-US	QUOTE "the 'S" \* Lower \* Caps	The 'S
+s1-switches	C091	possessive	en-US	QUOTE "the ’S" \* Caps	The ’S
+s1-switches	C092	possessive	en-US	QUOTE "the ’S" \* FirstCap	The ’S
+s1-switches	C093	possessive	en-US	QUOTE "the ’S" \* Lower \* Caps	The ’S
+s1-switches	C094	possessive	en-US	QUOTE "the DON'T" \* Caps	The DON'T
+s1-switches	C095	possessive	en-US	QUOTE "the DON'T" \* FirstCap	The DON'T
+s1-switches	C096	possessive	en-US	QUOTE "the DON'T" \* Lower \* Caps	The Don't
+s1-switches	C097	possessive	en-US	QUOTE "the DON’T" \* Caps	The DON’T
+s1-switches	C098	possessive	en-US	QUOTE "the DON’T" \* FirstCap	The DON’T
+s1-switches	C099	possessive	en-US	QUOTE "the DON’T" \* Lower \* Caps	The Don’t
+s1-switches	C100	possessive	en-US	QUOTE "the WE'LL" \* Caps	The WE'LL
+s1-switches	C101	possessive	en-US	QUOTE "the WE'LL" \* FirstCap	The WE'LL
+s1-switches	C102	possessive	en-US	QUOTE "the WE'LL" \* Lower \* Caps	The We'll
+s1-switches	C103	possessive	en-US	QUOTE "the NASA'S'" \* Caps	The NASA'S'
+s1-switches	C104	possessive	en-US	QUOTE "the NASA'S'" \* FirstCap	The NASA'S'
+s1-switches	C105	possessive	en-US	QUOTE "the NASA'S'" \* Lower \* Caps	The Nasa's'
+s1-switches	C106	possessive	en-US	QUOTE "the NASA's" \* Caps	The NASA's
+s1-switches	C107	possessive	en-US	QUOTE "the NASA's" \* FirstCap	The NASA's
+s1-switches	C108	possessive	en-US	QUOTE "the NASA's" \* Lower \* Caps	The Nasa's
+s1-switches	C109	possessive	en-US	QUOTE "the NASA’s" \* Caps	The NASA’s
+s1-switches	C110	possessive	en-US	QUOTE "the NASA’s" \* FirstCap	The NASA’s
+s1-switches	C111	possessive	en-US	QUOTE "the NASA’s" \* Lower \* Caps	The Nasa’s
+s1-switches	C112	possessive	en-US	QUOTE "the 1990'S" \* Caps	The 1990'S
+s1-switches	C113	possessive	en-US	QUOTE "the 1990'S" \* FirstCap	The 1990'S
+s1-switches	C114	possessive	en-US	QUOTE "the 1990'S" \* Lower \* Caps	The 1990's
+s1-switches	C115	possessive	en-US	QUOTE "the 1990S" \* Caps	The 1990S
+s1-switches	C116	possessive	en-US	QUOTE "the 1990S" \* FirstCap	The 1990S
+s1-switches	C117	possessive	en-US	QUOTE "the 1990S" \* Lower \* Caps	The 1990s
+s1-switches	C118	possessive	en-US	QUOTE "the A'S'S" \* Caps	The A'S'S
+s1-switches	C119	possessive	en-US	QUOTE "the A'S'S" \* FirstCap	The A'S'S
+s1-switches	C120	possessive	en-US	QUOTE "the A'S'S" \* Lower \* Caps	The A's's
+s1-switches	C121	possessive	en-US	QUOTE "the NASA'SS" \* Caps	The NASA'SS
+s1-switches	C122	possessive	en-US	QUOTE "the NASA'SS" \* FirstCap	The NASA'SS
+s1-switches	C123	possessive	en-US	QUOTE "the NASA'SS" \* Lower \* Caps	The Nasa'ss

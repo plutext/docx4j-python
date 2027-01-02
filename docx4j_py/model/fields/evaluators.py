@@ -26,7 +26,8 @@ Registered here, as docx4j registers them:
   default, the short date and the long time (``2/3/2024 3:05:00 PM``,
   measured in Word 365, docx4j CR-067 section 11.3); a date alone or a time
   with no offset UTC, as Word reads them (CR-025 D8, D9 as Phase B2 made it;
-  docx4j's D13);
+  docx4j's D13); the ``\\*`` switches of these and of the clock's fields are
+  applied since CR-053, a number format only to a date with a picture;
 * ``SEQ`` (counted in the context's pass; ``\\r``, ``\\c``, ``\\h``; not
   ``\\s``); ``REF`` to a bookmark the context has read (with ``\\n``,
   ``\\r``, ``\\w``, ``\\p`` or ``\\f``, which need numbering or layout, the
@@ -63,6 +64,7 @@ from docx4j_py.model.fields.formatting import (
     FieldValueError,
     PropertyAbsentError,
     apply_formatting_switch,
+    apply_switches_to_date,
     find_first_switch_value,
     format_date,
 )
@@ -188,7 +190,10 @@ def _evaluate_or_absent(instruction: FieldInstruction | str | None, context: Any
         return None
     if value is None or formats_itself(instruction):
         return value
-    return apply_formatting_switch(context.package, instruction, value, context.language)
+    try:
+        return apply_formatting_switch(context.package, instruction, value, context.language)
+    except FieldValueError:
+        return None  # a number in the words of a language not known here: the cached result
 
 
 # ---------------------------------------------------------------------------
@@ -280,7 +285,8 @@ def _quote(instruction: FieldInstruction, context: Any) -> str | None:
 def _clock_date(instruction: FieldInstruction, context: Any) -> str | None:
     from docx4j_py.model.dates import wall_clock
 
-    return format_date(instruction, wall_clock(context.now(), context.zone))
+    shown = format_date(instruction, wall_clock(context.now(), context.zone))
+    return apply_switches_to_date(context.package, instruction, shown, context.language)
 
 
 #: Word's default for ``CREATEDATE`` and ``SAVEDATE`` with no ``\\@``: the short date and the long time, US English.
@@ -289,7 +295,8 @@ WORD_DEFAULT_DATE_TIME = "M/d/yyyy h:mm:ss a"
 
 def _instant_shown(instruction: FieldInstruction, context: Any, value: str | None) -> str | None:
     """A core property's instant (:func:`~docx4j_py.model.fields.sources.parse_w3cdtf`), cut to the minute and
-    shown in the context's zone: in the field's ``\\@`` picture, else Word's default; None where it is no date."""
+    shown in the context's zone: in the field's ``\\@`` picture, else Word's default, its ``\\*`` switches applied; None
+    where it is no date."""
     from docx4j_py.model.dates import to_the_minute, wall_clock
     from docx4j_py.model.fields.sources import parse_w3cdtf
     from docx4j_py.model.java_text import simple_date_format
@@ -300,8 +307,10 @@ def _instant_shown(instruction: FieldInstruction, context: Any, value: str | Non
     # to the minute, as Word reads a file's time (04:05:06Z shows as :05:00), then the zone (D12)
     clock = wall_clock(to_the_minute(when), context.zone)
     if instruction.has_switch("\\@"):
-        return format_date(instruction, clock)
-    return simple_date_format(WORD_DEFAULT_DATE_TIME, clock)
+        shown = format_date(instruction, clock)
+    else:
+        shown = simple_date_format(WORD_DEFAULT_DATE_TIME, clock)
+    return apply_switches_to_date(context.package, instruction, shown, context.language)
 
 
 def _core_date(property_name: str) -> Evaluator:
@@ -378,7 +387,7 @@ register("CREATEDATE", _core_date("CreateTime"), formats_itself=True)
 register("SAVEDATE", _core_date("LastSavedTime"), formats_itself=True)
 # docx4j CR-067 D14 (c58e36e64): PRINTDATE on F9 is cp:lastPrinted, not the clock (CR-025 section 13.10 item 1)
 register("PRINTDATE", _core_date("LastPrinted"), formats_itself=True)
-register("INFO", _info)
+register("INFO", _info, formats_itself=True)  # the field it names has its switches applied already
 register("SECTION", _section)
 register("NOTEREF", _note_ref)
 register("USERNAME", _user_name)

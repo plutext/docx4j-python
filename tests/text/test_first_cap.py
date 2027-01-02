@@ -1,4 +1,4 @@
-r"""A field's ``\* FirstCap`` and ``\* Caps``, as Word applies them. CR-033 section 17.4.
+r"""A field's ``\* FirstCap`` and ``\* Caps``, as Word applies them. CR-033 section 17.4; the later rounds are CR-053's.
 
 Held to Word's save of docx4j-core-ts's round ``core-ts-numfmt-2`` (``tests/fixtures/field-capitals/``).
 """
@@ -31,7 +31,7 @@ def test_the_fixtures_are_words() -> None:
 
 
 def test_every_case_is_words() -> None:
-    """Every ``QUOTE`` and ``REF``, two switches among them; the ``=`` fields need ``\\* CardText`` and the like, which aren't computed."""
+    """Every ``QUOTE`` and ``REF``, two switches among them; an ``=`` field isn't computed (CR-026)."""
     source = load(FIXTURES / "nw6-caps.docx")
     ours, word = _results(source, "update"), _results(load(FIXTURES / "nw6-caps.word.docx"), "cached")
     assert len(ours) == len(word) == 231

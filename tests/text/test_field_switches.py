@@ -1,0 +1,406 @@
+r"""A field's ``\*`` switches as Word 365 applies them: words, letters by a language, numbers, and their order. CR-053.
+
+Held to Word's answers in docx4j-core-ts's rounds (``tests/fixtures/field-switches/``), each place this package differs
+from Word on purpose named here with its cause (CR-053 section 5).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import unicodedata
+from collections import Counter
+from collections.abc import Callable
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+from docx4j_py import create_package, load
+from docx4j_py.fragments import wml
+from docx4j_py.model.fields import (
+    FieldContext,
+    FldSimpleModel,
+    apply_formatting_switch,
+    evaluate,
+)
+from docx4j_py.model.fields.formatting import (
+    NO_FORM,
+    PICTURE_FIRST,
+    SYNTAX_ERROR,
+    FieldFormattingError,
+    FieldValueError,
+    NumberSymbols,
+    worth_of,
+)
+from docx4j_py.model.letter_case import lower_case, title_case, upper_case
+from docx4j_py.model.text import extract, plain_text
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "field-switches"
+ANSWERS = [
+    line.split("\t")
+    for name in ("answers.tsv", "answers-2.tsv")
+    for line in (FIXTURES / name).read_text(encoding="utf-8").splitlines()
+]
+
+
+def _rows(file: str, *kinds: str) -> list[list[str]]:
+    """The answers for one document: its case, language, content and Word's text, for some kinds of field or all."""
+    return [[r[1], r[3], r[4], r[5]] for r in ANSWERS if r[0] == file and (not kinds or r[2] in kinds)]
+
+
+def _read(name: str) -> dict[str, str]:
+    """One of the documents as this package reads it, its fields computed, by case."""
+    package = load(FIXTURES / f"{name}.docx")
+    package.date_time_zone = "Australia/Sydney"  # where the Windows that made the answers is
+    return dict(re.findall(r"^(C\d+) \[(.*)\]$", plain_text(extract(package, {"fields": "update"})), re.MULTILINE))
+
+
+def _switch(switches: str, value: str, language: str | None = None) -> str:
+    return apply_formatting_switch(None, FldSimpleModel(f'QUOTE "" {switches}'), value, language)
+
+
+def test_the_fixtures_are_the_rounds() -> None:
+    lines = (FIXTURES / "SHA1SUMS").read_text().splitlines()
+    assert len(lines) == 11
+    for line in lines:
+        digest, name = line.split()
+        assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
+
+
+# -- words: \* Caps and \* FirstCap ----------------------------------------------------------------------------------
+
+
+def test_caps_and_first_cap_are_words_beside_digits_and_apostrophes() -> None:
+    """All 154, the text's last word as Word has it (the user's decision, 2027-01-02)."""
+    ours, rows = _read("d1-digits"), _rows("d1-digits")
+    assert len(rows) == 154
+    assert [(content, word, ours[case]) for case, _, content, word in rows if ours[case] != word] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("the DON'T", "The DON'T"),
+        ("the NASA's", "The NASA's"),
+        ("the O'NEIL end", "The O'NEIL End"),
+        ("the O'NEIL", "The O'neil"),
+        ("in the USA", "In The Usa"),
+        ("in the USA.", "In The USA."),
+        ("the 1990S", "The 1990S"),
+        ("def 12ABC", "Def 12abc"),
+        ("the 1A2", "The 1a2"),
+        ("the 1A2 end", "The 1A2 End"),
+        ("the A'B", "The A'B"),
+        ("the 12Abc end", "The 12Abc End"),
+        ("the 12aBC", "The 12abc"),
+        ("12Abc", "12abc"),
+        ("DON'T", "Don't"),
+        ("USA", "Usa"),
+        ("IN THE USA", "In The Usa"),
+    ],
+)
+def test_caps(text: str, expected: str) -> None:
+    assert _switch(r"\* Caps", text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("\u00bdusa", "\u00bdUsa"), ("(usa", "(Usa"), ("\u2018usa", "\u2018Usa"), ("'usa", "'usa"), ("\u0301usa", "\u0301usa"), ("\u0663usa", "\u0663usa")],
+)
+def test_first_cap(text: str, expected: str) -> None:
+    assert _switch(r"\* FirstCap", text) == expected
+
+
+# -- letters by a language ---------------------------------------------------------------------------------------------
+
+
+def _bare(c: str) -> str:
+    """A letter with no mark, as Word's capital in France's French or Greece's Greek has it."""
+    return {"Đ": "D", "Ħ": "H", "Ł": "L", "Ŀ": "L", "Ŋ": "N", "Ŧ": "T"}.get(c, unicodedata.normalize("NFD", c)[0])
+
+
+def _marks_kept(ours: str, word: str) -> bool:
+    """Whether a text is Word's but for the marks Word drops from capitals."""
+    return len(ours) == len(word) and all(o == w or _bare(o) == w for o, w in zip(ours, word, strict=True))
+
+
+@pytest.mark.parametrize(("file", "count", "marks"), [("c1-letters", 663, 19), ("f1-french", 198, 26)])
+def test_every_letter_is_words_but_for_the_marks_it_drops(file: str, count: int, marks: int) -> None:
+    """Every letter of Unicode 15.0 that has another case; Word's ``ECOLE`` in France's French isn't copied."""
+    ours, rows = _read(file), _rows(file, "case switch")
+    assert len(rows) == count
+    differ = [(language, ours[case], word) for case, language, _, word in rows if ours[case] != word]
+    assert all(language in ("fr-FR", "el-GR") and _marks_kept(mine, word) for language, mine, word in differ), differ
+    assert len(differ) == marks
+
+
+def test_the_capitals_of_24_languages_are_words_but_for_three_things() -> None:
+    """The marks it drops, a last sigma at a text's end, and Greek outside Greece, which has no rules in Word."""
+    ours, rows, why = _read("g1-capitals"), _rows("g1-capitals", "case switch"), {}
+    assert len(rows) == 196
+    for case, language, content, word in rows:
+        mine = ours[case]
+        if mine == word:
+            continue
+        if language in ("el", "el-CY") and _marks_kept(word, mine):
+            why[case] = "greek"
+        elif language in ("fr-FR", "el-GR") and _marks_kept(mine, word):
+            why[case] = "marks"
+        elif mine.replace("ς", "σ") == word.replace("ς", "σ"):
+            why[case] = "sigma"
+        else:
+            pytest.fail(f"{case} {language} {content}: {mine}, Word {word}")
+    assert Counter(why.values()) == {"marks": 7, "sigma": 4, "greek": 3}
+
+
+def test_a_region_word_does_not_know_has_its_languages_letters() -> None:
+    """649 tags: the same letters by each, as Word has them but where it knows no rules for the region, or drops a mark."""
+    differ = set()
+    rows = _rows("l1-tags")
+    assert sum(len(tags.split()) for _, tags, _, _ in rows) == 1298
+    for _, tags, content, word in rows:
+        text, how = re.fullmatch(r'QUOTE "(.*)" \\\* (\w+)', content).groups()
+        for tag in tags.split():
+            ours = upper_case(text, tag, field=True) if how == "Upper" else lower_case(text, tag)
+            if ours != word:
+                differ.add((tag, how, ours))
+    greek = "I I ß É Ê Ü Ñ Η Ϋ Ϊ"
+    assert differ == {
+        *((tag, "Lower", "i i ẞ é ή ας") for tag in ("el", "el-CY", "el-GR")),
+        *((tag, "Upper", greek) for tag in ("el", "el-CY", "el-GR")),
+        ("fr-FR", "Upper", "I I ß É Ê Ü Ñ Ή Ϋ Ϊ"),
+        ("tr-CY", "Lower", "ı i ẞ é ή ασ"),
+        ("tr-CY", "Upper", "İ I ß É Ê Ü Ñ Ή Ϋ Ϊ"),
+    }
+
+
+def test_letters_past_what_the_rounds_ask_in_a_text() -> None:
+    assert [upper_case("aß", tag, field=True) for tag in ("de-DE", "de-CH", "de", "de-AT", "en-US", None)] == ["ASS", "ASS", "ASS", "Aß", "Aß", "Aß"]
+    assert [upper_case(text, "de-DE", field=True) for text in ("ß", "a ß b", "ßa")] == ["ß", "A ß B", "ßA"]
+    assert upper_case("aß", "de-DE") == "Aß"  # w:caps's, when CR-029 comes
+    assert (upper_case("ⓐ", field=True), upper_case("ⓐ")) == ("ⓐ", "Ⓐ")
+    for tag in ("el-GR", "el", "el-CY", "EL_gr"):
+        assert [lower_case(t, tag) for t in ("ΟΔΟΣ", "Σ", "ΣΣ", "ΣΑΣ’Σ", "ΟΔΟΣ2")] == ["οδος", "ς", "σς", "σας’ς", "οδος2"]
+    assert lower_case("ΟΔΟΣ ΟΔΟΣ", "en-US") == "οδοσ οδοσ"
+    assert lower_case("\u10a0\u10a5") == "\u10d0\u10d5"
+    assert [title_case(t, "hr-HR") for t in ("ǆep", "ǳep", "ǅep", "")] == ["ǅep", "ǲep", "ǅep", ""]
+    assert [title_case(t, "tr-TR") for t in ("istanbul", "ISPARTA")] == ["İstanbul", "Isparta"]
+
+
+def test_every_character_is_the_same_in_every_python() -> None:
+    """Python's own tables grow with Unicode, 3.14's with capitals for U+019B and U+0264; Word's letters don't."""
+    every = [chr(c) for c in range(0x110000) if not 0xD800 <= c < 0xE000]
+    assert sum(upper_case(c) != c for c in every) == 633
+    assert sum(lower_case(c) != c for c in every) == 636
+    assert all(len(upper_case(c)) == len(lower_case(c)) == 1 for c in every)
+
+
+_UPPER = r'<w:fldSimple w:instr="QUOTE &quot;istanbul&quot; \* Upper"><w:r>{}<w:t>stored</w:t></w:r></w:fldSimple>'
+_TURKISH = '<w:rPr><w:lang w:val="tr-TR"/></w:rPr>'
+
+
+@pytest.mark.parametrize("form", ["simple", "complex"])
+@pytest.mark.parametrize("stated", ["run", "character style", "paragraph style", "defaults", "nowhere"])
+def test_the_language_is_the_fields_own_runs(form: str, stated: str) -> None:
+    """Its run's, its styles', or the document's: of the first run of a ``w:fldSimple``, or the run a complex field begins in."""
+    package = create_package()
+    styles = package.style_definitions_part.contents
+    lang = '<w:lang w:val="tr-TR"/>' if stated == "defaults" else '<w:lang w:val="en-US"/>'
+    styles.doc_defaults.r_pr_default.r_pr.lang = wml(f"<w:rPr>{lang}</w:rPr>").lang
+    for kind in ("character", "paragraph"):
+        styles.style.append(wml(f'<w:style w:type="{kind}" w:customStyle="1" w:styleId="T{kind}"><w:name w:val="T {kind}"/>{_TURKISH}</w:style>'))
+    r_pr = {"run": _TURKISH, "character style": '<w:rPr><w:rStyle w:val="Tcharacter"/></w:rPr>'}.get(stated, "")
+    p_pr = '<w:pPr><w:pStyle w:val="Tparagraph"/></w:pPr>' if stated == "paragraph style" else ""
+    field = _UPPER.format(r_pr)
+    if form == "complex":
+        field = (
+            f'<w:r>{r_pr}<w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>QUOTE "istanbul" \\* Upper</w:instrText></w:r>'
+            '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>stored</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+        )
+    package.main_document_part.contents.body.content.insert(0, wml(f"<w:p>{p_pr}{field}</w:p>"))
+    assert plain_text(extract(package, {"fields": "update"})).strip() == ("ISTANBUL" if stated == "nowhere" else "İSTANBUL")
+    assert plain_text(extract(package)).strip() == "stored"
+
+
+# -- numbers -------------------------------------------------------------------------------------------------------------
+
+#: A number from 0.5 up to 1, which Word gives an error for (CR-053 section 5).
+ONE = {
+    "CardText": "one", "OrdText": "first", "Ordinal": "1st", "Arabic": "1", "ArabicDash": "- 1 -", "roman": "i", "Roman": "I",
+    "alphabetic": "a", "Alphabetic": "A", "Hex": "1",
+}  # fmt: skip
+#: An amount Word cuts into dollars and cents apart: Word's, and here.
+DOLLARS = {
+    "-0.5": ("zero and 50/100", NO_FORM),
+    "0.995": ("zero and 00/100", "one and 00/100"),
+    "0.999": ("zero and 00/100", "one and 00/100"),
+    "14.999": ("fourteen and 00/100", "fifteen and 00/100"),
+    "999999.999": ("nine hundred ninety-nine thousand nine hundred ninety-nine and 00/100", NO_FORM),
+}
+
+
+@pytest.mark.parametrize(("file", "count", "corrected"), [("n1-words", 328, 20), ("n2-numerals", 511, 35)])
+def test_every_number_format_is_words_but_for_its_mistakes(file: str, count: int, corrected: int) -> None:
+    """60 numbers and 11 texts in each of the eleven formats: words, numerals, the limits past which each is an error."""
+    rows, departures = _rows(file), 0
+    assert len(rows) == count
+    for case, language, content, word in rows:
+        value, switches = re.fullmatch(r'(?:=(?=-?[\d.]+ )|QUOTE ")(.*?)"? (\\\*.*)', content).groups()
+        format_ = switches[3:]
+        expected = word
+        if format_ == "DollarText" and value in DOLLARS:
+            was, expected = DOLLARS[value]
+            assert word == was, content
+        elif format_ in ONE and re.fullmatch(r"0\.(5|55|99|995|999)", value):
+            assert word == NO_FORM, content
+            expected = ONE[format_]
+        departures += expected != word
+        assert _switch(switches, value, language) == expected, f"{case} {content}"
+    assert departures == corrected
+
+
+def _sums() -> list[tuple[str, str, str]]:
+    lines = (FIXTURES / "sums.tsv").read_text(encoding="utf-8").splitlines()
+    return [(*re.fullmatch(r'C\d+\tQUOTE "(.*?)" (.*?)\t(.*)', line).groups(),) for line in lines]
+
+
+@pytest.mark.parametrize(("text", "switch", "word"), _sums())
+def test_a_text_of_several_numbers_is_worked_out_as_a_formula(text: str, switch: str, word: str) -> None:
+    assert _switch(switch, text) == word
+
+
+def test_the_sums_are_all_there() -> None:
+    assert len(_sums()) == 89
+
+
+@pytest.mark.parametrize(
+    ("text", "worth"),
+    [
+        ("dogs 12", 12),
+        ("$14.55", Fraction("14.55")),
+        ("1,234", 1234),
+        ("12,5", 17),
+        ("1\u00a0234", 1234),
+        ("10:30", 40),
+        ("(5) and 7", 2),
+        ("5%", Fraction(1, 20)),
+        # not asked of Word: this package's own readings
+        ("1) 5", 6),
+        ("(1 + 2", 3),
+        ("f() 5", 5),
+        ("% 5", 5),
+        ("* 5", None),
+        ("3 * * 2", None),
+        ("", None),
+        ("no number", None),
+        ("-", None),
+        ("0 ^ -1", None),
+        ("(0 - 8) ^ 0.5", None),
+    ],
+)
+def test_worth_of(text: str, worth: Fraction | int | None) -> None:
+    assert worth_of(text) == worth
+
+
+def test_the_documents_own_symbols() -> None:
+    german = NumberSymbols(",", ".")
+    assert worth_of("1.234,5 - 0,5", german) == 1234
+    assert worth_of("12.5", german) == 17
+    package = create_package()
+    assert NumberSymbols.of(package) == NumberSymbols(".", ",") == NumberSymbols.of(None)
+    package.main_document_part.document_settings_part.contents.decimal_symbol = wml('<w:decimalSymbol w:val=","/>')
+    assert NumberSymbols.of(package) == german
+
+
+@pytest.mark.parametrize(
+    "text", ["9" * 50_000, "1/3 " * 20_000, "9^999 " * 300, "1/" + "7" * 20_000, "(" * 100_000, "(" * 300 + "5 + 5" + ")" * 300, "9^9^9^9", "2^1000000", "1^" * 499 + "1"]
+)
+def test_a_hostile_text_is_left_alone_or_an_error(text: str) -> None:
+    """No recursion past a limit, and no sum without end: what it gives is the text, or Word's error for a number too large."""
+    assert _switch(r"\* ARABIC", text) in (text, NO_FORM, "0")
+
+
+def test_a_value_that_is_no_whole_number_is_never_one() -> None:
+    """The fault of 0.2.0 and 0.3.0, docx4j's too: each was ``1``."""
+    values = ["2.5", "12.75", "1,234", "0.2", "hello", "-2.5", ""]
+    assert [_switch(r"\* ARABIC", v) for v in values] == ["3", "13", "1234", "0", "hello", "-3", ""]
+    assert [_switch(r"\* Roman", v) for v in values] == ["III", "XIII", "MCCXXXIV", " ", "hello", NO_FORM, ""]
+
+
+@pytest.mark.parametrize("language", ["de-DE", "fr-FR", "ja-JP"])
+@pytest.mark.parametrize("format_", ["CardText", "OrdText", "Ordinal", "DollarText"])
+def test_a_number_in_another_languages_words_keeps_the_stored_result(language: str, format_: str) -> None:
+    """Word writes them in the field's language, whose words this package doesn't have (docx4j-core-ts's CR-042 section 12)."""
+    with pytest.raises(FieldValueError):
+        _switch(rf"\* {format_} \* Upper", "5", language)
+    assert _switch(rf"\* {format_} \* Upper", "no number", language) == "NO NUMBER"
+    assert _switch(rf"\* {format_} \* roman", "5", language) == "v"
+    assert evaluate(f'QUOTE "5" \\* {format_}', FieldContext(create_package(), language=language)) is None
+    assert evaluate(f'QUOTE "5" \\* {format_}', FieldContext(create_package(), language="en-AU")) is not None
+    package = create_package()
+    package.main_document_part.contents.body.content.insert(
+        0,
+        wml(f'<w:p><w:fldSimple w:instr="QUOTE 5 \\* {format_}"><w:r><w:rPr><w:lang w:val="{language}"/></w:rPr><w:t>stored</w:t></w:r></w:fldSimple></w:p>'),
+    )
+    assert plain_text(extract(package, {"fields": "update"})).strip() == "stored"
+
+
+# -- the order of the switches -------------------------------------------------------------------------------------------
+
+
+def _unless_refused(apply: Callable[[], str]) -> str | None:
+    try:
+        return apply()
+    except FieldFormattingError:
+        return None
+
+
+def test_the_order_of_a_fields_switches_is_words() -> None:
+    """All 123: ``=`` fields, which aren't computed yet (CR-026), through their switches alone, the rest as the text reads them."""
+    ours, rows, refused = _read("s1-switches"), _rows("s1-switches"), []
+    assert len(rows) == 123
+    for case, language, content, word in rows:
+        found = re.fullmatch(r"=(-?[\d.]+) (.*)", content)
+        mine = ours[case] if found is None else _unless_refused(lambda f=found, tag=language: _switch(f[2], f[1], tag))
+        if mine is None:
+            refused.append(content)
+        else:
+            assert mine == word, f"{case} {content}"
+    assert refused == [r'=-121 \# "0;(0)" \* CardText']  # a picture of two sections, which docx4j refused at the port (CR-026)
+
+
+def test_a_date_goes_by_its_own_rules() -> None:
+    """With no picture a number format changes nothing; with one, the numbers of what it writes are worked out."""
+    ours, rows = _read("k1-punctuation"), _rows("k1-punctuation", "numbers of a date", "numbers", "other field")
+    assert len(rows) == 61
+    computed = [r for r in rows if not r[2].startswith("=") and not (r[2].endswith("CardText") and not r[1].startswith("en"))]
+    half = [(ours[case], word) for case, _, _, word in computed if ours[case] != word]
+    assert len(computed) == 54
+    assert half == [("1", NO_FORM), ("one", NO_FORM)]  # 1/2
+
+
+@pytest.mark.parametrize(
+    ("switches", "value", "expected"),
+    [
+        (r'\* Upper \# "0.00"', "5", PICTURE_FIRST),
+        (r'\* MERGEFORMAT \# "0.00" \* Upper', "5", PICTURE_FIRST.upper()),
+        (r'\# "0.00" \* Arabic', "5.6", "6"),
+        (r'\* Upper \@ "d MMMM"', "2027-02-01", PICTURE_FIRST),
+        (r'\@ "d MMMM" \* Upper', "2027-02-01", "1 FEBRUARY"),
+        (r'\* Upper \@ "d MMMM"', "no date", "NO DATE"),
+        (r"\* roman \* Arabic", "121", "121"),
+        (r"\* CardText \* Caps", "121", "One Hundred Twenty-One"),
+        (r"\* Roman \* Lower", "14", "xiv"),
+        (r'\# "0.0"', "1,234.5", "1234.5"),
+        (r'\# "0.0" \* Upper', "one", SYNTAX_ERROR),
+    ],
+)
+def test_switches_in_order(switches: str, value: str, expected: str) -> None:
+    assert _switch(switches, value) == expected
+
+
+def test_info_applies_the_switches_once() -> None:
+    context = FieldContext(create_package())
+    assert evaluate(r' TITLE "15.00" \* DollarText ', context) == "fifteen and 00/100"
+    assert evaluate(r' INFO Title "15.00" \* DollarText ', context) == "fifteen and 00/100"  # twice would be: zero and 00/100

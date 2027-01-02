@@ -3,8 +3,8 @@
 docx4j's ``org.docx4j.model.fields.FieldContext`` at ``c3e9920e5`` (its CR-067
 D10, D12): the package; the zone a date field's instant is shown in (this
 context's, else the package's ``date_time_zone``, else the process's); a
-clock (``DATE``, ``TIME``, ``PRINTDATE``); the language a result is formatted
-in (None, as docx4j's inspector passes none); the user (``USERNAME``,
+clock (``DATE``, ``TIME``, ``PRINTDATE``); the language a result's letters are
+changed by (the field's own runs', CR-053); the user (``USERNAME``,
 ``USERINITIALS``, ``USERADDRESS``), absent by default; the section the field
 is in (``SECTION``); and the state one pass over a document accumulates
 (``SEQ`` counters, the text of the bookmarks seen so far, the note numbers).
@@ -110,7 +110,8 @@ class FieldContext:
         self._zone = zone_of(zone)
         #: What gives "now" (``DATE``, ``TIME``, ``PRINTDATE``): an aware datetime; now by default.
         self.clock: Callable[[], datetime.datetime] = clock or _now
-        #: The language a result is formatted in, or None: US English, as docx4j's inspector passes none.
+        #: The language of the field's own runs, by which ``\\* Upper`` and its like change letters (CR-053), or None: US
+        #: English. The text model sets it for each field; month and day names are in English whatever it is (CR-025 D7).
         self.language = language.strip() if isinstance(language, str) and language.strip() else None
         #: The user the user fields show, or None (they keep their cached result).
         self.user: FieldUser | None = FieldUser.of(user)

@@ -20,9 +20,14 @@ date field's instant. The switches, in docx4j's order:
   a pattern docx4j refuses (``x`` before the point, a character between
   digits, Word's anomalous fraction-only results) raises
   :class:`FieldFormattingError`, and the caller keeps the value;
-* ``\\*`` (general): ``Caps``, ``FirstCap``, ``Upper``, ``Lower``, ``ARABIC``,
-  ``Roman``, ``roman``; any other (``MERGEFORMAT``, ``CardText``) leaves the
-  value.
+* ``\\*`` (general), every one in order since CR-053, as docx4j-core-ts applies
+  them: ``Caps``, ``FirstCap``, ``Upper`` and ``Lower`` by the language of the
+  field's own runs, each on what the one before it gave; and the number formats
+  (``Arabic``, ``ArabicDash``, ``Roman``, ``Alphabetic``, ``Hex``, ``CardText``,
+  ``OrdText``, ``Ordinal``, ``DollarText``) on the field's own number, a text's
+  worked out as a formula (:func:`worth_of`). Any other (``MERGEFORMAT``) leaves
+  the value. A ``\\@`` or ``\\#`` after a ``\\*`` is Word's "Error! Picture switch
+  must be first formatting switch.".
 
 An empty ``\\@`` or ``\\#`` argument is Word's ``Error! Switch argument not
 specified.``. Not a general number-format engine: what Java's formats here do
@@ -35,8 +40,10 @@ import datetime
 import math
 import re
 import unicodedata
+from collections.abc import Callable
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Any
+from fractions import Fraction
+from typing import Any, NamedTuple
 
 from docx4j_py.model.fields.instruction import (
     MERGEFORMAT,
@@ -49,14 +56,23 @@ from docx4j_py.model.java_text import (
     UnsupportedFormat,
     simple_date_format,
 )
+from docx4j_py.model.letter_case import (
+    capitalised,
+    lower_case,
+    primary_language_of,
+    title_case,
+    upper_case,
+)
 
 __all__ = [
     "FieldFormattingError",
     "FieldValueError",
     "FldSimpleModel",
+    "NumberSymbols",
     "PropertyAbsentError",
     "UnsupportedFormat",
     "apply_formatting_switch",
+    "apply_switches_to_date",
     "convert_date_pattern",
     "determine_date_format",
     "extract_number",
@@ -65,10 +81,15 @@ __all__ = [
     "format_word_date",
     "split_parameters",
     "uses_date_names",
+    "worth_of",
 ]
 
 SWITCH_ARGUMENT_MISSING = "Error! Switch argument not specified."
 SYNTAX_ERROR = "!Syntax Error"
+#: Word's result where a field's ``\\@`` or ``\\#`` comes after a ``\\*``, ``\\* MERGEFORMAT`` among them.
+PICTURE_FIRST = "Error! Picture switch must be first formatting switch."
+#: Word's result for a number a ``\\*`` format has no form of.
+NO_FORM = "Error! Number cannot be represented in specified format."
 
 
 class FieldFormattingError(Exception):
@@ -376,6 +397,166 @@ def _parse_double(value: str) -> float:
     return float(text.replace("Infinity", "inf"))
 
 
+class NumberSymbols(NamedTuple):
+    """The decimal symbol and the group separator a document's numbers use. docx4j ``Formula.Symbols``, core-ts ``NumberSymbols``."""
+
+    decimal: str = "."
+    grouping: str = ","
+
+    @classmethod
+    def of(cls, package: Any) -> NumberSymbols:
+        """A document's: ``w:decimalSymbol`` where it is one character, else ``.``; the group separator the other of ``.`` and ``,``."""
+        decimal = _decimal_symbol(package)
+        if decimal is None or len(decimal) != 1:
+            decimal = "."
+        return cls(decimal, "." if decimal == "," else ",")
+
+    def groups(self, c: str) -> bool:
+        """Whether a character groups digits: the separator, and U+00A0, U+202F and U+2019 wherever they are typed."""
+        return c == self.grouping or c in "\u00a0\u202f\u2019"
+
+
+#: What a formula in a text is made of: a number, an operator or a bracket, or a separator between two digits that groups
+#: none (:func:`_plain`). Anything else, a word or a colon, is passed over.
+_TOKEN = re.compile(r"[0-9]+(?:\.[0-9]*)?|\.[0-9]+|[-+*/^%()\x00]")
+_THREE_DIGITS_ALONE = re.compile(r"[0-9]{3}(?![0-9])")
+#: A text is no number past so many items, brackets so deep or a power so large: this package's own limits.
+_MOST_TOKENS, _DEEPEST, _LARGEST_POWER = 1000, 50, 1000
+
+
+class _NoFormulaError(Exception):
+    """A text that Word doesn't work out: an operator with no number, or a division by zero."""
+
+
+def worth_of(text: str, symbols: NumberSymbols | None = None) -> Fraction | None:
+    """What a text is worth to a number format: None where it holds no number, or is a formula that can't be worked out.
+
+    Word works it out as a formula (CR-053 section 3.3; docx4j-core-ts's rounds
+    ``core-ts-names``, ``core-ts-names-2`` and ``core-ts-japanese-2``):
+
+    * numbers with words, commas or colons between them are added: ``1 February
+      2027`` is 2028, ``10:30`` 40, ``12,5`` 17; but a group separator before three
+      digits alone groups, so ``1,234`` is one number;
+    * ``+ - * / ^`` act, as in any formula, with whatever else stands between
+      passed over (``$5 - $3`` is 2), and ``%`` is a hundredth;
+    * brackets group, ``2 * (3 + 4)`` 14, but round a number alone they make it
+      negative: ``(5)`` is -5 and ``5 - (2)`` 7;
+    * an operator with no number after it (``5 -``), a division by zero, and a
+      separator between digits that groups none beside an operator (``12 * 1,5``)
+      leave the text as it is.
+    """
+    tokens = _TOKEN.findall(_plain(text, symbols or NumberSymbols()))
+    if len(tokens) > _MOST_TOKENS or not any(_is_number(t) for t in tokens):
+        return None
+    if "\x00" in tokens:
+        if any(t in "+-*/^" for t in tokens):
+            return None
+        tokens = [t for t in tokens if t != "\x00"]
+    try:
+        value, _ = _sum_of(_without_odd_brackets(tokens), 0, 0)
+    except (_NoFormulaError, OverflowError):
+        return None
+    return value
+
+
+def _plain(text: str, symbols: NumberSymbols) -> str:
+    """A text with ``.`` for its decimal symbol and no group separators; a separator between two digits that groups none is ``\\0``."""
+    out: list[str] = []
+    for at, c in enumerate(text):
+        if c == symbols.decimal:
+            out.append(".")
+        elif symbols.groups(c):
+            within = at > 0 and text[at - 1] in "0123456789" and text[at + 1 : at + 2] in tuple("0123456789")
+            out.append("" if within and _THREE_DIGITS_ALONE.match(text, at + 1) else "\x00" if within else " ")
+        else:
+            out.append(" " if c in ".\x00" else c)
+    return "".join(out)
+
+
+def _is_number(token: str) -> bool:
+    return token[:1] in tuple("0123456789.")
+
+
+def _without_odd_brackets(tokens: list[str]) -> list[str]:
+    """The tokens less a bracket that has no other, as in ``1) 5``, and less a pair with no number in it."""
+    kept = list(tokens)
+    opened: list[int] = []
+    for at, token in enumerate(tokens):
+        if token == "(":
+            opened.append(at)
+        elif token == ")":
+            start = opened.pop() if opened else None
+            if start is None or not any(_is_number(t) for t in tokens[start:at]):
+                kept[at] = ""
+                if start is not None:
+                    kept[start] = ""
+    for at in opened:
+        kept[at] = ""
+    return [t for t in kept if t]
+
+
+def _sum_of(tokens: list[str], at: int, depth: int) -> tuple[Fraction, int]:
+    """The sum from a token to the end or the closing bracket, and where that is. What has no operator before it is added too."""
+    total = Fraction(0)
+    while at < len(tokens) and tokens[at] != ")":
+        if tokens[at] == "%":
+            at += 1  # with no number before it
+            continue
+        value, at = _signed(tokens, at, depth)
+        while at < len(tokens) and tokens[at] in "*/":
+            operator = tokens[at]
+            factor, at = _signed(tokens, at + 1, depth)
+            if operator == "/" and factor == 0:
+                raise _NoFormulaError
+            value = value * factor if operator == "*" else value / factor
+        total += value
+    return total, at
+
+
+def _signed(tokens: list[str], at: int, depth: int) -> tuple[Fraction, int]:
+    """A number or a pair of brackets with the signs before it and the ``%`` or the power after it: ``--5``, ``50%``, ``2 ^ 3``."""
+    if depth > _DEEPEST:
+        raise _NoFormulaError
+    negative = False
+    while at < len(tokens) and tokens[at] in "+-":
+        negative ^= tokens[at] == "-"
+        at += 1
+    if at == len(tokens) or not (_is_number(tokens[at]) or tokens[at] == "("):
+        raise _NoFormulaError  # an operator with no number after it
+    if tokens[at] != "(":
+        value = Fraction(Decimal(tokens[at]))
+        at += 1
+    elif _is_number(tokens[at + 1]) and tokens[at + 2] == ")":
+        value = -Fraction(Decimal(tokens[at + 1]))
+        at += 3
+    else:
+        value, at = _sum_of(tokens, at + 1, depth + 1)
+        at += 1
+    while at < len(tokens) and tokens[at] in "%^":
+        if tokens[at] == "%":
+            value /= 100
+            at += 1
+        else:
+            power, at = _signed(tokens, at + 1, depth + 1)
+            value = _to_the_power(value, power)
+    return (-value if negative else value), at
+
+
+def _to_the_power(value: Fraction, power: Fraction) -> Fraction:
+    if abs(power) > _LARGEST_POWER or (value == 0 and power < 0) or (value < 0 and power.denominator != 1):
+        raise _NoFormulaError
+    if power.denominator == 1 and max(value.numerator.bit_length(), value.denominator.bit_length()) <= 64:
+        return value**power.numerator
+    return Fraction(float(value) ** float(power))
+
+
+def _half_up(number: Fraction, places: int = 0) -> int:
+    """A number to so many places, a half away from zero, as a whole number of the last place."""
+    scaled = abs(number) * 10**places + Fraction(1, 2)
+    whole = scaled.numerator // scaled.denominator
+    return -whole if number < 0 else whole
+
+
 # ---------------------------------------------------------------------------
 # the switches (docx4j FormattingSwitchHelper)
 # ---------------------------------------------------------------------------
@@ -465,87 +646,180 @@ def _format_number(pattern: str, number: float) -> str:
     return formatter.format(Decimal(repr(number)))
 
 
-def _first_cap(value: str) -> str:
-    """``\\* FirstCap``: the first letter alone, past what opens the text and never past a digit, as Word does.
+#: What stops ``\\* FirstCap``, besides a letter, a mark and a decimal digit.
+_APOSTROPHES = "'\u2019"
 
-    docx4j ``f79d25de6``, which skips only a quotation mark; Word's round ``core-ts-numfmt-2``: ``(One) (TWO)``, ``2nd``.
+
+def _first_cap(value: str, language: str | None = None) -> str:
+    """``\\* FirstCap``: the first letter alone a capital, as Word has it (CR-053 section 3.2).
+
+    A digit, an apostrophe or a loose accent before it stops it, ``2nd`` and
+    ``'usa'``, where a bracket, an opening quotation mark or a fraction doesn't:
+    ``(One)``, ``\u2018Usa\u2019``, ``\u00bdUsa``.
     """
-    at = next((i for i, c in enumerate(value) if c.isalnum()), None)
-    if at is None or len(value[at].upper()) > 1:
-        return value
-    return value[:at] + value[at].upper() + value[at + 1 :]
+    for at, c in enumerate(value):
+        category = unicodedata.category(c)
+        if c in _APOSTROPHES or category[0] in "LM" or category == "Nd":
+            return value[:at] + capitalised(c, language) + value[at + 1 :]
+    return value
+
+
+#: An apostrophe within a word of ``\\* Caps``: U+02BC is one too, though a letter to Unicode.
+_IN_WORD = "'\u2019\u02bc"
 
 
 def _words(value: str) -> list[tuple[int, int]]:
-    """Where each word of ``\\* Caps`` begins and ends: letters and digits, with their marks and an apostrophe between two.
+    """Where each word of ``\\* Caps`` begins and ends: letters, marks and numbers, with an apostrophe between two of them."""
 
-    Word was asked about ``'``; U+2019 is taken to be alike.
-    """
+    def holds(at: int) -> bool:
+        return at < len(value) and value[at] != "\u02bc" and unicodedata.category(value[at])[0] in "LMN"
+
     words: list[tuple[int, int]] = []
-    start: int | None = None
-    for at, c in enumerate(value):
-        if c.isalnum():
-            start = at if start is None else start
-        elif start is not None:
-            between = c in "'\u2019" and value[at + 1 : at + 2].isalnum()
-            if not between and unicodedata.category(c)[0] != "M":
-                words.append((start, at))
-                start = None
-    if start is not None:
-        words.append((start, len(value)))
+    at = 0
+    while at < len(value):
+        start = at
+        while holds(at) or (at > start and at < len(value) and value[at] in _IN_WORD and holds(at + 1)):
+            at += 1
+        if at > start:
+            words.append((start, at))
+        else:
+            at += 1
     return words
 
 
-def _caps(value: str) -> str:
-    """``\\* Caps``, as Word does: each word's first letter a capital and the rest small.
+def _stays(word: str, followed: bool) -> bool:
+    """Whether ``\\* Caps`` leaves a word alone, in a text with a small letter somewhere (docx4j-core-ts ``staysAsItIs``).
 
-    A word with no small letter stays as it is, unless it ends the text or the whole text has none. docx4j's makes
-    every word's rest small; Word's round ``core-ts-numfmt-2``: ``one TWO three`` is ``One TWO Three``, ``one TWO`` is
-    ``One Two`` and ``ONE TWO THREE`` is ``One Two Three``.
+    No letter before its first apostrophe is small, and a capital after its
+    first letter has something after it that is no letter, which may be what
+    follows the word (`followed`): ``DON'T`` stays wherever it is, ``USA`` all
+    but at the text's end, and ``O'NEIL`` not there either. A capital that is its
+    only letter stays too, ``1A2``; at the text's end, where nothing follows,
+    only one that ends the word and comes after no letter: ``1990S``, ``A12B``.
     """
-    any_small = any(c.islower() for c in value)
+    plain = re.sub(f"[{_IN_WORD}]", "'", word) + (" " if followed else "")
+    kinds = [unicodedata.category(c) for c in plain]
+    head = plain.find("'")
+    if "Ll" in kinds[: head if head >= 0 else len(kinds)]:
+        return False
+    letters = [i for i, kind in enumerate(kinds) if kind[0] == "L"]
+    capitals = [i for i in letters if kinds[i] == "Lu"]
+    if any(i > letters[0] and i + 1 < len(kinds) and kinds[i + 1][0] not in "LM" for i in capitals):
+        return True
+    if followed:
+        return len(letters) == 1 and len(capitals) == 1
+    return len(kinds) > 1 and kinds[-1] == "Lu" and kinds[-2][0] != "L"
+
+
+def _caps(value: str, language: str | None = None) -> str:
+    """``\\* Caps``, as Word has it in all 267 texts of five rounds (CR-053 section 3.1; docx4j-core-ts ``caps``).
+
+    Each word's first letter a capital and the rest small, but for the words in
+    capitals Word leaves alone in a text that has a small letter somewhere
+    (:func:`_stays`): ``one TWO three`` is ``One TWO Three``, where ``one TWO`` is
+    ``One Two``, and ``ONE TWO`` is too. That the last word goes by another rule
+    is Word's own, kept by the user's decision of 2027-01-02. A word that begins
+    with a digit gets no capital, ``12abc``, but after another word keeps one that
+    a small letter follows: ``the 12Abc``.
+    """
+    mixed = any(unicodedata.category(c) == "Ll" for c in value)
     out: list[str] = []
     done = 0
     for start, end in _words(value):
         word = value[start:end]
         out.append(value[done:start])
-        kept = any_small and end < len(value) and not any(c.islower() for c in word)
-        out.append(word if kept else _first_cap(word[0]) + word[1:].lower())
         done = end
+        if mixed and _stays(word, end < len(value)):
+            out.append(word)
+            continue
+        digits = 0
+        if mixed and start > 0:
+            kinds = [unicodedata.category(c) for c in word]
+            digits = next((i for i, kind in enumerate(kinds) if kind[0] != "N"), len(kinds))
+            if kinds[digits : digits + 2] != ["Lu", "Ll"]:
+                digits = 0
+        out.append(word[:digits] + title_case(word[digits:], language))
     return "".join([*out, value[done:]])
 
 
-def _format_general(format_: str, value: str) -> str:
-    """docx4j ``formatGeneral``: the capitalisation formats, and Arabic and Roman numerals."""
-    if not format_:
-        return SWITCH_ARGUMENT_MISSING
+def _change_case(format_: str, value: str, language: str | None) -> str:
+    """A ``\\*`` switch that changes letters, in any case, by a language; any other changes nothing. docx4j ``formatGeneral``."""
     upper = format_.upper()
     if "CAPS" in upper:
-        return _caps(value)
+        return _caps(value, language)
     if "FIRSTCAP" in upper:
-        return _first_cap(value)
+        return _first_cap(value, language)
     if "UPPER" in upper:
-        return value.upper()
+        return upper_case(value, language, field=True)
     if "LOWER" in upper:
-        return value.lower()
-    numerals = {"ARABIC": "decimal", "Roman": "upperRoman", "roman": "lowerRoman"}.get(format_)
-    if numerals is not None:
-        from docx4j_py.model.listnumbering.formats import format_value
-
-        try:
-            return format_value(numerals, int(value))
-        except ValueError:
-            return "1"  # docx4j's NumberFormatter for a value that is no number
+        return lower_case(value, language)
     return value
+
+
+#: The number formats, by name in capitals: the least and the most each writes, beyond which Word gives an error
+#: (docx4j-core-ts's round ``core-ts-names``), and the list format that writes it.
+_WHOLE_FORMATS: dict[str, tuple[int, int, str]] = {
+    "ARABIC": (-2147483647, 2147483647, "decimal"),
+    "ARABICDASH": (-2147483647, 2147483647, "numberInDash"),
+    "ROMAN": (0, 32767, "upperRoman"),
+    "ALPHABETIC": (0, 780, "upperLetter"),
+    "HEX": (0, 65535, "hex"),
+    "CARDTEXT": (0, 999999, "cardinalText"),
+    "ORDTEXT": (0, 999999, "ordinalText"),
+    "ORDINAL": (-2147483647, 2147483647, "ordinal"),
+}
+#: Those written in English words, which Word writes in the field's own language: only English's are known here.
+_IN_WORDS = frozenset({"CARDTEXT", "ORDTEXT", "ORDINAL", "DOLLARTEXT"})
+
+
+def _number_format(format_: str, language: str | None) -> Callable[[Fraction], str | None] | None:
+    """A ``\\*`` switch that is a number format, in any case, as what it writes of a number; None for any other.
+
+    All but ``DollarText`` write a whole number, 2.5 as 3. ``Roman`` and
+    ``Alphabetic`` are in the case of their first letter. One in words writes
+    None where the field's language isn't English.
+    """
+    name = format_.upper()
+    if name not in _WHOLE_FORMATS and name != "DOLLARTEXT":
+        return None
+    if name in _IN_WORDS and primary_language_of(language or "en") != "en":
+        return lambda number: None
+    return lambda number: _write_number(name, format_, number)
+
+
+def _write_number(name: str, format_: str, number: Fraction) -> str:
+    from docx4j_py.model.listnumbering.formats import format_value
+
+    if name == "DOLLARTEXT":
+        # the amount to the cent, where Word cuts the dollars and rounds the cents apart: fourteen and 00/100 for 14.999
+        cents = _half_up(number, 2)
+        if not 0 <= cents <= 99999999:
+            return NO_FORM
+        return f"{format_value('cardinalText', cents // 100).lower()} and {cents % 100:02d}/100"
+    least, most, num_fmt = _WHOLE_FORMATS[name]
+    value = _half_up(number)  # 0.5 is 1, where Word has an error from there up to 1
+    if not least <= value <= most:
+        return NO_FORM
+    if value == 0 and name in ("ROMAN", "ALPHABETIC"):
+        return " "
+    text = format_value(num_fmt, value)
+    return text.lower() if name in ("CARDTEXT", "ORDTEXT") or (name in ("ROMAN", "ALPHABETIC") and format_[0].islower()) else text
 
 
 def apply_formatting_switch(package: Any, model: FieldInstruction, value: str, lang: str | None = None) -> str:
     """A field's value with its ``\\@``, ``\\#`` and ``\\*`` switches applied. docx4j ``applyFormattingSwitch``.
 
+    `lang` is the language of the field's own runs, which its capitals go by;
+    none is US English. Month and day names are in English whatever it says
+    (CR-025 D7).
+
     Raises:
         FieldFormattingError: a picture docx4j refuses; the caller keeps the value.
+        FieldValueError: a number to be written in words of another language
+            than English; the field keeps its stored result.
     """
     parameters = model.parameters
+    symbols = NumberSymbols.of(package)
     date = None
     date_format = find_first_switch_value("\\@", parameters, True)
     if date_format is not None:
@@ -560,33 +834,88 @@ def apply_formatting_switch(package: Any, model: FieldInstruction, value: str, l
         if model.name == "=":
             date = datetime.datetime.now()  # noqa: DTZ005 - Word's = takes today
         if date is not None:
-            value = simple_date_format(convert_date_pattern(date_format), date)
-    if date is None:
-        number_format = find_first_switch_value("\\#", parameters, True)
-        if number_format is not None:
-            if not number_format:
-                return SWITCH_ARGUMENT_MISSING
-            try:
-                number = _number(package, model, value)
-            except ValueError:
-                return SYNTAX_ERROR
-            value = _format_number(number_format, number)
-    return _apply_general(parameters, value)
+            shown = PICTURE_FIRST if _is_late("\\@", parameters) else simple_date_format(convert_date_pattern(date_format), date)
+            return _apply_general(parameters, shown, symbols, lang, after="\\@")
+    number_format = find_first_switch_value("\\#", parameters, True)
+    if number_format is None:
+        return _apply_general(parameters, value, symbols, lang)
+    if not number_format:
+        return SWITCH_ARGUMENT_MISSING
+    if _is_late("\\#", parameters):
+        return _apply_general(parameters, PICTURE_FIRST, symbols, lang, after="\\#", own=value)
+    try:
+        number = _number(package, model, value)
+    except ValueError:
+        worth = worth_of(value, symbols)
+        if worth is None:  # a formula that can't be worked out is left as it is, as Word leaves it
+            return _apply_general(parameters, value, symbols, lang) if any(c in "0123456789" for c in value) else SYNTAX_ERROR
+        number = float(worth)
+    return _apply_general(parameters, _format_number(number_format, number), symbols, lang, after="\\#", own=value)
 
 
-def _apply_general(parameters: list[str], value: str) -> str:
-    """The ``\\*`` switches: the first, as docx4j, then any later capitalisation in order, as Word (``\\* Upper \\* Caps``)."""
+def apply_switches_to_date(package: Any, model: FieldInstruction, shown: str, lang: str | None = None) -> str:
+    """The ``\\*`` switches of a date field applied to the date as its picture, or Word's default, writes it. CR-053 section 3.4.
+
+    docx4j ``applyGeneralSwitchToDate`` (``e50b3c88e``): with no picture a
+    number format changes nothing, as in Word. With one after a ``\\*`` it is
+    Word's error.
+
+    Raises:
+        FieldValueError: as :func:`apply_formatting_switch`.
+    """
+    parameters = model.parameters
+    symbols = NumberSymbols.of(package)
+    if not find_first_switch_value("\\@", parameters, True):
+        return _apply_general(parameters, shown, symbols, lang, own="")
+    if _is_late("\\@", parameters):
+        shown = PICTURE_FIRST
+    return _apply_general(parameters, shown, symbols, lang, after="\\@")
+
+
+def _is_late(picture: str, parameters: list[str]) -> bool:
+    """Whether a ``\\*`` comes before the field's picture, which Word refuses."""
+    return 0 <= _find_switch("\\*", 0, parameters) < _find_switch(picture, 0, parameters)
+
+
+def _apply_general(
+    parameters: list[str],
+    value: str,
+    symbols: NumberSymbols,
+    language: str | None = None,
+    *,
+    after: str | None = None,
+    own: str | None = None,
+) -> str:
+    """Every ``\\*`` switch in order, each on what the one before it gave, as Word applies them. core-ts ``applyGeneralSwitches``.
+
+    But a number format writes the number of `own`, the field's own value (by
+    default `value`), whatever came before it: ``\\* roman \\* Arabic`` of 121 is
+    ``121``, and so is ``\\# "0.00" \\* Arabic``. Where a picture, `after`, comes
+    after a ``\\*``, only the switches past it are applied.
+
+    Raises:
+        FieldValueError: what is left to show is a number in words this package doesn't know.
+    """
+    start = _find_switch(after, 0, parameters) if after is not None and _is_late(after, parameters) else 0
+    own = value if own is None else own
+    shown: str | None = value
     first = True
-    position = _find_switch("\\*", 0, parameters)
+    position = _find_switch("\\*", start, parameters)
     while position > -1:
         format_ = _switch_value(position + 1, parameters) or ""
         if first and not format_:
             return SWITCH_ARGUMENT_MISSING
-        if first or format_.upper() in ("CAPS", "FIRSTCAP", "UPPER", "LOWER"):
-            value = _format_general(format_, value)
         first = False
+        write = _number_format(format_, language)
+        if write is not None:
+            if (number := worth_of(own, symbols)) is not None:
+                shown = write(number)
+        elif shown is not None:
+            shown = _change_case(format_, shown, language)
         position = _find_switch("\\*", position + 1, parameters)
-    return value
+    if shown is None:
+        raise FieldValueError(f"a number in words in {language}, which aren't known here")
+    return shown
 
 
 def _number(package: Any, model: FieldInstruction, value: str) -> float:

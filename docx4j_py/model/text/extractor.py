@@ -303,6 +303,7 @@ class _Field:
         "ff_data",
         "floor_paragraph",
         "instr",
+        "language",
         "link",
         "locked",
         "previous_floor",
@@ -322,6 +323,8 @@ class _Field:
         self.locked = False
         #: Its result computed under ``fields: update`` (REQ-506): the cached result's text is not read.
         self.computed: str | None = None
+        #: Gives the language of the run it begins in, which its ``\\*`` switches go by (CR-053).
+        self.language: Callable[[], str | None] | None = None
         #: A form field's data, on its beginning: a FORMTEXT's default text (REQ-506).
         self.ff_data: Any = None
         #: A HYPERLINK field's target, once its code is read.
@@ -924,9 +927,9 @@ class Extractor:
         instr = f.instr.strip()
         if f.ff_data is not None and instr[:8].upper() == "FORMTEXT":
             return self._form_text(f.ff_data)
-        return self._computed(instr, story)
+        return self._computed(instr, story, f.language)
 
-    def _computed(self, instr: str, story: _Story) -> str | None:
+    def _computed(self, instr: str, story: _Story, language: Callable[[], str | None] | None) -> str | None:
         """A field's computed result, or None; ``part.not_read`` once for each properties part it could not read.
 
         REQ-801 (CR-034 section 4.6): the core, application or custom part a
@@ -934,7 +937,7 @@ class Extractor:
         level down the name is the outer part's, by :meth:`read_nested`'s rule.
         """
         values = self.field_values()
-        value = values.compute(instr, _section_of(story))
+        value = values.compute(instr, _section_of(story), language)
         for part in values.unreadable_parts:
             self.warn(TextWarning(TextWarning.PART_NOT_READ, None, part_name=_part_name(part)))
         return value
@@ -1721,6 +1724,7 @@ class Extractor:
                 f = _Field()
                 f.locked = _written(item, "fld_lock", "fldLock")
                 f.ff_data = _ff_data(item)
+                f.language = lambda: self._language_of(r, para)
                 f.code_block = para.block
                 f.code_start = len(para.block.runs)
                 if not self.options.toc and self.options.field_codes:
@@ -1978,7 +1982,7 @@ class Extractor:
             and not _in_code(story)
             and not _suppressed(story)
         ):
-            value = self._computed(instr, story)
+            value = self._computed(instr, story, lambda: self._language_of(_first_run(content), para))
             if value is not None:
                 self._text(para, value, False, state)
                 para.block.fields.append(TextField(instr, value, True))
@@ -2711,6 +2715,13 @@ class Extractor:
             return self.plan.run_properties_of(r)
         return rejected_r_pr(r.r_pr) if self.planless and self.view == "original" else r.r_pr
 
+    def _language_of(self, r: Any, para: _Paragraph) -> str | None:
+        """The language in effect on a run, its own, its styles' or the document's defaults', or None. core-ts ``runLanguage``."""
+        from docx4j_py.model.fonts.run_font_selector import run_locale
+
+        r_pr = None if r is None else self._r_pr_of(r)
+        return run_locale(r_pr) or run_locale(self._style_rpr_of(_r_style(r_pr), para.p_style, para.cell))
+
     # -- hidden text (REQ-507) and formatting ----------------------------------------
 
     def _cell_of(self, p: Any, story: _Story) -> Any:
@@ -3351,6 +3362,16 @@ def _is_font_bullet(result: Any, lvl: Any) -> bool:
         return False
     font = font.strip().lower()
     return font in _BULLET_FONTS or (label == "o" and font == "courier new")
+
+
+def _first_run(items: list | None) -> Any:
+    """The first ``w:r`` among run-level items, in a holder too: the run whose formatting a ``w:fldSimple``'s result has; or None."""
+    for item in items or ():
+        if isinstance(item, rtrees.cls("R")):
+            return item
+        if (found := _first_run(rtrees.run_items(item))) is not None:
+            return found
+    return None
 
 
 def _in_code(story: _Story) -> bool:

@@ -1,0 +1,89 @@
+C380	QUOTE "1/0" \* Arabic	1/0
+C381	QUOTE "0/0" \* Arabic	0/0
+C382	QUOTE "1/0 and 5" \* Arabic	1/0 and 5
+C383	QUOTE "5 and 1/0" \* Arabic	5 and 1/0
+C384	QUOTE "5 / 0 * 2" \* Arabic	5 / 0 * 2
+C385	QUOTE "3 * -2" \* Arabic	-6
+C386	QUOTE "6 / -2" \* Arabic	-3
+C387	QUOTE "3 - -2" \* Arabic	5
+C388	QUOTE "3 + -2" \* Arabic	1
+C389	QUOTE "3 -- 2" \* Arabic	5
+C390	QUOTE "--5" \* Arabic	5
+C391	QUOTE "-5" \* Arabic	-5
+C392	QUOTE "- 5" \* Arabic	-5
+C393	QUOTE "5 -" \* Arabic	5 -
+C394	QUOTE "-2 * -3" \* Arabic	6
+C395	QUOTE "3 - 2 * 4" \* Arabic	-5
+C396	QUOTE "2 + 3 * 4" \* Arabic	14
+C397	QUOTE "2 * 3 + 4 * 5" \* Arabic	26
+C398	QUOTE "8 / 2 / 2" \* Arabic	2
+C399	QUOTE "8 / 2 * 4" \* Arabic	16
+C400	QUOTE "5 - (2)" \* Arabic	7
+C401	QUOTE "(5 + 3)" \* Arabic	8
+C402	QUOTE "(5 - 8)" \* Arabic	-3
+C403	QUOTE "2 * (3 + 4)" \* Arabic	14
+C404	QUOTE "2 ^ 3" \* Arabic	8
+C405	QUOTE "200% of 3" \* Arabic	5
+C406	QUOTE "50% * 4" \* Arabic	2
+C407	QUOTE "3 = 3" \* Arabic	6
+C408	QUOTE "3 > 2" \* Arabic	5
+C409	QUOTE "2(3)" \* Arabic	-1
+C410	QUOTE "2 (3)" \* Arabic	-1
+C411	QUOTE "1.5 + 1.5" \* Arabic	3
+C412	QUOTE "3 x 4" \* Arabic	7
+C413	QUOTE "1-2-3" \* Arabic	-4
+C414	QUOTE "2027-12-08" \* Arabic	2007
+C415	QUOTE "8/12/2027" \* Arabic	0
+C416	QUOTE "5-10 days" \* Arabic	-5
+C417	QUOTE "rows 3 - 7" \* Arabic	-4
+C418	QUOTE "pages 3–7" \* Arabic	10
+C419	QUOTE "$5 - $3" \* Arabic	2
+C420	QUOTE "1,000 - 1" \* Arabic	999
+C421	QUOTE "1,000,000 * 2" \* Arabic	2000000
+C422	QUOTE "12 * 1,5" \* Arabic	12 * 1,5
+C423	QUOTE "1/0" \* CardText	1/0
+C424	QUOTE "0/0" \* CardText	0/0
+C425	QUOTE "1/0 and 5" \* CardText	1/0 and 5
+C426	QUOTE "5 and 1/0" \* CardText	5 and 1/0
+C427	QUOTE "5 / 0 * 2" \* CardText	5 / 0 * 2
+C428	QUOTE "3 * -2" \* CardText	Error! Number cannot be represented in specified format.
+C429	QUOTE "6 / -2" \* CardText	Error! Number cannot be represented in specified format.
+C430	QUOTE "3 - -2" \* CardText	five
+C431	QUOTE "3 + -2" \* CardText	one
+C432	QUOTE "3 -- 2" \* CardText	five
+C433	QUOTE "--5" \* CardText	five
+C434	QUOTE "-5" \* CardText	Error! Number cannot be represented in specified format.
+C435	QUOTE "- 5" \* CardText	Error! Number cannot be represented in specified format.
+C436	QUOTE "5 -" \* CardText	5 -
+C437	QUOTE "-2 * -3" \* CardText	six
+C438	QUOTE "3 - 2 * 4" \* CardText	Error! Number cannot be represented in specified format.
+C439	QUOTE "2 + 3 * 4" \* CardText	fourteen
+C440	QUOTE "2 * 3 + 4 * 5" \* CardText	twenty-six
+C441	QUOTE "8 / 2 / 2" \* CardText	two
+C442	QUOTE "8 / 2 * 4" \* CardText	sixteen
+C443	QUOTE "5 - (2)" \* CardText	seven
+C444	QUOTE "(5 + 3)" \* CardText	eight
+C445	QUOTE "(5 - 8)" \* CardText	Error! Number cannot be represented in specified format.
+C446	QUOTE "2 * (3 + 4)" \* CardText	fourteen
+C447	QUOTE "2 ^ 3" \* CardText	eight
+C448	QUOTE "200% of 3" \* CardText	five
+C449	QUOTE "50% * 4" \* CardText	two
+C450	QUOTE "3 = 3" \* CardText	six
+C451	QUOTE "3 > 2" \* CardText	five
+C452	QUOTE "2(3)" \* CardText	Error! Number cannot be represented in specified format.
+C453	QUOTE "2 (3)" \* CardText	Error! Number cannot be represented in specified format.
+C454	QUOTE "1.5 + 1.5" \* CardText	three
+C455	QUOTE "3 x 4" \* CardText	seven
+C456	QUOTE "1-2-3" \* CardText	Error! Number cannot be represented in specified format.
+C457	QUOTE "2027-12-08" \* CardText	two thousand seven
+C458	QUOTE "8/12/2027" \* CardText	zero
+C459	QUOTE "5-10 days" \* CardText	Error! Number cannot be represented in specified format.
+C460	QUOTE "rows 3 - 7" \* CardText	Error! Number cannot be represented in specified format.
+C461	QUOTE "pages 3–7" \* CardText	ten
+C462	QUOTE "$5 - $3" \* CardText	two
+C463	QUOTE "1,000 - 1" \* CardText	nine hundred ninety-nine
+C464	QUOTE "1,000,000 * 2" \* CardText	Error! Number cannot be represented in specified format.
+C465	QUOTE "12 * 1,5" \* CardText	12 * 1,5
+C466	QUOTE "1/0" \# "0.0"	1/0
+C467	QUOTE "3 - -2" \# "0.0"	5.0
+C468	QUOTE "2 * (3 + 4)" \# "0.0"	14.0

@@ -272,6 +272,11 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   Markdown table cell; the conformance adapter turns labels off until D. C (struck text, CR-029's Phase
   D with it) done 2027-01-01 (section 12): `TextRun.struck`, `~~` round it in plain text (`struck: asis` for none) and Markdown, never in a
   block's `text` or `get_text()`. D (the suite re-pinned at docx4j 17.3.10) is proposed, waiting for that tag.
+- **CR-053** (a field's `\*` switches as Word applies them, the port of docx4j-core-ts's CR-042 sections 13 and 14): done 2027-01-02, for the release
+  after 0.3.0. Every `\*` applies in order, a number format always to the field's own number (`formatting.worth_of` works a text out as a formula);
+  capital and small letters go by the language of the field's own runs through `model/letter_case.py`, never `str.upper`. `\* Caps` keeps Word's rule for a text's
+  last word (the user, 2027-01-02). Word's plain mistakes, and the accents it drops, aren't copied (the portfolio's `docs/words_mistakes_across_ports.md`; section 5
+  lists ours): a new departure is the user's to decide, and goes on both lists.
 
 `REPORT.md` is the original xsdata feasibility experiment. WordprocessingML only until CR-001 D
 and CR-002 C.
@@ -380,7 +385,7 @@ hand-written files are exactly those in `codegen/clean.py`'s `KEEP`, listed by p
   `reject_all`, `report`) and CR-011's text model:
   `model/text/` (`extract`, `TextOptions`, `TextResult`, `plain_text`, `markdown`, the
   commonmark-java renderer port, `link_targets.py`, docx4j's link allowlist, `field_ends.py`, which fields have no end), with Phase C's `model/chart/` (a chart as a table and a
-  description), `model/math/` (OMML to LaTeX), `model/fields/` (field formatting switches; since CR-025
+  description), `model/math/` (OMML to LaTeX), `model/fields/` (field formatting switches, with `model/letter_case.py`, CR-053; since CR-025
   docx4j's `FieldInstruction`, `FieldContext` and the evaluators by name) and
   `model/java_text.py` (Java's `DecimalFormat` and `SimpleDateFormat`, for those two); CR-009's
   `model/color/` (`ResolvedColor`, `ThemeColors`, `WordColors`, whose `normalise` and `stated` are

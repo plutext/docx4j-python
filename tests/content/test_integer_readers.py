@@ -173,9 +173,11 @@ LISTED: dict[str, str] = {
     "model/content/trial.py::TrialPackage.compatibility_mode::int(self._package.compatibility_mode)": MODE,
     # custom XML, fields, Markdown in
     "model/customxml/kinds.py::_symbol_of::int(text, 16)": HEX,
-    "model/fields/formatting.py::_format_general::int(value)": NUMBER,
     "model/fields/formatting.py::_parse_date::int(found.group(0))": TEXT,
     "model/fields/formatting.py::_parse_double::float(text.replace('Infinity', 'inf'))": TEXT,
+    "model/fields/formatting.py::_to_the_power::float(power)": NUMBER,
+    "model/fields/formatting.py::_to_the_power::float(value)": NUMBER,
+    "model/fields/formatting.py::apply_formatting_switch::float(worth)": NUMBER,
     "model/fields/evaluators.py::_sequence::int(reset.strip())": TEXT,
     "model/fields/sources.py::parse_w3cdtf::int(year)": W3CDTF,
     "model/fields/sources.py::parse_w3cdtf::int(month or 1)": W3CDTF,

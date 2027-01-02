@@ -1084,6 +1084,7 @@ word small, as docx4j did until its `4e6544b74` the same day (for 17.3.10), whic
 first was read.
 
 All 224 of the round's `QUOTE` and `REF` cases are Word's (`tests/fixtures/field-capitals/`, `tests/text/test_first_cap.py`). Taken to be alike, not measured: a typographic apostrophe.
+**Since CR-053** (2027-01-02) `\* Caps` follows two later rounds, and the first two items under **Left** are done.
 
 `bahtText` and `dollarText` have no formatter and count in decimal, as Word counts them.
 

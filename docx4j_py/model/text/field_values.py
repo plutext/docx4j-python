@@ -30,7 +30,9 @@ Nothing else (``FORMTEXT`` is the walk's, from its form field data): not
 ``MERGEFIELD`` (no data is supplied), ``DATE``, ``TIME``, ``PRINTDATE`` (a
 "now" would make the text change with the clock; CR-025 D14), the layout fields
 or the external ones, and never a field with ``w:fldLock``. A field whose
-value cannot be found keeps its cached result. What only a write-back shows
+value cannot be found keeps its cached result, and so does one that would be a
+number in the words of another language than English (CR-053). A ``\\*`` switch
+changes letters by the language of the field's own runs. What only a write-back shows
 is not here: a ``REF``'s result in the bookmark's formatting, ``NOTEREF \\f``'s
 character style, ``\\h``'s hyperlink.
 
@@ -51,6 +53,7 @@ and :attr:`FieldValues.unreadable_parts` names it for the walk's
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 __all__ = ["COMPUTED", "FieldValues"]
@@ -114,11 +117,18 @@ class FieldValues:
         properties = getattr(context, "_properties", None) if context is not None else None
         return properties.unreadable_parts if properties is not None else []
 
-    def compute(self, instr: str | None, section: int | None = None) -> str | None:
-        """A field's computed result, or None to keep its cached one; `section` the main story's (from 1), or None."""
+    def compute(
+        self, instr: str | None, section: int | None = None, language: Callable[[], str | None] | None = None
+    ) -> str | None:
+        """A field's computed result, or None to keep its cached one.
+
+        `section` is the main story's (from 1), or None; `language` gives the
+        language of the field's own runs, asked only where a ``\\*`` switch may
+        go by it (CR-053).
+        """
         from docx4j_py.model.fields import FieldInstruction, apply_formatting_switch
         from docx4j_py.model.fields import evaluators as registry
-        from docx4j_py.model.fields.formatting import PropertyAbsentError
+        from docx4j_py.model.fields.formatting import FieldValueError, PropertyAbsentError
 
         context = self.context
         if context is None or instr is None:
@@ -131,6 +141,7 @@ class FieldValues:
         evaluator = registry.get(name)
         if evaluator is None:
             return None
+        context.language = language() if language is not None and instruction.has_switch("\\*") else None
         try:
             value = evaluator(instruction, context)
         except PropertyAbsentError as absent:
@@ -140,6 +151,8 @@ class FieldValues:
         if value is None or registry.formats_itself(instruction):
             return value
         try:
-            return apply_formatting_switch(context.package, instruction, value)
+            return apply_formatting_switch(context.package, instruction, value, context.language)
+        except FieldValueError:
+            return None  # a number in the words of a language not known here keeps its cached result
         except Exception:  # noqa: BLE001 - a switch docx4j refuses leaves the value as it is
             return value

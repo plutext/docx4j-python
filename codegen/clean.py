@@ -45,6 +45,7 @@ KEEP = {
     "model/fields/date_names.py",  # CR-014 phase 1b: the names of a language, from resources/date-names.json (inside "model" too)
     "model/listnumbering/default_definition.py",  # CR-034 Phase B: Word's default list definition (inside "model" too)
     "model/document_defaults.py",  # CR-047 Phase A: DocumentDefaults, Word's defaults where none are stated (inside "model" too)
+    "model/letter_case.py",  # CR-053: capital and small letters by a language, as Word has them (inside "model" too)
     "docx",  # CR-003 Phase J: the python-docx facade, all hand written
 }
 
