@@ -62,7 +62,7 @@ def _switch(switches: str, value: str, language: str | None = None) -> str:
 
 def test_the_fixtures_are_the_rounds() -> None:
     lines = (FIXTURES / "SHA1SUMS").read_text().splitlines()
-    assert len(lines) == 11
+    assert len(lines) == 12
     for line in lines:
         digest, name = line.split()
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
@@ -274,6 +274,15 @@ def test_the_sums_are_all_there() -> None:
     assert len(_sums()) == 89
 
 
+def test_a_picture_on_a_text_reads_it_alike() -> None:
+    r"""docx4j's round ``hash-w1``: 37 texts under ``\# "0.0"``, ``$-5``, ``1e3`` and one with no number left as they are."""
+    rows = [line.split("\t") for line in (FIXTURES / "picture-texts.tsv").read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 37
+    assert [(text, word, _switch(r'\# "0.0"', text)) for text, word in rows if _switch(r'\# "0.0"', text) != word] == []
+    field = FldSimpleModel(r'DOCPROPERTY x \# "0.0"')  # which takes the first number still (CR-053 section 6)
+    assert [apply_formatting_switch(None, field, text) for text in ("hello", "3 and 4")] == [SYNTAX_ERROR, "3.0"]
+
+
 @pytest.mark.parametrize(
     ("text", "worth"),
     [
@@ -285,11 +294,17 @@ def test_the_sums_are_all_there() -> None:
         ("10:30", 40),
         ("(5) and 7", 2),
         ("5%", Fraction(1, 20)),
+        ("-$5", -5),
+        ("$-5", None),
+        ("£-5", None),
+        ("1e3", None),
         # not asked of Word: this package's own readings
         ("1) 5", 6),
         ("(1 + 2", 3),
         ("f() 5", 5),
         ("% 5", 5),
+        ("5 € - 3 €", 2),
+        ("12 eggs", 12),
         ("* 5", None),
         ("3 * * 2", None),
         ("", None),
@@ -393,7 +408,7 @@ def test_a_date_goes_by_its_own_rules() -> None:
         (r"\* CardText \* Caps", "121", "One Hundred Twenty-One"),
         (r"\* Roman \* Lower", "14", "xiv"),
         (r'\# "0.0"', "1,234.5", "1234.5"),
-        (r'\# "0.0" \* Upper', "one", SYNTAX_ERROR),
+        (r'\# "0.0" \* Upper', "one", "ONE"),
     ],
 )
 def test_switches_in_order(switches: str, value: str, expected: str) -> None:

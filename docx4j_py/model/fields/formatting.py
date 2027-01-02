@@ -37,7 +37,6 @@ not take raises, and the caller keeps the value.
 from __future__ import annotations
 
 import datetime
-import math
 import re
 import unicodedata
 from collections.abc import Callable
@@ -420,6 +419,8 @@ class NumberSymbols(NamedTuple):
 #: none (:func:`_plain`). Anything else, a word or a colon, is passed over.
 _TOKEN = re.compile(r"[0-9]+(?:\.[0-9]*)?|\.[0-9]+|[-+*/^%()\x00]")
 _THREE_DIGITS_ALONE = re.compile(r"[0-9]{3}(?![0-9])")
+#: What Word leaves alone wherever it stands: a currency sign with the number's own sign after it, and a power of ten.
+_LEFT_ALONE = re.compile(r"(?:^|[^0-9.\s])\s*\$\s*[-+]|[0-9.][eE][-+]?[0-9]")
 #: A text is no number past so many items, brackets so deep or a power so large: this package's own limits.
 _MOST_TOKENS, _DEEPEST, _LARGEST_POWER = 1000, 50, 1000
 
@@ -441,11 +442,15 @@ def worth_of(text: str, symbols: NumberSymbols | None = None) -> Fraction | None
       passed over (``$5 - $3`` is 2), and ``%`` is a hundredth;
     * brackets group, ``2 * (3 + 4)`` 14, but round a number alone they make it
       negative: ``(5)`` is -5 and ``5 - (2)`` 7;
-    * an operator with no number after it (``5 -``), a division by zero, and a
-      separator between digits that groups none beside an operator (``12 * 1,5``)
-      leave the text as it is.
+    * an operator with no number after it (``5 -``), a division by zero, a
+      separator between digits that groups none beside an operator (``12 * 1,5``),
+      a sign after a currency sign (``$-5``, where ``-$5`` is -5) and a power of ten
+      (``1e3``) leave the text as it is (the last two docx4j's round ``hash-w1``).
     """
-    tokens = _TOKEN.findall(_plain(text, symbols or NumberSymbols()))
+    plain = _plain(text, symbols or NumberSymbols())
+    if _LEFT_ALONE.search(plain):
+        return None
+    tokens = _TOKEN.findall(plain)
     if len(tokens) > _MOST_TOKENS or not any(_is_number(t) for t in tokens):
         return None
     if "\x00" in tokens:
@@ -460,7 +465,10 @@ def worth_of(text: str, symbols: NumberSymbols | None = None) -> Fraction | None
 
 
 def _plain(text: str, symbols: NumberSymbols) -> str:
-    """A text with ``.`` for its decimal symbol and no group separators; a separator between two digits that groups none is ``\\0``."""
+    """A text with ``.`` for its decimal symbol, no group separators, and ``$`` for any currency sign.
+
+    A separator between two digits that groups none is ``\\0``.
+    """
     out: list[str] = []
     for at, c in enumerate(text):
         if c == symbols.decimal:
@@ -468,8 +476,10 @@ def _plain(text: str, symbols: NumberSymbols) -> str:
         elif symbols.groups(c):
             within = at > 0 and text[at - 1] in "0123456789" and text[at + 1 : at + 2] in tuple("0123456789")
             out.append("" if within and _THREE_DIGITS_ALONE.match(text, at + 1) else "\x00" if within else " ")
+        elif c in ".\x00":
+            out.append(" ")
         else:
-            out.append(" " if c in ".\x00" else c)
+            out.append("$" if unicodedata.category(c) == "Sc" else c)
     return "".join(out)
 
 
@@ -843,12 +853,15 @@ def apply_formatting_switch(package: Any, model: FieldInstruction, value: str, l
         return SWITCH_ARGUMENT_MISSING
     if _is_late("\\#", parameters):
         return _apply_general(parameters, PICTURE_FIRST, symbols, lang, after="\\#", own=value)
-    try:
-        number = _number(package, model, value)
-    except ValueError:
+    if model.name in _FIRST_NUMBER:
+        try:
+            number = _number(package, value)
+        except ValueError:
+            return SYNTAX_ERROR
+    else:
         worth = worth_of(value, symbols)
-        if worth is None:  # a formula that can't be worked out is left as it is, as Word leaves it
-            return _apply_general(parameters, value, symbols, lang) if any(c in "0123456789" for c in value) else SYNTAX_ERROR
+        if worth is None:  # no number, or a formula that can't be worked out: the text, as Word leaves it
+            return _apply_general(parameters, value, symbols, lang)
         number = float(worth)
     return _apply_general(parameters, _format_number(number_format, number), symbols, lang, after="\\#", own=value)
 
@@ -918,14 +931,13 @@ def _apply_general(
     return shown
 
 
-def _number(package: Any, model: FieldInstruction, value: str) -> float:
-    """A field's value as a number; a ``DOCPROPERTY``'s or ``MERGEFIELD``'s drawn out of its text."""
-    if model.name in ("DOCPROPERTY", "MERGEFIELD"):
-        value = extract_number(value, _decimal_symbol(package))
-    number = _parse_double(value)
-    if math.isnan(number):
-        return number
-    return number
+#: The fields whose ``\\#`` picture takes the first number in the text, as docx4j's do. Word works theirs out too (CR-053 section 6).
+_FIRST_NUMBER = frozenset({"DOCPROPERTY", "MERGEFIELD"})
+
+
+def _number(package: Any, value: str) -> float:
+    """The first number in a ``DOCPROPERTY``'s or ``MERGEFIELD``'s text."""
+    return _parse_double(extract_number(value, _decimal_symbol(package)))
 
 
 def _decimal_symbol(package: Any) -> str | None:

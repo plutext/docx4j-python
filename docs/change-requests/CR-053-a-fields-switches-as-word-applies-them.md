@@ -65,10 +65,12 @@ As before, but a fraction or a raised digit is passed over (`½Usa`), and a loos
   `Alphabetic`.
 - **A text is worked out as a formula** (`worth_of`). Numbers with words, commas or colons between them are added, so `1 February 2027` is 2028
   and `10:30` is 40. `+ - * / ^ %` and brackets act. Brackets round a number alone make it negative, so `5 - (2)` is 7. A formula that can't be
-  worked out (`5 -`, `1/0`, `12 * 1,5`) leaves the text as it is. All 89 cases of the round `core-ts-japanese-2` are Word's. Neither core-ts's
+  worked out (`5 -`, `1/0`, `12 * 1,5`) leaves the text as it is, and so do a sign after a currency sign (`$-5`, though `-$5` is -5) and a
+  power of ten (`1e3`). All 89 cases of the round `core-ts-japanese-2` are Word's. Neither core-ts's
   nor docx4j's rule gave all of them when this was built.
-- **A `\#` picture on a text** reads it the same way, where it gave `!Syntax Error` for anything but a bare number. So
-  `REF Total \# "0.00"` reads `1,234.50`. A `DOCPROPERTY` still takes the first number in its text, as docx4j's does.
+- **A `\#` picture on a text** reads it the same way, and a text with no number stays as it is, where both gave `!Syntax Error`. So
+  `REF Total \# "0.00"` reads `1,234.50`. All 37 texts of docx4j's round `hash-w1` are Word's under `\# "0.0"`, in `QUOTE` and in `REF`. A `DOCPROPERTY`
+  still takes the first number in its text, as docx4j's did at the port (section 6).
 - **The symbols are the document's**, `w:decimalSymbol` and the group separator that goes with it.
 - **Words are English's.** In any other language a field with `CardText`, `OrdText`, `Ordinal` or `DollarText` keeps the result Word stored.
 
@@ -112,7 +114,13 @@ beside it.
 - **`=` fields** aren't computed (CR-026), so the 28 of them in docx4j's round `caps-w1` keep their stored results. The other 224 of its 252 are
   Word's, where 213 were. The switches are ready for them: from the values of
   the 839 fields in `n1-words` and `n2-numerals` they write Word's text, but for section 5's 55.
-- **A picture of two sections** (`\# "0;(0)"`) is refused, as docx4j refused it at the port. CR-026.
+- **The rest of `\#`**, docx4j's round `hash-w1` (2 January 2027): of its 599 cases 251 still differ from Word, where 440 did. Not approved, and
+  not begun:
+  - what a picture writes: a space for each `#` with no digit (`  14.55`), pictures in sections (`0;(0);zero`), which are refused, and `0%` of 1,234.5,
+    which rounds a half to the even digit;
+  - what a `DOCPROPERTY` reads: Word works its text out as it does any other's, so `3 and 4` is 7, where this takes the 3;
+  - a property that is a number or a yes or no in the file (`vt:r8`, `vt:i4`, `vt:bool`), which isn't computed at all: its
+    field keeps its stored result, with a picture or without. Word gives `14.5`, `7` and `Y`.
 - **`w:caps` in the text model** is CR-029's. `upper_case` is ready for it.
 - **Not asked of Word:** a bracket with no other (`1) 5`), words between a bracket and its number (`(page 5)`), and a leading `*` or `/`. The first two
   are read as if the odd bracket or the words weren't there, and the last leaves the text alone.
@@ -121,10 +129,12 @@ beside it.
 ## 7. Checked
 
 - **`tests/text/test_field_switches.py`** holds all of it to Word's answers, each difference counted by its cause: 663 and 198 texts of letters,
-  196 in 24 languages, 1,298 by language tag, 154 of `\* Caps` and `\* FirstCap`, 839 numbers, 89 sums, and 123 of switch order, of which one is the
-  refused picture of section 6.
+  196 in 24 languages, 1,298 by language tag, 154 of `\* Caps` and `\* FirstCap`, 839 numbers, 89 sums, 37 texts under a picture, and 123 of switch
+  order, of which one is a picture in sections, refused (section 6).
 - **The letters are the same on Python 3.12, 3.13 and 3.14**, every character of Unicode compared. Python 3.14's tables have capitals for `ƛ` and `ɤ`, new in Unicode
   16.0, which would have differed; both are left as they are.
 - **The full suite:** 16,963 passed. The one failure, `test_the_script_would_write_what_is_committed`, was there before: it compares with
   docx4j-core-ts's newest commit and doesn't fail in CI. `ƛ` and `ɤ` were settled while it ran, and the field tests were run again after.
+- **After the first commit** (`4075033`) docx4j's round `hash-w1` showed three readings wrong, `$-5`, `1e3` and a text with no number under a picture. They were put
+  right the same day, and every test of the text model, the tracked changes and the number readers run again.
 - **Tests that changed with the behaviour:** `test_integer_readers.py`'s list of number conversions alone. Every earlier test of a switch passes as it was.

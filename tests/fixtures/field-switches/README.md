@@ -9,6 +9,8 @@ for updating fields (Word 16.0.20326.20440, 1 and 2 January 2027).
   this package has from another source and doesn't hold to them.
 - **`sums.tsv`**: 89 `QUOTE` fields whose text holds several numbers, from the round `core-ts-japanese-2` (`q1-fields`): the
   case, the field, and what Word wrote, the same in both runs. Read from Word's two saves for this fixture.
+- **`picture-texts.tsv`**: 37 texts in a `QUOTE` field under `\# "0.0"`, each with what Word wrote, the same in both runs. From docx4j's
+  round `hash-w1` (2 January 2027, 599 cases), read from Word's saves for this fixture.
 
 `tests/text/test_field_switches.py` reads them. It names each place this package differs from Word on purpose.
 
