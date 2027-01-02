@@ -8,6 +8,7 @@ it is instead, in docx4j and here.
 from __future__ import annotations
 
 import re
+import unicodedata
 from functools import cache
 
 __all__ = ["MONTH_NAMES_RESOURCE", "is_date_text"]
@@ -43,7 +44,7 @@ def is_date_text(text: str) -> bool:
     some language. ``8/12/27`` and ``10:30`` could be something else, and a date
     among other words is no date.
     """
-    text = text.strip()
+    text = unicodedata.normalize("NFC", text.strip())  # an accent typed apart is the name's own
     if not 8 <= len(text) <= 80:
         return False
     if found := _YEAR_FIRST.fullmatch(text):

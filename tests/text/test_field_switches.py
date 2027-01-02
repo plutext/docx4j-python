@@ -518,10 +518,11 @@ def test_a_date_goes_by_its_own_rules() -> None:
         "8 December 2027", "8 Dec 2027", "8-Dec-2027", "8th December 2027", "December 8, 2027", "Wednesday, 8 December 2027",
         "Wednesday, December 8, 2027 8:05 PM", "8. Dezember 2027", "8 d\u00e9cembre 2027", "8 de diciembre de 2027",
         "2027\u5e7412\u67088\u65e5", " 8 December 2027 ", "8 \u0434\u0435\u043a\u0430\u0431\u0440\u044f 2027", "8\u00a0d\u00e9cembre 2027",
+        "8\u00a0d\u00e9cembre\u202f2027", "8 de\u0301cembre 2027",
     ],
 )  # fmt: skip
 def test_a_text_that_is_wholly_a_date_is_left_as_it_is(date: str) -> None:
-    """docx4j's list (``510ad47ef``) and two more; Word adds its numbers up, and the user decided not to (2 January 2027)."""
+    """docx4j's list (``510ad47ef``, ``7f76463f4``) and some more; Word adds its numbers up, and the user decided not to (2 January 2027)."""
     package = create_package()
     package.main_document_part.document_settings_part.contents.decimal_symbol = CtSettingsDecimalSymbol(val=",")
     for switch in (r"\* Arabic", r"\* Roman", r"\* CardText", r"\* DollarText", r"\* Hex", r'\# "#,##0.00"'):

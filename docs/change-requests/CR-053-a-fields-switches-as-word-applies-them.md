@@ -109,7 +109,7 @@ Word's; 0.3.0 had 159 of them. But the 12 of them on `2027-12-08` were left as t
 **A text that is wholly a date is left as it is** by every number format and every `\#` picture, where Word adds its numbers up: it makes 2007 of `2027-12-08` and 2028 of
 `1 February 2027`. The user decided this on 2 January 2027, for docx4j first ("obviously a date, so it shouldn't be adding up numbers in that case!") and then for this package.
 
-- The rule is docx4j's `TextWorth.isDate` (`510ad47ef`), here `model/fields/date_texts.py`. The year has four digits, first or last, with `-`, `/` or `.`; or there is a day, a month's name
+- The rule is docx4j's `TextWorth.isDate` (`510ad47ef`, `7f76463f4`), here `model/fields/date_texts.py`. The year has four digits, first or last, with `-`, `/` or `.`; or there is a day, a month's name
   and a year, in any language; or the Chinese, Japanese or Korean form. A time and a zone may follow.
 - `8/12/27`, `10:30` and a date among other words are worked out as before, as Word does.
 - The months' names come from `resources/month-names.txt`, 3,598 of them, which `scripts/generate_date_names.py` writes. They are only for knowing a date, never for writing one.
@@ -120,7 +120,8 @@ Word's; 0.3.0 had 159 of them. But the 12 of them on `2027-12-08` were left as t
 - **One the author added**, such as `Signed`, is a day with no time. The day is the one it falls on in the package's zone, `pkg.date_time_zone`: 13:00 UTC on 8 December is 9 December in Sydney.
   With a `\@` picture it is written in it, `8 December 2027`, any hours as 00. With none it is `12/8/2027`.
 - **`CreateTime`, `LastSavedTime` and `LastPrinted`** with no picture are `12/8/2027 4:04 PM`. Until now they were the file's own text. With one they were right already (CR-034 section 11.4).
-- **Word writes a date with no picture in its computer's own format**, which a file doesn't say. This package writes the US one, as it does for `CREATEDATE`. core-ts goes by the document's language.
+- **Word writes a date with no picture in its computer's own format**, which a file doesn't say. This package writes the US one, as it does for `CREATEDATE`. docx4j (`7f76463f4`)
+  and core-ts go by the document's language.
 - **The stored result stays** where a picture can't be written here: one with Japanese, Chinese or Korean parts, an unquoted word, no part of a date at all, or a month's or weekday's name where the text isn't in
   English. 190 of the round's 303 fields are of this kind, most of them asked about East Asian dates.
 - **A text ending in `Z`** with a `\@` picture is its own clock, no zone: `2027-12-08T20:05:06Z` is `8 December 2027 20:05:06`. The picture was ignored.
