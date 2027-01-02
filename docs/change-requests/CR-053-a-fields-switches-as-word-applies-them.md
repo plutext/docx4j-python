@@ -188,6 +188,10 @@ opened and saved twice, both runs alike. All opened silently. Word's answers are
 - **Word writes a linked control again each time it opens the file**, so a reader may see its text in place of this package's in the second, third and fourth rows.
 - **`w:fullDate` stays** in 183 of the 185 linked controls. It went from two, a Hebrew and a Persian date with the weekday. The link still has the date. Of the 30 unlinked, nine lost it, all with a
   weekday or in Thai, and two had it changed: an English one lost its time of day, and a Japanese one with its weekday (`2027年2月1日 Monday`) got 2 January 2027 for 1 February.
+- **Why: Word swaps the day and the month.** The round `cr053-d` (the same day and build; 135 unlinked controls, seven languages, five dates, two runs alike, all silent) has other dates than that of the run.
+  With a weekday in the picture, Word's save swaps every date that can be swapped in Japanese, Chinese and US numbers (4 March 2027 becomes 3 April), drops the Korean ones and the German February and
+  March, and elsewhere keeps the day and loses the time. All 55 with no weekday are kept whole. No text changed. It fits Word reading the text again by its computer's region, Australia here, which no
+  other region has been tried to confirm. It is WD-023 in the portfolio's `docs/word_defects.md`. So in a file Word has saved, trust an unlinked control's text over its `w:fullDate`.
 - **Word puts the language's comma or hyphen into `w:dateFormat` itself**, `dddd، d MMMM yyyy` and `d–M–yyyy`. Read again here, they give the same text.
 - **Word takes a region it doesn't know out of the file**: `de-BE`, `fr-BF`, `el-CY` and `tr-CY` come back as `<w:lid/>` with no language.
 
