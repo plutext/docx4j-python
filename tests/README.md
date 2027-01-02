@@ -986,6 +986,13 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > **2027-01-02, CR-053's round `cr053-c` (five documents in `out/cr053-c/`, built over `9f3e3b2`; the user: "yes"): passed** (Word
 > 16.0.20326.20440, through the bridge, 10 jobs and the control set, all silent). Date controls linked to a date, filled by this package in 43
 > languages: Word has the same text in all 129, and elsewhere differs only where CR-053 sections 3.8 and 5 say so.
+>
+> **2027-01-02, from the 0.3.0 wheel again, now with CR-053, round `v030-w2` (the user: "yes"): every file opened and was saved with no
+> repair, and the one prompt is `v030-w1`'s, the Compatibility Checker on `7-comments.docx`** (Word 16.0.20326.20440, through the bridge, the 17
+> files twice, 34 jobs and the control set). `scripts/release_check.sh` passed at `72ff602`: 13,883 passed, 58 skipped; 17 artefacts, 246 entries,
+> 0 differ beyond the dates. The wheel `docx4j-0.3.0-py3-none-any.whl` is SHA-1 `3914170434f740f364d7c135ead4fbe91df2fbac`. The round's files are from the
+> build at `504ed82`, which differs from it in the PyPI page's text alone. Word's save of each has the text and the number of tracked changes ours has, and
+> its text saves are `v030-w1`'s, byte for byte. As then, nobody looked at what only Word's window shows.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown

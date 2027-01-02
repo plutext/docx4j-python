@@ -33,8 +33,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
 - **CR-007** (PyPI): closed 2026-09-20. `docx4j` (import name `docx4j_py`) is on PyPI: 0.1.0 over
   `docx4j-xsdata 26.2.1`, and 0.2.0 (2026-10-25) over `docx4j-xsdata 26.2.3`, each published by
   trusted publishing from a GitHub release (`RELEASING.md`; the fork's is its `REBASING.md`
-  "Releasing"). 0.3.0 is prepared, not published: `scripts/release_check.sh` passed at `fb023ee` and the wheel's artefacts went through Word 2027-01-01
-  (round `v030-w1`, `tests/README.md`). The gates are
+  "Releasing"). 0.3.0 is prepared, not published: `scripts/release_check.sh` passed at `72ff602` and the wheel's artefacts went through Word 2027-01-02
+  (round `v030-w2`, `tests/README.md`). The gates are
   `scripts/release_check.sh` plus the Word check. `pyproject.toml` depends on
   `docx4j-xsdata[lxml]>=26.2.5,<26.3` (since CR-031 Phase A, unreleased here) and `lxml>=6.2.1` (its security releases,
   2026-12-22, CR-031 section 14.3); `CHANGELOG.md` is the record, and `docs/pypi-readme.md`
