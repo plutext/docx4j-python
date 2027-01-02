@@ -4,7 +4,8 @@ docx4j's ``org.docx4j.model.fields.FieldContext`` at ``c3e9920e5`` (its CR-067
 D10, D12): the package; the zone a date field's instant is shown in (this
 context's, else the package's ``date_time_zone``, else the process's); a
 clock (``DATE``, ``TIME``, ``PRINTDATE``); the language a result's letters are
-changed by (the field's own runs', CR-053); the user (``USERNAME``,
+changed by and its dates are written in (the field's own runs', else the
+document's, CR-053); the user (``USERNAME``,
 ``USERINITIALS``, ``USERADDRESS``), absent by default; the section the field
 is in (``SECTION``); and the state one pass over a document accumulates
 (``SEQ`` counters, the text of the bookmarks seen so far, the note numbers).
@@ -70,6 +71,8 @@ class FieldContext:
     """One pass's context: the package, the zone, the clock, the user and what the pass has counted."""
 
     __slots__ = (
+        "_document_language",
+        "_language",
         "_note_numbers",
         "_properties",
         "_variables",
@@ -78,7 +81,6 @@ class FieldContext:
         "clock",
         "computes",
         "document",
-        "language",
         "package",
         "section",
         "sequences",
@@ -110,9 +112,8 @@ class FieldContext:
         self._zone = zone_of(zone)
         #: What gives "now" (``DATE``, ``TIME``, ``PRINTDATE``): an aware datetime; now by default.
         self.clock: Callable[[], datetime.datetime] = clock or _now
-        #: The language of the field's own runs, by which ``\\* Upper`` and its like change letters (CR-053), or None: US
-        #: English. The text model sets it for each field; month and day names are in English whatever it is (CR-025 D7).
-        self.language = language.strip() if isinstance(language, str) and language.strip() else None
+        self._document_language: tuple[str | None] | None = None
+        self.language = language
         #: The user the user fields show, or None (they keep their cached result).
         self.user: FieldUser | None = FieldUser.of(user)
         #: The section (from 1) of the main story the field is in, or None (``SECTION`` keeps its cached result).
@@ -146,6 +147,29 @@ class FieldContext:
         from docx4j_py.model.dates import zone_of
 
         self._zone = zone_of(value)
+
+    @property
+    def language(self) -> str | None:
+        """The language of the field's own runs, as set, else the document's; None where neither says: US English.
+
+        ``\\* Upper`` and its like change letters by it, and a date's picture is
+        written in its names (CR-053). The text model sets it for each field.
+        docx4j ``FieldContext.getLanguage()``.
+        """
+        return self._language or self.document_language
+
+    @language.setter
+    def language(self, value: str | None) -> None:
+        self._language = value.strip() if isinstance(value, str) and value.strip() else None
+
+    @property
+    def document_language(self) -> str | None:
+        """The document's default language (``w:docDefaults``), read once, or None: a date with no picture is in its short form."""
+        if self._document_language is None:
+            from docx4j_py.model.customxml.bindings import document_language
+
+            self._document_language = (document_language(self.package),)
+        return self._document_language[0]
 
     def now(self) -> datetime.datetime:
         """The moment ``DATE``, ``TIME`` and ``PRINTDATE`` show: the clock's, aware (a naive one is UTC)."""

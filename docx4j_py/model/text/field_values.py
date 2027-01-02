@@ -11,8 +11,9 @@ CR-067) with this walk's :class:`~docx4j_py.model.fields.FieldContext`:
   ``COMMENTS``, ``LASTSAVEDBY`` and ``REVNUM`` (one given a text argument gives
   that text, as Word sets the property), and ``CREATEDATE`` and ``SAVEDATE``,
   the property's instant to the minute in the package's zone
-  (``pkg.date_time_zone``, else the process's), in Word's default format
-  where the field has no ``\\@`` (``2/3/2024 3:05:00 PM``);
+  (``pkg.date_time_zone``, else the process's), in the document's language's
+  own short form where the field has no ``\\@`` (``2/3/2024 3:05:00 PM``,
+  ``03.02.2024 15:05:00``);
 * ``SEQ``, counted in reading order (``\\r``, ``\\c`` and ``\\h`` honoured;
   ``\\s`` not);
 * ``REF`` to a bookmark, its text in the view (with ``\\n``, ``\\r``, ``\\w``,
@@ -32,7 +33,8 @@ Nothing else (``FORMTEXT`` is the walk's, from its form field data): not
 or the external ones, and never a field with ``w:fldLock``. A field whose
 value cannot be found keeps its cached result, and so does one that would be a
 number in the words of another language than English (CR-053). A ``\\*`` switch
-changes letters by the language of the field's own runs. What only a write-back shows
+changes letters, and a ``\\@`` picture names months and days, by the language
+of the field's own runs. What only a write-back shows
 is not here: a ``REF``'s result in the bookmark's formatting, ``NOTEREF \\f``'s
 character style, ``\\h``'s hyperlink.
 
@@ -123,8 +125,8 @@ class FieldValues:
         """A field's computed result, or None to keep its cached one.
 
         `section` is the main story's (from 1), or None; `language` gives the
-        language of the field's own runs, asked only where a ``\\*`` switch or a
-        property's date may go by it (CR-053).
+        language of the field's own runs, asked only where a ``\\*`` or ``\\@``
+        switch may go by it (CR-053).
         """
         from docx4j_py.model.fields import FieldInstruction, apply_formatting_switch
         from docx4j_py.model.fields import evaluators as registry
@@ -141,7 +143,7 @@ class FieldValues:
         evaluator = registry.get(name)
         if evaluator is None:
             return None
-        by_language = instruction.has_switch("\\*") or (name == "DOCPROPERTY" and instruction.has_switch("\\@"))
+        by_language = instruction.has_switch("\\*") or instruction.has_switch("\\@")
         context.language = language() if language is not None and by_language else None
         try:
             value = evaluator(instruction, context)

@@ -1,0 +1,858 @@
+aa-DJ aa-ER aa-ET af-NA agq-CM ak-GH ar-001 ar-DJ ar-ER ar-IL ar-KM ar-MR ar-PS ar-SD ar-SO ar-SS ar-TD asa-TZ ast-ES bas-CM bem-ZM bez-TZ bin-NG bm-Latn-ML bo-IN brx-IN byn-ER ca-AD ca-FR ca-IT ccp-Cakm-BD ccp-Cakm-IN ce-RU ceb-Latn-PH cgg-UG cu-RU da-GL dav-KE de-BE de-IT dje-NE dua-CM dyo-SN ebu-KE ee-GH ee-TG el-CY en-001 en-029 en-150 en-AE en-AG en-AI en-AS en-AT en-BB en-BE en-BI en-BM en-BS en-BW en-BZ en-CC en-CH en-CK en-CM en-CX en-CY en-DE en-DK en-DM en-ER en-FI en-FJ en-FK en-FM en-GD en-GG en-GH en-GI en-GM en-GU en-GY en-HK en-ID en-IL en-IM en-IO en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-MG en-MH en-MO en-MP en-MS en-MT en-MU en-MW en-MY en-NA en-NF en-NG en-NL en-NR en-NU en-PG en-PH en-PK en-PN en-PR en-PW en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SL en-SS en-SX en-SZ en-TC en-TK en-TO en-TT en-TV en-TZ en-UG en-UM en-VC en-VG en-VI en-VU en-WS en-ZM en-ZW eo-001 es-BR es-BZ es-GQ es-PH ewo-CM ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-SL fo-DK fr-BF fr-BI fr-BJ fr-BL fr-CF fr-CG fr-DJ fr-DZ fr-GA fr-GF fr-GN fr-GP fr-GQ fr-KM fr-MF fr-MG fr-MQ fr-MR fr-MU fr-NC fr-NE fr-PF fr-PM fr-RW fr-SC fr-SY fr-TD fr-TG fr-TN fr-VU fr-WF fr-YT fur-IT gsw-CH gsw-LI guz-KE gv-IM ha-Latn-GH ha-Latn-NE ia-001 ibb-NG it-SM it-VA jgo-CM jmc-TZ jv-Java-ID jv-Latn-ID kab-DZ kam-KE kde-TZ kea-CV khq-ML ki-KE kkj-CM kln-KE ko-KP kr-Latn-NG ks-Arab-IN ks-Deva-IN ksb-TZ ksf-CM ksh-DE ku-Arab-IR kw-GB lag-TZ lg-UG lkt-US ln-AO ln-CD ln-CF ln-CG lrc-IQ lrc-IR lu-CD luo-KE luy-KE mas-KE mas-TZ mer-KE mfe-MU mg-MG mgh-MZ mgo-CM ms-SG mua-CM mzn-IR naq-NA nb-SJ nd-ZW nds-DE nds-NL nl-AW nl-BQ nl-CW nl-SR nl-SX nmg-CM nnh-CM nqo-GN nr-ZA nus-SS nyn-UG om-KE os-GE os-RU prg-001 ps-PK pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-ST pt-TL rn-BI rof-TZ ru-BY ru-KG ru-KZ ru-UA rwk-TZ saq-KE sbp-TZ seh-MZ ses-ML sg-CF shi-Latn-MA shi-Tfng-MA sn-Latn-ZW so-DJ so-ET so-KE sq-MK sq-XK sr-Cyrl-XK sr-Latn-XK ss-SZ ss-ZA ssy-ER st-LS sv-AX sw-CD sw-TZ sw-UG ta-MY ta-SG teo-KE teo-UG tig-ER to-TO tr-CY twq-NE tzm-Latn-MA uz-Arab-AF vai-Latn-LR vai-Vaii-LR vo-001 vun-TZ wae-CH wal-ET xog-UG yav-CM yo-BJ zgh-Tfng-MA zh-Hans-HK zh-Hans-MO en no-NO sr-SP es-ES_trad en-CB en-XX de-XX fr-XX pl-XX xx-XX x-none zxx tlh 0407 040C 0415	both	d MMMM yyyy	4 January 2027	2 February 2027	3 March 2027	1 April 2027	7 May 2027	5 June 2027	4 July 2027	2 August 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+aa-DJ aa-ER aa-ET af-NA agq-CM ak-GH ar-001 ar-DJ ar-ER ar-IL ar-KM ar-MR ar-PS ar-SD ar-SO ar-SS ar-TD asa-TZ ast-ES bas-CM bem-ZM bez-TZ bin-NG bm-Latn-ML bo-IN brx-IN byn-ER ca-AD ca-FR ca-IT ccp-Cakm-BD ccp-Cakm-IN ce-RU ceb-Latn-PH cgg-UG cu-RU da-GL dav-KE de-BE de-IT dje-NE dua-CM dyo-SN ebu-KE ee-GH ee-TG el-CY en-001 en-029 en-150 en-AE en-AG en-AI en-AS en-AT en-BB en-BE en-BI en-BM en-BS en-BW en-BZ en-CC en-CH en-CK en-CM en-CX en-CY en-DE en-DK en-DM en-ER en-FI en-FJ en-FK en-FM en-GD en-GG en-GH en-GI en-GM en-GU en-GY en-HK en-ID en-IL en-IM en-IO en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-MG en-MH en-MO en-MP en-MS en-MT en-MU en-MW en-MY en-NA en-NF en-NG en-NL en-NR en-NU en-PG en-PH en-PK en-PN en-PR en-PW en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SL en-SS en-SX en-SZ en-TC en-TK en-TO en-TT en-TV en-TZ en-UG en-UM en-VC en-VG en-VI en-VU en-WS en-ZM en-ZW eo-001 es-BR es-BZ es-GQ es-PH ewo-CM ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-SL fo-DK fr-BF fr-BI fr-BJ fr-BL fr-CF fr-CG fr-DJ fr-DZ fr-GA fr-GF fr-GN fr-GP fr-GQ fr-KM fr-MF fr-MG fr-MQ fr-MR fr-MU fr-NC fr-NE fr-PF fr-PM fr-RW fr-SC fr-SY fr-TD fr-TG fr-TN fr-VU fr-WF fr-YT fur-IT gsw-CH gsw-LI guz-KE gv-IM ha-Latn-GH ha-Latn-NE ia-001 ibb-NG it-SM it-VA jgo-CM jmc-TZ jv-Java-ID jv-Latn-ID kab-DZ kam-KE kde-TZ kea-CV khq-ML ki-KE kkj-CM kln-KE ko-KP kr-Latn-NG ks-Arab-IN ks-Deva-IN ksb-TZ ksf-CM ksh-DE ku-Arab-IR kw-GB lag-TZ lg-UG lkt-US ln-AO ln-CD ln-CF ln-CG lrc-IQ lrc-IR lu-CD luo-KE luy-KE mas-KE mas-TZ mer-KE mfe-MU mg-MG mgh-MZ mgo-CM ms-SG mua-CM mzn-IR naq-NA nb-SJ nd-ZW nds-DE nds-NL nl-AW nl-BQ nl-CW nl-SR nl-SX nmg-CM nnh-CM nqo-GN nr-ZA nus-SS nyn-UG om-KE os-GE os-RU prg-001 ps-PK pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-ST pt-TL rn-BI rof-TZ ru-BY ru-KG ru-KZ ru-UA rwk-TZ saq-KE sbp-TZ seh-MZ ses-ML sg-CF shi-Latn-MA shi-Tfng-MA sn-Latn-ZW so-DJ so-ET so-KE sq-MK sq-XK sr-Cyrl-XK sr-Latn-XK ss-SZ ss-ZA ssy-ER st-LS sv-AX sw-CD sw-TZ sw-UG ta-MY ta-SG teo-KE teo-UG tig-ER to-TO tr-CY twq-NE tzm-Latn-MA uz-Arab-AF vai-Latn-LR vai-Vaii-LR vo-001 vun-TZ wae-CH wal-ET xog-UG yav-CM yo-BJ zgh-Tfng-MA zh-Hans-HK zh-Hans-MO en no-NO sr-SP es-ES_trad en-CB en-XX de-XX fr-XX pl-XX xx-XX x-none zxx tlh 0407 040C 0415	both	MMMM yyyy	January 2027	February 2027	March 2027	April 2027	May 2027	June 2027	July 2027	August 2027	September 2027	October 2027	November 2027	December 2027
+aa-DJ aa-ER aa-ET af-NA agq-CM ak-GH ar-001 ar-DJ ar-ER ar-IL ar-KM ar-MR ar-PS ar-SD ar-SO ar-SS ar-TD asa-TZ ast-ES bas-CM bem-ZM bez-TZ bin-NG bm-Latn-ML bo-IN brx-IN byn-ER ca-AD ca-FR ca-IT ccp-Cakm-BD ccp-Cakm-IN ce-RU ceb-Latn-PH cgg-UG cu-RU da-GL dav-KE de-BE de-IT dje-NE dua-CM dyo-SN ebu-KE ee-GH ee-TG el-CY en-001 en-029 en-150 en-AE en-AG en-AI en-AS en-AT en-BB en-BE en-BI en-BM en-BS en-BW en-BZ en-CC en-CH en-CK en-CM en-CX en-CY en-DE en-DK en-DM en-ER en-FI en-FJ en-FK en-FM en-GD en-GG en-GH en-GI en-GM en-GU en-GY en-HK en-ID en-IL en-IM en-IO en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-MG en-MH en-MO en-MP en-MS en-MT en-MU en-MW en-MY en-NA en-NF en-NG en-NL en-NR en-NU en-PG en-PH en-PK en-PN en-PR en-PW en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SL en-SS en-SX en-SZ en-TC en-TK en-TO en-TT en-TV en-TZ en-UG en-UM en-VC en-VG en-VI en-VU en-WS en-ZM en-ZW eo-001 es-BR es-BZ es-GQ es-PH ewo-CM ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-SL fo-DK fr-BF fr-BI fr-BJ fr-BL fr-CF fr-CG fr-DJ fr-DZ fr-GA fr-GF fr-GN fr-GP fr-GQ fr-KM fr-MF fr-MG fr-MQ fr-MR fr-MU fr-NC fr-NE fr-PF fr-PM fr-RW fr-SC fr-SY fr-TD fr-TG fr-TN fr-VU fr-WF fr-YT fur-IT gsw-CH gsw-LI guz-KE gv-IM ha-Latn-GH ha-Latn-NE ia-001 ibb-NG it-SM it-VA jgo-CM jmc-TZ jv-Java-ID jv-Latn-ID kab-DZ kam-KE kde-TZ kea-CV khq-ML ki-KE kkj-CM kln-KE ko-KP kr-Latn-NG ks-Arab-IN ks-Deva-IN ksb-TZ ksf-CM ksh-DE ku-Arab-IR kw-GB lag-TZ lg-UG lkt-US ln-AO ln-CD ln-CF ln-CG lrc-IQ lrc-IR lu-CD luo-KE luy-KE mas-KE mas-TZ mer-KE mfe-MU mg-MG mgh-MZ mgo-CM ms-SG mua-CM mzn-IR naq-NA nb-SJ nd-ZW nds-DE nds-NL nl-AW nl-BQ nl-CW nl-SR nl-SX nmg-CM nnh-CM nqo-GN nr-ZA nus-SS nyn-UG om-KE os-GE os-RU prg-001 ps-PK pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-ST pt-TL rn-BI rof-TZ ru-BY ru-KG ru-KZ ru-UA rwk-TZ saq-KE sbp-TZ seh-MZ ses-ML sg-CF shi-Latn-MA shi-Tfng-MA sn-Latn-ZW so-DJ so-ET so-KE sq-MK sq-XK sr-Cyrl-XK sr-Latn-XK ss-SZ ss-ZA ssy-ER st-LS sv-AX sw-CD sw-TZ sw-UG ta-MY ta-SG teo-KE teo-UG tig-ER to-TO tr-CY twq-NE tzm-Latn-MA uz-Arab-AF vai-Latn-LR vai-Vaii-LR vo-001 vun-TZ wae-CH wal-ET xog-UG yav-CM yo-BJ zgh-Tfng-MA zh-Hans-HK zh-Hans-MO en no-NO sr-SP es-ES_trad en-CB en-XX de-XX fr-XX pl-XX xx-XX x-none zxx tlh 0407 040C 0415	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+aa-DJ aa-ER aa-ET af-NA agq-CM ak-GH ar-001 ar-DJ ar-ER ar-IL ar-KM ar-MR ar-PS ar-SD ar-SO ar-SS ar-TD asa-TZ ast-ES bas-CM bem-ZM bez-TZ bin-NG bm-Latn-ML bo-IN brx-IN byn-ER ca-AD ca-FR ca-IT ccp-Cakm-BD ccp-Cakm-IN ce-RU ceb-Latn-PH cgg-UG cu-RU da-GL dav-KE de-BE de-IT dje-NE dua-CM dyo-SN ebu-KE ee-GH ee-TG el-CY en-001 en-029 en-150 en-AE en-AG en-AI en-AS en-AT en-BB en-BE en-BI en-BM en-BS en-BW en-BZ en-CC en-CH en-CK en-CM en-CX en-CY en-DE en-DK en-DM en-ER en-FI en-FJ en-FK en-FM en-GD en-GG en-GH en-GI en-GM en-GU en-GY en-HK en-ID en-IL en-IM en-IO en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-MG en-MH en-MO en-MP en-MS en-MT en-MU en-MW en-MY en-NA en-NF en-NG en-NL en-NR en-NU en-PG en-PH en-PK en-PN en-PR en-PW en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SL en-SS en-SX en-SZ en-TC en-TK en-TO en-TT en-TV en-TZ en-UG en-UM en-VC en-VG en-VI en-VU en-WS en-ZM en-ZW eo-001 es-BR es-BZ es-GQ es-PH ewo-CM ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-SL fo-DK fr-BF fr-BI fr-BJ fr-BL fr-CF fr-CG fr-DJ fr-DZ fr-GA fr-GF fr-GN fr-GP fr-GQ fr-KM fr-MF fr-MG fr-MQ fr-MR fr-MU fr-NC fr-NE fr-PF fr-PM fr-RW fr-SC fr-SY fr-TD fr-TG fr-TN fr-VU fr-WF fr-YT fur-IT gsw-CH gsw-LI guz-KE gv-IM ha-Latn-GH ha-Latn-NE ia-001 ibb-NG it-SM it-VA jgo-CM jmc-TZ jv-Java-ID jv-Latn-ID kab-DZ kam-KE kde-TZ kea-CV khq-ML ki-KE kkj-CM kln-KE ko-KP kr-Latn-NG ks-Arab-IN ks-Deva-IN ksb-TZ ksf-CM ksh-DE ku-Arab-IR kw-GB lag-TZ lg-UG lkt-US ln-AO ln-CD ln-CF ln-CG lrc-IQ lrc-IR lu-CD luo-KE luy-KE mas-KE mas-TZ mer-KE mfe-MU mg-MG mgh-MZ mgo-CM ms-SG mua-CM mzn-IR naq-NA nb-SJ nd-ZW nds-DE nds-NL nl-AW nl-BQ nl-CW nl-SR nl-SX nmg-CM nnh-CM nqo-GN nr-ZA nus-SS nyn-UG om-KE os-GE os-RU prg-001 ps-PK pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-ST pt-TL rn-BI rof-TZ ru-BY ru-KG ru-KZ ru-UA rwk-TZ saq-KE sbp-TZ seh-MZ ses-ML sg-CF shi-Latn-MA shi-Tfng-MA sn-Latn-ZW so-DJ so-ET so-KE sq-MK sq-XK sr-Cyrl-XK sr-Latn-XK ss-SZ ss-ZA ssy-ER st-LS sv-AX sw-CD sw-TZ sw-UG ta-MY ta-SG teo-KE teo-UG tig-ER to-TO tr-CY twq-NE tzm-Latn-MA uz-Arab-AF vai-Latn-LR vai-Vaii-LR vo-001 vun-TZ wae-CH wal-ET xog-UG yav-CM yo-BJ zgh-Tfng-MA zh-Hans-HK zh-Hans-MO en no-NO sr-SP es-ES_trad en-CB en-XX de-XX fr-XX pl-XX xx-XX x-none zxx tlh 0407 040C 0415	both	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+aa-DJ aa-ER aa-ET af-NA agq-CM ak-GH ar-001 ar-DJ ar-ER ar-IL ar-KM ar-MR ar-PS ar-SD ar-SO ar-SS ar-TD asa-TZ ast-ES bas-CM bem-ZM bez-TZ bin-NG bm-Latn-ML bo-IN brx-IN byn-ER ca-AD ca-FR ca-IT ccp-Cakm-BD ccp-Cakm-IN ce-RU ceb-Latn-PH cgg-UG cu-RU da-GL dav-KE de-BE de-IT dje-NE dua-CM dyo-SN ebu-KE ee-GH ee-TG el-CY en-001 en-029 en-150 en-AE en-AG en-AI en-AS en-AT en-BB en-BE en-BI en-BM en-BS en-BW en-BZ en-CC en-CH en-CK en-CM en-CX en-CY en-DE en-DK en-DM en-ER en-FI en-FJ en-FK en-FM en-GD en-GG en-GH en-GI en-GM en-GU en-GY en-HK en-ID en-IL en-IM en-IO en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-MG en-MH en-MO en-MP en-MS en-MT en-MU en-MW en-MY en-NA en-NF en-NG en-NL en-NR en-NU en-PG en-PH en-PK en-PN en-PR en-PW en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SL en-SS en-SX en-SZ en-TC en-TK en-TO en-TT en-TV en-TZ en-UG en-UM en-VC en-VG en-VI en-VU en-WS en-ZM en-ZW eo-001 es-BR es-BZ es-GQ es-PH ewo-CM ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-SL fo-DK fr-BF fr-BI fr-BJ fr-BL fr-CF fr-CG fr-DJ fr-DZ fr-GA fr-GF fr-GN fr-GP fr-GQ fr-KM fr-MF fr-MG fr-MQ fr-MR fr-MU fr-NC fr-NE fr-PF fr-PM fr-RW fr-SC fr-SY fr-TD fr-TG fr-TN fr-VU fr-WF fr-YT fur-IT gsw-CH gsw-LI guz-KE gv-IM ha-Latn-GH ha-Latn-NE ia-001 ibb-NG it-SM it-VA jgo-CM jmc-TZ jv-Java-ID jv-Latn-ID kab-DZ kam-KE kde-TZ kea-CV khq-ML ki-KE kkj-CM kln-KE ko-KP kr-Latn-NG ks-Arab-IN ks-Deva-IN ksb-TZ ksf-CM ksh-DE ku-Arab-IR kw-GB lag-TZ lg-UG lkt-US ln-AO ln-CD ln-CF ln-CG lrc-IQ lrc-IR lu-CD luo-KE luy-KE mas-KE mas-TZ mer-KE mfe-MU mg-MG mgh-MZ mgo-CM ms-SG mua-CM mzn-IR naq-NA nb-SJ nd-ZW nds-DE nds-NL nl-AW nl-BQ nl-CW nl-SR nl-SX nmg-CM nnh-CM nqo-GN nr-ZA nus-SS nyn-UG om-KE os-GE os-RU prg-001 ps-PK pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-ST pt-TL rn-BI rof-TZ ru-BY ru-KG ru-KZ ru-UA rwk-TZ saq-KE sbp-TZ seh-MZ ses-ML sg-CF shi-Latn-MA shi-Tfng-MA sn-Latn-ZW so-DJ so-ET so-KE sq-MK sq-XK sr-Cyrl-XK sr-Latn-XK ss-SZ ss-ZA ssy-ER st-LS sv-AX sw-CD sw-TZ sw-UG ta-MY ta-SG teo-KE teo-UG tig-ER to-TO tr-CY twq-NE tzm-Latn-MA uz-Arab-AF vai-Latn-LR vai-Vaii-LR vo-001 vun-TZ wae-CH wal-ET xog-UG yav-CM yo-BJ zgh-Tfng-MA zh-Hans-HK zh-Hans-MO en no-NO sr-SP es-ES_trad en-CB en-XX de-XX fr-XX pl-XX xx-XX x-none zxx tlh 0407 040C 0415	both	dddd	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday
+aa-DJ aa-ER aa-ET af-NA agq-CM ak-GH ar-001 ar-DJ ar-ER ar-IL ar-KM ar-MR ar-PS ar-SD ar-SO ar-SS ar-TD asa-TZ ast-ES bas-CM bem-ZM bez-TZ bin-NG bm-Latn-ML bo-IN brx-IN byn-ER ca-AD ca-FR ca-IT ccp-Cakm-BD ccp-Cakm-IN ce-RU ceb-Latn-PH cgg-UG cu-RU da-GL dav-KE de-BE de-IT dje-NE dua-CM dyo-SN ebu-KE ee-GH ee-TG el-CY en-001 en-029 en-150 en-AE en-AG en-AI en-AS en-AT en-BB en-BE en-BI en-BM en-BS en-BW en-BZ en-CC en-CH en-CK en-CM en-CX en-CY en-DE en-DK en-DM en-ER en-FI en-FJ en-FK en-FM en-GD en-GG en-GH en-GI en-GM en-GU en-GY en-HK en-ID en-IL en-IM en-IO en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-MG en-MH en-MO en-MP en-MS en-MT en-MU en-MW en-MY en-NA en-NF en-NG en-NL en-NR en-NU en-PG en-PH en-PK en-PN en-PR en-PW en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SL en-SS en-SX en-SZ en-TC en-TK en-TO en-TT en-TV en-TZ en-UG en-UM en-VC en-VG en-VI en-VU en-WS en-ZM en-ZW eo-001 es-BR es-BZ es-GQ es-PH ewo-CM ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-SL fo-DK fr-BF fr-BI fr-BJ fr-BL fr-CF fr-CG fr-DJ fr-DZ fr-GA fr-GF fr-GN fr-GP fr-GQ fr-KM fr-MF fr-MG fr-MQ fr-MR fr-MU fr-NC fr-NE fr-PF fr-PM fr-RW fr-SC fr-SY fr-TD fr-TG fr-TN fr-VU fr-WF fr-YT fur-IT gsw-CH gsw-LI guz-KE gv-IM ha-Latn-GH ha-Latn-NE ia-001 ibb-NG it-SM it-VA jgo-CM jmc-TZ jv-Java-ID jv-Latn-ID kab-DZ kam-KE kde-TZ kea-CV khq-ML ki-KE kkj-CM kln-KE ko-KP kr-Latn-NG ks-Arab-IN ks-Deva-IN ksb-TZ ksf-CM ksh-DE ku-Arab-IR kw-GB lag-TZ lg-UG lkt-US ln-AO ln-CD ln-CF ln-CG lrc-IQ lrc-IR lu-CD luo-KE luy-KE mas-KE mas-TZ mer-KE mfe-MU mg-MG mgh-MZ mgo-CM ms-SG mua-CM mzn-IR naq-NA nb-SJ nd-ZW nds-DE nds-NL nl-AW nl-BQ nl-CW nl-SR nl-SX nmg-CM nnh-CM nqo-GN nr-ZA nus-SS nyn-UG om-KE os-GE os-RU prg-001 ps-PK pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-ST pt-TL rn-BI rof-TZ ru-BY ru-KG ru-KZ ru-UA rwk-TZ saq-KE sbp-TZ seh-MZ ses-ML sg-CF shi-Latn-MA shi-Tfng-MA sn-Latn-ZW so-DJ so-ET so-KE sq-MK sq-XK sr-Cyrl-XK sr-Latn-XK ss-SZ ss-ZA ssy-ER st-LS sv-AX sw-CD sw-TZ sw-UG ta-MY ta-SG teo-KE teo-UG tig-ER to-TO tr-CY twq-NE tzm-Latn-MA uz-Arab-AF vai-Latn-LR vai-Vaii-LR vo-001 vun-TZ wae-CH wal-ET xog-UG yav-CM yo-BJ zgh-Tfng-MA zh-Hans-HK zh-Hans-MO en no-NO sr-SP es-ES_trad en-CB en-XX de-XX fr-XX pl-XX xx-XX x-none zxx tlh 0407 040C 0415	both	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+ar-BH ar-JO ar-KW ar-LY ar-OM ar-QA ar-SY ar-TN ar-YE tzm-Arab-MA ar	both	d MMMM yyyy	4 كانون الثاني 2027	2 شباط 2027	3 آذار 2027	1 نيسان 2027	7 أيار 2027	5 حزيران 2027	4 تموز 2027	2 آب 2027	7 أيلول 2027	6 تشرين الأول 2027	4 تشرين الثاني 2027	3 كانون الأول 2027
+ar-BH ar-JO ar-KW ar-LY ar-OM ar-QA ar-SY ar-TN ar-YE tzm-Arab-MA ar	both	MMMM yyyy	كانون الثاني 2027	شباط 2027	آذار 2027	نيسان 2027	أيار 2027	حزيران 2027	تموز 2027	آب 2027	أيلول 2027	تشرين الأول 2027	تشرين الثاني 2027	كانون الأول 2027
+ar-BH ar-JO ar-KW ar-LY ar-OM ar-QA ar-SY ar-TN ar-YE tzm-Arab-MA ar	both	d MMM yyyy	4 كانون الثاني 2027	2 شباط 2027	3 آذار 2027	1 نيسان 2027	7 أيار 2027	5 حزيران 2027	4 تموز 2027	2 آب 2027	7 أيلول 2027	6 تشرين الأول 2027	4 تشرين الثاني 2027	3 كانون الأول 2027
+ar-BH ar-JO ar-KW ar-LY ar-OM ar-QA ar-SY ar-TN ar-YE tzm-Arab-MA ar	both	MMM yyyy	كانون الثاني 2027	شباط 2027	آذار 2027	نيسان 2027	أيار 2027	حزيران 2027	تموز 2027	آب 2027	أيلول 2027	تشرين الأول 2027	تشرين الثاني 2027	كانون الأول 2027
+ar-BH ar-JO ar-KW ar-LY ar-OM ar-QA ar-SY ar-TN ar-YE tzm-Arab-MA ar	both	dddd	الإثنين	الثلاثاء	الأربعاء	الخميس	الجمعة	السبت	الأحد	الإثنين	الثلاثاء	الأربعاء	الخميس	الجمعة
+ar-BH ar-JO ar-KW ar-LY ar-OM ar-QA ar-SY ar-TN ar-YE tzm-Arab-MA ar	both	ddd	الإثنين	الثلاثاء	الأربعاء	الخميس	الجمعة	السبت	الأحد	الإثنين	الثلاثاء	الأربعاء	الخميس	الجمعة
+arn-CL	both	d MMMM yyyy	4 Kiñe Tripantu 2027	2 Epu 2027	3 Kila 2027	1 Meli 2027	7 Kechu 2027	5 Cayu 2027	4 Regle 2027	2 Purha 2027	7 Aiya 2027	6 Marhi 2027	4 Marhi Kiñe 2027	3 Marhi Epu 2027
+arn-CL	both	MMMM yyyy	Kiñe Tripantu 2027	Epu 2027	Kila 2027	Meli 2027	Kechu 2027	Cayu 2027	Regle 2027	Purha 2027	Aiya 2027	Marhi 2027	Marhi Kiñe 2027	Marhi Epu 2027
+arn-CL	both	d MMM yyyy	4 Kiñe Tripantu 2027	2 Epu 2027	3 Kila 2027	1 Meli 2027	7 Kechu 2027	5 Cayu 2027	4 Regle 2027	2 Purha 2027	7 Aiya 2027	6 Marhi 2027	4 Marhi Kiñe 2027	3 Marhi Epu 2027
+arn-CL	both	MMM yyyy	Kiñe Tripantu 2027	Epu 2027	Kila 2027	Meli 2027	Kechu 2027	Cayu 2027	Regle 2027	Purha 2027	Aiya 2027	Marhi 2027	Marhi Kiñe 2027	Marhi Epu 2027
+arn-CL	both	dddd	Epu Ante	Kila Ante	Meli Ante	Kechu Ante	Cayu Ante	Regle Ante	Kiñe Ante	Epu Ante	Kila Ante	Meli Ante	Kechu Ante	Cayu Ante
+arn-CL	both	ddd	Epu	Kila	Meli	Kechu	Cayu	Regle	Kiñe	Epu	Kila	Meli	Kechu	Cayu
+as-IN	both	d MMMM yyyy	4 জানুৱাৰী 2027	2 ফেব্রুৱাৰী 2027	3 মার্চ 2027	1 এপ্রিল 2027	7 মে 2027	5 জুন 2027	4 জুলাই 2027	2 আগষ্ট 2027	7 চেপ্টেম্বৰ 2027	6 অক্টোবৰ 2027	4 নবেম্বৰ 2027	3 ডিচেম্বৰ 2027
+as-IN	both	MMMM yyyy	জানুৱাৰী 2027	ফেব্রুৱাৰী 2027	মার্চ 2027	এপ্রিল 2027	মে 2027	জুন 2027	জুলাই 2027	আগষ্ট 2027	চেপ্টেম্বৰ 2027	অক্টোবৰ 2027	নবেম্বৰ 2027	ডিচেম্বৰ 2027
+as-IN	both	d MMM yyyy	4 জানু 2027	2 ফেব্রু 2027	3 মার্চ 2027	1 এপ্রিল 2027	7 মে 2027	5 জুন 2027	4 জুলাই 2027	2 আগষ্ট 2027	7 চেপ্টে 2027	6 অক্টো 2027	4 নবে 2027	3 ডিচে 2027
+as-IN	both	MMM yyyy	জানু 2027	ফেব্রু 2027	মার্চ 2027	এপ্রিল 2027	মে 2027	জুন 2027	জুলাই 2027	আগষ্ট 2027	চেপ্টে 2027	অক্টো 2027	নবে 2027	ডিচে 2027
+as-IN	both	dddd	সোমবাৰ	মঙ্গলবাৰ	বুধবাৰ	বৃহস্পতিবাৰ	শুক্রবাৰ	শনিবাৰ	ৰবিবাৰ	সোমবাৰ	মঙ্গলবাৰ	বুধবাৰ	বৃহস্পতিবাৰ	শুক্রবাৰ
+as-IN	both	ddd	সোম.	মঙ্গল.	বুধ.	বৃহ.	শুক্র.	শনি.	ৰবি.	সোম.	মঙ্গল.	বুধ.	বৃহ.	শুক্র.
+az-Cyrl-AZ	both	d MMMM yyyy	4 jанвар 2027	2 феврал 2027	3 март 2027	1 апрел 2027	7 мај 2027	5 ијун 2027	4 ијул 2027	2 август 2027	7 сентјабр 2027	6 октјабр 2027	4 нојабр 2027	3 декабр 2027
+az-Cyrl-AZ	both	MMMM yyyy	jанвар 2027	феврал 2027	март 2027	апрел 2027	мај 2027	ијун 2027	ијул 2027	август 2027	сентјабр 2027	октјабр 2027	нојабр 2027	декабр 2027
+az-Cyrl-AZ	both	d MMM yyyy	4 Јан 2027	2 Фев 2027	3 Мар 2027	1 Апр 2027	7 Мај 2027	5 Ијун 2027	4 Ијул 2027	2 Авг 2027	7 Сен 2027	6 Окт 2027	4 Ноя 2027	3 Дек 2027
+az-Cyrl-AZ	both	MMM yyyy	Јан 2027	Фев 2027	Мар 2027	Апр 2027	Мај 2027	Ијун 2027	Ијул 2027	Авг 2027	Сен 2027	Окт 2027	Ноя 2027	Дек 2027
+az-Cyrl-AZ	both	dddd	базар ертәси	чәршәнбә ахшамы	чәршәнбә	ҹүмә ахшамы	ҹүмә	шәнбә	базар	базар ертәси	чәршәнбә ахшамы	чәршәнбә	ҹүмә ахшамы	ҹүмә
+az-Cyrl-AZ	both	ddd	Бе	Ча	Ч	Ҹа	Ҹ	Ш	Б	Бе	Ча	Ч	Ҹа	Ҹ
+ba-RU	both	d MMMM yyyy	4 ғинуар 2027	2 февраль 2027	3 март 2027	1 апрель 2027	7 май 2027	5 июнь 2027	4 июль 2027	2 август 2027	7 сентябрь 2027	6 октябрь 2027	4 ноябрь 2027	3 декабрь 2027
+ba-RU	both	MMMM yyyy	ғинуар 2027	февраль 2027	март 2027	апрель 2027	май 2027	июнь 2027	июль 2027	август 2027	сентябрь 2027	октябрь 2027	ноябрь 2027	декабрь 2027
+ba-RU	both	d MMM yyyy	4 ғин 2027	2 фев 2027	3 мар 2027	1 апр 2027	7 май 2027	5 июн 2027	4 июл 2027	2 авг 2027	7 сен 2027	6 окт 2027	4 ноя 2027	3 дек 2027
+ba-RU	both	MMM yyyy	ғин 2027	фев 2027	мар 2027	апр 2027	май 2027	июн 2027	июл 2027	авг 2027	сен 2027	окт 2027	ноя 2027	дек 2027
+ba-RU	both	dddd	Дүшәмбе	Шишәмбе	Шаршамбы	Кесаҙна	Йома	Шәмбе	Йәкшәмбе	Дүшәмбе	Шишәмбе	Шаршамбы	Кесаҙна	Йома
+ba-RU	both	ddd	Дш	Шш	Шр	Кс	Йм	Шб	Йш	Дш	Шш	Шр	Кс	Йм
+bo-CN	both	d MMMM yyyy	4 སྤྱི་ཟླ་དང་པོ། 2027	2 སྤྱི་ཟླ་གཉིས་པ། 2027	3 སྤྱི་ཟླ་གསུམ་པ། 2027	1 སྤྱི་ཟླ་བཞི་པ། 2027	7 སྤྱི་ཟླ་ལྔ་པ། 2027	5 སྤྱི་ཟླ་དྲུག་པ། 2027	4 སྤྱི་ཟླ་བདུན་པ། 2027	2 སྤྱི་ཟླ་བརྒྱད་པ། 2027	7 སྤྱི་ཟླ་དགུ་པ། 2027	6 སྤྱི་ཟླ་བཅུ་པ། 2027	4 སྤྱི་ཟླ་བཅུ་གཅིག་པ། 2027	3 སྤྱི་ཟླ་བཅུ་གཉིས་པ། 2027
+bo-CN	both	MMMM yyyy	སྤྱི་ཟླ་དང་པོ། 2027	སྤྱི་ཟླ་གཉིས་པ། 2027	སྤྱི་ཟླ་གསུམ་པ། 2027	སྤྱི་ཟླ་བཞི་པ། 2027	སྤྱི་ཟླ་ལྔ་པ། 2027	སྤྱི་ཟླ་དྲུག་པ། 2027	སྤྱི་ཟླ་བདུན་པ། 2027	སྤྱི་ཟླ་བརྒྱད་པ། 2027	སྤྱི་ཟླ་དགུ་པ། 2027	སྤྱི་ཟླ་བཅུ་པ། 2027	སྤྱི་ཟླ་བཅུ་གཅིག་པ། 2027	སྤྱི་ཟླ་བཅུ་གཉིས་པ། 2027
+bo-CN	both	d MMM yyyy	4 ཟླ་ ༡ 2027	2 ཟླ་ ༢ 2027	3 ཟླ་ ༣ 2027	1 ཟླ་ ༤ 2027	7 ཟླ་ ༥ 2027	5 ཟླ་ ༦ 2027	4 ཟླ་ ༧ 2027	2 ཟླ་ ༨ 2027	7 ཟླ་ ༩ 2027	6 ཟླ་ ༡༠ 2027	4 ཟླ་ ༡༡ 2027	3 ཟླ་ ༡༢ 2027
+bo-CN	both	MMM yyyy	ཟླ་ ༡ 2027	ཟླ་ ༢ 2027	ཟླ་ ༣ 2027	ཟླ་ ༤ 2027	ཟླ་ ༥ 2027	ཟླ་ ༦ 2027	ཟླ་ ༧ 2027	ཟླ་ ༨ 2027	ཟླ་ ༩ 2027	ཟླ་ ༡༠ 2027	ཟླ་ ༡༡ 2027	ཟླ་ ༡༢ 2027
+bo-CN	both	dddd	གཟའ་ཟླ་བ།	གཟའ་མིག་དམར།	གཟའ་ལྷག་པ།	གཟའ་ཕུར་བུ།	གཟའ་པ་སངས།	གཟའ་སྤེན་པ།	གཟའ་ཉི་མ།	གཟའ་ཟླ་བ།	གཟའ་མིག་དམར།	གཟའ་ལྷག་པ།	གཟའ་ཕུར་བུ།	གཟའ་པ་སངས།
+bo-CN	both	ddd	ཟླ་བ།	མིག་དམར།	ལྷག་པ།	ཕུར་བུ།	པ་སངས།	སྤེན་པ།	ཉི་མ།	ཟླ་བ།	མིག་དམར།	ལྷག་པ།	ཕུར་བུ།	པ་སངས།
+bs-Cyrl-BA	both	d MMMM yyyy	4 јануар 2027	2 фебруар 2027	3 март 2027	1 април 2027	7 мај 2027	5 јун 2027	4 јул 2027	2 август 2027	7 септембар 2027	6 октобар 2027	4 новембар 2027	3 децембар 2027
+bs-Cyrl-BA	both	MMMM yyyy	јануар 2027	фебруар 2027	март 2027	април 2027	мај 2027	јун 2027	јул 2027	август 2027	септембар 2027	октобар 2027	новембар 2027	децембар 2027
+bs-Cyrl-BA	both	d MMM yyyy	4 јан 2027	2 феб 2027	3 мар 2027	1 апр 2027	7 мај 2027	5 јун 2027	4 јул 2027	2 авг 2027	7 сеп 2027	6 окт 2027	4 нов 2027	3 дец 2027
+bs-Cyrl-BA	both	MMM yyyy	јан 2027	феб 2027	мар 2027	апр 2027	мај 2027	јун 2027	јул 2027	авг 2027	сеп 2027	окт 2027	нов 2027	дец 2027
+bs-Cyrl-BA	both	dddd	понедјељак	уторак	сриједа	четвртак	петак	субота	недјеља	понедјељак	уторак	сриједа	четвртак	петак
+bs-Cyrl-BA	both	ddd	пон	уто	сре	чет	пет	суб	нед	пон	уто	сре	чет	пет
+ca-ES-valencia ca	both	d MMMM yyyy	4 gener 2027	2 febrer 2027	3 març 2027	1 abril 2027	7 maig 2027	5 juny 2027	4 juliol 2027	2 agost 2027	7 setembre 2027	6 octubre 2027	4 novembre 2027	3 desembre 2027
+ca-ES-valencia ca	both	MMMM yyyy	gener 2027	febrer 2027	març 2027	abril 2027	maig 2027	juny 2027	juliol 2027	agost 2027	setembre 2027	octubre 2027	novembre 2027	desembre 2027
+ca-ES-valencia ca	both	d MMM yyyy	4 gen. 2027	2 febr. 2027	3 març 2027	1 abr. 2027	7 maig 2027	5 juny 2027	4 jul. 2027	2 ag. 2027	7 set. 2027	6 oct. 2027	4 nov. 2027	3 des. 2027
+ca-ES-valencia ca	both	MMM yyyy	gen. 2027	febr. 2027	març 2027	abr. 2027	maig 2027	juny 2027	jul. 2027	ag. 2027	set. 2027	oct. 2027	nov. 2027	des. 2027
+ca-ES-valencia ca	both	dddd	dilluns	dimarts	dimecres	dijous	divendres	dissabte	diumenge	dilluns	dimarts	dimecres	dijous	divendres
+ca-ES-valencia ca	both	ddd	dl.	dt.	dc.	dj.	dv.	ds.	dg.	dl.	dt.	dc.	dj.	dv.
+chr-Cher-US	both	d MMMM yyyy	4 ᎤᏃᎸᏔᏅ 2027	2 ᎧᎦᎵ 2027	3 ᎠᏅᏱ 2027	1 ᏝᏬᏂ 2027	7 ᎠᏂᏍᎬᏘ 2027	5 ᏕᎭᎷᏱ 2027	4 ᎫᏰᏉᏂ 2027	2 ᎦᎶᏂ 2027	7 ᏚᎵᏍᏗ 2027	6 ᏚᏂᏅᏗ 2027	4 ᏅᏓᏕᏆ 2027	3 ᎤᏍᎩᏱ 2027
+chr-Cher-US	both	MMMM yyyy	ᎤᏃᎸᏔᏅ 2027	ᎧᎦᎵ 2027	ᎠᏅᏱ 2027	ᏝᏬᏂ 2027	ᎠᏂᏍᎬᏘ 2027	ᏕᎭᎷᏱ 2027	ᎫᏰᏉᏂ 2027	ᎦᎶᏂ 2027	ᏚᎵᏍᏗ 2027	ᏚᏂᏅᏗ 2027	ᏅᏓᏕᏆ 2027	ᎤᏍᎩᏱ 2027
+chr-Cher-US	both	d MMM yyyy	4 ᎤᏃᎸ 2027	2 ᎧᎦᎵ 2027	3 ᎠᏅᏱ 2027	1 ᏝᏬᏂ 2027	7 ᎠᏂᏍ 2027	5 ᏕᎭᎷ 2027	4 ᎫᏰᏉ 2027	2 ᎦᎶᏂ 2027	7 ᏚᎵᏍ 2027	6 ᏚᏂᏅ 2027	4 ᏅᏓᏕ 2027	3 ᎤᏍᎩ 2027
+chr-Cher-US	both	MMM yyyy	ᎤᏃᎸ 2027	ᎧᎦᎵ 2027	ᎠᏅᏱ 2027	ᏝᏬᏂ 2027	ᎠᏂᏍ 2027	ᏕᎭᎷ 2027	ᎫᏰᏉ 2027	ᎦᎶᏂ 2027	ᏚᎵᏍ 2027	ᏚᏂᏅ 2027	ᏅᏓᏕ 2027	ᎤᏍᎩ 2027
+chr-Cher-US	both	dddd	ᎤᎾᏙᏓᏉᏅᎯ	ᏔᎵᏁᎢᎦ	ᏦᎢᏁᎢᎦ	ᏅᎩᏁᎢᎦ	ᏧᎾᎩᎶᏍᏗ	ᎤᎾᏙᏓᏈᏕᎾ	ᎤᎾᏙᏓᏆᏍᎬ	ᎤᎾᏙᏓᏉᏅᎯ	ᏔᎵᏁᎢᎦ	ᏦᎢᏁᎢᎦ	ᏅᎩᏁᎢᎦ	ᏧᎾᎩᎶᏍᏗ
+chr-Cher-US	both	ddd	ᏉᏅᎯ	ᏔᎵᏁ	ᏦᎢᏁ	ᏅᎩᏁ	ᏧᎾᎩ	ᏈᏕᎾ	ᏆᏍᎬ	ᏉᏅᎯ	ᏔᎵᏁ	ᏦᎢᏁ	ᏅᎩᏁ	ᏧᎾᎩ
+de-LI de-LU	both	d MMMM yyyy	4 Januar 2027	2 Februar 2027	3 März 2027	1 April 2027	7 Mai 2027	5 Juni 2027	4 Juli 2027	2 August 2027	7 September 2027	6 Oktober 2027	4 November 2027	3 Dezember 2027
+de-LI de-LU	both	MMMM yyyy	Januar 2027	Februar 2027	März 2027	April 2027	Mai 2027	Juni 2027	Juli 2027	August 2027	September 2027	Oktober 2027	November 2027	Dezember 2027
+de-LI de-LU	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mär 2027	1 Apr 2027	7 Mai 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Okt 2027	4 Nov 2027	3 Dez 2027
+de-LI de-LU	both	MMM yyyy	Jan 2027	Feb 2027	Mär 2027	Apr 2027	Mai 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Okt 2027	Nov 2027	Dez 2027
+de-LI de-LU	both	dddd	Montag	Dienstag	Mittwoch	Donnerstag	Freitag	Samstag	Sonntag	Montag	Dienstag	Mittwoch	Donnerstag	Freitag
+de-LI de-LU	both	ddd	Mo.	Di.	Mi.	Do.	Fr.	Sa.	So.	Mo.	Di.	Mi.	Do.	Fr.
+dsb-DE	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 měrc 2027	1 apryl 2027	7 maj 2027	5 junij 2027	4 julij 2027	2 awgust 2027	7 september 2027	6 oktober 2027	4 nowember 2027	3 december 2027
+dsb-DE	both	MMMM yyyy	januar 2027	februar 2027	měrc 2027	apryl 2027	maj 2027	junij 2027	julij 2027	awgust 2027	september 2027	oktober 2027	nowember 2027	december 2027
+dsb-DE	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 měr 2027	1 apr 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 awg 2027	7 sep 2027	6 okt 2027	4 now 2027	3 dec 2027
+dsb-DE	both	MMM yyyy	jan 2027	feb 2027	měr 2027	apr 2027	maj 2027	jun 2027	jul 2027	awg 2027	sep 2027	okt 2027	now 2027	dec 2027
+dsb-DE	both	dddd	ponjeźele	wałtora	srjoda	stwórtk	pětk	sobota	njeźela	ponjeźele	wałtora	srjoda	stwórtk	pětk
+dsb-DE	both	ddd	pon	wał	srj	stw	pět	sob	nje	pon	wał	srj	stw	pět
+dv-MV	both	d MMMM yyyy	4 ޖަނަވަރީ 2027	2 ފެބްރުއަރީ 2027	3 މާރޗް 2027	1 އޭޕްރިލް 2027	7 މެއި 2027	5 ޖޫން 2027	4 ޖުލައި 2027	2 އޮގަސްޓް 2027	7 ސެޕްޓެމްބަރ 2027	6 އޮކްޓޯބަރ 2027	4 ނޮވެމްބަރ 2027	3 ޑިސެމްބަރ 2027
+dv-MV	both	MMMM yyyy	ޖަނަވަރީ 2027	ފެބްރުއަރީ 2027	މާރޗް 2027	އޭޕްރިލް 2027	މެއި 2027	ޖޫން 2027	ޖުލައި 2027	އޮގަސްޓް 2027	ސެޕްޓެމްބަރ 2027	އޮކްޓޯބަރ 2027	ނޮވެމްބަރ 2027	ޑިސެމްބަރ 2027
+dv-MV	both	d MMM yyyy	4 ޖަނަވަރީ 2027	2 ފެބްރުއަރީ 2027	3 މާރޗް 2027	1 އޭޕްރިލް 2027	7 މެއި 2027	5 ޖޫން 2027	4 ޖުލައި 2027	2 އޮގަސްޓް 2027	7 ސެޕްޓެމްބަރ 2027	6 އޮކްޓޯބަރ 2027	4 ނޮވެމްބަރ 2027	3 ޑިސެމްބަރ 2027
+dv-MV	both	MMM yyyy	ޖަނަވަރީ 2027	ފެބްރުއަރީ 2027	މާރޗް 2027	އޭޕްރިލް 2027	މެއި 2027	ޖޫން 2027	ޖުލައި 2027	އޮގަސްޓް 2027	ސެޕްޓެމްބަރ 2027	އޮކްޓޯބަރ 2027	ނޮވެމްބަރ 2027	ޑިސެމްބަރ 2027
+dv-MV	both	dddd	ހޯމަ	އަންގާރަ	ބުދަ	ބުރާސްފަތި	ހުކުރު	ހޮނިހިރު	އާދީއްތަ	ހޯމަ	އަންގާރަ	ބުދަ	ބުރާސްފަތި	ހުކުރު
+dv-MV	both	ddd	ހޯމަ	އަންގާރަ	ބުދަ	ބުރާސްފަތި	ހުކުރު	ހޮނިހިރު	އާދީއްތަ	ހޯމަ	އަންގާރަ	ބުދަ	ބުރާސްފަތި	ހުކުރު
+dz-BT	both	d MMMM yyyy	4 སྤྱི་ཟླ་དངཔ་ 2027	2 སྤྱི་ཟླ་གཉིས་པ་ 2027	3 སྤྱི་ཟླ་གསུམ་པ་ 2027	1 སྤྱི་ཟླ་བཞི་པ 2027	7 སྤྱི་ཟླ་ལྔ་པ་ 2027	5 སྤྱི་ཟླ་དྲུག་པ 2027	4 སྤྱི་ཟླ་བདུན་པ་ 2027	2 སྤྱི་ཟླ་བརྒྱད་པ་ 2027	7 སྤྱི་ཟླ་དགུ་པ་ 2027	6 སྤྱི་ཟླ་བཅུ་པ་ 2027	4 སྤྱི་ཟླ་བཅུ་གཅིག་པ་ 2027	3 སྤྱི་ཟླ་བཅུ་གཉིས་པ་ 2027
+dz-BT	both	MMMM yyyy	སྤྱི་ཟླ་དངཔ་ 2027	སྤྱི་ཟླ་གཉིས་པ་ 2027	སྤྱི་ཟླ་གསུམ་པ་ 2027	སྤྱི་ཟླ་བཞི་པ 2027	སྤྱི་ཟླ་ལྔ་པ་ 2027	སྤྱི་ཟླ་དྲུག་པ 2027	སྤྱི་ཟླ་བདུན་པ་ 2027	སྤྱི་ཟླ་བརྒྱད་པ་ 2027	སྤྱི་ཟླ་དགུ་པ་ 2027	སྤྱི་ཟླ་བཅུ་པ་ 2027	སྤྱི་ཟླ་བཅུ་གཅིག་པ་ 2027	སྤྱི་ཟླ་བཅུ་གཉིས་པ་ 2027
+dz-BT	both	d MMM yyyy	4 ཟླ་༡ 2027	2 ཟླ་༢ 2027	3 ཟླ་༣ 2027	1 ཟླ་༤ 2027	7 ཟླ་༥ 2027	5 ཟླ་༦ 2027	4 ཟླ་༧ 2027	2 ཟླ་༨ 2027	7 ཟླ་༩ 2027	6 ཟླ་༡༠ 2027	4 ཟླ་༡༡ 2027	3 ཟླ་༡༢ 2027
+dz-BT	both	MMM yyyy	ཟླ་༡ 2027	ཟླ་༢ 2027	ཟླ་༣ 2027	ཟླ་༤ 2027	ཟླ་༥ 2027	ཟླ་༦ 2027	ཟླ་༧ 2027	ཟླ་༨ 2027	ཟླ་༩ 2027	ཟླ་༡༠ 2027	ཟླ་༡༡ 2027	ཟླ་༡༢ 2027
+dz-BT	both	dddd	གཟའ་མིག་དམར་	གཟའ་ལྷག་པ་	གཟའ་ཕུར་བུ་	གཟའ་པ་སངས་	གཟའ་སྤེན་པ་	གཟའ་ཉི་མ་	གཟའ་ཟླ་བ་	གཟའ་མིག་དམར་	གཟའ་ལྷག་པ་	གཟའ་ཕུར་བུ་	གཟའ་པ་སངས་	གཟའ་སྤེན་པ་
+dz-BT	both	ddd	མིར་	ལྷག་	ཕུར་	སངས་	སྤེན་	ཉི་	ཟླ་	མིར་	ལྷག་	ཕུར་	སངས་	སྤེན་
+es-419 es-BO es-CR es-CU es-DO es-EC es-GT es-HN es-NI es-PA es-PR es-SV	both	d MMMM yyyy	4 enero 2027	2 febrero 2027	3 marzo 2027	1 abril 2027	7 mayo 2027	5 junio 2027	4 julio 2027	2 agosto 2027	7 septiembre 2027	6 octubre 2027	4 noviembre 2027	3 diciembre 2027
+es-419 es-BO es-CR es-CU es-DO es-EC es-GT es-HN es-NI es-PA es-PR es-SV	both	MMMM yyyy	enero 2027	febrero 2027	marzo 2027	abril 2027	mayo 2027	junio 2027	julio 2027	agosto 2027	septiembre 2027	octubre 2027	noviembre 2027	diciembre 2027
+es-419 es-BO es-CR es-CU es-DO es-EC es-GT es-HN es-NI es-PA es-PR es-SV	both	d MMM yyyy	4 ene. 2027	2 feb. 2027	3 mar. 2027	1 abr. 2027	7 may. 2027	5 jun. 2027	4 jul. 2027	2 ago. 2027	7 sep. 2027	6 oct. 2027	4 nov. 2027	3 dic. 2027
+es-419 es-BO es-CR es-CU es-DO es-EC es-GT es-HN es-NI es-PA es-PR es-SV	both	MMM yyyy	ene. 2027	feb. 2027	mar. 2027	abr. 2027	may. 2027	jun. 2027	jul. 2027	ago. 2027	sep. 2027	oct. 2027	nov. 2027	dic. 2027
+es-419 es-BO es-CR es-CU es-DO es-EC es-GT es-HN es-NI es-PA es-PR es-SV	both	dddd	lunes	martes	miércoles	jueves	viernes	sábado	domingo	lunes	martes	miércoles	jueves	viernes
+es-419 es-BO es-CR es-CU es-DO es-EC es-GT es-HN es-NI es-PA es-PR es-SV	both	ddd	lun.	mar.	mié.	jue.	vie.	sáb.	dom.	lun.	mar.	mié.	jue.	vie.
+es-CL es-CO es-PY es-VE	both	d MMMM yyyy	4 enero 2027	2 febrero 2027	3 marzo 2027	1 abril 2027	7 mayo 2027	5 junio 2027	4 julio 2027	2 agosto 2027	7 septiembre 2027	6 octubre 2027	4 noviembre 2027	3 diciembre 2027
+es-CL es-CO es-PY es-VE	both	MMMM yyyy	enero 2027	febrero 2027	marzo 2027	abril 2027	mayo 2027	junio 2027	julio 2027	agosto 2027	septiembre 2027	octubre 2027	noviembre 2027	diciembre 2027
+es-CL es-CO es-PY es-VE	both	d MMM yyyy	4 ene. 2027	2 feb. 2027	3 mar. 2027	1 abr. 2027	7 may. 2027	5 jun. 2027	4 jul. 2027	2 ago. 2027	7 sept. 2027	6 oct. 2027	4 nov. 2027	3 dic. 2027
+es-CL es-CO es-PY es-VE	both	MMM yyyy	ene. 2027	feb. 2027	mar. 2027	abr. 2027	may. 2027	jun. 2027	jul. 2027	ago. 2027	sept. 2027	oct. 2027	nov. 2027	dic. 2027
+es-CL es-CO es-PY es-VE	both	dddd	lunes	martes	miércoles	jueves	viernes	sábado	domingo	lunes	martes	miércoles	jueves	viernes
+es-CL es-CO es-PY es-VE	both	ddd	lun.	mar.	mié.	jue.	vie.	sáb.	dom.	lun.	mar.	mié.	jue.	vie.
+es-PE es-UY	both	d MMMM yyyy	4 Enero 2027	2 Febrero 2027	3 Marzo 2027	1 Abril 2027	7 Mayo 2027	5 Junio 2027	4 Julio 2027	2 Agosto 2027	7 Setiembre 2027	6 Octubre 2027	4 Noviembre 2027	3 Diciembre 2027
+es-PE es-UY	both	MMMM yyyy	Enero 2027	Febrero 2027	Marzo 2027	Abril 2027	Mayo 2027	Junio 2027	Julio 2027	Agosto 2027	Setiembre 2027	Octubre 2027	Noviembre 2027	Diciembre 2027
+es-PE es-UY	both	d MMM yyyy	4 Ene. 2027	2 Feb. 2027	3 Mar. 2027	1 Abr. 2027	7 May. 2027	5 Jun. 2027	4 Jul. 2027	2 Ago. 2027	7 Set. 2027	6 Oct. 2027	4 Nov. 2027	3 Dic. 2027
+es-PE es-UY	both	MMM yyyy	Ene. 2027	Feb. 2027	Mar. 2027	Abr. 2027	May. 2027	Jun. 2027	Jul. 2027	Ago. 2027	Set. 2027	Oct. 2027	Nov. 2027	Dic. 2027
+es-PE es-UY	both	dddd	lunes	martes	miércoles	jueves	viernes	sábado	domingo	lunes	martes	miércoles	jueves	viernes
+es-PE es-UY	both	ddd	lun.	mar.	mié.	jue.	vie.	sáb.	dom.	lun.	mar.	mié.	jue.	vie.
+es-US es-ES_tradnl	both	d MMMM yyyy	4 enero 2027	2 febrero 2027	3 marzo 2027	1 abril 2027	7 mayo 2027	5 junio 2027	4 julio 2027	2 agosto 2027	7 septiembre 2027	6 octubre 2027	4 noviembre 2027	3 diciembre 2027
+es-US es-ES_tradnl	both	MMMM yyyy	enero 2027	febrero 2027	marzo 2027	abril 2027	mayo 2027	junio 2027	julio 2027	agosto 2027	septiembre 2027	octubre 2027	noviembre 2027	diciembre 2027
+es-US es-ES_tradnl	both	d MMM yyyy	4 ene 2027	2 feb 2027	3 mar 2027	1 abr 2027	7 may 2027	5 jun 2027	4 jul 2027	2 ago 2027	7 sep 2027	6 oct 2027	4 nov 2027	3 dic 2027
+es-US es-ES_tradnl	both	MMM yyyy	ene 2027	feb 2027	mar 2027	abr 2027	may 2027	jun 2027	jul 2027	ago 2027	sep 2027	oct 2027	nov 2027	dic 2027
+es-US es-ES_tradnl	both	dddd	lunes	martes	miércoles	jueves	viernes	sábado	domingo	lunes	martes	miércoles	jueves	viernes
+es-US es-ES_tradnl	both	ddd	lun	mar	mié	jue	vie	sáb	dom	lun	mar	mié	jue	vie
+ff-Latn-NG	both	d MMMM yyyy	4 siilo 2027	2 colte 2027	3 mbooy 2027	1 seeɗto 2027	7 duujal 2027	5 korse 2027	4 morso 2027	2 juko 2027	7 siilto 2027	6 yarkomaa 2027	4 jolal 2027	3 bowte 2027
+ff-Latn-NG	both	MMMM yyyy	siilo 2027	colte 2027	mbooy 2027	seeɗto 2027	duujal 2027	korse 2027	morso 2027	juko 2027	siilto 2027	yarkomaa 2027	jolal 2027	bowte 2027
+ff-Latn-NG	both	d MMM yyyy	4 sii 2027	2 col 2027	3 mbo 2027	1 see 2027	7 duu 2027	5 kor 2027	4 mor 2027	2 juk 2027	7 slt 2027	6 yar 2027	4 jol 2027	3 bow 2027
+ff-Latn-NG	both	MMM yyyy	sii 2027	col 2027	mbo 2027	see 2027	duu 2027	kor 2027	mor 2027	juk 2027	slt 2027	yar 2027	jol 2027	bow 2027
+ff-Latn-NG	both	dddd	aaɓnde	mawbaare	njeslaare	naasaande	mawnde	hoore-biir	dewo	aaɓnde	mawbaare	njeslaare	naasaande	mawnde
+ff-Latn-NG	both	ddd	aaɓ	maw	nje	naa	mwd	hbi	dew	aaɓ	maw	nje	naa	mwd
+ff-Latn-SN	both	d MMMM yyyy	4 samwiee 2027	2 feeburyee 2027	3 marsa 2027	1 awril 2027	7 me 2027	5 suyeŋ 2027	4 sulyee 2027	2 ut 2027	7 satambara 2027	6 oktoobar 2027	4 nowamburu 2027	3 deesamburu 2027
+ff-Latn-SN	both	MMMM yyyy	samwiee 2027	feeburyee 2027	marsa 2027	awril 2027	me 2027	suyeŋ 2027	sulyee 2027	ut 2027	satambara 2027	oktoobar 2027	nowamburu 2027	deesamburu 2027
+ff-Latn-SN	both	d MMM yyyy	4 samw 2027	2 feeb 2027	3 mar 2027	1 awr 2027	7 me 2027	5 suy 2027	4 sul 2027	2 ut 2027	7 sat 2027	6 okt 2027	4 now 2027	3 dees 2027
+ff-Latn-SN	both	MMM yyyy	samw 2027	feeb 2027	mar 2027	awr 2027	me 2027	suy 2027	sul 2027	ut 2027	sat 2027	okt 2027	now 2027	dees 2027
+ff-Latn-SN	both	dddd	altine	talaata	alarba	alkamiisa	aljumaa	asete	alete	altine	talaata	alarba	alkamiisa	aljumaa
+ff-Latn-SN	both	ddd	alt.	tal.	alar.	alk.	alj.	aset	alet	alt.	tal.	alar.	alk.	alj.
+fr-029	both	d MMMM yyyy	4 Janvier 2027	2 Février 2027	3 Mars 2027	1er Avril 2027	7 Mai 2027	5 Juin 2027	4 Juillet 2027	2 Août 2027	7 Septembre 2027	6 Octobre 2027	4 Novembre 2027	3 Décembre 2027
+fr-029	both	MMMM yyyy	Janvier 2027	Février 2027	Mars 2027	Avril 2027	Mai 2027	Juin 2027	Juillet 2027	Août 2027	Septembre 2027	Octobre 2027	Novembre 2027	Décembre 2027
+fr-029	both	d MMM yyyy	4 Janv. 2027	2 Févr. 2027	3 Mars 2027	1 Avr. 2027	7 Mai 2027	5 Juin 2027	4 Juil. 2027	2 Août 2027	7 Sept. 2027	6 Oct. 2027	4 Nov. 2027	3 Déc. 2027
+fr-029	both	MMM yyyy	Janv. 2027	Févr. 2027	Mars 2027	Avr. 2027	Mai 2027	Juin 2027	Juil. 2027	Août 2027	Sept. 2027	Oct. 2027	Nov. 2027	Déc. 2027
+fr-029	both	dddd	lundi	mardi	mercredi	jeudi	vendredi	samedi	dimanche	lundi	mardi	mercredi	jeudi	vendredi
+fr-029	both	ddd	lun.	mar.	mer.	jeu.	ven.	sam.	dim.	lun.	mar.	mer.	jeu.	ven.
+fr-CD fr-CI fr-CM fr-HT fr-LU fr-MC fr-ML fr-RE fr-SN fr	both	d MMMM yyyy	4 janvier 2027	2 février 2027	3 mars 2027	1er avril 2027	7 mai 2027	5 juin 2027	4 juillet 2027	2 août 2027	7 septembre 2027	6 octobre 2027	4 novembre 2027	3 décembre 2027
+fr-CD fr-CI fr-CM fr-HT fr-LU fr-MC fr-ML fr-RE fr-SN fr	both	MMMM yyyy	janvier 2027	février 2027	mars 2027	avril 2027	mai 2027	juin 2027	juillet 2027	août 2027	septembre 2027	octobre 2027	novembre 2027	décembre 2027
+fr-CD fr-CI fr-CM fr-HT fr-LU fr-MC fr-ML fr-RE fr-SN fr	both	d MMM yyyy	4 janv. 2027	2 févr. 2027	3 mars 2027	1 avr. 2027	7 mai 2027	5 juin 2027	4 juil. 2027	2 août 2027	7 sept. 2027	6 oct. 2027	4 nov. 2027	3 déc. 2027
+fr-CD fr-CI fr-CM fr-HT fr-LU fr-MC fr-ML fr-RE fr-SN fr	both	MMM yyyy	janv. 2027	févr. 2027	mars 2027	avr. 2027	mai 2027	juin 2027	juil. 2027	août 2027	sept. 2027	oct. 2027	nov. 2027	déc. 2027
+fr-CD fr-CI fr-CM fr-HT fr-LU fr-MC fr-ML fr-RE fr-SN fr	both	dddd	lundi	mardi	mercredi	jeudi	vendredi	samedi	dimanche	lundi	mardi	mercredi	jeudi	vendredi
+fr-CD fr-CI fr-CM fr-HT fr-LU fr-MC fr-ML fr-RE fr-SN fr	both	ddd	lun.	mar.	mer.	jeu.	ven.	sam.	dim.	lun.	mar.	mer.	jeu.	ven.
+fr-MA	both	d MMMM yyyy	4 janvier 2027	2 février 2027	3 mars 2027	1er avril 2027	7 mai 2027	5 juin 2027	4 juillet 2027	2 août 2027	7 septembre 2027	6 octobre 2027	4 novembre 2027	3 décembre 2027
+fr-MA	both	MMMM yyyy	janvier 2027	février 2027	mars 2027	avril 2027	mai 2027	juin 2027	juillet 2027	août 2027	septembre 2027	octobre 2027	novembre 2027	décembre 2027
+fr-MA	both	d MMM yyyy	4 jan. 2027	2 fév. 2027	3 mar. 2027	1 avr. 2027	7 mai 2027	5 jui. 2027	4 juil. 2027	2 août 2027	7 sept. 2027	6 oct. 2027	4 nov. 2027	3 déc. 2027
+fr-MA	both	MMM yyyy	jan. 2027	fév. 2027	mar. 2027	avr. 2027	mai 2027	jui. 2027	juil. 2027	août 2027	sept. 2027	oct. 2027	nov. 2027	déc. 2027
+fr-MA	both	dddd	lundi	mardi	mercredi	jeudi	vendredi	samedi	dimanche	lundi	mardi	mercredi	jeudi	vendredi
+fr-MA	both	ddd	lun.	mar.	mer.	jeu.	ven.	sam.	dim.	lun.	mar.	mer.	jeu.	ven.
+gn-PY	both	d MMMM yyyy	4 jasyteĩ 2027	2 jasykõi 2027	3 jasyapy 2027	1 jasyrundy 2027	7 jasypo 2027	5 jasypoteĩ 2027	4 jasypokõi 2027	2 jasypoapy 2027	7 jasyporundy 2027	6 jasypa 2027	4 jasypateĩ 2027	3 jasypakõi 2027
+gn-PY	both	MMMM yyyy	jasyteĩ 2027	jasykõi 2027	jasyapy 2027	jasyrundy 2027	jasypo 2027	jasypoteĩ 2027	jasypokõi 2027	jasypoapy 2027	jasyporundy 2027	jasypa 2027	jasypateĩ 2027	jasypakõi 2027
+gn-PY	both	d MMM yyyy	4 jteĩ 2027	2 jkõi 2027	3 japy 2027	1 jrun 2027	7 jpo 2027	5 jpot 2027	4 jpok 2027	2 jpoa 2027	7 jpor 2027	6 jpa 2027	4 jpat 2027	3 jpak 2027
+gn-PY	both	MMM yyyy	jteĩ 2027	jkõi 2027	japy 2027	jrun 2027	jpo 2027	jpot 2027	jpok 2027	jpoa 2027	jpor 2027	jpa 2027	jpat 2027	jpak 2027
+gn-PY	both	dddd	arakõi	araapy	ararundy	arapo	arapoteĩ	arapokõi	arateĩ	arakõi	araapy	ararundy	arapo	arapoteĩ
+gn-PY	both	ddd	kõi	apy	ndy	po	oteĩ	okõi	teĩ	kõi	apy	ndy	po	oteĩ
+gsw-FR	both	d MMMM yyyy	4 Jänner 2027	2 Feverje 2027	3 März 2027	1 Àpril 2027	7 Mai 2027	5 Jüni 2027	4 Jüli 2027	2 Augscht 2027	7 September 2027	6 Oktower 2027	4 Nowember 2027	3 Dezember 2027
+gsw-FR	both	MMMM yyyy	Jänner 2027	Feverje 2027	März 2027	Àpril 2027	Mai 2027	Jüni 2027	Jüli 2027	Augscht 2027	September 2027	Oktower 2027	Nowember 2027	Dezember 2027
+gsw-FR	both	d MMM yyyy	4 Jän. 2027	2 Fev. 2027	3 März 2027	1 Apr. 2027	7 Mai 2027	5 Jüni 2027	4 Jüli 2027	2 Aug. 2027	7 Sept. 2027	6 Okt. 2027	4 Now. 2027	3 Dez. 2027
+gsw-FR	both	MMM yyyy	Jän. 2027	Fev. 2027	März 2027	Apr. 2027	Mai 2027	Jüni 2027	Jüli 2027	Aug. 2027	Sept. 2027	Okt. 2027	Now. 2027	Dez. 2027
+gsw-FR	both	dddd	Manti	Zischti	Mettwuch	Dunnerschti	Friti	Sàmschti	Sundi	Manti	Zischti	Mettwuch	Dunnerschti	Friti
+gsw-FR	both	ddd	Ma.	Zi.	Me.	Du.	Fr.	Sà.	Su.	Ma.	Zi.	Me.	Du.	Fr.
+haw-US	both	d MMMM yyyy	4 Ianuali 2027	2 Pepeluali 2027	3 Malaki 2027	1 ʻApelila 2027	7 Mei 2027	5 Iune 2027	4 Iulai 2027	2 ʻAukake 2027	7 Kepakemapa 2027	6 ʻOkakopa 2027	4 Nowemapa 2027	3 Kekemapa 2027
+haw-US	both	MMMM yyyy	Ianuali 2027	Pepeluali 2027	Malaki 2027	ʻApelila 2027	Mei 2027	Iune 2027	Iulai 2027	ʻAukake 2027	Kepakemapa 2027	ʻOkakopa 2027	Nowemapa 2027	Kekemapa 2027
+haw-US	both	d MMM yyyy	4 Ian. 2027	2 Pep. 2027	3 Mal. 2027	1 ʻAp. 2027	7 Mei 2027	5 Iun. 2027	4 Iul. 2027	2 ʻAu. 2027	7 Kep. 2027	6 ʻOk. 2027	4 Now. 2027	3 Kek. 2027
+haw-US	both	MMM yyyy	Ian. 2027	Pep. 2027	Mal. 2027	ʻAp. 2027	Mei 2027	Iun. 2027	Iul. 2027	ʻAu. 2027	Kep. 2027	ʻOk. 2027	Now. 2027	Kek. 2027
+haw-US	both	dddd	Poʻakahi	Poʻalua	Poʻakolu	Poʻahā	Poʻalima	Poʻaono	Lāpule	Poʻakahi	Poʻalua	Poʻakolu	Poʻahā	Poʻalima
+haw-US	both	ddd	P1	P2	P3	P4	P5	P6	LP	P1	P2	P3	P4	P5
+hr-BA	both	d MMMM yyyy	4 siječanj 2027	2 veljača 2027	3 ožujak 2027	1 travanj 2027	7 svibanj 2027	5 lipanj 2027	4 srpanj 2027	2 kolovoz 2027	7 rujan 2027	6 listopad 2027	4 studeni 2027	3 prosinac 2027
+hr-BA	both	MMMM yyyy	siječanj 2027	veljača 2027	ožujak 2027	travanj 2027	svibanj 2027	lipanj 2027	srpanj 2027	kolovoz 2027	rujan 2027	listopad 2027	studeni 2027	prosinac 2027
+hr-BA	both	d MMM yyyy	4 sij. 2027	2 velj. 2027	3 ožu. 2027	1 tra. 2027	7 svi. 2027	5 lip. 2027	4 srp. 2027	2 kol. 2027	7 ruj. 2027	6 lis. 2027	4 stu. 2027	3 pro. 2027
+hr-BA	both	MMM yyyy	sij. 2027	velj. 2027	ožu. 2027	tra. 2027	svi. 2027	lip. 2027	srp. 2027	kol. 2027	ruj. 2027	lis. 2027	stu. 2027	pro. 2027
+hr-BA	both	dddd	ponedjeljak	utorak	srijeda	četvrtak	petak	subota	nedjelja	ponedjeljak	utorak	srijeda	četvrtak	petak
+hr-BA	both	ddd	pon.	uto.	sri.	čet.	pet.	sub.	ned.	pon.	uto.	sri.	čet.	pet.
+hsb-DE	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 měrc 2027	1 apryl 2027	7 meja 2027	5 junij 2027	4 julij 2027	2 awgust 2027	7 september 2027	6 oktober 2027	4 nowember 2027	3 december 2027
+hsb-DE	both	MMMM yyyy	januar 2027	februar 2027	měrc 2027	apryl 2027	meja 2027	junij 2027	julij 2027	awgust 2027	september 2027	oktober 2027	nowember 2027	december 2027
+hsb-DE	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 měr 2027	1 apr 2027	7 mej 2027	5 jun 2027	4 jul 2027	2 awg 2027	7 sep 2027	6 okt 2027	4 now 2027	3 dec 2027
+hsb-DE	both	MMM yyyy	jan 2027	feb 2027	měr 2027	apr 2027	mej 2027	jun 2027	jul 2027	awg 2027	sep 2027	okt 2027	now 2027	dec 2027
+hsb-DE	both	dddd	póndźela	wutora	srjeda	štwórtk	pjatk	sobota	njedźela	póndźela	wutora	srjeda	štwórtk	pjatk
+hsb-DE	both	ddd	pón	wut	srj	štw	pja	sob	nje	pón	wut	srj	štw	pja
+ii-CN	field	d MMMM yyyy	4 ꋍꆪ 2027	2 ꑍꆪ 2027	3 ꌕꆪ 2027	1 ꇖꆪ 2027	7 ꉬꆪ 2027	5 ꃘꆪ 2027	4 ꏃꆪ 2027	2 ꉆꆪ 2027	7 ꈬꆪ 2027	6 ꊰꆪ 2027	4 ꊯꊪꆪ 2027	3 ꊰꑋꆪ 2027
+ii-CN	control	d MMMM yyyy	4 January 2027	2 February 2027	3 March 2027	1 April 2027	7 May 2027	5 June 2027	4 July 2027	2 August 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+ii-CN	field	MMMM yyyy	ꋍꆪ 2027	ꑍꆪ 2027	ꌕꆪ 2027	ꇖꆪ 2027	ꉬꆪ 2027	ꃘꆪ 2027	ꏃꆪ 2027	ꉆꆪ 2027	ꈬꆪ 2027	ꊰꆪ 2027	ꊯꊪꆪ 2027	ꊰꑋꆪ 2027
+ii-CN	control	MMMM yyyy	January 2027	February 2027	March 2027	April 2027	May 2027	June 2027	July 2027	August 2027	September 2027	October 2027	November 2027	December 2027
+ii-CN	field	d MMM yyyy	4 ꋍꆪ 2027	2 ꑍꆪ 2027	3 ꌕꆪ 2027	1 ꇖꆪ 2027	7 ꉬꆪ 2027	5 ꃘꆪ 2027	4 ꏃꆪ 2027	2 ꉆꆪ 2027	7 ꈬꆪ 2027	6 ꊰꆪ 2027	4 ꊯꊪꆪ 2027	3 ꊰꑋꆪ 2027
+ii-CN	control	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+ii-CN	field	MMM yyyy	ꋍꆪ 2027	ꑍꆪ 2027	ꌕꆪ 2027	ꇖꆪ 2027	ꉬꆪ 2027	ꃘꆪ 2027	ꏃꆪ 2027	ꉆꆪ 2027	ꈬꆪ 2027	ꊰꆪ 2027	ꊯꊪꆪ 2027	ꊰꑋꆪ 2027
+ii-CN	control	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+ii-CN	field	dddd	ꆏꊂ꒔	ꆏꊂꑍ	ꆏꊂꌕ	ꆏꊂꇖ	ꆏꊂꉬ	ꆏꊂꃘ	ꑭꆏꑍ	ꆏꊂ꒔	ꆏꊂꑍ	ꆏꊂꌕ	ꆏꊂꇖ	ꆏꊂꉬ
+ii-CN	control	dddd	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday
+ii-CN	field	ddd	ꆏ꒔	ꆏꑍ	ꆏꌕ	ꆏꇖ	ꆏꉬ	ꆏꃘ	ꑭꆏ	ꆏ꒔	ꆏꑍ	ꆏꌕ	ꆏꇖ	ꆏꉬ
+ii-CN	control	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+iu-Cans-CA	both	d MMMM yyyy	4 ᔮᓐᓄᐊᕆ 2027	2 ᕖᕝᕗᐊᕆ 2027	3 ᒫᑦᓯ 2027	1 ᐄᐳᕆ 2027	7 ᒪᐃ 2027	5 ᔫᓂ 2027	4 ᔪᓚᐃ 2027	2 ᐋᒡᒌᓯ 2027	7 ᓯᑎᐱᕆ 2027	6 ᐅᑐᐱᕆ 2027	4 ᓄᕕᐱᕆ 2027	3 ᑎᓯᐱᕆ 2027
+iu-Cans-CA	both	MMMM yyyy	ᔮᓐᓄᐊᕆ 2027	ᕖᕝᕗᐊᕆ 2027	ᒫᑦᓯ 2027	ᐄᐳᕆ 2027	ᒪᐃ 2027	ᔫᓂ 2027	ᔪᓚᐃ 2027	ᐋᒡᒌᓯ 2027	ᓯᑎᐱᕆ 2027	ᐅᑐᐱᕆ 2027	ᓄᕕᐱᕆ 2027	ᑎᓯᐱᕆ 2027
+iu-Cans-CA	both	d MMM yyyy	4 ᔮᓐᓄ 2027	2 ᕖᕝᕗ 2027	3 ᒫᑦᓯ 2027	1 ᐄᐳᕆ 2027	7 ᒪᐃ 2027	5 ᔫᓂ 2027	4 ᔪᓚᐃ 2027	2 ᐋᒡᒌ 2027	7 ᓯᑎᐱ 2027	6 ᐅᑐᐱ 2027	4 ᓄᕕᐱ 2027	3 ᑎᓯᐱ 2027
+iu-Cans-CA	both	MMM yyyy	ᔮᓐᓄ 2027	ᕖᕝᕗ 2027	ᒫᑦᓯ 2027	ᐄᐳᕆ 2027	ᒪᐃ 2027	ᔫᓂ 2027	ᔪᓚᐃ 2027	ᐋᒡᒌ 2027	ᓯᑎᐱ 2027	ᐅᑐᐱ 2027	ᓄᕕᐱ 2027	ᑎᓯᐱ 2027
+iu-Cans-CA	both	dddd	ᓇᒡᒐᔾᔭᐅ	ᐊᐃᑉᐱᖅ	ᐱᖓᑦᓯᖅ	ᓯᑕᒻᒥᖅ	ᑕᓪᓕᕐᒥᖅ	ᓯᕙᑖᕐᕕᒃ	ᓈᑦᑏᖑᔭ	ᓇᒡᒐᔾᔭᐅ	ᐊᐃᑉᐱᖅ	ᐱᖓᑦᓯᖅ	ᓯᑕᒻᒥᖅ	ᑕᓪᓕᕐᒥᖅ
+iu-Cans-CA	both	ddd	ᓇᒡᒐ	ᐊᐃᑉᐱ	ᐱᖓᑦᓯ	ᓯᑕ	ᑕᓪᓕ	ᓯᕙᑖᕐᕕᒃ	ᓈᑦᑏ	ᓇᒡᒐ	ᐊᐃᑉᐱ	ᐱᖓᑦᓯ	ᓯᑕ	ᑕᓪᓕ
+iu-Latn-CA	both	d MMMM yyyy	4 Jaannuari 2027	2 Viivvuari 2027	3 Maatsi 2027	1 Iipuri 2027	7 Mai 2027	5 Juuni 2027	4 Julai 2027	2 Aaggiisi 2027	7 Sitipiri 2027	6 Utupiri 2027	4 Nuvipiri 2027	3 Tisipiri 2027
+iu-Latn-CA	both	MMMM yyyy	Jaannuari 2027	Viivvuari 2027	Maatsi 2027	Iipuri 2027	Mai 2027	Juuni 2027	Julai 2027	Aaggiisi 2027	Sitipiri 2027	Utupiri 2027	Nuvipiri 2027	Tisipiri 2027
+iu-Latn-CA	both	d MMM yyyy	4 Jan 2027	2 Viv 2027	3 Mas 2027	1 Ipu 2027	7 Mai 2027	5 Jun 2027	4 Jul 2027	2 Agi 2027	7 Sii 2027	6 Uut 2027	4 Nuv 2027	3 Tis 2027
+iu-Latn-CA	both	MMM yyyy	Jan 2027	Viv 2027	Mas 2027	Ipu 2027	Mai 2027	Jun 2027	Jul 2027	Agi 2027	Sii 2027	Uut 2027	Nuv 2027	Tis 2027
+iu-Latn-CA	both	dddd	Naggajjau	Aippiq	Pingatsiq	Sitammiq	Tallirmiq	Sivataarvik	Naattiinguja	Naggajjau	Aippiq	Pingatsiq	Sitammiq	Tallirmiq
+iu-Latn-CA	both	ddd	Nag	Aip	Pi	Sit	Tal	Siv	Nat	Nag	Aip	Pi	Sit	Tal
+kl-GL	both	d MMMM yyyy	4 januaari 2027	2 februaari 2027	3 marsi 2027	1 apriili 2027	7 maaji 2027	5 juuni 2027	4 juuli 2027	2 aggusti 2027	7 septembari 2027	6 oktobari 2027	4 novembari 2027	3 decembari 2027
+kl-GL	both	MMMM yyyy	januaari 2027	februaari 2027	marsi 2027	apriili 2027	maaji 2027	juuni 2027	juuli 2027	aggusti 2027	septembari 2027	oktobari 2027	novembari 2027	decembari 2027
+kl-GL	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 mai 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+kl-GL	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	mai 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	dec 2027
+kl-GL	both	dddd	ataasinngorneq	marlunngorneq	pingasunngorneq	sisamanngorneq	tallimanngorneq	arfininngorneq	sapaat	ataasinngorneq	marlunngorneq	pingasunngorneq	sisamanngorneq	tallimanngorneq
+kl-GL	both	ddd	at.	marl.	ping.	sis.	tall.	arf.	sap.	at.	marl.	ping.	sis.	tall.
+kok-IN	both	d MMMM yyyy	4 जानेवारी 2027	2 फेब्रुवारी 2027	3 मार्च 2027	1 एप्रिल 2027	7 मे 2027	5 जून 2027	4 जुलै 2027	2 ऑगस्ट 2027	7 सप्टेंबर 2027	6 ऑक्टोबर 2027	4 नोवेम्बर 2027	3 डिसेंबर 2027
+kok-IN	both	MMMM yyyy	जानेवारी 2027	फेब्रुवारी 2027	मार्च 2027	एप्रिल 2027	मे 2027	जून 2027	जुलै 2027	ऑगस्ट 2027	सप्टेंबर 2027	ऑक्टोबर 2027	नोवेम्बर 2027	डिसेंबर 2027
+kok-IN	both	d MMM yyyy	4 जाने 2027	2 फेब्रु 2027	3 मार्च 2027	1 एप्रिल 2027	7 मे 2027	5 जून 2027	4 जुलै 2027	2 ऑग. 2027	7 सप्टें. 2027	6 ऑक्टो. 2027	4 नोवे. 2027	3 डिसें 2027
+kok-IN	both	MMM yyyy	जाने 2027	फेब्रु 2027	मार्च 2027	एप्रिल 2027	मे 2027	जून 2027	जुलै 2027	ऑग. 2027	सप्टें. 2027	ऑक्टो. 2027	नोवे. 2027	डिसें 2027
+kok-IN	both	dddd	सोमार	मंगळार	बुधवार	बिरेस्तार	सुक्रार	शेनवार	आयतार	सोमार	मंगळार	बुधवार	बिरेस्तार	सुक्रार
+kok-IN	both	ddd	सोम.	मंगळ.	बुध.	बिरे.	सुक्र.	शेन.	आय.	सोम.	मंगळ.	बुध.	बिरे.	सुक्र.
+ku-Arab-IQ	both	d MMMM yyyy	4 کانوونی دووەم 2027	2 شوبات 2027	3 ئازار 2027	1 نیسان 2027	7 ئایار 2027	5 حوزەیران 2027	4 تەمووز 2027	2 ئاب 2027	7 ئەیلوول 2027	6 تشرینی یەکەم 2027	4 تشرینی دووەم 2027	3 کانونی یەکەم 2027
+ku-Arab-IQ	both	MMMM yyyy	کانوونی دووەم 2027	شوبات 2027	ئازار 2027	نیسان 2027	ئایار 2027	حوزەیران 2027	تەمووز 2027	ئاب 2027	ئەیلوول 2027	تشرینی یەکەم 2027	تشرینی دووەم 2027	کانونی یەکەم 2027
+ku-Arab-IQ	both	d MMM yyyy	4 کانوونی دووەم 2027	2 شوبات 2027	3 ئازار 2027	1 نیسان 2027	7 ئایار 2027	5 حوزەیران 2027	4 تەمووز 2027	2 ئاب 2027	7 ئەیلوول 2027	6 تشرینی یەکەم 2027	4 تشرینی دووەم 2027	3 کانونی یەکەم 2027
+ku-Arab-IQ	both	MMM yyyy	کانوونی دووەم 2027	شوبات 2027	ئازار 2027	نیسان 2027	ئایار 2027	حوزەیران 2027	تەمووز 2027	ئاب 2027	ئەیلوول 2027	تشرینی یەکەم 2027	تشرینی دووەم 2027	کانونی یەکەم 2027
+ku-Arab-IQ	both	dddd	دووشەممە	سێشەممە	چوارشەممە	پێنجشەممە	ھەینی	شەممە	یەکشەممە	دووشەممە	سێشەممە	چوارشەممە	پێنجشەممە	ھەینی
+ku-Arab-IQ	both	ddd	دووشەممە	سێشەممە	چوارشەممە	پێنجشەممە	ھەینی	شەممە	یەکشەممە	دووشەممە	سێشەممە	چوارشەممە	پێنجشەممە	ھەینی
+la-001	both	d MMMM yyyy	4 Ianuarius 2027	2 Februarius 2027	3 Martius 2027	1 Aprilis 2027	7 Maius 2027	5 Iunius 2027	4 Quintilis 2027	2 Sextilis 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+la-001	both	MMMM yyyy	Ianuarius 2027	Februarius 2027	Martius 2027	Aprilis 2027	Maius 2027	Iunius 2027	Quintilis 2027	Sextilis 2027	September 2027	October 2027	November 2027	December 2027
+la-001	both	d MMM yyyy	4 Ian 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 Mai 2027	5 Iun 2027	4 Quint 2027	2 Sext 2027	7 Sept 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+la-001	both	MMM yyyy	Ian 2027	Feb 2027	Mar 2027	Apr 2027	Mai 2027	Iun 2027	Quint 2027	Sext 2027	Sept 2027	Oct 2027	Nov 2027	Dec 2027
+la-001	both	dddd	Lunae	Martis	Mercurii	Jovis	Veneris	Saturni	Solis	Lunae	Martis	Mercurii	Jovis	Veneris
+la-001	both	ddd	Lun	Mar	Mer	Jov	Ven	Sat	Sol	Lun	Mar	Mer	Jov	Ven
+mi-NZ	both	d MMMM yyyy	4 Kohitātea 2027	2 Huitanguru 2027	3 Poutūterangi 2027	1 Paengawhāwhā 2027	7 Haratua 2027	5 Pipiri 2027	4 Hōngongoi 2027	2 Hereturikōkā 2027	7 Mahuru 2027	6 Whiringa ā-nuku 2027	4 Whiringa ā-rangi 2027	3 Hakihea 2027
+mi-NZ	both	MMMM yyyy	Kohitātea 2027	Huitanguru 2027	Poutūterangi 2027	Paengawhāwhā 2027	Haratua 2027	Pipiri 2027	Hōngongoi 2027	Hereturikōkā 2027	Mahuru 2027	Whiringa ā-nuku 2027	Whiringa ā-rangi 2027	Hakihea 2027
+mi-NZ	both	d MMM yyyy	4 Kohi 2027	2 Hui 2027	3 Pou 2027	1 Pae 2027	7 Hara 2027	5 Pipi 2027	4 Hōngo 2027	2 Here 2027	7 Mahu 2027	6 Nuku 2027	4 Rangi 2027	3 Haki 2027
+mi-NZ	both	MMM yyyy	Kohi 2027	Hui 2027	Pou 2027	Pae 2027	Hara 2027	Pipi 2027	Hōngo 2027	Here 2027	Mahu 2027	Nuku 2027	Rangi 2027	Haki 2027
+mi-NZ	both	dddd	Rāhina	Rātū	Rāapa	Rāpare	Rāmere	Rāhoroi	Rātapu	Rāhina	Rātū	Rāapa	Rāpare	Rāmere
+mi-NZ	both	ddd	Hi	Tū	Apa	Pa	Me	Ho	Ta	Hi	Tū	Apa	Pa	Me
+mn-Mong-CN	both	d MMMM yyyy	4 ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	1 ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	5 ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	6 ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-CN	both	MMMM yyyy	ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-CN	both	d MMM yyyy	4 ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	1 ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	5 ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	6 ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-CN	both	MMM yyyy	ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-CN	both	dddd	ᠭᠠᠷᠠᠭ ᠤᠨ ᠨᠢᠭᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠬᠣᠶᠠᠷ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠭᠤᠷᠪᠠᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠳᠥᠷᠪᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠲᠠᠪᠤᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠵᠢᠷᠭᠤᠭᠠᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠡᠳᠦᠷ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠨᠢᠭᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠬᠣᠶᠠᠷ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠭᠤᠷᠪᠠᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠳᠥᠷᠪᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠲᠠᠪᠤᠨ
+mn-Mong-CN	both	ddd	ᠭᠠᠷᠠᠭ ᠤᠨ ᠨᠢᠭᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠬᠣᠶᠠᠷ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠭᠤᠷᠪᠠᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠳᠥᠷᠪᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠲᠠᠪᠤᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠵᠢᠷᠭᠤᠭᠠᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠡᠳᠦᠷ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠨᠢᠭᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠬᠣᠶᠠᠷ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠭᠤᠷᠪᠠᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠳᠥᠷᠪᠡᠨ	ᠭᠠᠷᠠᠭ ᠤᠨ ᠲᠠᠪᠤᠨ
+mn-Mong-MN	both	d MMMM yyyy	4 ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	1 ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	5 ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	6 ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-MN	both	MMMM yyyy	ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-MN	both	d MMM yyyy	4 ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	1 ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	5 ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	2 ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	7 ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	6 ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	4 ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	3 ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-MN	both	MMM yyyy	ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠭᠤᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠦᠷᠪᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠠᠪᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠵᠢᠷᠭᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠲᠤᠯᠤᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠨᠠᠢᠮᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠶᠢᠰᠦᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠨᠢᠭᠡᠳᠦᠭᠡᠷ ᠰᠠᠷ᠎ᠠ 2027	ᠠᠷᠪᠠᠨ ᠬᠤᠶ᠋ᠠᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ 2027
+mn-Mong-MN	both	dddd	ᠳᠠᠸᠠ	ᠮᠢᠭᠮᠠᠷ	ᡀᠠᠭᠪᠠ	ᠫᠦᠷᠪᠦ	ᠪᠠᠰᠠᠩ	ᠪᠢᠮᠪᠠ	ᠨᠢᠮ᠎ᠠ	ᠳᠠᠸᠠ	ᠮᠢᠭᠮᠠᠷ	ᡀᠠᠭᠪᠠ	ᠫᠦᠷᠪᠦ	ᠪᠠᠰᠠᠩ
+mn-Mong-MN	both	ddd	ᠳᠠᠸᠠ	ᠮᠢᠭᠮᠠᠷ	ᡀᠠᠭᠪᠠ	ᠫᠦᠷᠪᠦ	ᠪᠠᠰᠠᠩ	ᠪᠢᠮᠪᠠ	ᠨᠢᠮ᠎ᠠ	ᠳᠠᠸᠠ	ᠮᠢᠭᠮᠠᠷ	ᡀᠠᠭᠪᠠ	ᠫᠦᠷᠪᠦ	ᠪᠠᠰᠠᠩ
+mni-IN	both	d MMMM yyyy	4 ৱাকিচঙ 2027	2 লাঘাফাইরেল 2027	3 লমদা 2027	1 সজিবু 2027	7 কালেন্ 2027	5 ইঙাঃ 2027	4 ইঙেন 2027	2 থৱান 2027	7 লাংবন 2027	6 মেরাঃ 2027	4 হাগৈঃ 2027	3 পোইনু 2027
+mni-IN	both	MMMM yyyy	ৱাকিচঙ 2027	লাঘাফাইরেল 2027	লমদা 2027	সজিবু 2027	কালেন্ 2027	ইঙাঃ 2027	ইঙেন 2027	থৱান 2027	লাংবন 2027	মেরাঃ 2027	হাগৈঃ 2027	পোইনু 2027
+mni-IN	both	d MMM yyyy	4 ৱাকিচঙ 2027	2 লাঘাফাইরেল 2027	3 লমদা 2027	1 সজিবু 2027	7 কালেন্ 2027	5 ইঙাঃ 2027	4 ইঙেন 2027	2 থৱান 2027	7 লাংবন 2027	6 মেরাঃ 2027	4 হাগৈঃ 2027	3 পোইনু 2027
+mni-IN	both	MMM yyyy	ৱাকিচঙ 2027	লাঘাফাইরেল 2027	লমদা 2027	সজিবু 2027	কালেন্ 2027	ইঙাঃ 2027	ইঙেন 2027	থৱান 2027	লাংবন 2027	মেরাঃ 2027	হাগৈঃ 2027	পোইনু 2027
+mni-IN	both	dddd	নিংথৌকাঃবা	লৈঃপাক পোকপা	য়ুমশা কৈশা	সগোনসেল	ইরাই	থাংজা	নোংমাইজিং	নিংথৌকাঃবা	লৈঃপাক পোকপা	য়ুমশা কৈশা	সগোনসেল	ইরাই
+mni-IN	both	ddd	নিংথৌকাঃবা	লৈঃপাক পোকপা	য়ুমশা কৈশা	সগোনসেল	ইরাই	থাংজা	নোংমাইজিং	নিংথৌকাঃবা	লৈঃপাক পোকপা	য়ুমশা কৈশা	সগোনসেল	ইরাই
+moh-CA	both	d MMMM yyyy	4 Tsothohrkó:Wa 2027	2 Enniska 2027	3 Enniskó:Wa 2027	1 Onerahtókha 2027	7 Onerahtohkó:Wa 2027	5 Ohiari:Ha 2027	4 Ohiarihkó:Wa 2027	2 Seskéha 2027	7 Seskehkó:Wa 2027	6 Kenténha 2027	4 Kentenhkó:Wa 2027	3 Tsothóhrha 2027
+moh-CA	both	MMMM yyyy	Tsothohrkó:Wa 2027	Enniska 2027	Enniskó:Wa 2027	Onerahtókha 2027	Onerahtohkó:Wa 2027	Ohiari:Ha 2027	Ohiarihkó:Wa 2027	Seskéha 2027	Seskehkó:Wa 2027	Kenténha 2027	Kentenhkó:Wa 2027	Tsothóhrha 2027
+moh-CA	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+moh-CA	both	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+moh-CA	both	dddd	Awentataón'ke	Ratironhia'kehronòn:ke	Soséhne	Okaristiiáhne	Ronwaia'tanentaktonhne	Entákta	Awentatokentì:ke	Awentataón'ke	Ratironhia'kehronòn:ke	Soséhne	Okaristiiáhne	Ronwaia'tanentaktonhne
+moh-CA	both	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+ms-BN ms	both	d MMMM yyyy	4 Januari 2027	2 Februari 2027	3 Mac 2027	1 April 2027	7 Mei 2027	5 Jun 2027	4 Julai 2027	2 Ogos 2027	7 September 2027	6 Oktober 2027	4 November 2027	3 Disember 2027
+ms-BN ms	both	MMMM yyyy	Januari 2027	Februari 2027	Mac 2027	April 2027	Mei 2027	Jun 2027	Julai 2027	Ogos 2027	September 2027	Oktober 2027	November 2027	Disember 2027
+ms-BN ms	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mac 2027	1 Apr 2027	7 Mei 2027	5 Jun 2027	4 Jul 2027	2 Ogo 2027	7 Sep 2027	6 Okt 2027	4 Nov 2027	3 Dis 2027
+ms-BN ms	both	MMM yyyy	Jan 2027	Feb 2027	Mac 2027	Apr 2027	Mei 2027	Jun 2027	Jul 2027	Ogo 2027	Sep 2027	Okt 2027	Nov 2027	Dis 2027
+ms-BN ms	both	dddd	Isnin	Selasa	Rabu	Khamis	Jumaat	Sabtu	Ahad	Isnin	Selasa	Rabu	Khamis	Jumaat
+ms-BN ms	both	ddd	Isn	Sel	Rab	Kha	Jum	Sab	Ahd	Isn	Sel	Rab	Kha	Jum
+ne-IN	both	d MMMM yyyy	4 जनवरी 2027	2 फेब्रुअरी 2027	3 मार्च 2027	1 अप्रिल 2027	7 मे 2027	5 जुन 2027	4 जुलाई 2027	2 अगस्ट 2027	7 सेप्टेम्बर 2027	6 अक्टोबर 2027	4 नोभेम्बर 2027	3 डिसेम्बर 2027
+ne-IN	both	MMMM yyyy	जनवरी 2027	फेब्रुअरी 2027	मार्च 2027	अप्रिल 2027	मे 2027	जुन 2027	जुलाई 2027	अगस्ट 2027	सेप्टेम्बर 2027	अक्टोबर 2027	नोभेम्बर 2027	डिसेम्बर 2027
+ne-IN	both	d MMM yyyy	4 जनवरी 2027	2 फेब्रुअरी 2027	3 मार्च 2027	1 अप्रिल 2027	7 मे 2027	5 जुन 2027	4 जुलाई 2027	2 अगस्ट 2027	7 सेप्टेम्बर 2027	6 अक्टोबर 2027	4 नोभेम्बर 2027	3 डिसेम्बर 2027
+ne-IN	both	MMM yyyy	जनवरी 2027	फेब्रुअरी 2027	मार्च 2027	अप्रिल 2027	मे 2027	जुन 2027	जुलाई 2027	अगस्ट 2027	सेप्टेम्बर 2027	अक्टोबर 2027	नोभेम्बर 2027	डिसेम्बर 2027
+ne-IN	both	dddd	सोमबार	मङ्गलबार	बुधबार	बिहिबार	शुक्रबार	शनिबार	आइतबार	सोमबार	मङ्गलबार	बुधबार	बिहिबार	शुक्रबार
+ne-IN	both	ddd	सोम	मङ्गल	बुध	बिहि	शुक्र	शनि	आइत	सोम	मङ्गल	बुध	बिहि	शुक्र
+nso-ZA	both	d MMMM yyyy	4 Pherekgong 2027	2 Dibokwane 2027	3 Hlakola 2027	1 Moranang 2027	7 Mopitlo 2027	5 Phupu 2027	4 Mosegemanye 2027	2 Phato 2027	7 Lewedi 2027	6 Diphalane 2027	4 Dibatsela 2027	3 Manthole 2027
+nso-ZA	both	MMMM yyyy	Pherekgong 2027	Dibokwane 2027	Hlakola 2027	Moranang 2027	Mopitlo 2027	Phupu 2027	Mosegemanye 2027	Phato 2027	Lewedi 2027	Diphalane 2027	Dibatsela 2027	Manthole 2027
+nso-ZA	both	d MMM yyyy	4 Phere 2027	2 Dibo 2027	3 Hlak 2027	1 Mora 2027	7 Mopi 2027	5 Phupu 2027	4 Mose 2027	2 Phato 2027	7 Lewe 2027	6 Dipha 2027	4 Diba 2027	3 Manth 2027
+nso-ZA	both	MMM yyyy	Phere 2027	Dibo 2027	Hlak 2027	Mora 2027	Mopi 2027	Phupu 2027	Mose 2027	Phato 2027	Lewe 2027	Dipha 2027	Diba 2027	Manth 2027
+nso-ZA	both	dddd	Musopologo	Labobedi	Laboraro	Labone	Labohlano	Mokibelo	Lamorena	Musopologo	Labobedi	Laboraro	Labone	Labohlano
+nso-ZA	both	ddd	Mos	Bed	Rar	Ne	Hla	Mok	Lam	Mos	Bed	Rar	Ne	Hla
+om-ET	both	d MMMM yyyy	4 Amajjii 2027	2 Guraandhala 2027	3 Bitooteessa 2027	1 Elba 2027	7 Caamsa 2027	5 Waxabajjii 2027	4 Adooleessa 2027	2 Hagayya 2027	7 Fuulbana 2027	6 Onkololeessa 2027	4 Sadaasa 2027	3 Muddee 2027
+om-ET	both	MMMM yyyy	Amajjii 2027	Guraandhala 2027	Bitooteessa 2027	Elba 2027	Caamsa 2027	Waxabajjii 2027	Adooleessa 2027	Hagayya 2027	Fuulbana 2027	Onkololeessa 2027	Sadaasa 2027	Muddee 2027
+om-ET	both	d MMM yyyy	4 Ama 2027	2 Gur 2027	3 Bit 2027	1 Elb 2027	7 Cam 2027	5 Wax 2027	4 Ado 2027	2 Hag 2027	7 Ful 2027	6 Onk 2027	4 Sad 2027	3 Mud 2027
+om-ET	both	MMM yyyy	Ama 2027	Gur 2027	Bit 2027	Elb 2027	Cam 2027	Wax 2027	Ado 2027	Hag 2027	Ful 2027	Onk 2027	Sad 2027	Mud 2027
+om-ET	both	dddd	Wiixata	Qibxata	Roobii	Kamiisa	Jimaata	Sanbata	Dilbata	Wiixata	Qibxata	Roobii	Kamiisa	Jimaata
+om-ET	both	ddd	Wix	Qib	Rob	Kam	Jim	San	Dil	Wix	Qib	Rob	Kam	Jim
+or-IN	both	d MMMM yyyy	4 ଜାନୁୟାରୀ 2027	2 ଫେବୃଆରୀ 2027	3 ମାର୍ଚ୍ଚ 2027	1 ଏପ୍ରିଲ୍‌ 2027	7 ମେ 2027	5 ଜୁନ୍‌ 2027	4 ଜୁଲାଇ 2027	2 ଅଗଷ୍ଟ 2027	7 ସେପ୍ଟେମ୍ବର 2027	6 ଅକ୍ଟୋବର 2027	4 ନଭେମ୍ବର 2027	3 ଡିସେମ୍ବର 2027
+or-IN	both	MMMM yyyy	ଜାନୁୟାରୀ 2027	ଫେବୃଆରୀ 2027	ମାର୍ଚ୍ଚ 2027	ଏପ୍ରିଲ୍‌ 2027	ମେ 2027	ଜୁନ୍‌ 2027	ଜୁଲାଇ 2027	ଅଗଷ୍ଟ 2027	ସେପ୍ଟେମ୍ବର 2027	ଅକ୍ଟୋବର 2027	ନଭେମ୍ବର 2027	ଡିସେମ୍ବର 2027
+or-IN	both	d MMM yyyy	4 ଜାନୁୟାରୀ 2027	2 ଫେବୃଆରୀ 2027	3 ମାର୍ଚ୍ଚ 2027	1 ଏପ୍ରିଲ୍‌ 2027	7 ମେ 2027	5 ଜୁନ୍‌ 2027	4 ଜୁଲାଇ 2027	2 ଅଗଷ୍ଟ 2027	7 ସେପ୍ଟେମ୍ବର 2027	6 ଅକ୍ଟୋବର 2027	4 ନଭେମ୍ବର 2027	3 ଡିସେମ୍ବର 2027
+or-IN	both	MMM yyyy	ଜାନୁୟାରୀ 2027	ଫେବୃଆରୀ 2027	ମାର୍ଚ୍ଚ 2027	ଏପ୍ରିଲ୍‌ 2027	ମେ 2027	ଜୁନ୍‌ 2027	ଜୁଲାଇ 2027	ଅଗଷ୍ଟ 2027	ସେପ୍ଟେମ୍ବର 2027	ଅକ୍ଟୋବର 2027	ନଭେମ୍ବର 2027	ଡିସେମ୍ବର 2027
+or-IN	both	dddd	ସୋମବାର	ମଙ୍ଗଳବାର	ବୁଧବାର	ଗୁରୁବାର	ଶୁକ୍ରବାର	ଶନିବାର	ରବିବାର	ସୋମବାର	ମଙ୍ଗଳବାର	ବୁଧବାର	ଗୁରୁବାର	ଶୁକ୍ରବାର
+or-IN	both	ddd	ସୋମ.	ମଙ୍ଗଳ.	ବୁଧ.	ଗୁରୁ.	ଶୁକ୍ର.	ଶନି.	ରବି.	ସୋମ.	ମଙ୍ଗଳ.	ବୁଧ.	ଗୁରୁ.	ଶୁକ୍ର.
+pa-Arab-PK	both	d MMMM yyyy	4 جنوری 2027	2 فروری 2027	3 مارچ 2027	1 اپریل 2027	7 مئی 2027	5 جون 2027	4 جولائی 2027	2 اگست 2027	7 ستمبر 2027	6 اکتوبر 2027	4 نومبر 2027	3 دسمبر 2027
+pa-Arab-PK	both	MMMM yyyy	جنوری 2027	فروری 2027	مارچ 2027	اپریل 2027	مئی 2027	جون 2027	جولائی 2027	اگست 2027	ستمبر 2027	اکتوبر 2027	نومبر 2027	دسمبر 2027
+pa-Arab-PK	both	d MMM yyyy	4 جنوری 2027	2 فروری 2027	3 مارچ 2027	1 اپریل 2027	7 مئی 2027	5 جون 2027	4 جولائی 2027	2 اگست 2027	7 ستمبر 2027	6 اکتوبر 2027	4 نومبر 2027	3 دسمبر 2027
+pa-Arab-PK	both	MMM yyyy	جنوری 2027	فروری 2027	مارچ 2027	اپریل 2027	مئی 2027	جون 2027	جولائی 2027	اگست 2027	ستمبر 2027	اکتوبر 2027	نومبر 2027	دسمبر 2027
+pa-Arab-PK	both	dddd	منگل	بدھ	جمعرات	جمعه	هفته	اتوار	پير	منگل	بدھ	جمعرات	جمعه	هفته
+pa-Arab-PK	both	ddd	منگل	بدھ	جمعرات	جمعه	هفته	اتوار	پير	منگل	بدھ	جمعرات	جمعه	هفته
+pap-029	both	d MMMM yyyy	4 januari 2027	2 februari 2027	3 maart 2027	1 april 2027	7 mei 2027	5 juni 2027	4 juli 2027	2 augustus 2027	7 september 2027	6 oktober 2027	4 november 2027	3 december 2027
+pap-029	both	MMMM yyyy	januari 2027	februari 2027	maart 2027	april 2027	mei 2027	juni 2027	juli 2027	augustus 2027	september 2027	oktober 2027	november 2027	december 2027
+pap-029	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mrt 2027	1 apr 2027	7 mei 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+pap-029	both	MMM yyyy	jan 2027	feb 2027	mrt 2027	apr 2027	mei 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	dec 2027
+pap-029	both	dddd	dialuna	diamars	diawebs	diarazon	diabierna	diasabra	diadomingo	dialuna	diamars	diawebs	diarazon	diabierna
+pap-029	both	ddd	lun	mar	web	raz	bie	sab	dom	lun	mar	web	raz	bie
+prs-AF	both	d MMMM yyyy	4 جدی 2027	2 دلو 2027	3 حوت 2027	1 حمل 2027	7 ثور 2027	5 جوزا 2027	4 سرطان 2027	2 اسد 2027	7 سنبله 2027	6 میزان 2027	4 عقرب 2027	3 قوس 2027
+prs-AF	both	MMMM yyyy	جدی 2027	دلو 2027	حوت 2027	حمل 2027	ثور 2027	جوزا 2027	سرطان 2027	اسد 2027	سنبله 2027	میزان 2027	عقرب 2027	قوس 2027
+prs-AF	both	d MMM yyyy	4 جدی 2027	2 دلو 2027	3 حوت 2027	1 حمل 2027	7 ثور 2027	5 جوزا 2027	4 سرطان 2027	2 اسد 2027	7 سنبله 2027	6 میزان 2027	4 عقرب 2027	3 قوس 2027
+prs-AF	both	MMM yyyy	جدی 2027	دلو 2027	حوت 2027	حمل 2027	ثور 2027	جوزا 2027	سرطان 2027	اسد 2027	سنبله 2027	میزان 2027	عقرب 2027	قوس 2027
+prs-AF	both	dddd	دوشنبه	سه‌ شنبه	چهار شنبه	پنجشنبه	جمعه	شنبه	یکشنبه	دوشنبه	سه‌ شنبه	چهار شنبه	پنجشنبه	جمعه
+prs-AF	both	ddd	دوشنبه	سه‌ شنبه	چهار شنبه	پنجشنبه	جمعه	شنبه	یکشنبه	دوشنبه	سه‌ شنبه	چهار شنبه	پنجشنبه	جمعه
+quc-Latn-GT	both	d MMMM yyyy	4 nab'e ik' 2027	2 ukab' ik' 2027	3 urox ik' 2027	1 ukaj ik' 2027	7 uro ik' 2027	5 uwaq ik' 2027	4 uwuq ik' 2027	2 uwajxaq ik' 2027	7 ub'elej ik' 2027	6 ulaj ik' 2027	4 ujulaj ik' 2027	3 ukab'laj ik' 2027
+quc-Latn-GT	both	MMMM yyyy	nab'e ik' 2027	ukab' ik' 2027	urox ik' 2027	ukaj ik' 2027	uro ik' 2027	uwaq ik' 2027	uwuq ik' 2027	uwajxaq ik' 2027	ub'elej ik' 2027	ulaj ik' 2027	ujulaj ik' 2027	ukab'laj ik' 2027
+quc-Latn-GT	both	d MMM yyyy	4 nab'e 2027	2 ukab' 2027	3 urox 2027	1 ukaj 2027	7 uro 2027	5 uwaq 2027	4 uwuq 2027	2 uwajxaq 2027	7 ub'elej 2027	6 ulaj 2027	4 ujulaj 2027	3 ukab'laj 2027
+quc-Latn-GT	both	MMM yyyy	nab'e 2027	ukab' 2027	urox 2027	ukaj 2027	uro 2027	uwaq 2027	uwuq 2027	uwajxaq 2027	ub'elej 2027	ulaj 2027	ujulaj 2027	ukab'laj 2027
+quc-Latn-GT	both	dddd	kaq'ij	oxq'ij	kajq'ij	joq'ij	waqq'ij	wuqq'ij	juq'ij	kaq'ij	oxq'ij	kajq'ij	joq'ij	waqq'ij
+quc-Latn-GT	both	ddd	kaq'	oxq'	kajq'	joq'	waqq'	wuqq'	juq'	kaq'	oxq'	kajq'	joq'	waqq'
+quz-BO	both	d MMMM yyyy	4 Qulla puquy 2027	2 Hatun puquy 2027	3 Pauqar waray 2027	1 ayriwa 2027	7 Aymuray 2027	5 Inti raymi 2027	4 Anta Sitwa 2027	2 Qhapaq Sitwa 2027	7 Uma raymi 2027	6 Kantaray 2027	4 Ayamarq'a 2027	3 Kapaq Raymi 2027
+quz-BO	both	MMMM yyyy	Qulla puquy 2027	Hatun puquy 2027	Pauqar waray 2027	ayriwa 2027	Aymuray 2027	Inti raymi 2027	Anta Sitwa 2027	Qhapaq Sitwa 2027	Uma raymi 2027	Kantaray 2027	Ayamarq'a 2027	Kapaq Raymi 2027
+quz-BO	both	d MMM yyyy	4 Qul 2027	2 Hat 2027	3 Pau 2027	1 ayr 2027	7 Aym 2027	5 Int 2027	4 Ant 2027	2 Qha 2027	7 Uma 2027	6 Kan 2027	4 Aya 2027	3 Kap 2027
+quz-BO	both	MMM yyyy	Qul 2027	Hat 2027	Pau 2027	ayr 2027	Aym 2027	Int 2027	Ant 2027	Qha 2027	Uma 2027	Kan 2027	Aya 2027	Kap 2027
+quz-BO	both	dddd	killachaw	atipachaw	quyllurchaw	Ch' askachaw	Illapachaw	k'uychichaw	intichaw	killachaw	atipachaw	quyllurchaw	Ch' askachaw	Illapachaw
+quz-BO	both	ddd	kil	ati	quy	Ch'	Ill	k'u	int	kil	ati	quy	Ch'	Ill
+quz-EC	both	d MMMM yyyy	4 kulla 2027	2 panchi 2027	3 pawkar 2027	1 ayriwa 2027	7 aymuray 2027	5 raymi 2027	4 sitwa 2027	2 karwa 2027	7 kuski 2027	6 wayru 2027	4 sasi 2027	3 kapak 2027
+quz-EC	both	MMMM yyyy	kulla 2027	panchi 2027	pawkar 2027	ayriwa 2027	aymuray 2027	raymi 2027	sitwa 2027	karwa 2027	kuski 2027	wayru 2027	sasi 2027	kapak 2027
+quz-EC	both	d MMM yyyy	4 kull 2027	2 pan 2027	3 paw 2027	1 ayr 2027	7 aym 2027	5 ray 2027	4 sit 2027	2 kar 2027	7 kus 2027	6 way 2027	4 sas 2027	3 kap 2027
+quz-EC	both	MMM yyyy	kull 2027	pan 2027	paw 2027	ayr 2027	aym 2027	ray 2027	sit 2027	kar 2027	kus 2027	way 2027	sas 2027	kap 2027
+quz-EC	both	dddd	awaki	wanra	chillay	kullka	chaska	wakma	inti	awaki	wanra	chillay	kullka	chaska
+quz-EC	both	ddd	awk	wan	chy	kuk	cha	wak	int	awk	wan	chy	kuk	cha
+quz-PE	both	d MMMM yyyy	4 Qulla puquy 2027	2 Hatun puquy 2027	3 Pauqar waray 2027	1 ayriwa 2027	7 Aymuray 2027	5 Inti raymi 2027	4 Anta Sitwa 2027	2 Qhapaq Sitwa 2027	7 Uma raymi 2027	6 Kantaray 2027	4 Ayamarq'a 2027	3 Kapaq Raymi 2027
+quz-PE	both	MMMM yyyy	Qulla puquy 2027	Hatun puquy 2027	Pauqar waray 2027	ayriwa 2027	Aymuray 2027	Inti raymi 2027	Anta Sitwa 2027	Qhapaq Sitwa 2027	Uma raymi 2027	Kantaray 2027	Ayamarq'a 2027	Kapaq Raymi 2027
+quz-PE	both	d MMM yyyy	4 Qul 2027	2 Hat 2027	3 Pau 2027	1 ayr 2027	7 Aym 2027	5 Int 2027	4 Ant 2027	2 Qha 2027	7 Uma 2027	6 Kan 2027	4 Aya 2027	3 Kap 2027
+quz-PE	both	MMM yyyy	Qul 2027	Hat 2027	Pau 2027	ayr 2027	Aym 2027	Int 2027	Ant 2027	Qha 2027	Uma 2027	Kan 2027	Aya 2027	Kap 2027
+quz-PE	both	dddd	Lunes	Martes	Miércoles	Jueves	Viernes	Sábado	Domingo	Lunes	Martes	Miércoles	Jueves	Viernes
+quz-PE	both	ddd	Lun	Mar	Mié	Jue	Vie	Sab	Dom	Lun	Mar	Mié	Jue	Vie
+ro-MD ro	both	d MMMM yyyy	4 ianuarie 2027	2 februarie 2027	3 martie 2027	1 aprilie 2027	7 mai 2027	5 iunie 2027	4 iulie 2027	2 august 2027	7 septembrie 2027	6 octombrie 2027	4 noiembrie 2027	3 decembrie 2027
+ro-MD ro	both	MMMM yyyy	ianuarie 2027	februarie 2027	martie 2027	aprilie 2027	mai 2027	iunie 2027	iulie 2027	august 2027	septembrie 2027	octombrie 2027	noiembrie 2027	decembrie 2027
+ro-MD ro	both	d MMM yyyy	4 ian. 2027	2 feb. 2027	3 mar. 2027	1 apr. 2027	7 mai 2027	5 iun. 2027	4 iul. 2027	2 aug. 2027	7 sept. 2027	6 oct. 2027	4 nov. 2027	3 dec. 2027
+ro-MD ro	both	MMM yyyy	ian. 2027	feb. 2027	mar. 2027	apr. 2027	mai 2027	iun. 2027	iul. 2027	aug. 2027	sept. 2027	oct. 2027	nov. 2027	dec. 2027
+ro-MD ro	both	dddd	luni	marți	miercuri	joi	vineri	sâmbătă	duminică	luni	marți	miercuri	joi	vineri
+ro-MD ro	both	ddd	lun.	mar.	mie.	joi.	vin.	sâm.	dum.	lun.	mar.	mie.	joi.	vin.
+ru-MD	both	d MMMM yyyy	4 января 2027	2 февраля 2027	3 марта 2027	1 апреля 2027	7 мая 2027	5 июня 2027	4 июля 2027	2 августа 2027	7 сентября 2027	6 октября 2027	4 ноября 2027	3 декабря 2027
+ru-MD	both	MMMM yyyy	январь 2027	февраль 2027	март 2027	апрель 2027	май 2027	июнь 2027	июль 2027	август 2027	сентябрь 2027	октябрь 2027	ноябрь 2027	декабрь 2027
+ru-MD	both	d MMM yyyy	4 янв. 2027	2 февр. 2027	3 март 2027	1 апр. 2027	7 май 2027	5 июнь 2027	4 июль 2027	2 авг. 2027	7 сент. 2027	6 окт. 2027	4 нояб. 2027	3 дек. 2027
+ru-MD	both	MMM yyyy	янв. 2027	февр. 2027	март 2027	апр. 2027	май 2027	июнь 2027	июль 2027	авг. 2027	сент. 2027	окт. 2027	нояб. 2027	дек. 2027
+ru-MD	both	dddd	понедельник	вторник	среда	четверг	пятница	суббота	воскресенье	понедельник	вторник	среда	четверг	пятница
+ru-MD	both	ddd	пн	вт	ср	чт	пт	сб	вс	пн	вт	ср	чт	пт
+rw-RW	both	d MMMM yyyy	4 Mutarama 2027	2 Gashyantare 2027	3 Werurwe 2027	1 Mata 2027	7 Gicuransi 2027	5 Kamena 2027	4 Nyakanga 2027	2 Kanama 2027	7 Nzeli 2027	6 Ukwakira 2027	4 Ugushyingo 2027	3 Ukuboza 2027
+rw-RW	both	MMMM yyyy	Mutarama 2027	Gashyantare 2027	Werurwe 2027	Mata 2027	Gicuransi 2027	Kamena 2027	Nyakanga 2027	Kanama 2027	Nzeli 2027	Ukwakira 2027	Ugushyingo 2027	Ukuboza 2027
+rw-RW	both	d MMM yyyy	4 mut. 2027	2 gas. 2027	3 wer. 2027	1 mat. 2027	7 gic. 2027	5 kam. 2027	4 nya. 2027	2 kan. 2027	7 nze. 2027	6 ukw. 2027	4 ugu. 2027	3 uku. 2027
+rw-RW	both	MMM yyyy	mut. 2027	gas. 2027	wer. 2027	mat. 2027	gic. 2027	kam. 2027	nya. 2027	kan. 2027	nze. 2027	ukw. 2027	ugu. 2027	uku. 2027
+rw-RW	both	dddd	Kuwa mbere	Kuwa kabiri	Kuwa gatatu	Kuwa kane	Kuwa gatanu	Kuwa gatandatu	Ku cyumweru	Kuwa mbere	Kuwa kabiri	Kuwa gatatu	Kuwa kane	Kuwa gatanu
+rw-RW	both	ddd	mbe.	kab.	gtu.	kan.	gnu.	gnd.	cyu.	mbe.	kab.	gtu.	kan.	gnu.
+sa-IN	both	d MMMM yyyy	4 जान्युअरी 2027	2 फेब्रुअरी 2027	3 मार्च 2027	1 एप्रिल 2027	7 मे 2027	5 जून 2027	4 जुलै 2027	2 ऑगस्ट 2027	7 सप्टेंबर 2027	6 ऑक्टोबर 2027	4 नोव्हेंबर 2027	3 डिसेंबर 2027
+sa-IN	both	MMMM yyyy	जान्युअरी 2027	फेब्रुअरी 2027	मार्च 2027	एप्रिल 2027	मे 2027	जून 2027	जुलै 2027	ऑगस्ट 2027	सप्टेंबर 2027	ऑक्टोबर 2027	नोव्हेंबर 2027	डिसेंबर 2027
+sa-IN	both	d MMM yyyy	4 जान्युअरी 2027	2 फेब्रुअरी 2027	3 मार्च 2027	1 एप्रिल 2027	7 मे 2027	5 जुन 2027	4 जुलै 2027	2 ऑगस्ट 2027	7 सप्टेंबर 2027	6 ऑक्टोबर 2027	4 नोव्हेंबर 2027	3 डिसेंबर 2027
+sa-IN	both	MMM yyyy	जान्युअरी 2027	फेब्रुअरी 2027	मार्च 2027	एप्रिल 2027	मे 2027	जुन 2027	जुलै 2027	ऑगस्ट 2027	सप्टेंबर 2027	ऑक्टोबर 2027	नोव्हेंबर 2027	डिसेंबर 2027
+sa-IN	both	dddd	सोमवासरः	मङ्गलवासरः	बुधवासरः	गुरुवासरः	शुक्रवासरः	शनिवासरः	रविवासरः	सोमवासरः	मङ्गलवासरः	बुधवासरः	गुरुवासरः	शुक्रवासरः
+sa-IN	both	ddd	सोम	मङ्ग	बुध	गुरु	शुक्र	शनि	रवि	सोम	मङ्ग	बुध	गुरु	शुक्र
+sah-RU	both	d MMMM yyyy	4 Тохсунньу 2027	2 Олунньу 2027	3 Кулун тутар 2027	1 Муус устар 2027	7 Ыам ыйа 2027	5 Бэс ыйа 2027	4 От ыйа 2027	2 Атырдьах ыйа 2027	7 Балаҕан ыйа 2027	6 Алтынньы 2027	4 Сэтинньи 2027	3 Ахсынньы 2027
+sah-RU	both	MMMM yyyy	Тохсунньу 2027	Олунньу 2027	Кулун тутар 2027	Муус устар 2027	Ыам ыйа 2027	Бэс ыйа 2027	От ыйа 2027	Атырдьах ыйа 2027	Балаҕан ыйа 2027	Алтынньы 2027	Сэтинньи 2027	Ахсынньы 2027
+sah-RU	both	d MMM yyyy	4 Тхс 2027	2 Олн 2027	3 Клн 2027	1 Мсу 2027	7 Ыам 2027	5 Бэс 2027	4 Оты 2027	2 Атр 2027	7 Блҕ 2027	6 Алт 2027	4 Сэт 2027	3 Ахс 2027
+sah-RU	both	MMM yyyy	Тхс 2027	Олн 2027	Клн 2027	Мсу 2027	Ыам 2027	Бэс 2027	Оты 2027	Атр 2027	Блҕ 2027	Алт 2027	Сэт 2027	Ахс 2027
+sah-RU	both	dddd	энидиэнньик	Оптуорунньук	Сэрэдээ	Чэппиэр	Бээтинсэ	Субуота	Өрөбүл	энидиэнньик	Оптуорунньук	Сэрэдээ	Чэппиэр	Бээтинсэ
+sah-RU	both	ddd	Бн	Оп	Ср	Чп	Бт	Сб	Өр	Бн	Оп	Ср	Чп	Бт
+sd-Arab-PK	both	d MMMM yyyy	4 جنوري 2027	2 فروري 2027	3 مارچ 2027	1 اپريل 2027	7 مٔي 2027	5 جون 2027	4 جولاءِ 2027	2 آگست 2027	7 ستمبر 2027	6 آکتوبر 2027	4 نومبر 2027	3 ڊسمبر 2027
+sd-Arab-PK	both	MMMM yyyy	جنوري 2027	فروري 2027	مارچ 2027	اپريل 2027	مٔي 2027	جون 2027	جولاءِ 2027	آگست 2027	ستمبر 2027	آکتوبر 2027	نومبر 2027	ڊسمبر 2027
+sd-Arab-PK	both	d MMM yyyy	4 جنوري 2027	2 فروري 2027	3 مارچ 2027	1 اپريل 2027	7 مٔي 2027	5 جون 2027	4 جولاءِ 2027	2 آگست 2027	7 ستمبر 2027	6 آکتوبر 2027	4 نومبر 2027	3 ڊسمبر 2027
+sd-Arab-PK	both	MMM yyyy	جنوري 2027	فروري 2027	مارچ 2027	اپريل 2027	مٔي 2027	جون 2027	جولاءِ 2027	آگست 2027	ستمبر 2027	آکتوبر 2027	نومبر 2027	ڊسمبر 2027
+sd-Arab-PK	both	dddd	اڱارو	اربع	خميس	جمعو	ڇنڇر	آچر	سومر	اڱارو	اربع	خميس	جمعو	ڇنڇر
+sd-Arab-PK	both	ddd	اڱارو	اربع	خميس	جمعو	ڇنڇر	آچر	سومر	اڱارو	اربع	خميس	جمعو	ڇنڇر
+sd-Deva-IN	both	d MMMM yyyy	4 जनवरय 2027	2 फ़बरवरय 2027	3 मारच 2027	1 परयल 2027	7 मय 2027	5 जवन 2027	4 वलाय 2027	2 आगसट 2027	7 सयपटमबर 2027	6 आटवबर 2027	4 नववमबर 2027	3 डसमबर 2027
+sd-Deva-IN	both	MMMM yyyy	जनवरय 2027	फ़बरवरय 2027	मारच 2027	परयल 2027	मय 2027	जवन 2027	वलाय 2027	आगसट 2027	सयपटमबर 2027	आटवबर 2027	नववमबर 2027	डसमबर 2027
+sd-Deva-IN	both	d MMM yyyy	4 जनवरय 2027	2 फ़बरवरय 2027	3 मारच 2027	1 परयल 2027	7 मय 2027	5 जवन 2027	4 वलाय 2027	2 आगसट 2027	7 सयपटमबर 2027	6 आटवबर 2027	4 नववमबर 2027	3 डसमबर 2027
+sd-Deva-IN	both	MMM yyyy	जनवरय 2027	फ़बरवरय 2027	मारच 2027	परयल 2027	मय 2027	जवन 2027	वलाय 2027	आगसट 2027	सयपटमबर 2027	आटवबर 2027	नववमबर 2027	डसमबर 2027
+sd-Deva-IN	both	dddd	सवमर	ङरव	रब	ख़मयस	जम	छनछर	आचर	सवमर	ङरव	रब	ख़मयस	जम
+sd-Deva-IN	both	ddd	सवमर	ङरव	रब	ख़मयस	जम	छनछर	आचर	सवमर	ङरव	रब	ख़मयस	जम
+se-FI	both	d MMMM yyyy	4 ođđajagemánu 2027	2 guovvamánnu 2027	3 njukčamánnu 2027	1 cuoŋománnu 2027	7 miessemánnu 2027	5 geassemánnu 2027	4 suoidnemánnu 2027	2 borgemánnu 2027	7 čakčamánnu 2027	6 golggotmánnu 2027	4 skábmamánnu 2027	3 juovlamánnu 2027
+se-FI	both	MMMM yyyy	ođđajagemánu 2027	guovvamánnu 2027	njukčamánnu 2027	cuoŋománnu 2027	miessemánnu 2027	geassemánnu 2027	suoidnemánnu 2027	borgemánnu 2027	čakčamánnu 2027	golggotmánnu 2027	skábmamánnu 2027	juovlamánnu 2027
+se-FI	both	d MMM yyyy	4 ođđj 2027	2 guov 2027	3 njuk 2027	1 cuoŋ 2027	7 mies 2027	5 geas 2027	4 suoi 2027	2 borg 2027	7 čakč 2027	6 golg 2027	4 skáb 2027	3 juov 2027
+se-FI	both	MMM yyyy	ođđj 2027	guov 2027	njuk 2027	cuoŋ 2027	mies 2027	geas 2027	suoi 2027	borg 2027	čakč 2027	golg 2027	skáb 2027	juov 2027
+se-FI	both	dddd	vuossárga	maŋŋebárga	gaskavahkku	duorastat	bearjadat	lávvardat	sotnabeaivi	vuossárga	maŋŋebárga	gaskavahkku	duorastat	bearjadat
+se-FI	both	ddd	má	di	ga	du	be	lá	so	má	di	ga	du	be
+se-NO	both	d MMMM yyyy	4 ođđajagemánnu 2027	2 guovvamánnu 2027	3 njukčamánnu 2027	1 cuoŋománnu 2027	7 miessemánnu 2027	5 geassemánnu 2027	4 suoidnemánnu 2027	2 borgemánnu 2027	7 čakčamánnu 2027	6 golggotmánnu 2027	4 skábmamánnu 2027	3 juovlamánnu 2027
+se-NO	both	MMMM yyyy	ođđajagemánnu 2027	guovvamánnu 2027	njukčamánnu 2027	cuoŋománnu 2027	miessemánnu 2027	geassemánnu 2027	suoidnemánnu 2027	borgemánnu 2027	čakčamánnu 2027	golggotmánnu 2027	skábmamánnu 2027	juovlamánnu 2027
+se-NO	both	d MMM yyyy	4 ođđj 2027	2 guov 2027	3 njuk 2027	1 cuo 2027	7 mies 2027	5 geas 2027	4 suoi 2027	2 borg 2027	7 čakč 2027	6 golg 2027	4 skáb 2027	3 juov 2027
+se-NO	both	MMM yyyy	ođđj 2027	guov 2027	njuk 2027	cuo 2027	mies 2027	geas 2027	suoi 2027	borg 2027	čakč 2027	golg 2027	skáb 2027	juov 2027
+se-NO	both	dddd	vuossárga	maŋŋebárga	gaskavahkku	duorasdat	bearjadat	lávvardat	sotnabeaivi	vuossárga	maŋŋebárga	gaskavahkku	duorasdat	bearjadat
+se-NO	both	ddd	vuos	maŋ	gask	duor	bear	láv	sotn	vuos	maŋ	gask	duor	bear
+se-SE	both	d MMMM yyyy	4 ođđajagemánnu 2027	2 guovvamánnu 2027	3 njukčamánnu 2027	1 cuoŋománnu 2027	7 miessemánnu 2027	5 geassemánnu 2027	4 suoidnemánnu 2027	2 borgemánnu 2027	7 čakčamánnu 2027	6 golggotmánnu 2027	4 skábmamánnu 2027	3 juovlamánnu 2027
+se-SE	both	MMMM yyyy	ođđajagemánnu 2027	guovvamánnu 2027	njukčamánnu 2027	cuoŋománnu 2027	miessemánnu 2027	geassemánnu 2027	suoidnemánnu 2027	borgemánnu 2027	čakčamánnu 2027	golggotmánnu 2027	skábmamánnu 2027	juovlamánnu 2027
+se-SE	both	d MMM yyyy	4 ođđj 2027	2 guov 2027	3 njuk 2027	1 cuoŋ 2027	7 mies 2027	5 geas 2027	4 suoi 2027	2 borg 2027	7 čakč 2027	6 golg 2027	4 skáb 2027	3 juov 2027
+se-SE	both	MMM yyyy	ođđj 2027	guov 2027	njuk 2027	cuoŋ 2027	mies 2027	geas 2027	suoi 2027	borg 2027	čakč 2027	golg 2027	skáb 2027	juov 2027
+se-SE	both	dddd	mánnodat	disdat	gaskavahkku	duorastat	bearjadat	lávvardat	sotnabeaivi	mánnodat	disdat	gaskavahkku	duorastat	bearjadat
+se-SE	both	ddd	mán	dis	gask	duor	bear	láv	sotn	mán	dis	gask	duor	bear
+sma-NO sma-SE	both	d MMMM yyyy	4 tsïengele 2027	2 goevte 2027	3 njoktje 2027	1 voerhtje 2027	7 suehpede 2027	5 ruffie 2027	4 snjaltje 2027	2 mïetske 2027	7 skïerede 2027	6 golke 2027	4 rahka 2027	3 goeve 2027
+sma-NO sma-SE	both	MMMM yyyy	tsïengele 2027	goevte 2027	njoktje 2027	voerhtje 2027	suehpede 2027	ruffie 2027	snjaltje 2027	mïetske 2027	skïerede 2027	golke 2027	rahka 2027	goeve 2027
+sma-NO sma-SE	both	d MMM yyyy	4 tsïen 2027	2 goevt 2027	3 njok 2027	1 voer 2027	7 sueh 2027	5 ruff 2027	4 snja 2027	2 mïet 2027	7 skïer 2027	6 golk 2027	4 rahk 2027	3 goev 2027
+sma-NO sma-SE	both	MMM yyyy	tsïen 2027	goevt 2027	njok 2027	voer 2027	sueh 2027	ruff 2027	snja 2027	mïet 2027	skïer 2027	golk 2027	rahk 2027	goev 2027
+sma-NO sma-SE	both	dddd	måanta	dæjsta	gaskevåhkoe	duarsta	bearjadahke	laavvardahke	aejlege	måanta	dæjsta	gaskevåhkoe	duarsta	bearjadahke
+sma-NO sma-SE	both	ddd	måa	dæj	gask	duar	bearj	laav	aej	måa	dæj	gask	duar	bearj
+smj-NO	both	d MMMM yyyy	4 ådåjakmánno 2027	2 guovvamánno 2027	3 sjnjuktjamánno 2027	1 vuoratjismánno 2027	7 moarmesmánno 2027	5 biehtsemánno 2027	4 sjnjilltjamánno 2027	2 bårggemánno 2027	7 ragátmánno 2027	6 gålgådismánno 2027	4 basádismánno 2027	3 javllamánno 2027
+smj-NO	both	MMMM yyyy	ådåjakmánno 2027	guovvamánno 2027	sjnjuktjamánno 2027	vuoratjismánno 2027	moarmesmánno 2027	biehtsemánno 2027	sjnjilltjamánno 2027	bårggemánno 2027	ragátmánno 2027	gålgådismánno 2027	basádismánno 2027	javllamánno 2027
+smj-NO	both	d MMM yyyy	4 ådåj 2027	2 guov 2027	3 snju 2027	1 vuor 2027	7 moar 2027	5 bieh 2027	4 snji 2027	2 bårg 2027	7 ragá 2027	6 gålg 2027	4 basá 2027	3 javl 2027
+smj-NO	both	MMM yyyy	ådåj 2027	guov 2027	snju 2027	vuor 2027	moar 2027	bieh 2027	snji 2027	bårg 2027	ragá 2027	gålg 2027	basá 2027	javl 2027
+smj-NO	both	dddd	mánnodahka	dijstahka	gasskavahkko	duorastahka	bierjjedahka	lávvodahka	sådnåbiejvve	mánnodahka	dijstahka	gasskavahkko	duorastahka	bierjjedahka
+smj-NO	both	ddd	mán	dis	gas	duor	bier	láv	såd	mán	dis	gas	duor	bier
+smj-SE	both	d MMMM yyyy	4 ådåjakmánno 2027	2 guovvamánno 2027	3 sjnjuktjamánno 2027	1 vuoratjismánno 2027	7 moarmesmánno 2027	5 biehtsemánno 2027	4 sjnjilltjamánno 2027	2 bårggemánno 2027	7 ragátmánno 2027	6 gålgådismánno 2027	4 basádismánno 2027	3 javllamánno 2027
+smj-SE	both	MMMM yyyy	ådåjakmánno 2027	guovvamánno 2027	sjnjuktjamánno 2027	vuoratjismánno 2027	moarmesmánno 2027	biehtsemánno 2027	sjnjilltjamánno 2027	bårggemánno 2027	ragátmánno 2027	gålgådismánno 2027	basádismánno 2027	javllamánno 2027
+smj-SE	both	d MMM yyyy	4 ådåj 2027	2 guov 2027	3 snju 2027	1 vuor 2027	7 moar 2027	5 bieh 2027	4 snji 2027	2 bårg 2027	7 ragá 2027	6 gålg 2027	4 basá 2027	3 javl 2027
+smj-SE	both	MMM yyyy	ådåj 2027	guov 2027	snju 2027	vuor 2027	moar 2027	bieh 2027	snji 2027	bårg 2027	ragá 2027	gålg 2027	basá 2027	javl 2027
+smj-SE	both	dddd	mánnodahka	dijstahka	gasskavahkko	duorastahka	bierjjedahka	lávvodahka	ájllek	mánnodahka	dijstahka	gasskavahkko	duorastahka	bierjjedahka
+smj-SE	both	ddd	mán	dis	gas	duor	bier	láv	ájl	mán	dis	gas	duor	bier
+smn-FI	both	d MMMM yyyy	4 uđđâivemáánu 2027	2 kuovâmáánu 2027	3 njuhčâmáánu 2027	1 cuáŋuimáánu 2027	7 vyesimáánu 2027	5 kesimáánu 2027	4 syeinimáánu 2027	2 porgemáánu 2027	7 čohčâmáánu 2027	6 roovvâdmáánu 2027	4 skammâmáánu 2027	3 juovlâmáánu 2027
+smn-FI	both	MMMM yyyy	uđđâivemáánu 2027	kuovâmáánu 2027	njuhčâmáánu 2027	cuáŋuimáánu 2027	vyesimáánu 2027	kesimáánu 2027	syeinimáánu 2027	porgemáánu 2027	čohčâmáánu 2027	roovvâdmáánu 2027	skammâmáánu 2027	juovlâmáánu 2027
+smn-FI	both	d MMM yyyy	4 uđiv 2027	2 kuov 2027	3 njuh 2027	1 cuáŋ 2027	7 vyes 2027	5 kesi 2027	4 syei 2027	2 porg 2027	7 čohč 2027	6 roov 2027	4 skam 2027	3 juov 2027
+smn-FI	both	MMM yyyy	uđiv 2027	kuov 2027	njuh 2027	cuáŋ 2027	vyes 2027	kesi 2027	syei 2027	porg 2027	čohč 2027	roov 2027	skam 2027	juov 2027
+smn-FI	both	dddd	vuossargâ	majebargâ	koskokko	tuorâstâh	vástuppeivi	lávurdâh	pasepeivi	vuossargâ	majebargâ	koskokko	tuorâstâh	vástuppeivi
+smn-FI	both	ddd	vuo	maj	kos	tuo	vás	láv	pas	vuo	maj	kos	tuo	vás
+sms-FI	both	d MMMM yyyy	4 ođđee´jjmään 2027	2 tä´lvvmään 2027	3 pâ´zzlâšttam-mään 2027	1 njuhččmään 2027	7 vue´ssmään 2027	5 ǩie´ssmään 2027	4 suei´nnmään 2027	2 på´rǧǧmään 2027	7 čõhččmään 2027	6 kålggmään 2027	4 skamm-mään 2027	3 rosttovmään 2027
+sms-FI	both	MMMM yyyy	ođđee´jjmään 2027	tä´lvvmään 2027	pâ´zzlâšttam-mään 2027	njuhččmään 2027	vue´ssmään 2027	ǩie´ssmään 2027	suei´nnmään 2027	på´rǧǧmään 2027	čõhččmään 2027	kålggmään 2027	skamm-mään 2027	rosttovmään 2027
+sms-FI	both	d MMM yyyy	4 ođđee´jjmään 2027	2 tä´lvvmään 2027	3 pâ´zzlâšttam-mään 2027	1 njuhččmään 2027	7 vue´ssmään 2027	5 ǩie´ssmään 2027	4 suei´nnmään 2027	2 på´rǧǧmään 2027	7 čõhččmään 2027	6 kålggmään 2027	4 skamm-mään 2027	3 rosttovmään 2027
+sms-FI	both	MMM yyyy	ođđee´jjmään 2027	tä´lvvmään 2027	pâ´zzlâšttam-mään 2027	njuhččmään 2027	vue´ssmään 2027	ǩie´ssmään 2027	suei´nnmään 2027	på´rǧǧmään 2027	čõhččmään 2027	kålggmään 2027	skamm-mään 2027	rosttovmään 2027
+sms-FI	both	dddd	vuõssargg	mââibargg	seärad	neljdpei´vv	piâtnâc	sue´vet	pâ´sspei´vv	vuõssargg	mââibargg	seärad	neljdpei´vv	piâtnâc
+sms-FI	both	ddd	vu	mâ	se	ne	pi	su	pâ	vu	mâ	se	ne	pi
+so-SO	both	d MMMM yyyy	4 Jannaayo 2027	2 Febraayo 2027	3 Maarso 2027	1 Abriil 2027	7 May 2027	5 Juun 2027	4 Luuliyo 2027	2 Ogost 2027	7 Sebtembar 2027	6 Oktoobar 2027	4 Nofembar 2027	3 Desembar 2027
+so-SO	both	MMMM yyyy	Jannaayo 2027	Febraayo 2027	Maarso 2027	Abriil 2027	May 2027	Juun 2027	Luuliyo 2027	Ogost 2027	Sebtembar 2027	Oktoobar 2027	Nofembar 2027	Desembar 2027
+so-SO	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Abr 2027	7 May 2027	5 Jun 2027	4 Lul 2027	2 Ogs 2027	7 Seb 2027	6 Okt 2027	4 Nof 2027	3 Dis 2027
+so-SO	both	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Abr 2027	May 2027	Jun 2027	Lul 2027	Ogs 2027	Seb 2027	Okt 2027	Nof 2027	Dis 2027
+so-SO	both	dddd	Isniin	Salaasa	Arbaca	Khamiis	Jimce	Sabti	Axad	Isniin	Salaasa	Arbaca	Khamiis	Jimce
+so-SO	both	ddd	Isn	Slsa	Arbc	Khms	Jmc	Sbti	Axd	Isn	Slsa	Arbc	Khms	Jmc
+sr-Cyrl-BA	both	d MMMM yyyy	4 јануар 2027	2 фебруар 2027	3 март 2027	1 април 2027	7 мај 2027	5 јуни 2027	4 јули 2027	2 август 2027	7 септембар 2027	6 октобар 2027	4 новембар 2027	3 децембар 2027
+sr-Cyrl-BA	both	MMMM yyyy	јануар 2027	фебруар 2027	март 2027	април 2027	мај 2027	јуни 2027	јули 2027	август 2027	септембар 2027	октобар 2027	новембар 2027	децембар 2027
+sr-Cyrl-BA	both	d MMM yyyy	4 јан 2027	2 феб 2027	3 мар 2027	1 апр 2027	7 мај 2027	5 јун 2027	4 јул 2027	2 авг 2027	7 сеп 2027	6 окт 2027	4 нов 2027	3 дец 2027
+sr-Cyrl-BA	both	MMM yyyy	јан 2027	феб 2027	мар 2027	апр 2027	мај 2027	јун 2027	јул 2027	авг 2027	сеп 2027	окт 2027	нов 2027	дец 2027
+sr-Cyrl-BA	both	dddd	понедјељак	уторак	сриједа	четвртак	петак	субота	недјеља	понедјељак	уторак	сриједа	четвртак	петак
+sr-Cyrl-BA	both	ddd	пон	уто	сри	чет	пет	суб	нед	пон	уто	сри	чет	пет
+sr-Cyrl-ME	both	d MMMM yyyy	4 јануар 2027	2 фебруар 2027	3 март 2027	1 април 2027	7 мај 2027	5 јун 2027	4 јул 2027	2 август 2027	7 септембар 2027	6 октобар 2027	4 новембар 2027	3 децембар 2027
+sr-Cyrl-ME	both	MMMM yyyy	јануар 2027	фебруар 2027	март 2027	април 2027	мај 2027	јун 2027	јул 2027	август 2027	септембар 2027	октобар 2027	новембар 2027	децембар 2027
+sr-Cyrl-ME	both	d MMM yyyy	4 јан 2027	2 феб 2027	3 мар 2027	1 апр 2027	7 мај 2027	5 јун 2027	4 јул 2027	2 авг 2027	7 сеп 2027	6 окт 2027	4 нов 2027	3 дец 2027
+sr-Cyrl-ME	both	MMM yyyy	јан 2027	феб 2027	мар 2027	апр 2027	мај 2027	јун 2027	јул 2027	авг 2027	сеп 2027	окт 2027	нов 2027	дец 2027
+sr-Cyrl-ME	both	dddd	понедјељак	уторак	сриједа	четвртак	петак	субота	недеља	понедјељак	уторак	сриједа	четвртак	петак
+sr-Cyrl-ME	both	ddd	пон	уто	сри	чет	пет	суб	нед	пон	уто	сри	чет	пет
+sr-Latn-BA	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 mart 2027	1 april 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avgust 2027	7 septembar 2027	6 oktobar 2027	4 novembar 2027	3 decembar 2027
+sr-Latn-BA	both	MMMM yyyy	januar 2027	februar 2027	mart 2027	april 2027	maj 2027	jun 2027	jul 2027	avgust 2027	septembar 2027	oktobar 2027	novembar 2027	decembar 2027
+sr-Latn-BA	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mart 2027	1 apr 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avg 2027	7 sept 2027	6 okt 2027	4 nov 2027	3 dec 2027
+sr-Latn-BA	both	MMM yyyy	jan 2027	feb 2027	mart 2027	apr 2027	maj 2027	jun 2027	jul 2027	avg 2027	sept 2027	okt 2027	nov 2027	dec 2027
+sr-Latn-BA	both	dddd	ponedeljak	utorak	srijeda	četvrtak	petak	subota	nedjelja	ponedeljak	utorak	srijeda	četvrtak	petak
+sr-Latn-BA	both	ddd	pon	ut	sr	čet	pet	sub	ned	pon	ut	sr	čet	pet
+sr-Latn-ME	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 mart 2027	1 april 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avgust 2027	7 septembar 2027	6 oktobar 2027	4 novembar 2027	3 decembar 2027
+sr-Latn-ME	both	MMMM yyyy	januar 2027	februar 2027	mart 2027	april 2027	maj 2027	jun 2027	jul 2027	avgust 2027	septembar 2027	oktobar 2027	novembar 2027	decembar 2027
+sr-Latn-ME	both	d MMM yyyy	4 jan. 2027	2 feb. 2027	3 mart 2027	1 apr. 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avg. 2027	7 sept. 2027	6 okt. 2027	4 nov. 2027	3 dec. 2027
+sr-Latn-ME	both	MMM yyyy	jan. 2027	feb. 2027	mart 2027	apr. 2027	maj 2027	jun 2027	jul 2027	avg. 2027	sept. 2027	okt. 2027	nov. 2027	dec. 2027
+sr-Latn-ME	both	dddd	ponedeljak	utorak	srijeda	četvrtak	petak	subota	nedjelja	ponedeljak	utorak	srijeda	četvrtak	petak
+sr-Latn-ME	both	ddd	pon.	ut.	sr.	čet.	pet.	sub.	ned.	pon.	ut.	sr.	čet.	pet.
+st-ZA	both	d MMMM yyyy	4 Phesekgong 2027	2 Hlakola 2027	3 Hlakubele 2027	1 Mmese 2027	7 Motsheanong 2027	5 Phupjane 2027	4 Phupu 2027	2 Phata 2027	7 Leotshe 2027	6 Mphalane 2027	4 Pundungwane 2027	3 Tshitwe 2027
+st-ZA	both	MMMM yyyy	Phesekgong 2027	Hlakola 2027	Hlakubele 2027	Mmese 2027	Motsheanong 2027	Phupjane 2027	Phupu 2027	Phata 2027	Leotshe 2027	Mphalane 2027	Pundungwane 2027	Tshitwe 2027
+st-ZA	both	d MMM yyyy	4 Phe 2027	2 Kol 2027	3 Ube 2027	1 Mme 2027	7 Mot 2027	5 Jan 2027	4 Upu 2027	2 Pha 2027	7 Leo 2027	6 Mph 2027	4 Pun 2027	3 Tsh 2027
+st-ZA	both	MMM yyyy	Phe 2027	Kol 2027	Ube 2027	Mme 2027	Mot 2027	Jan 2027	Upu 2027	Pha 2027	Leo 2027	Mph 2027	Pun 2027	Tsh 2027
+st-ZA	both	dddd	Mmantaha	Labobedi	Laboraru	Labone	Labohlane	Moqebelo	Sontaha	Mmantaha	Labobedi	Laboraru	Labone	Labohlane
+st-ZA	both	ddd	Mma	Bed	Rar	Ne	Hla	Moq	Son	Mma	Bed	Rar	Ne	Hla
+sv-FI	both	d MMMM yyyy	4 januari 2027	2 februari 2027	3 mars 2027	1 april 2027	7 maj 2027	5 juni 2027	4 juli 2027	2 augusti 2027	7 september 2027	6 oktober 2027	4 november 2027	3 december 2027
+sv-FI	both	MMMM yyyy	januari 2027	februari 2027	mars 2027	april 2027	maj 2027	juni 2027	juli 2027	augusti 2027	september 2027	oktober 2027	november 2027	december 2027
+sv-FI	both	d MMM yyyy	4 jan. 2027	2 feb. 2027	3 mars 2027	1 apr. 2027	7 maj 2027	5 juni 2027	4 juli 2027	2 aug. 2027	7 sep. 2027	6 okt. 2027	4 nov. 2027	3 dec. 2027
+sv-FI	both	MMM yyyy	jan. 2027	feb. 2027	mars 2027	apr. 2027	maj 2027	juni 2027	juli 2027	aug. 2027	sep. 2027	okt. 2027	nov. 2027	dec. 2027
+sv-FI	both	dddd	måndag	tisdag	onsdag	torsdag	fredag	lördag	söndag	måndag	tisdag	onsdag	torsdag	fredag
+sv-FI	both	ddd	mån	tis	ons	tors	fre	lör	sön	mån	tis	ons	tors	fre
+syr-SY	both	d MMMM yyyy	4 ܟܢܘܢ ܐܚܪܝ 2027	2 ܫܒܛ 2027	3 ܐܕܪ 2027	1 ܢܝܣܢ 2027	7 ܐܝܪ 2027	5 ܚܙܝܪܢ 2027	4 ܬܡܘܙ 2027	2 ܐܒ 2027	7 ܐܝܠܘܠ 2027	6 ܬܫܪܝ ܩܕܝܡ 2027	4 ܬܫܪܝ ܐܚܪܝ 2027	3 ܟܢܘܢ ܩܕܝܡ 2027
+syr-SY	both	MMMM yyyy	ܟܢܘܢ ܐܚܪܝ 2027	ܫܒܛ 2027	ܐܕܪ 2027	ܢܝܣܢ 2027	ܐܝܪ 2027	ܚܙܝܪܢ 2027	ܬܡܘܙ 2027	ܐܒ 2027	ܐܝܠܘܠ 2027	ܬܫܪܝ ܩܕܝܡ 2027	ܬܫܪܝ ܐܚܪܝ 2027	ܟܢܘܢ ܩܕܝܡ 2027
+syr-SY	both	d MMM yyyy	4 ܟܢܘܢ ܐܚܪܝ 2027	2 ܫܒܛ 2027	3 ܐܕܪ 2027	1 ܢܝܣܢ 2027	7 ܐܝܪ 2027	5 ܚܙܝܪܢ 2027	4 ܬܡܘܙ 2027	2 ܐܒ 2027	7 ܐܝܠܘܠ 2027	6 ܬܫܪܝ ܩܕܝܡ 2027	4 ܬܫܪܝ ܐܚܪܝ 2027	3 ܟܢܘܢ ܩܕܝܡ 2027
+syr-SY	both	MMM yyyy	ܟܢܘܢ ܐܚܪܝ 2027	ܫܒܛ 2027	ܐܕܪ 2027	ܢܝܣܢ 2027	ܐܝܪ 2027	ܚܙܝܪܢ 2027	ܬܡܘܙ 2027	ܐܒ 2027	ܐܝܠܘܠ 2027	ܬܫܪܝ ܩܕܝܡ 2027	ܬܫܪܝ ܐܚܪܝ 2027	ܟܢܘܢ ܩܕܝܡ 2027
+syr-SY	both	dddd	ܬܪܝܢ ܒܫܒܐ	ܬܠܬܐ ܒܫܒܐ	ܐܪܒܥܐ ܒܫܒܐ	ܚܡܫܐ ܒܫܒܐ	ܥܪܘܒܬܐ	ܫܒܬܐ	ܚܕ ܒܫܒܐ	ܬܪܝܢ ܒܫܒܐ	ܬܠܬܐ ܒܫܒܐ	ܐܪܒܥܐ ܒܫܒܐ	ܚܡܫܐ ܒܫܒܐ	ܥܪܘܒܬܐ
+syr-SY	both	ddd	ܬܪܝܢ ܒܫܒܐ	ܬܠܬܐ ܒܫܒܐ	ܐܪܒܥܐ ܒܫܒܐ	ܚܡܫܐ ܒܫܒܐ	ܥܪܘܒܬܐ	ܫܒܬܐ	ܚܕ ܒܫܒܐ	ܬܪܝܢ ܒܫܒܐ	ܬܠܬܐ ܒܫܒܐ	ܐܪܒܥܐ ܒܫܒܐ	ܚܡܫܐ ܒܫܒܐ	ܥܪܘܒܬܐ
+ta-LK	both	d MMMM yyyy	4 ஜனவரி 2027	2 பிப்ரவரி 2027	3 மார்ச் 2027	1 ஏப்ரல் 2027	7 மே 2027	5 ஜூன் 2027	4 ஜூலை 2027	2 ஆகஸ்ட் 2027	7 செப்டம்பர் 2027	6 அக்டோபர் 2027	4 நவம்பர் 2027	3 டிசம்பர் 2027
+ta-LK	both	MMMM yyyy	ஜனவரி 2027	பிப்ரவரி 2027	மார்ச் 2027	ஏப்ரல் 2027	மே 2027	ஜூன் 2027	ஜூலை 2027	ஆகஸ்ட் 2027	செப்டம்பர் 2027	அக்டோபர் 2027	நவம்பர் 2027	டிசம்பர் 2027
+ta-LK	both	d MMM yyyy	4 ஜன. 2027	2 பிப். 2027	3 மார். 2027	1 ஏப். 2027	7 மே 2027	5 ஜூன் 2027	4 ஜூலை 2027	2 ஆக. 2027	7 செப். 2027	6 அக். 2027	4 நவ. 2027	3 டிச. 2027
+ta-LK	both	MMM yyyy	ஜன. 2027	பிப். 2027	மார். 2027	ஏப். 2027	மே 2027	ஜூன் 2027	ஜூலை 2027	ஆக. 2027	செப். 2027	அக். 2027	நவ. 2027	டிச. 2027
+ta-LK	both	dddd	திங்கள்	செவ்வாய்	புதன்	வியாழன்	வெள்ளி	சனி	ஞாயிறு	திங்கள்	செவ்வாய்	புதன்	வியாழன்	வெள்ளி
+ta-LK	both	ddd	திங்.	செவ்.	புத.	வியா.	வெள்.	சனி	ஞாயி.	திங்.	செவ்.	புத.	வியா.	வெள்.
+tg-Cyrl-TJ	both	d MMMM yyyy	4 январ 2027	2 феврал 2027	3 март 2027	1 апрел 2027	7 май 2027	5 июн 2027	4 июл 2027	2 август 2027	7 сентябр 2027	6 октябр 2027	4 ноябр 2027	3 декабр 2027
+tg-Cyrl-TJ	both	MMMM yyyy	январ 2027	феврал 2027	март 2027	апрел 2027	май 2027	июн 2027	июл 2027	август 2027	сентябр 2027	октябр 2027	ноябр 2027	декабр 2027
+tg-Cyrl-TJ	both	d MMM yyyy	4 янв 2027	2 фев 2027	3 мар 2027	1 апр 2027	7 май 2027	5 июн 2027	4 июл 2027	2 авг 2027	7 сен 2027	6 окт 2027	4 ноя 2027	3 дек 2027
+tg-Cyrl-TJ	both	MMM yyyy	янв 2027	фев 2027	мар 2027	апр 2027	май 2027	июн 2027	июл 2027	авг 2027	сен 2027	окт 2027	ноя 2027	дек 2027
+tg-Cyrl-TJ	both	dddd	душанбе	сешанбе	чоршанбе	панҷшанбе	ҷумъа	шанбе	якшанбе	душанбе	сешанбе	чоршанбе	панҷшанбе	ҷумъа
+tg-Cyrl-TJ	both	ddd	дшб	сшб	чшб	пшб	ҷум	шнб	пкш	дшб	сшб	чшб	пшб	ҷум
+ti-ER ti-ET	both	d MMMM yyyy	4 ጥሪ 2027	2 ለካቲት 2027	3 መጋቢት 2027	1 ሚያዝያ 2027	7 ግንቦት 2027	5 ሰነ 2027	4 ሓምለ 2027	2 ነሓሰ 2027	7 መስከረም 2027	6 ጥቅምቲ 2027	4 ሕዳር 2027	3 ታሕሳስ 2027
+ti-ER ti-ET	both	MMMM yyyy	ጥሪ 2027	ለካቲት 2027	መጋቢት 2027	ሚያዝያ 2027	ግንቦት 2027	ሰነ 2027	ሓምለ 2027	ነሓሰ 2027	መስከረም 2027	ጥቅምቲ 2027	ሕዳር 2027	ታሕሳስ 2027
+ti-ER ti-ET	both	d MMM yyyy	4 ጥሪ 2027	2 ለካ 2027	3 መጋ 2027	1 ሚያ 2027	7 ግን 2027	5 ሰነ 2027	4 ሓም 2027	2 ነሓ 2027	7 መስ 2027	6 ጥቅ 2027	4 ሕዳ 2027	3 ታሕ 2027
+ti-ER ti-ET	both	MMM yyyy	ጥሪ 2027	ለካ 2027	መጋ 2027	ሚያ 2027	ግን 2027	ሰነ 2027	ሓም 2027	ነሓ 2027	መስ 2027	ጥቅ 2027	ሕዳ 2027	ታሕ 2027
+ti-ER ti-ET	both	dddd	ሰኑይ	ሠሉስ	ረቡዕ	ኃሙስ	ዓርቢ	ቀዳም	ሰንበት	ሰኑይ	ሠሉስ	ረቡዕ	ኃሙስ	ዓርቢ
+ti-ER ti-ET	both	ddd	ሰኑ	ሰሉ	ረቡ	ሓሙ	ዓር	ቀዳ	ሰን	ሰኑ	ሰሉ	ረቡ	ሓሙ	ዓር
+tn-BW tn-ZA	both	d MMMM yyyy	4 Ferikgong 2027	2 Tlhakole 2027	3 Mopitlo 2027	1 Moranang 2027	7 Motsheganang 2027	5 Seetebosigo 2027	4 Phukwi 2027	2 Phatwe 2027	7 Lwetse 2027	6 Diphalane 2027	4 Ngwanatsele 2027	3 Sedimonthole 2027
+tn-BW tn-ZA	both	MMMM yyyy	Ferikgong 2027	Tlhakole 2027	Mopitlo 2027	Moranang 2027	Motsheganang 2027	Seetebosigo 2027	Phukwi 2027	Phatwe 2027	Lwetse 2027	Diphalane 2027	Ngwanatsele 2027	Sedimonthole 2027
+tn-BW tn-ZA	both	d MMM yyyy	4 Fer 2027	2 Tlh 2027	3 Mop 2027	1 Mor 2027	7 Mot 2027	5 See 2027	4 Phu 2027	2 Pha 2027	7 Lwe 2027	6 Dip 2027	4 Ngw 2027	3 Sed 2027
+tn-BW tn-ZA	both	MMM yyyy	Fer 2027	Tlh 2027	Mop 2027	Mor 2027	Mot 2027	See 2027	Phu 2027	Pha 2027	Lwe 2027	Dip 2027	Ngw 2027	Sed 2027
+tn-BW tn-ZA	both	dddd	Mosopulogo	Labobedi	Laboraro	Labone	Labotlhano	Matlhatso	Tshipi	Mosopulogo	Labobedi	Laboraro	Labone	Labotlhano
+tn-BW tn-ZA	both	ddd	Mos	Labb	Labr	Labn	Labt	Mat	Tsh	Mos	Labb	Labr	Labn	Labt
+ts-ZA	both	d MMMM yyyy	4 Sunguti 2027	2 Nyenyenyani 2027	3 Nyenyankulu 2027	1 Dzivamisoko 2027	7 Mudyaxihi 2027	5 Khotavuxika 2027	4 Mawuwani 2027	2 Mhawuri 2027	7 Ndzhati 2027	6 Nhlangula 2027	4 Hukuri 2027	3 N’wendzamhala 2027
+ts-ZA	both	MMMM yyyy	Sunguti 2027	Nyenyenyani 2027	Nyenyankulu 2027	Dzivamisoko 2027	Mudyaxihi 2027	Khotavuxika 2027	Mawuwani 2027	Mhawuri 2027	Ndzhati 2027	Nhlangula 2027	Hukuri 2027	N’wendzamhala 2027
+ts-ZA	both	d MMM yyyy	4 Sun 2027	2 Yan 2027	3 Kul 2027	1 Dzi 2027	7 Mud 2027	5 Kho 2027	4 Maw 2027	2 Mha 2027	7 Ndz 2027	6 Nhl 2027	4 Huk 2027	3 N’w 2027
+ts-ZA	both	MMM yyyy	Sun 2027	Yan 2027	Kul 2027	Dzi 2027	Mud 2027	Kho 2027	Maw 2027	Mha 2027	Ndz 2027	Nhl 2027	Huk 2027	N’w 2027
+ts-ZA	both	dddd	Musumbhunuku	Ravumbirhi	Ravunharhu	Ravumune	Ravuntlhanu	Mugqivela	Sonta	Musumbhunuku	Ravumbirhi	Ravunharhu	Ravumune	Ravuntlhanu
+ts-ZA	both	ddd	Mus	Bir	Har	Ne	Tlh	Mug	Son	Mus	Bir	Har	Ne	Tlh
+tzm-Latn-DZ	both	d MMMM yyyy	4 Yennayer 2027	2 Furar 2027	3 Meghres 2027	1 Yebrir 2027	7 Magu 2027	5 Yunyu 2027	4 Yulyu 2027	2 Ghuct 2027	7 Cutenber 2027	6 Tuber 2027	4 Nunember 2027	3 Dujanbir 2027
+tzm-Latn-DZ	both	MMMM yyyy	Yennayer 2027	Furar 2027	Meghres 2027	Yebrir 2027	Magu 2027	Yunyu 2027	Yulyu 2027	Ghuct 2027	Cutenber 2027	Tuber 2027	Nunember 2027	Dujanbir 2027
+tzm-Latn-DZ	both	d MMM yyyy	4 Yen 2027	2 Fur 2027	3 Megh 2027	1 Yeb 2027	7 May 2027	5 Yun 2027	4 Yul 2027	2 Ghu 2027	7 Cut 2027	6 Tub 2027	4 Nun 2027	3 Duj 2027
+tzm-Latn-DZ	both	MMM yyyy	Yen 2027	Fur 2027	Megh 2027	Yeb 2027	May 2027	Yun 2027	Yul 2027	Ghu 2027	Cut 2027	Tub 2027	Nun 2027	Duj 2027
+tzm-Latn-DZ	both	dddd	letnayen	ttlata	larebâa	lexmis	ldjemâa	ssebt	lh'ed	letnayen	ttlata	larebâa	lexmis	ldjemâa
+tzm-Latn-DZ	both	ddd	let	ttl	lar	lex	ldj	sse	lh'd	let	ttl	lar	lex	ldj
+tzm-Tfng-MA	both	d MMMM yyyy	4 ⵉⵏⵏⴰⵢⵔ 2027	2 ⴱⵕⴰⵢⵕ 2027	3 ⵎⴰⵕⵚ 2027	1 ⵉⴱⵔⵉⵔ 2027	7 ⵎⴰⵢⵢⵓ 2027	5 ⵢⵓⵏⵢⵓ 2027	4 ⵢⵓⵍⵢⵓⵣ 2027	2 ⵖⵓⵛⵜ 2027	7 ⵛⵓⵜⴰⵏⴱⵉⵔ 2027	6 ⴽⵜⵓⴱⵕ 2027	4 ⵏⵓⵡⴰⵏⴱⵉⵔ 2027	3 ⴷⵓⵊⴰⵏⴱⵉⵔ 2027
+tzm-Tfng-MA	both	MMMM yyyy	ⵉⵏⵏⴰⵢⵔ 2027	ⴱⵕⴰⵢⵕ 2027	ⵎⴰⵕⵚ 2027	ⵉⴱⵔⵉⵔ 2027	ⵎⴰⵢⵢⵓ 2027	ⵢⵓⵏⵢⵓ 2027	ⵢⵓⵍⵢⵓⵣ 2027	ⵖⵓⵛⵜ 2027	ⵛⵓⵜⴰⵏⴱⵉⵔ 2027	ⴽⵜⵓⴱⵕ 2027	ⵏⵓⵡⴰⵏⴱⵉⵔ 2027	ⴷⵓⵊⴰⵏⴱⵉⵔ 2027
+tzm-Tfng-MA	both	d MMM yyyy	4 ⵏⵢⵔ 2027	2 ⴱⵕⵢ 2027	3 ⵎⵕⵚ 2027	1 ⴱⵔⵔ 2027	7 ⵎⵢⵢ 2027	5 ⵢⵏⵢ 2027	4 ⵢⵍⵢ 2027	2 ⵖⵛⵜ 2027	7 ⵛⵜⵏ 2027	6 ⴽⵜⴱ 2027	4 ⵏⵡⴱ 2027	3 ⴷⵊⵏ 2027
+tzm-Tfng-MA	both	MMM yyyy	ⵏⵢⵔ 2027	ⴱⵕⵢ 2027	ⵎⵕⵚ 2027	ⴱⵔⵔ 2027	ⵎⵢⵢ 2027	ⵢⵏⵢ 2027	ⵢⵍⵢ 2027	ⵖⵛⵜ 2027	ⵛⵜⵏ 2027	ⴽⵜⴱ 2027	ⵏⵡⴱ 2027	ⴷⵊⵏ 2027
+tzm-Tfng-MA	both	dddd	ⴰⵢⵏⴰⵙ	ⴰⵙⵉⵏⴰⵙ	ⴰⴽⵕⴰⵙ	ⴰⴽⵡⴰⵙ	ⴰⵙⵉⵎⵡⴰⵙ	ⴰⵙⵉⴹⵢⴰⵙ	ⴰⵙⴰⵎⴰⵙ	ⴰⵢⵏⴰⵙ	ⴰⵙⵉⵏⴰⵙ	ⴰⴽⵕⴰⵙ	ⴰⴽⵡⴰⵙ	ⴰⵙⵉⵎⵡⴰⵙ
+tzm-Tfng-MA	both	ddd	ⵢⵏⵙ	ⵙⵏⵙ	ⴽⵕⵙ	ⴽⵡⵙ	ⵙⵎⵡ	ⵙⴹⵙ	ⵙⵎⵙ	ⵢⵏⵙ	ⵙⵏⵙ	ⴽⵕⵙ	ⴽⵡⵙ	ⵙⵎⵡ
+ug-CN	both	d MMMM yyyy	4 يانۋار 2027	2 فېۋرال 2027	3 مارت 2027	1 ئاپرېل 2027	7 ماي 2027	5 ئىيۇن 2027	4 ئىيۇل 2027	2 ئاۋغۇست 2027	7 سېنتەبىر 2027	6 ئۆكتەبىر 2027	4 نويابىر 2027	3 دېكابىر 2027
+ug-CN	both	MMMM yyyy	يانۋار 2027	فېۋرال 2027	مارت 2027	ئاپرېل 2027	ماي 2027	ئىيۇن 2027	ئىيۇل 2027	ئاۋغۇست 2027	سېنتەبىر 2027	ئۆكتەبىر 2027	نويابىر 2027	دېكابىر 2027
+ug-CN	both	d MMM yyyy	4 يانۋار 2027	2 فېۋرال 2027	3 مارت 2027	1 ئاپرېل 2027	7 ماي 2027	5 ئىيۇن 2027	4 ئىيۇل 2027	2 ئاۋغۇست 2027	7 سېنتەبىر 2027	6 ئۆكتەبىر 2027	4 نويابىر 2027	3 دېكابىر 2027
+ug-CN	both	MMM yyyy	يانۋار 2027	فېۋرال 2027	مارت 2027	ئاپرېل 2027	ماي 2027	ئىيۇن 2027	ئىيۇل 2027	ئاۋغۇست 2027	سېنتەبىر 2027	ئۆكتەبىر 2027	نويابىر 2027	دېكابىر 2027
+ug-CN	both	dddd	دۈشەنبە	سەيشەنبە	چارشەنبە	پەيشەنبە	جۈمە	شەنبە	يەكشەنبە	دۈشەنبە	سەيشەنبە	چارشەنبە	پەيشەنبە	جۈمە
+ug-CN	both	ddd	دۈشەنبە	سەيشەنبە	چارشەنبە	پەيشەنبە	جۈمە	شەنبە	يەكشەنبە	دۈشەنبە	سەيشەنبە	چارشەنبە	پەيشەنبە	جۈمە
+ur-IN	both	d MMMM yyyy	4 جنوری 2027	2 فروری 2027	3 مارچ 2027	1 اپریل 2027	7 مئی 2027	5 جون 2027	4 جولائی 2027	2 اگست 2027	7 ستمبر 2027	6 اکتوبر 2027	4 نومبر 2027	3 دسمبر 2027
+ur-IN	both	MMMM yyyy	جنوری 2027	فروری 2027	مارچ 2027	اپریل 2027	مئی 2027	جون 2027	جولائی 2027	اگست 2027	ستمبر 2027	اکتوبر 2027	نومبر 2027	دسمبر 2027
+ur-IN	both	d MMM yyyy	4 جنوری 2027	2 فروری 2027	3 مارچ 2027	1 اپریل 2027	7 مئی 2027	5 جون 2027	4 جولائی 2027	2 اگست 2027	7 ستمبر 2027	6 اکتوبر 2027	4 نومبر 2027	3 دسمبر 2027
+ur-IN	both	MMM yyyy	جنوری 2027	فروری 2027	مارچ 2027	اپریل 2027	مئی 2027	جون 2027	جولائی 2027	اگست 2027	ستمبر 2027	اکتوبر 2027	نومبر 2027	دسمبر 2027
+ur-IN	both	dddd	پیر	منگل	بدھ	جمعرات	جمعہ	ہفتہ	اتوار	پیر	منگل	بدھ	جمعرات	جمعہ
+ur-IN	both	ddd	پیر	منگل	بدھ	جمعرات	جمعہ	ہفتہ	اتوار	پیر	منگل	بدھ	جمعرات	جمعہ
+uz-Cyrl-UZ	both	d MMMM yyyy	4 январ 2027	2 феврал 2027	3 март 2027	1 апрел 2027	7 май 2027	5 июн 2027	4 июл 2027	2 август 2027	7 сентябр 2027	6 октябр 2027	4 ноябр 2027	3 декабр 2027
+uz-Cyrl-UZ	both	MMMM yyyy	январ 2027	феврал 2027	март 2027	апрел 2027	май 2027	июн 2027	июл 2027	август 2027	сентябр 2027	октябр 2027	ноябр 2027	декабр 2027
+uz-Cyrl-UZ	both	d MMM yyyy	4 янв 2027	2 фев 2027	3 мар 2027	1 апр 2027	7 май 2027	5 июн 2027	4 июл 2027	2 авг 2027	7 сен 2027	6 окт 2027	4 ноя 2027	3 дек 2027
+uz-Cyrl-UZ	both	MMM yyyy	янв 2027	фев 2027	мар 2027	апр 2027	май 2027	июн 2027	июл 2027	авг 2027	сен 2027	окт 2027	ноя 2027	дек 2027
+uz-Cyrl-UZ	both	dddd	Душанба	Сешанба	Чоршанба	Пайшанба	Жума	Шанба	Якшанба	Душанба	Сешанба	Чоршанба	Пайшанба	Жума
+uz-Cyrl-UZ	both	ddd	Душ	Сеш	Чор	Пай	Жум	Шан	Якш	Душ	Сеш	Чор	Пай	Жум
+ve-ZA	both	d MMMM yyyy	4 Phando 2027	2 Luhuhi 2027	3 Ṱhafamuhwe 2027	1 Lambamai 2027	7 Shundunthule 2027	5 Fulwi 2027	4 Fulwana 2027	2 Ṱhangule 2027	7 Khubvumedzi 2027	6 Tshimedzi 2027	4 Ḽara 2027	3 Nyendavhusiku 2027
+ve-ZA	both	MMMM yyyy	Phando 2027	Luhuhi 2027	Ṱhafamuhwe 2027	Lambamai 2027	Shundunthule 2027	Fulwi 2027	Fulwana 2027	Ṱhangule 2027	Khubvumedzi 2027	Tshimedzi 2027	Ḽara 2027	Nyendavhusiku 2027
+ve-ZA	both	d MMM yyyy	4 Pha 2027	2 Luh 2027	3 Ṱhf 2027	1 Lam 2027	7 Shu 2027	5 Lwi 2027	4 Lwa 2027	2 Ṱha 2027	7 Khu 2027	6 Tsh 2027	4 Ḽar 2027	3 Nye 2027
+ve-ZA	both	MMM yyyy	Pha 2027	Luh 2027	Ṱhf 2027	Lam 2027	Shu 2027	Lwi 2027	Lwa 2027	Ṱha 2027	Khu 2027	Tsh 2027	Ḽar 2027	Nye 2027
+ve-ZA	both	dddd	Musumbuluwo	Ḽavhuvhili	Ḽavhuraru	Ḽavhuṋa	Ḽavhuṱanu	Mugivhela	Swondaha	Musumbuluwo	Ḽavhuvhili	Ḽavhuraru	Ḽavhuṋa	Ḽavhuṱanu
+ve-ZA	both	ddd	Mus	Vhi	Rar	Ṋa	Ṱan	Mug	Swo	Mus	Vhi	Rar	Ṋa	Ṱan
+wo-SN	both	d MMMM yyyy	4 Samwiye 2027	2 Fewriye 2027	3 Maars 2027	1 Awril 2027	7 Me 2027	5 Suwe 2027	4 Sullet 2027	2 Ut 2027	7 Septàmbar 2027	6 Oktoobar 2027	4 Noowàmbar 2027	3 Desàmbar 2027
+wo-SN	both	MMMM yyyy	Samwiye 2027	Fewriye 2027	Maars 2027	Awril 2027	Me 2027	Suwe 2027	Sullet 2027	Ut 2027	Septàmbar 2027	Oktoobar 2027	Noowàmbar 2027	Desàmbar 2027
+wo-SN	both	d MMM yyyy	4 Sam. 2027	2 Few. 2027	3 Maa 2027	1 Awr. 2027	7 Me 2027	5 Suw 2027	4 Sul. 2027	2 Ut 2027	7 Sept. 2027	6 Okt. 2027	4 Now. 2027	3 Des. 2027
+wo-SN	both	MMM yyyy	Sam. 2027	Few. 2027	Maa 2027	Awr. 2027	Me 2027	Suw 2027	Sul. 2027	Ut 2027	Sept. 2027	Okt. 2027	Now. 2027	Des. 2027
+wo-SN	both	dddd	Altine	Talaata	Àllarba	Alxames	Àjjuma	Gaawu	Dibéer	Altine	Talaata	Àllarba	Alxames	Àjjuma
+wo-SN	both	ddd	Alt.	Tal.	Àll.	Alx.	Àjj.	Gaa.	Dib.	Alt.	Tal.	Àll.	Alx.	Àjj.
+yi-001	both	d MMMM yyyy	4 יאַנואַר 2027	2 פֿעברואַר 2027	3 מערץ 2027	1 אַפּריל 2027	7 מיי 2027	5 יוני 2027	4 יולי 2027	2 אויגוסט 2027	7 סעפּטעמבער 2027	6 אקטאבער 2027	4 נאוועמבער 2027	3 דעצעמבער 2027
+yi-001	both	MMMM yyyy	יאַנואַר 2027	פֿעברואַר 2027	מערץ 2027	אַפּריל 2027	מיי 2027	יוני 2027	יולי 2027	אויגוסט 2027	סעפּטעמבער 2027	אקטאבער 2027	נאוועמבער 2027	דעצעמבער 2027
+yi-001	both	d MMM yyyy	4 יאַנואַר 2027	2 פֿעברואַר 2027	3 מערץ 2027	1 אַפּריל 2027	7 מיי 2027	5 יוני 2027	4 יולי 2027	2 אויגוסט 2027	7 סעפּטעמבער 2027	6 אקטאבער 2027	4 נאוועמבער 2027	3 דעצעמבער 2027
+yi-001	both	MMM yyyy	יאַנואַר 2027	פֿעברואַר 2027	מערץ 2027	אַפּריל 2027	מיי 2027	יוני 2027	יולי 2027	אויגוסט 2027	סעפּטעמבער 2027	אקטאבער 2027	נאוועמבער 2027	דעצעמבער 2027
+yi-001	both	dddd	מאָנטיק	דינסטיק	מיטוואך	דאנערשטיק	פֿרײַטיק	שבת	זונטיק	מאָנטיק	דינסטיק	מיטוואך	דאנערשטיק	פֿרײַטיק
+yi-001	both	ddd	מאָנטיק	דינסטיק	מיטוואך	דאנערשטיק	פֿרײַטיק	שבת	זונטיק	מאָנטיק	דינסטיק	מיטוואך	דאנערשטיק	פֿרײַטיק
+zh-MO zh-Hant	field	d MMMM yyyy	4 一月 2027	2 二月 2027	3 三月 2027	1 四月 2027	7 五月 2027	5 六月 2027	4 七月 2027	2 八月 2027	7 九月 2027	6 十月 2027	4 十一月 2027	3 十二月 2027
+zh-MO zh-Hant	control	d MMMM yyyy	4 January 2027	2 February 2027	3 March 2027	1 April 2027	7 May 2027	5 June 2027	4 July 2027	2 August 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+zh-MO zh-Hant	field	MMMM yyyy	一月 2027	二月 2027	三月 2027	四月 2027	五月 2027	六月 2027	七月 2027	八月 2027	九月 2027	十月 2027	十一月 2027	十二月 2027
+zh-MO zh-Hant	control	MMMM yyyy	January 2027	February 2027	March 2027	April 2027	May 2027	June 2027	July 2027	August 2027	September 2027	October 2027	November 2027	December 2027
+zh-MO zh-Hant	field	d MMM yyyy	4 一月 2027	2 二月 2027	3 三月 2027	1 四月 2027	7 五月 2027	5 六月 2027	4 七月 2027	2 八月 2027	7 九月 2027	6 十月 2027	4 十一月 2027	3 十二月 2027
+zh-MO zh-Hant	control	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+zh-MO zh-Hant	field	MMM yyyy	一月 2027	二月 2027	三月 2027	四月 2027	五月 2027	六月 2027	七月 2027	八月 2027	九月 2027	十月 2027	十一月 2027	十二月 2027
+zh-MO zh-Hant	control	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+zh-MO zh-Hant	field	dddd	星期一	星期二	星期三	星期四	星期五	星期六	星期日	星期一	星期二	星期三	星期四	星期五
+zh-MO zh-Hant	control	dddd	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday
+zh-MO zh-Hant	field	ddd	週一	週二	週三	週四	週五	週六	週日	週一	週二	週三	週四	週五
+zh-MO zh-Hant	control	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+zh-SG	field	d MMMM yyyy	4 一月 2027	2 二月 2027	3 三月 2027	1 四月 2027	7 五月 2027	5 六月 2027	4 七月 2027	2 八月 2027	7 九月 2027	6 十月 2027	4 十一月 2027	3 十二月 2027
+zh-SG	control	d MMMM yyyy	4 January 2027	2 February 2027	3 March 2027	1 April 2027	7 May 2027	5 June 2027	4 July 2027	2 August 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+zh-SG	field	MMMM yyyy	一月 2027	二月 2027	三月 2027	四月 2027	五月 2027	六月 2027	七月 2027	八月 2027	九月 2027	十月 2027	十一月 2027	十二月 2027
+zh-SG	control	MMMM yyyy	January 2027	February 2027	March 2027	April 2027	May 2027	June 2027	July 2027	August 2027	September 2027	October 2027	November 2027	December 2027
+zh-SG	field	d MMM yyyy	4 一月 2027	2 二月 2027	3 三月 2027	1 四月 2027	7 五月 2027	5 六月 2027	4 七月 2027	2 八月 2027	7 九月 2027	6 十月 2027	4 十一月 2027	3 十二月 2027
+zh-SG	control	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+zh-SG	field	MMM yyyy	一月 2027	二月 2027	三月 2027	四月 2027	五月 2027	六月 2027	七月 2027	八月 2027	九月 2027	十月 2027	十一月 2027	十二月 2027
+zh-SG	control	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+zh-SG	field	dddd	星期一	星期二	星期三	星期四	星期五	星期六	星期日	星期一	星期二	星期三	星期四	星期五
+zh-SG	control	dddd	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday
+zh-SG	field	ddd	周一	周二	周三	周四	周五	周六	周日	周一	周二	周三	周四	周五
+zh-SG	control	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+de	both	d MMMM yyyy	4 Januar 2027	2 Februar 2027	3 März 2027	1 April 2027	7 Mai 2027	5 Juni 2027	4 Juli 2027	2 August 2027	7 September 2027	6 Oktober 2027	4 November 2027	3 Dezember 2027
+de	both	MMMM yyyy	Januar 2027	Februar 2027	März 2027	April 2027	Mai 2027	Juni 2027	Juli 2027	August 2027	September 2027	Oktober 2027	November 2027	Dezember 2027
+de	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mrz 2027	1 Apr 2027	7 Mai 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Okt 2027	4 Nov 2027	3 Dez 2027
+de	both	MMM yyyy	Jan 2027	Feb 2027	Mrz 2027	Apr 2027	Mai 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Okt 2027	Nov 2027	Dez 2027
+de	both	dddd	Montag	Dienstag	Mittwoch	Donnerstag	Freitag	Samstag	Sonntag	Montag	Dienstag	Mittwoch	Donnerstag	Freitag
+de	both	ddd	Mo	Di	Mi	Do	Fr	Sa	So	Mo	Di	Mi	Do	Fr
+es	both	d MMMM yyyy	4 enero 2027	2 febrero 2027	3 marzo 2027	1 abril 2027	7 mayo 2027	5 junio 2027	4 julio 2027	2 agosto 2027	7 septiembre 2027	6 octubre 2027	4 noviembre 2027	3 diciembre 2027
+es	both	MMMM yyyy	enero 2027	febrero 2027	marzo 2027	abril 2027	mayo 2027	junio 2027	julio 2027	agosto 2027	septiembre 2027	octubre 2027	noviembre 2027	diciembre 2027
+es	both	d MMM yyyy	4 ene. 2027	2 feb. 2027	3 mar. 2027	1 abr. 2027	7 may. 2027	5 jun. 2027	4 jul. 2027	2 ago. 2027	7 sep. 2027	6 oct. 2027	4 nov. 2027	3 dic. 2027
+es	both	MMM yyyy	ene. 2027	feb. 2027	mar. 2027	abr. 2027	may. 2027	jun. 2027	jul. 2027	ago. 2027	sep. 2027	oct. 2027	nov. 2027	dic. 2027
+es	both	dddd	lunes	martes	miércoles	jueves	viernes	sábado	domingo	lunes	martes	miércoles	jueves	viernes
+es	both	ddd	lu.	ma.	mi.	ju.	vi.	sá.	do.	lu.	ma.	mi.	ju.	vi.
+it	both	d MMMM yyyy	4 gennaio 2027	2 febbraio 2027	3 marzo 2027	1 aprile 2027	7 maggio 2027	5 giugno 2027	4 luglio 2027	2 agosto 2027	7 settembre 2027	6 ottobre 2027	4 novembre 2027	3 dicembre 2027
+it	both	MMMM yyyy	gennaio 2027	febbraio 2027	marzo 2027	aprile 2027	maggio 2027	giugno 2027	luglio 2027	agosto 2027	settembre 2027	ottobre 2027	novembre 2027	dicembre 2027
+it	both	d MMM yyyy	4 gen 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 mag 2027	5 giu 2027	4 lug 2027	2 ago 2027	7 set 2027	6 ott 2027	4 nov 2027	3 dic 2027
+it	both	MMM yyyy	gen 2027	feb 2027	mar 2027	apr 2027	mag 2027	giu 2027	lug 2027	ago 2027	set 2027	ott 2027	nov 2027	dic 2027
+it	both	dddd	lunedì	martedì	mercoledì	giovedì	venerdì	sabato	domenica	lunedì	martedì	mercoledì	giovedì	venerdì
+it	both	ddd	lun	mar	mer	gio	ven	sab	dom	lun	mar	mer	gio	ven
+pt	both	d MMMM yyyy	4 janeiro 2027	2 fevereiro 2027	3 março 2027	1 abril 2027	7 maio 2027	5 junho 2027	4 julho 2027	2 agosto 2027	7 setembro 2027	6 outubro 2027	4 novembro 2027	3 dezembro 2027
+pt	both	MMMM yyyy	janeiro 2027	fevereiro 2027	março 2027	abril 2027	maio 2027	junho 2027	julho 2027	agosto 2027	setembro 2027	outubro 2027	novembro 2027	dezembro 2027
+pt	both	d MMM yyyy	4 jan 2027	2 fev 2027	3 mar 2027	1 abr 2027	7 mai 2027	5 jun 2027	4 jul 2027	2 ago 2027	7 set 2027	6 out 2027	4 nov 2027	3 dez 2027
+pt	both	MMM yyyy	jan 2027	fev 2027	mar 2027	abr 2027	mai 2027	jun 2027	jul 2027	ago 2027	set 2027	out 2027	nov 2027	dez 2027
+pt	both	dddd	segunda-feira	terça-feira	quarta-feira	quinta-feira	sexta-feira	sábado	domingo	segunda-feira	terça-feira	quarta-feira	quinta-feira	sexta-feira
+pt	both	ddd	seg	ter	qua	qui	sex	sáb	dom	seg	ter	qua	qui	sex
+nl	both	d MMMM yyyy	4 januari 2027	2 februari 2027	3 maart 2027	1 april 2027	7 mei 2027	5 juni 2027	4 juli 2027	2 augustus 2027	7 september 2027	6 oktober 2027	4 november 2027	3 december 2027
+nl	both	MMMM yyyy	januari 2027	februari 2027	maart 2027	april 2027	mei 2027	juni 2027	juli 2027	augustus 2027	september 2027	oktober 2027	november 2027	december 2027
+nl	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mrt 2027	1 apr 2027	7 mei 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+nl	both	MMM yyyy	jan 2027	feb 2027	mrt 2027	apr 2027	mei 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	dec 2027
+nl	both	dddd	maandag	dinsdag	woensdag	donderdag	vrijdag	zaterdag	zondag	maandag	dinsdag	woensdag	donderdag	vrijdag
+nl	both	ddd	ma	di	wo	do	vr	za	zo	ma	di	wo	do	vr
+sv	both	d MMMM yyyy	4 januari 2027	2 februari 2027	3 mars 2027	1 april 2027	7 maj 2027	5 juni 2027	4 juli 2027	2 augusti 2027	7 september 2027	6 oktober 2027	4 november 2027	3 december 2027
+sv	both	MMMM yyyy	januari 2027	februari 2027	mars 2027	april 2027	maj 2027	juni 2027	juli 2027	augusti 2027	september 2027	oktober 2027	november 2027	december 2027
+sv	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+sv	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	maj 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	dec 2027
+sv	both	dddd	måndag	tisdag	onsdag	torsdag	fredag	lördag	söndag	måndag	tisdag	onsdag	torsdag	fredag
+sv	both	ddd	mån	tis	ons	tor	fre	lör	sön	mån	tis	ons	tor	fre
+da	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 marts 2027	1 april 2027	7 maj 2027	5 juni 2027	4 juli 2027	2 august 2027	7 september 2027	6 oktober 2027	4 november 2027	3 december 2027
+da	both	MMMM yyyy	januar 2027	februar 2027	marts 2027	april 2027	maj 2027	juni 2027	juli 2027	august 2027	september 2027	oktober 2027	november 2027	december 2027
+da	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+da	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	maj 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	dec 2027
+da	both	dddd	mandag	tirsdag	onsdag	torsdag	fredag	lørdag	søndag	mandag	tirsdag	onsdag	torsdag	fredag
+da	both	ddd	ma	ti	on	to	fr	lø	sø	ma	ti	on	to	fr
+nb no	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 mars 2027	1 april 2027	7 mai 2027	5 juni 2027	4 juli 2027	2 august 2027	7 september 2027	6 oktober 2027	4 november 2027	3 desember 2027
+nb no	both	MMMM yyyy	januar 2027	februar 2027	mars 2027	april 2027	mai 2027	juni 2027	juli 2027	august 2027	september 2027	oktober 2027	november 2027	desember 2027
+nb no	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 mai 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 des 2027
+nb no	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	mai 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	des 2027
+nb no	both	dddd	mandag	tirsdag	onsdag	torsdag	fredag	lørdag	søndag	mandag	tirsdag	onsdag	torsdag	fredag
+nb no	both	ddd	man.	tir.	ons.	tor.	fre.	lør.	søn.	man.	tir.	ons.	tor.	fre.
+nn	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 mars 2027	1 april 2027	7 mai 2027	5 juni 2027	4 juli 2027	2 august 2027	7 september 2027	6 oktober 2027	4 november 2027	3 desember 2027
+nn	both	MMMM yyyy	januar 2027	februar 2027	mars 2027	april 2027	mai 2027	juni 2027	juli 2027	august 2027	september 2027	oktober 2027	november 2027	desember 2027
+nn	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 mai 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 des 2027
+nn	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	mai 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	des 2027
+nn	both	dddd	måndag	tysdag	onsdag	torsdag	fredag	laurdag	søndag	måndag	tysdag	onsdag	torsdag	fredag
+nn	both	ddd	må.	ty.	on.	to.	fr.	la.	sø.	må.	ty.	on.	to.	fr.
+fi	both	d MMMM yyyy	4 tammikuu 2027	2 helmikuu 2027	3 maaliskuu 2027	1 huhtikuu 2027	7 toukokuu 2027	5 kesäkuu 2027	4 heinäkuu 2027	2 elokuu 2027	7 syyskuu 2027	6 lokakuu 2027	4 marraskuu 2027	3 joulukuu 2027
+fi	both	MMMM yyyy	tammikuu 2027	helmikuu 2027	maaliskuu 2027	huhtikuu 2027	toukokuu 2027	kesäkuu 2027	heinäkuu 2027	elokuu 2027	syyskuu 2027	lokakuu 2027	marraskuu 2027	joulukuu 2027
+fi	both	d MMM yyyy	4 tammi 2027	2 helmi 2027	3 maalis 2027	1 huhti 2027	7 touko 2027	5 kesä 2027	4 heinä 2027	2 elo 2027	7 syys 2027	6 loka 2027	4 marras 2027	3 joulu 2027
+fi	both	MMM yyyy	tammi 2027	helmi 2027	maalis 2027	huhti 2027	touko 2027	kesä 2027	heinä 2027	elo 2027	syys 2027	loka 2027	marras 2027	joulu 2027
+fi	both	dddd	maanantai	tiistai	keskiviikko	torstai	perjantai	lauantai	sunnuntai	maanantai	tiistai	keskiviikko	torstai	perjantai
+fi	both	ddd	ma	ti	ke	to	pe	la	su	ma	ti	ke	to	pe
+is	both	d MMMM yyyy	4 janúar 2027	2 febrúar 2027	3 mars 2027	1 apríl 2027	7 maí 2027	5 júní 2027	4 júlí 2027	2 ágúst 2027	7 september 2027	6 október 2027	4 nóvember 2027	3 desember 2027
+is	both	MMMM yyyy	janúar 2027	febrúar 2027	mars 2027	apríl 2027	maí 2027	júní 2027	júlí 2027	ágúst 2027	september 2027	október 2027	nóvember 2027	desember 2027
+is	both	d MMM yyyy	4 jan. 2027	2 feb. 2027	3 mar. 2027	1 apr. 2027	7 maí 2027	5 jún. 2027	4 júl. 2027	2 ágú. 2027	7 sep. 2027	6 okt. 2027	4 nóv. 2027	3 des. 2027
+is	both	MMM yyyy	jan. 2027	feb. 2027	mar. 2027	apr. 2027	maí 2027	jún. 2027	júl. 2027	ágú. 2027	sep. 2027	okt. 2027	nóv. 2027	des. 2027
+is	both	dddd	mánudagur	þriðjudagur	miðvikudagur	fimmtudagur	föstudagur	laugardagur	sunnudagur	mánudagur	þriðjudagur	miðvikudagur	fimmtudagur	föstudagur
+is	both	ddd	mán.	þri.	mið.	fim.	fös.	lau.	sun.	mán.	þri.	mið.	fim.	fös.
+pl	both	d MMMM yyyy	4 stycznia 2027	2 lutego 2027	3 marca 2027	1 kwietnia 2027	7 maja 2027	5 czerwca 2027	4 lipca 2027	2 sierpnia 2027	7 września 2027	6 października 2027	4 listopada 2027	3 grudnia 2027
+pl	both	MMMM yyyy	styczeń 2027	luty 2027	marzec 2027	kwiecień 2027	maj 2027	czerwiec 2027	lipiec 2027	sierpień 2027	wrzesień 2027	październik 2027	listopad 2027	grudzień 2027
+pl	both	d MMM yyyy	4 sty 2027	2 lut 2027	3 mar 2027	1 kwi 2027	7 maj 2027	5 cze 2027	4 lip 2027	2 sie 2027	7 wrz 2027	6 paź 2027	4 lis 2027	3 gru 2027
+pl	both	MMM yyyy	sty 2027	lut 2027	mar 2027	kwi 2027	maj 2027	cze 2027	lip 2027	sie 2027	wrz 2027	paź 2027	lis 2027	gru 2027
+pl	both	dddd	poniedziałek	wtorek	środa	czwartek	piątek	sobota	niedziela	poniedziałek	wtorek	środa	czwartek	piątek
+pl	both	ddd	pon.	wt.	śr.	czw.	pt.	sob.	niedz.	pon.	wt.	śr.	czw.	pt.
+cs	both	d MMMM yyyy	4 ledna 2027	2 února 2027	3 března 2027	1 dubna 2027	7 května 2027	5 června 2027	4 července 2027	2 srpna 2027	7 září 2027	6 října 2027	4 listopadu 2027	3 prosince 2027
+cs	both	MMMM yyyy	leden 2027	únor 2027	březen 2027	duben 2027	květen 2027	červen 2027	červenec 2027	srpen 2027	září 2027	říjen 2027	listopad 2027	prosinec 2027
+cs	both	d MMM yyyy	4 led 2027	2 úno 2027	3 bře 2027	1 dub 2027	7 kvě 2027	5 čvn 2027	4 čvc 2027	2 srp 2027	7 zář 2027	6 říj 2027	4 lis 2027	3 pro 2027
+cs	both	MMM yyyy	led 2027	úno 2027	bře 2027	dub 2027	kvě 2027	čvn 2027	čvc 2027	srp 2027	zář 2027	říj 2027	lis 2027	pro 2027
+cs	both	dddd	pondělí	úterý	středa	čtvrtek	pátek	sobota	neděle	pondělí	úterý	středa	čtvrtek	pátek
+cs	both	ddd	po	út	st	čt	pá	so	ne	po	út	st	čt	pá
+sk	both	d MMMM yyyy	4 januára 2027	2 februára 2027	3 marca 2027	1 apríla 2027	7 mája 2027	5 júna 2027	4 júla 2027	2 augusta 2027	7 septembra 2027	6 októbra 2027	4 novembra 2027	3 decembra 2027
+sk	both	MMMM yyyy	január 2027	február 2027	marec 2027	apríl 2027	máj 2027	jún 2027	júl 2027	august 2027	september 2027	október 2027	november 2027	december 2027
+sk	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 máj 2027	5 jún 2027	4 júl 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+sk	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	máj 2027	jún 2027	júl 2027	aug 2027	sep 2027	okt 2027	nov 2027	dec 2027
+sk	both	dddd	pondelok	utorok	streda	štvrtok	piatok	sobota	nedeľa	pondelok	utorok	streda	štvrtok	piatok
+sk	both	ddd	po	ut	st	št	pi	so	ne	po	ut	st	št	pi
+sl	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 marec 2027	1 april 2027	7 maj 2027	5 junij 2027	4 julij 2027	2 avgust 2027	7 september 2027	6 oktober 2027	4 november 2027	3 december 2027
+sl	both	MMMM yyyy	januar 2027	februar 2027	marec 2027	april 2027	maj 2027	junij 2027	julij 2027	avgust 2027	september 2027	oktober 2027	november 2027	december 2027
+sl	both	d MMM yyyy	4 jan. 2027	2 feb. 2027	3 mar. 2027	1 apr. 2027	7 maj 2027	5 jun. 2027	4 jul. 2027	2 avg. 2027	7 sep. 2027	6 okt. 2027	4 nov. 2027	3 dec. 2027
+sl	both	MMM yyyy	jan. 2027	feb. 2027	mar. 2027	apr. 2027	maj 2027	jun. 2027	jul. 2027	avg. 2027	sep. 2027	okt. 2027	nov. 2027	dec. 2027
+sl	both	dddd	ponedeljek	torek	sreda	četrtek	petek	sobota	nedelja	ponedeljek	torek	sreda	četrtek	petek
+sl	both	ddd	pon.	tor.	sre.	čet.	pet.	sob.	ned.	pon.	tor.	sre.	čet.	pet.
+hr	both	d MMMM yyyy	4 siječanj 2027	2 veljača 2027	3 ožujak 2027	1 travanj 2027	7 svibanj 2027	5 lipanj 2027	4 srpanj 2027	2 kolovoz 2027	7 rujan 2027	6 listopad 2027	4 studeni 2027	3 prosinac 2027
+hr	both	MMMM yyyy	siječanj 2027	veljača 2027	ožujak 2027	travanj 2027	svibanj 2027	lipanj 2027	srpanj 2027	kolovoz 2027	rujan 2027	listopad 2027	studeni 2027	prosinac 2027
+hr	both	d MMM yyyy	4 sij. 2027	2 vlj. 2027	3 ožu. 2027	1 tra. 2027	7 svi. 2027	5 lip. 2027	4 srp. 2027	2 kol. 2027	7 ruj. 2027	6 lis. 2027	4 stu. 2027	3 pro. 2027
+hr	both	MMM yyyy	sij. 2027	vlj. 2027	ožu. 2027	tra. 2027	svi. 2027	lip. 2027	srp. 2027	kol. 2027	ruj. 2027	lis. 2027	stu. 2027	pro. 2027
+hr	both	dddd	ponedjeljak	utorak	srijeda	četvrtak	petak	subota	nedjelja	ponedjeljak	utorak	srijeda	četvrtak	petak
+hr	both	ddd	pon.	uto.	sri.	čet.	pet.	sub.	ned.	pon.	uto.	sri.	čet.	pet.
+sr sr-Latn	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 mart 2027	1 april 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avgust 2027	7 septembar 2027	6 oktobar 2027	4 novembar 2027	3 decembar 2027
+sr sr-Latn	both	MMMM yyyy	januar 2027	februar 2027	mart 2027	april 2027	maj 2027	jun 2027	jul 2027	avgust 2027	septembar 2027	oktobar 2027	novembar 2027	decembar 2027
+sr sr-Latn	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avg 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+sr sr-Latn	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	maj 2027	jun 2027	jul 2027	avg 2027	sep 2027	okt 2027	nov 2027	dec 2027
+sr sr-Latn	both	dddd	ponedeljak	utorak	sreda	četvrtak	petak	subota	nedelja	ponedeljak	utorak	sreda	četvrtak	petak
+sr sr-Latn	both	ddd	pon	uto	sre	čet	pet	sub	ned	pon	uto	sre	čet	pet
+bs	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 mart 2027	1 april 2027	7 maj 2027	5 juni 2027	4 juli 2027	2 august 2027	7 septembar 2027	6 oktobar 2027	4 novembar 2027	3 decembar 2027
+bs	both	MMMM yyyy	januar 2027	februar 2027	mart 2027	april 2027	maj 2027	juni 2027	juli 2027	august 2027	septembar 2027	oktobar 2027	novembar 2027	decembar 2027
+bs	both	d MMM yyyy	4 jan 2027	2 feb 2027	3 mar 2027	1 apr 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 aug 2027	7 sep 2027	6 okt 2027	4 nov 2027	3 dec 2027
+bs	both	MMM yyyy	jan 2027	feb 2027	mar 2027	apr 2027	maj 2027	jun 2027	jul 2027	aug 2027	sep 2027	okt 2027	nov 2027	dec 2027
+bs	both	dddd	ponedjeljak	utorak	srijeda	četvrtak	petak	subota	nedjelja	ponedjeljak	utorak	srijeda	četvrtak	petak
+bs	both	ddd	pon	uto	sri	čet	pet	sub	ned	pon	uto	sri	čet	pet
+bg	both	d MMMM yyyy	4 януари 2027	2 февруари 2027	3 март 2027	1 април 2027	7 май 2027	5 юни 2027	4 юли 2027	2 август 2027	7 септември 2027	6 октомври 2027	4 ноември 2027	3 декември 2027
+bg	both	MMMM yyyy	януари 2027	февруари 2027	март 2027	април 2027	май 2027	юни 2027	юли 2027	август 2027	септември 2027	октомври 2027	ноември 2027	декември 2027
+bg	both	d MMM yyyy	4 яну 2027	2 фев 2027	3 мар 2027	1 апр 2027	7 май 2027	5 юни 2027	4 юли 2027	2 авг 2027	7 сеп 2027	6 окт 2027	4 ное 2027	3 дек 2027
+bg	both	MMM yyyy	яну 2027	фев 2027	мар 2027	апр 2027	май 2027	юни 2027	юли 2027	авг 2027	сеп 2027	окт 2027	ное 2027	дек 2027
+bg	both	dddd	понеделник	вторник	сряда	четвъртък	петък	събота	неделя	понеделник	вторник	сряда	четвъртък	петък
+bg	both	ddd	пон	вт	ср	четв	пет	съб	нед	пон	вт	ср	четв	пет
+mk	both	d MMMM yyyy	4 јануари 2027	2 февруари 2027	3 март 2027	1 април 2027	7 мај 2027	5 јуни 2027	4 јули 2027	2 август 2027	7 септември 2027	6 октомври 2027	4 ноември 2027	3 декември 2027
+mk	both	MMMM yyyy	јануари 2027	февруари 2027	март 2027	април 2027	мај 2027	јуни 2027	јули 2027	август 2027	септември 2027	октомври 2027	ноември 2027	декември 2027
+mk	both	d MMM yyyy	4 јан. 2027	2 фев. 2027	3 мар. 2027	1 апр. 2027	7 мај 2027	5 јун. 2027	4 јул. 2027	2 авг. 2027	7 септ. 2027	6 окт. 2027	4 ноем. 2027	3 дек. 2027
+mk	both	MMM yyyy	јан. 2027	фев. 2027	мар. 2027	апр. 2027	мај 2027	јун. 2027	јул. 2027	авг. 2027	септ. 2027	окт. 2027	ноем. 2027	дек. 2027
+mk	both	dddd	понеделник	вторник	среда	четврток	петок	сабота	недела	понеделник	вторник	среда	четврток	петок
+mk	both	ddd	пон.	вт.	сре.	чет.	пет.	саб.	нед.	пон.	вт.	сре.	чет.	пет.
+ru	both	d MMMM yyyy	4 января 2027	2 февраля 2027	3 марта 2027	1 апреля 2027	7 мая 2027	5 июня 2027	4 июля 2027	2 августа 2027	7 сентября 2027	6 октября 2027	4 ноября 2027	3 декабря 2027
+ru	both	MMMM yyyy	январь 2027	февраль 2027	март 2027	апрель 2027	май 2027	июнь 2027	июль 2027	август 2027	сентябрь 2027	октябрь 2027	ноябрь 2027	декабрь 2027
+ru	both	d MMM yyyy	4 янв 2027	2 фев 2027	3 мар 2027	1 апр 2027	7 май 2027	5 июн 2027	4 июл 2027	2 авг 2027	7 сен 2027	6 окт 2027	4 ноя 2027	3 дек 2027
+ru	both	MMM yyyy	янв 2027	фев 2027	мар 2027	апр 2027	май 2027	июн 2027	июл 2027	авг 2027	сен 2027	окт 2027	ноя 2027	дек 2027
+ru	both	dddd	понедельник	вторник	среда	четверг	пятница	суббота	воскресенье	понедельник	вторник	среда	четверг	пятница
+ru	both	ddd	пн	вт	ср	чт	пт	сб	вс	пн	вт	ср	чт	пт
+uk	both	d MMMM yyyy	4 січня 2027	2 лютого 2027	3 березня 2027	1 квітня 2027	7 травня 2027	5 червня 2027	4 липня 2027	2 серпня 2027	7 вересня 2027	6 жовтня 2027	4 листопада 2027	3 грудня 2027
+uk	both	MMMM yyyy	січень 2027	лютий 2027	березень 2027	квітень 2027	травень 2027	червень 2027	липень 2027	серпень 2027	вересень 2027	жовтень 2027	листопад 2027	грудень 2027
+uk	both	d MMM yyyy	4 січ 2027	2 лют 2027	3 бер 2027	1 кві 2027	7 тра 2027	5 чер 2027	4 лип 2027	2 сер 2027	7 вер 2027	6 жов 2027	4 лис 2027	3 гру 2027
+uk	both	MMM yyyy	січ 2027	лют 2027	бер 2027	кві 2027	тра 2027	чер 2027	лип 2027	сер 2027	вер 2027	жов 2027	лис 2027	гру 2027
+uk	both	dddd	понеділок	вівторок	середа	четвер	п'ятниця	субота	неділя	понеділок	вівторок	середа	четвер	п'ятниця
+uk	both	ddd	Пн	Вт	Ср	Чт	Пт	Сб	Нд	Пн	Вт	Ср	Чт	Пт
+be	both	d MMMM yyyy	4 студзеня 2027	2 лютыа 2027	3 сакавіка 2027	1 красавіка 2027	7 мая 2027	5 чэрвеня 2027	4 ліпеня 2027	2 жнівеня 2027	7 верасеня 2027	6 кастрычніка 2027	4 лістапада 2027	3 снежаня 2027
+be	both	MMMM yyyy	студзень 2027	люты 2027	сакавік 2027	красавік 2027	май 2027	чэрвень 2027	ліпень 2027	жнівень 2027	верасень 2027	кастрычнік 2027	лістапад 2027	снежань 2027
+be	both	d MMM yyyy	4 студз 2027	2 лют 2027	3 сак 2027	1 крас 2027	7 май 2027	5 чэрв 2027	4 ліп 2027	2 жн 2027	7 вер 2027	6 кастр 2027	4 ліст 2027	3 снеж 2027
+be	both	MMM yyyy	студз 2027	лют 2027	сак 2027	крас 2027	май 2027	чэрв 2027	ліп 2027	жн 2027	вер 2027	кастр 2027	ліст 2027	снеж 2027
+be	both	dddd	панядзелак	аўторак	серада	чацвер	пятніца	субота	нядзеля	панядзелак	аўторак	серада	чацвер	пятніца
+be	both	ddd	пн	аўт	ср	чц	пт	сб	нд	пн	аўт	ср	чц	пт
+hu	both	d MMMM yyyy	4 január 2027	2 február 2027	3 március 2027	1 április 2027	7 május 2027	5 június 2027	4 július 2027	2 augusztus 2027	7 szeptember 2027	6 október 2027	4 november 2027	3 december 2027
+hu	both	MMMM yyyy	január 2027	február 2027	március 2027	április 2027	május 2027	június 2027	július 2027	augusztus 2027	szeptember 2027	október 2027	november 2027	december 2027
+hu	both	d MMM yyyy	4 jan. 2027	2 febr. 2027	3 márc. 2027	1 ápr. 2027	7 máj. 2027	5 jún. 2027	4 júl. 2027	2 aug. 2027	7 szept. 2027	6 okt. 2027	4 nov. 2027	3 dec. 2027
+hu	both	MMM yyyy	jan. 2027	febr. 2027	márc. 2027	ápr. 2027	máj. 2027	jún. 2027	júl. 2027	aug. 2027	szept. 2027	okt. 2027	nov. 2027	dec. 2027
+hu	both	dddd	hétfő	kedd	szerda	csütörtök	péntek	szombat	vasárnap	hétfő	kedd	szerda	csütörtök	péntek
+hu	both	ddd	H	K	Sze	Cs	P	Szo	V	H	K	Sze	Cs	P
+el	both	d MMMM yyyy	4 Ιανουαρίου 2027	2 Φεβρουαρίου 2027	3 Μαρτίου 2027	1 Απριλίου 2027	7 Μαΐου 2027	5 Ιουνίου 2027	4 Ιουλίου 2027	2 Αυγούστου 2027	7 Σεπτεμβρίου 2027	6 Οκτωβρίου 2027	4 Νοεμβρίου 2027	3 Δεκεμβρίου 2027
+el	both	MMMM yyyy	Ιανουάριος 2027	Φεβρουάριος 2027	Μάρτιος 2027	Απρίλιος 2027	Μάιος 2027	Ιούνιος 2027	Ιούλιος 2027	Αύγουστος 2027	Σεπτέμβριος 2027	Οκτώβριος 2027	Νοέμβριος 2027	Δεκέμβριος 2027
+el	both	d MMM yyyy	4 Ιαν 2027	2 Φεβ 2027	3 Μαρ 2027	1 Απρ 2027	7 Μαϊ 2027	5 Ιουν 2027	4 Ιουλ 2027	2 Αυγ 2027	7 Σεπ 2027	6 Οκτ 2027	4 Νοε 2027	3 Δεκ 2027
+el	both	MMM yyyy	Ιαν 2027	Φεβ 2027	Μαρ 2027	Απρ 2027	Μαϊ 2027	Ιουν 2027	Ιουλ 2027	Αυγ 2027	Σεπ 2027	Οκτ 2027	Νοε 2027	Δεκ 2027
+el	both	dddd	Δευτέρα	Τρίτη	Τετάρτη	Πέμπτη	Παρασκευή	Σάββατο	Κυριακή	Δευτέρα	Τρίτη	Τετάρτη	Πέμπτη	Παρασκευή
+el	both	ddd	Δευ	Τρι	Τετ	Πεμ	Παρ	Σαβ	Κυρ	Δευ	Τρι	Τετ	Πεμ	Παρ
+tr	both	d MMMM yyyy	4 Ocak 2027	2 Şubat 2027	3 Mart 2027	1 Nisan 2027	7 Mayıs 2027	5 Haziran 2027	4 Temmuz 2027	2 Ağustos 2027	7 Eylül 2027	6 Ekim 2027	4 Kasım 2027	3 Aralık 2027
+tr	both	MMMM yyyy	Ocak 2027	Şubat 2027	Mart 2027	Nisan 2027	Mayıs 2027	Haziran 2027	Temmuz 2027	Ağustos 2027	Eylül 2027	Ekim 2027	Kasım 2027	Aralık 2027
+tr	both	d MMM yyyy	4 Oca 2027	2 Şub 2027	3 Mar 2027	1 Nis 2027	7 May 2027	5 Haz 2027	4 Tem 2027	2 Ağu 2027	7 Eyl 2027	6 Eki 2027	4 Kas 2027	3 Ara 2027
+tr	both	MMM yyyy	Oca 2027	Şub 2027	Mar 2027	Nis 2027	May 2027	Haz 2027	Tem 2027	Ağu 2027	Eyl 2027	Eki 2027	Kas 2027	Ara 2027
+tr	both	dddd	Pazartesi	Salı	Çarşamba	Perşembe	Cuma	Cumartesi	Pazar	Pazartesi	Salı	Çarşamba	Perşembe	Cuma
+tr	both	ddd	Pzt	Sal	Çar	Per	Cum	Cmt	Paz	Pzt	Sal	Çar	Per	Cum
+az az-Latn	both	d MMMM yyyy	4 Yanvar 2027	2 Fevral 2027	3 Mart 2027	1 Aprel 2027	7 May 2027	5 İyun 2027	4 İyul 2027	2 Avqust 2027	7 Sentyabr 2027	6 Oktyabr 2027	4 Noyabr 2027	3 Dekabr 2027
+az az-Latn	both	MMMM yyyy	Yanvar 2027	Fevral 2027	Mart 2027	Aprel 2027	May 2027	İyun 2027	İyul 2027	Avqust 2027	Sentyabr 2027	Oktyabr 2027	Noyabr 2027	Dekabr 2027
+az az-Latn	both	d MMM yyyy	4 yan 2027	2 fev 2027	3 mar 2027	1 apr 2027	7 may 2027	5 iyn 2027	4 iyl 2027	2 avq 2027	7 sen 2027	6 okt 2027	4 noy 2027	3 dek 2027
+az az-Latn	both	MMM yyyy	yan 2027	fev 2027	mar 2027	apr 2027	may 2027	iyn 2027	iyl 2027	avq 2027	sen 2027	okt 2027	noy 2027	dek 2027
+az az-Latn	both	dddd	bazar ertəsi	çərşənbə axşamı	çərşənbə	cümə axşamı	cümə	şənbə	bazar	bazar ertəsi	çərşənbə axşamı	çərşənbə	cümə axşamı	cümə
+az az-Latn	both	ddd	B.E.	Ç.A.	Ç.	C.A.	C.	Ş.	B.	B.E.	Ç.A.	Ç.	C.A.	C.
+lt	both	d MMMM yyyy	4 sausio 2027	2 vasario 2027	3 kovo 2027	1 balandžio 2027	7 gegužės 2027	5 birželio 2027	4 liepos 2027	2 rugpjūčio 2027	7 rugsėjo 2027	6 spalio 2027	4 lapkričio 2027	3 gruodžio 2027
+lt	both	MMMM yyyy	sausis 2027	vasaris 2027	kovas 2027	balandis 2027	gegužė 2027	birželis 2027	liepa 2027	rugpjūtis 2027	rugsėjis 2027	spalis 2027	lapkritis 2027	gruodis 2027
+lt	both	d MMM yyyy	4 saus. 2027	2 vas. 2027	3 kov. 2027	1 bal. 2027	7 geg. 2027	5 birž. 2027	4 liep. 2027	2 rugp. 2027	7 rugs. 2027	6 spal. 2027	4 lapkr. 2027	3 gruod. 2027
+lt	both	MMM yyyy	saus. 2027	vas. 2027	kov. 2027	bal. 2027	geg. 2027	birž. 2027	liep. 2027	rugp. 2027	rugs. 2027	spal. 2027	lapkr. 2027	gruod. 2027
+lt	both	dddd	pirmadienis	antradienis	trečiadienis	ketvirtadienis	penktadienis	šeštadienis	sekmadienis	pirmadienis	antradienis	trečiadienis	ketvirtadienis	penktadienis
+lt	both	ddd	pr	an	tr	kt	pn	št	sk	pr	an	tr	kt	pn
+lv	both	d MMMM yyyy	4 janvāris 2027	2 februāris 2027	3 marts 2027	1 aprīlis 2027	7 maijs 2027	5 jūnijs 2027	4 jūlijs 2027	2 augusts 2027	7 septembris 2027	6 oktobris 2027	4 novembris 2027	3 decembris 2027
+lv	both	MMMM yyyy	janvāris 2027	februāris 2027	marts 2027	aprīlis 2027	maijs 2027	jūnijs 2027	jūlijs 2027	augusts 2027	septembris 2027	oktobris 2027	novembris 2027	decembris 2027
+lv	both	d MMM yyyy	4 janv. 2027	2 febr. 2027	3 marts 2027	1 apr. 2027	7 maijs 2027	5 jūn. 2027	4 jūl. 2027	2 aug. 2027	7 sept. 2027	6 okt. 2027	4 nov. 2027	3 dec. 2027
+lv	both	MMM yyyy	janv. 2027	febr. 2027	marts 2027	apr. 2027	maijs 2027	jūn. 2027	jūl. 2027	aug. 2027	sept. 2027	okt. 2027	nov. 2027	dec. 2027
+lv	both	dddd	pirmdiena	otrdiena	trešdiena	ceturtdiena	piektdiena	sestdiena	svētdiena	pirmdiena	otrdiena	trešdiena	ceturtdiena	piektdiena
+lv	both	ddd	pirmd.	otrd.	trešd.	ceturtd.	piektd.	sestd.	svētd.	pirmd.	otrd.	trešd.	ceturtd.	piektd.
+et	both	d MMMM yyyy	4 jaanuar 2027	2 veebruar 2027	3 märts 2027	1 aprill 2027	7 mai 2027	5 juuni 2027	4 juuli 2027	2 august 2027	7 september 2027	6 oktoober 2027	4 november 2027	3 detsember 2027
+et	both	MMMM yyyy	jaanuar 2027	veebruar 2027	märts 2027	aprill 2027	mai 2027	juuni 2027	juuli 2027	august 2027	september 2027	oktoober 2027	november 2027	detsember 2027
+et	both	d MMM yyyy	4 jaan 2027	2 veebr 2027	3 märts 2027	1 apr 2027	7 mai 2027	5 juuni 2027	4 juuli 2027	2 aug 2027	7 sept 2027	6 okt 2027	4 nov 2027	3 dets 2027
+et	both	MMM yyyy	jaan 2027	veebr 2027	märts 2027	apr 2027	mai 2027	juuni 2027	juuli 2027	aug 2027	sept 2027	okt 2027	nov 2027	dets 2027
+et	both	dddd	esmaspäev	teisipäev	kolmapäev	neljapäev	reede	laupäev	pühapäev	esmaspäev	teisipäev	kolmapäev	neljapäev	reede
+et	both	ddd	E	T	K	N	R	L	P	E	T	K	N	R
+he	both	d MMMM yyyy	4 ינואר 2027	2 פברואר 2027	3 מרץ 2027	1 אפריל 2027	7 מאי 2027	5 יוני 2027	4 יולי 2027	2 אוגוסט 2027	7 ספטמבר 2027	6 אוקטובר 2027	4 נובמבר 2027	3 דצמבר 2027
+he	both	MMMM yyyy	ינואר 2027	פברואר 2027	מרץ 2027	אפריל 2027	מאי 2027	יוני 2027	יולי 2027	אוגוסט 2027	ספטמבר 2027	אוקטובר 2027	נובמבר 2027	דצמבר 2027
+he	both	d MMM yyyy	4 ינואר 2027	2 פברואר 2027	3 מרץ 2027	1 אפריל 2027	7 מאי 2027	5 יוני 2027	4 יולי 2027	2 אוגוסט 2027	7 ספטמבר 2027	6 אוקטובר 2027	4 נובמבר 2027	3 דצמבר 2027
+he	both	MMM yyyy	ינואר 2027	פברואר 2027	מרץ 2027	אפריל 2027	מאי 2027	יוני 2027	יולי 2027	אוגוסט 2027	ספטמבר 2027	אוקטובר 2027	נובמבר 2027	דצמבר 2027
+he	both	dddd	יום שני	יום שלישי	יום רביעי	יום חמישי	יום שישי	שבת	יום ראשון	יום שני	יום שלישי	יום רביעי	יום חמישי	יום שישי
+he	both	ddd	יום שני	יום שלישי	יום רביעי	יום חמישי	יום שישי	שבת	יום ראשון	יום שני	יום שלישי	יום רביעי	יום חמישי	יום שישי
+fa	both	d MMMM yyyy	4 ژانويه 2027	2 فوريه 2027	3 مارس 2027	1 آوريل 2027	7 مه 2027	5 ژوئن 2027	4 ژوئيه 2027	2 اوت 2027	7 سپتامبر 2027	6 اُكتبر 2027	4 نوامبر 2027	3 دسامبر 2027
+fa	both	MMMM yyyy	ژانويه 2027	فوريه 2027	مارس 2027	آوريل 2027	مه 2027	ژوئن 2027	ژوئيه 2027	اوت 2027	سپتامبر 2027	اُكتبر 2027	نوامبر 2027	دسامبر 2027
+fa	both	d MMM yyyy	4 ژانويه 2027	2 فوريه 2027	3 مارس 2027	1 آوريل 2027	7 مه 2027	5 ژوئن 2027	4 ژوئيه 2027	2 اوت 2027	7 سپتامبر 2027	6 اُكتبر 2027	4 نوامبر 2027	3 دسامبر 2027
+fa	both	MMM yyyy	ژانويه 2027	فوريه 2027	مارس 2027	آوريل 2027	مه 2027	ژوئن 2027	ژوئيه 2027	اوت 2027	سپتامبر 2027	اُكتبر 2027	نوامبر 2027	دسامبر 2027
+fa	both	dddd	دوشنبه	سه شنبه	چهارشنبه	پنجشنبه	جمعه	شنبه	يكشنبه	دوشنبه	سه شنبه	چهارشنبه	پنجشنبه	جمعه
+fa	both	ddd	دوشنبه	سه شنبه	چهارشنبه	پنجشنبه	جمعه	شنبه	يكشنبه	دوشنبه	سه شنبه	چهارشنبه	پنجشنبه	جمعه
+ur	both	d MMMM yyyy	4 جنوری 2027	2 فروری 2027	3 مارچ 2027	1 اپریل 2027	7 مئی 2027	5 جون 2027	4 جولائی 2027	2 اگست 2027	7 ستمبر 2027	6 اکتوبر 2027	4 نومبر 2027	3 دسمبر 2027
+ur	both	MMMM yyyy	جنوری 2027	فروری 2027	مارچ 2027	اپریل 2027	مئی 2027	جون 2027	جولائی 2027	اگست 2027	ستمبر 2027	اکتوبر 2027	نومبر 2027	دسمبر 2027
+ur	both	d MMM yyyy	4 جنوری 2027	2 فروری 2027	3 مارچ 2027	1 اپریل 2027	7 مئی 2027	5 جون 2027	4 جولائی 2027	2 اگست 2027	7 ستمبر 2027	6 اکتوبر 2027	4 نومبر 2027	3 دسمبر 2027
+ur	both	MMM yyyy	جنوری 2027	فروری 2027	مارچ 2027	اپریل 2027	مئی 2027	جون 2027	جولائی 2027	اگست 2027	ستمبر 2027	اکتوبر 2027	نومبر 2027	دسمبر 2027
+ur	both	dddd	پير	منگل	بدھ	جمعرات	جمعه	هفته	اتوار	پير	منگل	بدھ	جمعرات	جمعه
+ur	both	ddd	پير	منگل	بدھ	جمعرات	جمعه	هفته	اتوار	پير	منگل	بدھ	جمعرات	جمعه
+hi	both	d MMMM yyyy	4 जनवरी 2027	2 फरवरी 2027	3 मार्च 2027	1 अप्रैल 2027	7 मई 2027	5 जून 2027	4 जुलाई 2027	2 अगस्त 2027	7 सितम्बर 2027	6 अक्तूबर 2027	4 नवम्बर 2027	3 दिसम्बर 2027
+hi	both	MMMM yyyy	जनवरी 2027	फरवरी 2027	मार्च 2027	अप्रैल 2027	मई 2027	जून 2027	जुलाई 2027	अगस्त 2027	सितम्बर 2027	अक्तूबर 2027	नवम्बर 2027	दिसम्बर 2027
+hi	both	d MMM yyyy	4 जनवरी 2027	2 फरवरी 2027	3 मार्च 2027	1 अप्रैल 2027	7 मई 2027	5 जून 2027	4 जुलाई 2027	2 अगस्त 2027	7 सितम्बर 2027	6 अक्तूबर 2027	4 नवम्बर 2027	3 दिसम्बर 2027
+hi	both	MMM yyyy	जनवरी 2027	फरवरी 2027	मार्च 2027	अप्रैल 2027	मई 2027	जून 2027	जुलाई 2027	अगस्त 2027	सितम्बर 2027	अक्तूबर 2027	नवम्बर 2027	दिसम्बर 2027
+hi	both	dddd	सोमवार	मंगलवार	बुधवार	गुरुवार	शुक्रवार	शनिवार	रविवार	सोमवार	मंगलवार	बुधवार	गुरुवार	शुक्रवार
+hi	both	ddd	सोम.	मंगल.	बुध.	गुरु.	शुक्र.	शनि.	रवि.	सोम.	मंगल.	बुध.	गुरु.	शुक्र.
+th	both	d MMMM yyyy	4 มกราคม 2027	2 กุมภาพันธ์ 2027	3 มีนาคม 2027	1 เมษายน 2027	7 พฤษภาคม 2027	5 มิถุนายน 2027	4 กรกฎาคม 2027	2 สิงหาคม 2027	7 กันยายน 2027	6 ตุลาคม 2027	4 พฤศจิกายน 2027	3 ธันวาคม 2027
+th	both	MMMM yyyy	มกราคม 2027	กุมภาพันธ์ 2027	มีนาคม 2027	เมษายน 2027	พฤษภาคม 2027	มิถุนายน 2027	กรกฎาคม 2027	สิงหาคม 2027	กันยายน 2027	ตุลาคม 2027	พฤศจิกายน 2027	ธันวาคม 2027
+th	both	d MMM yyyy	4 ม.ค. 2027	2 ก.พ. 2027	3 มี.ค. 2027	1 เม.ย. 2027	7 พ.ค. 2027	5 มิ.ย. 2027	4 ก.ค. 2027	2 ส.ค. 2027	7 ก.ย. 2027	6 ต.ค. 2027	4 พ.ย. 2027	3 ธ.ค. 2027
+th	both	MMM yyyy	ม.ค. 2027	ก.พ. 2027	มี.ค. 2027	เม.ย. 2027	พ.ค. 2027	มิ.ย. 2027	ก.ค. 2027	ส.ค. 2027	ก.ย. 2027	ต.ค. 2027	พ.ย. 2027	ธ.ค. 2027
+th	both	dddd	จันทร์	อังคาร	พุธ	พฤหัสบดี	ศุกร์	เสาร์	อาทิตย์	จันทร์	อังคาร	พุธ	พฤหัสบดี	ศุกร์
+th	both	ddd	จ.	อ.	พ.	พฤ.	ศ.	ส.	อา.	จ.	อ.	พ.	พฤ.	ศ.
+vi	both	d MMMM yyyy	4 Tháng Giêng 2027	2 Tháng Hai 2027	3 Tháng Ba 2027	1 Tháng Tư 2027	7 Tháng Năm 2027	5 Tháng Sáu 2027	4 Tháng Bảy 2027	2 Tháng Tám 2027	7 Tháng Chín 2027	6 Tháng Mười 2027	4 Tháng Mười Một 2027	3 Tháng Mười Hai 2027
+vi	both	MMMM yyyy	Tháng Giêng 2027	Tháng Hai 2027	Tháng Ba 2027	Tháng Tư 2027	Tháng Năm 2027	Tháng Sáu 2027	Tháng Bảy 2027	Tháng Tám 2027	Tháng Chín 2027	Tháng Mười 2027	Tháng Mười Một 2027	Tháng Mười Hai 2027
+vi	both	d MMM yyyy	4 Thg1 2027	2 Thg2 2027	3 Thg3 2027	1 Thg4 2027	7 Thg5 2027	5 Thg6 2027	4 Thg7 2027	2 Thg8 2027	7 Thg9 2027	6 Thg10 2027	4 Thg11 2027	3 Thg12 2027
+vi	both	MMM yyyy	Thg1 2027	Thg2 2027	Thg3 2027	Thg4 2027	Thg5 2027	Thg6 2027	Thg7 2027	Thg8 2027	Thg9 2027	Thg10 2027	Thg11 2027	Thg12 2027
+vi	both	dddd	Thứ Hai	Thứ Ba	Thứ Tư	Thứ Năm	Thứ Sáu	Thứ Bảy	Chủ Nhật	Thứ Hai	Thứ Ba	Thứ Tư	Thứ Năm	Thứ Sáu
+vi	both	ddd	T2	T3	T4	T5	T6	T7	CN	T2	T3	T4	T5	T6
+id	both	d MMMM yyyy	4 Januari 2027	2 Februari 2027	3 Maret 2027	1 April 2027	7 Mei 2027	5 Juni 2027	4 Juli 2027	2 Agustus 2027	7 September 2027	6 Oktober 2027	4 November 2027	3 Desember 2027
+id	both	MMMM yyyy	Januari 2027	Februari 2027	Maret 2027	April 2027	Mei 2027	Juni 2027	Juli 2027	Agustus 2027	September 2027	Oktober 2027	November 2027	Desember 2027
+id	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 Mei 2027	5 Jun 2027	4 Jul 2027	2 Agu 2027	7 Sep 2027	6 Okt 2027	4 Nov 2027	3 Des 2027
+id	both	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	Mei 2027	Jun 2027	Jul 2027	Agu 2027	Sep 2027	Okt 2027	Nov 2027	Des 2027
+id	both	dddd	Senin	Selasa	Rabu	Kamis	Jumat	Sabtu	Minggu	Senin	Selasa	Rabu	Kamis	Jumat
+id	both	ddd	Sen	Sel	Rab	Kam	Jum	Sab	Min	Sen	Sel	Rab	Kam	Jum
+ja	field	d MMMM yyyy	4 1月 2027	2 2月 2027	3 3月 2027	1 4月 2027	7 5月 2027	5 6月 2027	4 7月 2027	2 8月 2027	7 9月 2027	6 10月 2027	4 11月 2027	3 12月 2027
+ja	control	d MMMM yyyy	4 January 2027	2 February 2027	3 March 2027	1 April 2027	7 May 2027	5 June 2027	4 July 2027	2 August 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+ja	field	MMMM yyyy	1月 2027	2月 2027	3月 2027	4月 2027	5月 2027	6月 2027	7月 2027	8月 2027	9月 2027	10月 2027	11月 2027	12月 2027
+ja	control	MMMM yyyy	January 2027	February 2027	March 2027	April 2027	May 2027	June 2027	July 2027	August 2027	September 2027	October 2027	November 2027	December 2027
+ja	field	d MMM yyyy	4 1 2027	2 2 2027	3 3 2027	1 4 2027	7 5 2027	5 6 2027	4 7 2027	2 8 2027	7 9 2027	6 10 2027	4 11 2027	3 12 2027
+ja	control	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+ja	field	MMM yyyy	1 2027	2 2027	3 2027	4 2027	5 2027	6 2027	7 2027	8 2027	9 2027	10 2027	11 2027	12 2027
+ja	control	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+ja	field	dddd	月曜日	火曜日	水曜日	木曜日	金曜日	土曜日	日曜日	月曜日	火曜日	水曜日	木曜日	金曜日
+ja	control	dddd	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday
+ja	field	ddd	月	火	水	木	金	土	日	月	火	水	木	金
+ja	control	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+ko	field	d MMMM yyyy	4 1월 2027	2 2월 2027	3 3월 2027	1 4월 2027	7 5월 2027	5 6월 2027	4 7월 2027	2 8월 2027	7 9월 2027	6 10월 2027	4 11월 2027	3 12월 2027
+ko	control	d MMMM yyyy	4 January 2027	2 February 2027	3 March 2027	1 April 2027	7 May 2027	5 June 2027	4 July 2027	2 August 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+ko	field	MMMM yyyy	1월 2027	2월 2027	3월 2027	4월 2027	5월 2027	6월 2027	7월 2027	8월 2027	9월 2027	10월 2027	11월 2027	12월 2027
+ko	control	MMMM yyyy	January 2027	February 2027	March 2027	April 2027	May 2027	June 2027	July 2027	August 2027	September 2027	October 2027	November 2027	December 2027
+ko	field	d MMM yyyy	4 1 2027	2 2 2027	3 3 2027	1 4 2027	7 5 2027	5 6 2027	4 7 2027	2 8 2027	7 9 2027	6 10 2027	4 11 2027	3 12 2027
+ko	control	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+ko	field	MMM yyyy	1 2027	2 2027	3 2027	4 2027	5 2027	6 2027	7 2027	8 2027	9 2027	10 2027	11 2027	12 2027
+ko	control	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+ko	field	dddd	월요일	화요일	수요일	목요일	금요일	토요일	일요일	월요일	화요일	수요일	목요일	금요일
+ko	control	dddd	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday
+ko	field	ddd	월	화	수	목	금	토	일	월	화	수	목	금
+ko	control	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+zh zh-Hans zh-CHS	field	d MMMM yyyy	4 一月 2027	2 二月 2027	3 三月 2027	1 四月 2027	7 五月 2027	5 六月 2027	4 七月 2027	2 八月 2027	7 九月 2027	6 十月 2027	4 十一月 2027	3 十二月 2027
+zh zh-Hans zh-CHS	control	d MMMM yyyy	4 January 2027	2 February 2027	3 March 2027	1 April 2027	7 May 2027	5 June 2027	4 July 2027	2 August 2027	7 September 2027	6 October 2027	4 November 2027	3 December 2027
+zh zh-Hans zh-CHS	field	MMMM yyyy	一月 2027	二月 2027	三月 2027	四月 2027	五月 2027	六月 2027	七月 2027	八月 2027	九月 2027	十月 2027	十一月 2027	十二月 2027
+zh zh-Hans zh-CHS	control	MMMM yyyy	January 2027	February 2027	March 2027	April 2027	May 2027	June 2027	July 2027	August 2027	September 2027	October 2027	November 2027	December 2027
+zh zh-Hans zh-CHS	field	d MMM yyyy	4 1月 2027	2 2月 2027	3 3月 2027	1 4月 2027	7 5月 2027	5 6月 2027	4 7月 2027	2 8月 2027	7 9月 2027	6 10月 2027	4 11月 2027	3 12月 2027
+zh zh-Hans zh-CHS	control	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mar 2027	1 Apr 2027	7 May 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Oct 2027	4 Nov 2027	3 Dec 2027
+zh zh-Hans zh-CHS	field	MMM yyyy	1月 2027	2月 2027	3月 2027	4月 2027	5月 2027	6月 2027	7月 2027	8月 2027	9月 2027	10月 2027	11月 2027	12月 2027
+zh zh-Hans zh-CHS	control	MMM yyyy	Jan 2027	Feb 2027	Mar 2027	Apr 2027	May 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Oct 2027	Nov 2027	Dec 2027
+zh zh-Hans zh-CHS	field	dddd	星期一	星期二	星期三	星期四	星期五	星期六	星期日	星期一	星期二	星期三	星期四	星期五
+zh zh-Hans zh-CHS	control	dddd	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday
+zh zh-Hans zh-CHS	field	ddd	周一	周二	周三	周四	周五	周六	周日	周一	周二	周三	周四	周五
+zh zh-Hans zh-CHS	control	ddd	Mon	Tue	Wed	Thu	Fri	Sat	Sun	Mon	Tue	Wed	Thu	Fri
+eu	both	d MMMM yyyy	4 urtarrila 2027	2 otsaila 2027	3 martxoa 2027	1 apirila 2027	7 maiatza 2027	5 ekaina 2027	4 uztaila 2027	2 abuztua 2027	7 iraila 2027	6 urria 2027	4 azaroa 2027	3 abendua 2027
+eu	both	MMMM yyyy	urtarrila 2027	otsaila 2027	martxoa 2027	apirila 2027	maiatza 2027	ekaina 2027	uztaila 2027	abuztua 2027	iraila 2027	urria 2027	azaroa 2027	abendua 2027
+eu	both	d MMM yyyy	4 urt. 2027	2 ots. 2027	3 mar. 2027	1 api. 2027	7 mai. 2027	5 eka. 2027	4 uzt. 2027	2 abu. 2027	7 ira. 2027	6 urr. 2027	4 aza. 2027	3 abe. 2027
+eu	both	MMM yyyy	urt. 2027	ots. 2027	mar. 2027	api. 2027	mai. 2027	eka. 2027	uzt. 2027	abu. 2027	ira. 2027	urr. 2027	aza. 2027	abe. 2027
+eu	both	dddd	astelehena	asteartea	asteazkena	osteguna	ostirala	larunbata	igandea	astelehena	asteartea	asteazkena	osteguna	ostirala
+eu	both	ddd	al.	ar.	az.	og.	or.	lr.	ig.	al.	ar.	az.	og.	or.
+gl	both	d MMMM yyyy	4 Xaneiro 2027	2 Febreiro 2027	3 Marzo 2027	1 Abril 2027	7 Maio 2027	5 Xuño 2027	4 Xullo 2027	2 Agosto 2027	7 Setembro 2027	6 Outubro 2027	4 Novembro 2027	3 Decembro 2027
+gl	both	MMMM yyyy	Xaneiro 2027	Febreiro 2027	Marzo 2027	Abril 2027	Maio 2027	Xuño 2027	Xullo 2027	Agosto 2027	Setembro 2027	Outubro 2027	Novembro 2027	Decembro 2027
+gl	both	d MMM yyyy	4 Xan. 2027	2 Feb. 2027	3 Mar. 2027	1 Abr. 2027	7 Maio 2027	5 Xuño 2027	4 Xul. 2027	2 Ago. 2027	7 Set. 2027	6 Out. 2027	4 Nov. 2027	3 Dec. 2027
+gl	both	MMM yyyy	Xan. 2027	Feb. 2027	Mar. 2027	Abr. 2027	Maio 2027	Xuño 2027	Xul. 2027	Ago. 2027	Set. 2027	Out. 2027	Nov. 2027	Dec. 2027
+gl	both	dddd	luns	martes	mércores	xoves	venres	sábado	domingo	luns	martes	mércores	xoves	venres
+gl	both	ddd	luns	mar.	mér.	xov.	ven.	sáb.	dom.	luns	mar.	mér.	xov.	ven.
+cy	both	d MMMM yyyy	4 Ionawr 2027	2 Chwefror 2027	3 Mawrth 2027	1 Ebrill 2027	7 Mai 2027	5 Mehefin 2027	4 Gorffennaf 2027	2 Awst 2027	7 Medi 2027	6 Hydref 2027	4 Tachwedd 2027	3 Rhagfyr 2027
+cy	both	MMMM yyyy	Ionawr 2027	Chwefror 2027	Mawrth 2027	Ebrill 2027	Mai 2027	Mehefin 2027	Gorffennaf 2027	Awst 2027	Medi 2027	Hydref 2027	Tachwedd 2027	Rhagfyr 2027
+cy	both	d MMM yyyy	4 Ion 2027	2 Chw 2027	3 Maw 2027	1 Ebr 2027	7 Mai 2027	5 Meh 2027	4 Gor 2027	2 Awst 2027	7 Medi 2027	6 Hyd 2027	4 Tach 2027	3 Rhag 2027
+cy	both	MMM yyyy	Ion 2027	Chw 2027	Maw 2027	Ebr 2027	Mai 2027	Meh 2027	Gor 2027	Awst 2027	Medi 2027	Hyd 2027	Tach 2027	Rhag 2027
+cy	both	dddd	Dydd Llun	Dydd Mawrth	Dydd Mercher	Dydd Iau	Dydd Gwener	Dydd Sadwrn	Dydd Sul	Dydd Llun	Dydd Mawrth	Dydd Mercher	Dydd Iau	Dydd Gwener
+cy	both	ddd	Llun	Maw	Mer	Iau	Gwen	Sad	Sul	Llun	Maw	Mer	Iau	Gwen
+ga	both	d MMMM yyyy	4 Eanáir 2027	2 Feabhra 2027	3 Márta 2027	1 Aibreán 2027	7 Bealtaine 2027	5 Meitheamh 2027	4 Iúil 2027	2 Lúnasa 2027	7 Meán Fómhair 2027	6 Deireadh Fómhair 2027	4 Samhain 2027	3 Nollaig 2027
+ga	both	MMMM yyyy	Eanáir 2027	Feabhra 2027	Márta 2027	Aibreán 2027	Bealtaine 2027	Meitheamh 2027	Iúil 2027	Lúnasa 2027	Meán Fómhair 2027	Deireadh Fómhair 2027	Samhain 2027	Nollaig 2027
+ga	both	d MMM yyyy	4 Ean 2027	2 Feabh 2027	3 Márta 2027	1 Aib 2027	7 Beal 2027	5 Meith 2027	4 Iúil 2027	2 Lún 2027	7 MFómh 2027	6 DFómh 2027	4 Samh 2027	3 Noll 2027
+ga	both	MMM yyyy	Ean 2027	Feabh 2027	Márta 2027	Aib 2027	Beal 2027	Meith 2027	Iúil 2027	Lún 2027	MFómh 2027	DFómh 2027	Samh 2027	Noll 2027
+ga	both	dddd	Dé Luain	Dé Máirt	Dé Céadaoin	Déardaoin	Dé hAoine	Dé Sathairn	Dé Domhnaigh	Dé Luain	Dé Máirt	Dé Céadaoin	Déardaoin	Dé hAoine
+ga	both	ddd	Luan	Máirt	Céad	Déar	Aoine	Sath	Domh	Luan	Máirt	Céad	Déar	Aoine
+sr-Cyrl	both	d MMMM yyyy	4 јануар 2027	2 фебруар 2027	3 март 2027	1 април 2027	7 мај 2027	5 јун 2027	4 јул 2027	2 август 2027	7 септембар 2027	6 октобар 2027	4 новембар 2027	3 децембар 2027
+sr-Cyrl	both	MMMM yyyy	јануар 2027	фебруар 2027	март 2027	април 2027	мај 2027	јун 2027	јул 2027	август 2027	септембар 2027	октобар 2027	новембар 2027	децембар 2027
+sr-Cyrl	both	d MMM yyyy	4 јан. 2027	2 феб. 2027	3 март 2027	1 апр. 2027	7 мај 2027	5 јун 2027	4 јул 2027	2 авг. 2027	7 септ. 2027	6 окт. 2027	4 нов. 2027	3 дец. 2027
+sr-Cyrl	both	MMM yyyy	јан. 2027	феб. 2027	март 2027	апр. 2027	мај 2027	јун 2027	јул 2027	авг. 2027	септ. 2027	окт. 2027	нов. 2027	дец. 2027
+sr-Cyrl	both	dddd	понедељак	уторак	среда	четвртак	петак	субота	недеља	понедељак	уторак	среда	четвртак	петак
+sr-Cyrl	both	ddd	пон.	ут.	ср.	чет.	пет.	суб.	нед.	пон.	ут.	ср.	чет.	пет.
+sr-Latn-CS	both	d MMMM yyyy	4 januar 2027	2 februar 2027	3 mart 2027	1 april 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avgust 2027	7 septembar 2027	6 oktobar 2027	4 novembar 2027	3 decembar 2027
+sr-Latn-CS	both	MMMM yyyy	januar 2027	februar 2027	mart 2027	april 2027	maj 2027	jun 2027	jul 2027	avgust 2027	septembar 2027	oktobar 2027	novembar 2027	decembar 2027
+sr-Latn-CS	both	d MMM yyyy	4 jan. 2027	2 feb. 2027	3 mart 2027	1 apr. 2027	7 maj 2027	5 jun 2027	4 jul 2027	2 avg. 2027	7 sept. 2027	6 okt. 2027	4 nov. 2027	3 dec. 2027
+sr-Latn-CS	both	MMM yyyy	jan. 2027	feb. 2027	mart 2027	apr. 2027	maj 2027	jun 2027	jul 2027	avg. 2027	sept. 2027	okt. 2027	nov. 2027	dec. 2027
+sr-Latn-CS	both	dddd	ponedeljak	utorak	sreda	četvrtak	petak	subota	nedelja	ponedeljak	utorak	sreda	četvrtak	petak
+sr-Latn-CS	both	ddd	pon.	uto.	sre.	čet.	pet.	sub.	ned.	pon.	uto.	sre.	čet.	pet.
+gsw	both	d MMMM yyyy	4 Januar 2027	2 Februar 2027	3 März 2027	1 April 2027	7 Mai 2027	5 Juni 2027	4 Juli 2027	2 Auguscht 2027	7 Septämber 2027	6 Oktoober 2027	4 Novämber 2027	3 Dezämber 2027
+gsw	both	MMMM yyyy	Januar 2027	Februar 2027	März 2027	April 2027	Mai 2027	Juni 2027	Juli 2027	Auguscht 2027	Septämber 2027	Oktoober 2027	Novämber 2027	Dezämber 2027
+gsw	both	d MMM yyyy	4 Jan 2027	2 Feb 2027	3 Mär 2027	1 Apr 2027	7 Mai 2027	5 Jun 2027	4 Jul 2027	2 Aug 2027	7 Sep 2027	6 Okt 2027	4 Nov 2027	3 Dez 2027
+gsw	both	MMM yyyy	Jan 2027	Feb 2027	Mär 2027	Apr 2027	Mai 2027	Jun 2027	Jul 2027	Aug 2027	Sep 2027	Okt 2027	Nov 2027	Dez 2027
+gsw	both	dddd	Määntig	Ziischtig	Mittwuch	Dunschtig	Friitig	Samschtig	Sunntig	Määntig	Ziischtig	Mittwuch	Dunschtig	Friitig
+gsw	both	ddd	Mä.	Zi.	Mi.	Du.	Fr.	Sa.	Su.	Mä.	Zi.	Mi.	Du.	Fr.

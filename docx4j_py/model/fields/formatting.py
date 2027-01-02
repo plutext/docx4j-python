@@ -10,7 +10,8 @@ date field's instant. The switches, in docx4j's order:
 
 * ``\\@`` (date and time): a value in one of the formats docx4j infers
   (international day-first, ISO 8601, ``dd MMM yyyy`` ...) written in Word's
-  pattern converted to Java's (``MMMM``, ``dddd``, ``h``/``H``, ``am/pm``,
+  pattern, in the names of the field's own language
+  (:mod:`~docx4j_py.model.fields.word_dates`, CR-053), the pattern converted to Java's (``MMMM``, ``dddd``, ``h``/``H``, ``am/pm``,
   ``'text'``; ``h`` 1 to 12, as Word 365 showed it, docx4j ``9b9d053cb``); a value
   it cannot infer is left as it is;
 * ``\\#`` (number), where the value is no date: Word's picture (:func:`_format_number`),
@@ -49,6 +50,7 @@ from docx4j_py.model.fields.instruction import (
     FieldInstruction,
     split_parameters,
 )
+from docx4j_py.model.fields.word_dates import date_in_picture, short_date
 from docx4j_py.model.java_text import (
     MONTHS,
     UnsupportedFormat,
@@ -72,6 +74,7 @@ __all__ = [
     "apply_formatting_switch",
     "apply_switches_to_date",
     "convert_date_pattern",
+    "date_in_word_picture",
     "determine_date_format",
     "extract_number",
     "find_first_switch_value",
@@ -258,7 +261,11 @@ def _parse_date(value: str, pattern: str) -> datetime.datetime:
 
 
 def convert_date_pattern(word: str | None) -> str:
-    """Word's date and time pattern as Java's. docx4j ``FormattingSwitchHelper.convertDatePattern``."""
+    """Word's date and time pattern as Java's. docx4j ``FormattingSwitchHelper.convertDatePattern``.
+
+    But a letter that stands on both sides of a quoted text is kept, where
+    docx4j's loses the second: ``dddd', den 'd. MMMM`` had no day.
+    """
     out: list[str] = []
     start = -1
     last = "\0"
@@ -278,6 +285,7 @@ def convert_date_pattern(word: str | None) -> str:
                 i = k - 1
                 quoted = False
                 start = -1
+                last = "\0"  # the letter before the quote may come again after it: dddd', den 'd
             else:
                 if start > -1:
                     out.append(_date_item(text[start:i]))
@@ -303,7 +311,7 @@ def convert_date_pattern(word: str | None) -> str:
 _DATE_ITEMS = {
     "M": "M", "MM": "MM", "MMM": "MMM", "MMMM": "MMMM",
     "d": "d", "D": "d", "dd": "dd", "DD": "dd", "ddd": "EEE", "DDD": "EEE", "dddd": "EEEE", "DDDD": "EEEE",
-    "yy": "yy", "YY": "yy", "yyyy": "yyyy", "YYYY": "yyyy",
+    "Y": "y", "yy": "yy", "YY": "yy", "yyyy": "yyyy", "YYYY": "yyyy",
     "h": "h", "H": "H", "hh": "hh", "HH": "HH",
     "m": "m", "mm": "mm", "s": "s", "ss": "ss",
 }  # fmt: skip
@@ -324,11 +332,12 @@ def _is_am_pm(text: str, i: int) -> bool:
 
 
 def format_word_date(picture: str, when: datetime.datetime, lang: str | None = None) -> str:
-    """A date in Word's date picture language, in a language's names. docx4j ``formatDate(String, Date, String)``.
+    """A date control's date, in Word's date picture language and a language's names. docx4j ``formatDate(String, Date, String)``.
 
-    The language of a DATE field's ``\\@`` switch and of a date control's
-    ``w:dateFormat`` (ECMA-376 17.16.4.1 and 17.5.2.9; docx4j CR-058 D1): one
-    converter for both (:func:`convert_date_pattern`). `lang` is a ``w:lid`` or
+    A DATE field's ``\\@`` switch and a date control's ``w:dateFormat`` are one
+    language (ECMA-376 17.16.4.1 and 17.5.2.9; docx4j CR-058 D1), read by one
+    converter (:func:`convert_date_pattern`); a field's names are
+    :func:`date_in_word_picture`'s. `lang` is a ``w:lid`` or
     ``w:lang`` tag; a language with no names here (:func:`~.date_names.date_names`)
     is written in English, where docx4j's would be the JVM's data for it.
 
@@ -351,23 +360,47 @@ def uses_date_names(picture: str) -> bool:
     return _NAMED.search(_QUOTED.sub("", convert_date_pattern(picture))) is not None
 
 
-def format_date(instruction: FieldInstruction, when: datetime.datetime) -> str:
+#: The letters of a Word picture that are written here.
+_WORDS_OWN = re.compile("[aA][mM]/[pP][mM]|[dDmMyYhHs]")
+
+
+def date_in_word_picture(picture: str, when: datetime.datetime, lang: str | None = None) -> str:
+    """A field's date in its ``\\@`` picture, in the names and punctuation Word has for a language. CR-053 section 3.7.
+
+    `lang` is the language of the field's own runs; none is US English.
+
+    Raises:
+        UnsupportedFormat: a letter of the picture that isn't written here.
+        FieldValueError: a picture in another script with no part of a date in it, Thai Word's ``\u0e27 \u0e14\u0e14\u0e14\u0e14``,
+            which is a date where it was written: the field keeps its stored result.
+    """
+    unquoted = _QUOTED.sub("", picture)
+    if not re.search("[dDmMyYhHsS]", unquoted) and any(c.isalpha() and not c.isascii() for c in unquoted):
+        raise FieldValueError(f"no part of a date in {picture!r}")
+    if other := re.search("[A-Za-z]", _WORDS_OWN.sub("", unquoted)):  # an East Asian part, E or aaa, is no E or a of Java's
+        raise UnsupportedFormat(f"{picture!r}: the letter {other[0]!r}")
+    return date_in_picture(convert_date_pattern(picture), when, lang)
+
+
+def format_date(instruction: FieldInstruction, when: datetime.datetime, lang: str | None = None) -> str:
     """A date field's wall-clock time in its ``\\@`` picture, or the field's default where it has none.
 
-    docx4j ``FormattingSwitchHelper.formatDate(FieldInstruction, Date, String,
-    TimeZone)`` with no language, the zone already applied (`when` is the
-    wall clock, naive): Word's picture converted to Java's
-    (:func:`convert_date_pattern`) and written in US English; with no picture
-    (``\\@`` absent, or present with no value), Java's short date for a field
-    whose name holds ``DATE`` (``M/d/yy``) and its short time for any other
-    (``h:mm a``), as docx4j's ``DateFormat.getDateInstance(SHORT)`` and
-    ``getTimeInstance(SHORT)`` give them in the US locale. CR-025 D8.
+    `when` is the wall clock, the zone already applied. Both go by `lang`, the
+    language of the field's own runs (:func:`date_in_word_picture`; none is US
+    English). With no picture, or ``\\@`` with no value, a field whose name holds
+    ``DATE`` is the language's short date, ``01.01.2027``, and any other
+    ``h:mm am/pm``, as Word writes ``DATE`` and ``TIME`` (docx4j-core-ts CR-042
+    section 9.3; CR-053 section 3.7). docx4j's are Java's short forms.
+
+    Raises:
+        UnsupportedFormat, FieldValueError: as :func:`date_in_word_picture`.
     """
     picture = find_first_switch_value("\\@", instruction.parameters, True)
     if picture:
-        return simple_date_format(convert_date_pattern(picture), when)
-    name = instruction.name or ""
-    return simple_date_format("M/d/yy" if "DATE" in name else "h:mm a", when)
+        return date_in_word_picture(picture, when, lang)
+    if "DATE" in (instruction.name or ""):
+        return short_date(when, lang)
+    return date_in_picture("h:mm a", when, lang)
 
 
 # ---------------------------------------------------------------------------
@@ -921,14 +954,14 @@ def _write_number(name: str, format_: str, number: Fraction) -> str:
 def apply_formatting_switch(package: Any, model: FieldInstruction, value: str, lang: str | None = None) -> str:
     """A field's value with its ``\\@``, ``\\#`` and ``\\*`` switches applied. docx4j ``applyFormattingSwitch``.
 
-    `lang` is the language of the field's own runs, which its capitals go by;
-    none is US English. Month and day names are in English whatever it says
-    (CR-025 D7).
+    `lang` is the language of the field's own runs, which its capitals and a
+    date's names go by; none is US English.
 
     Raises:
         FieldFormattingError: a picture docx4j refuses; the caller keeps the value.
         FieldValueError: a number to be written in words of another language
-            than English; the field keeps its stored result.
+            than English, or a date's picture that :func:`date_in_word_picture`
+            refuses; the field keeps its stored result.
     """
     parameters = model.parameters
     symbols = NumberSymbols.of(package)
@@ -946,7 +979,7 @@ def apply_formatting_switch(package: Any, model: FieldInstruction, value: str, l
         if model.name == "=":
             date = datetime.datetime.now()  # noqa: DTZ005 - Word's = takes today
         if date is not None:
-            shown = PICTURE_FIRST if _is_late("\\@", parameters) else simple_date_format(convert_date_pattern(date_format), date)
+            shown = PICTURE_FIRST if _is_late("\\@", parameters) else date_in_word_picture(date_format, date, lang)
             return _apply_general(parameters, shown, symbols, lang, after="\\@")
     number_format = find_first_switch_value("\\#", parameters, True)
     if number_format is None:

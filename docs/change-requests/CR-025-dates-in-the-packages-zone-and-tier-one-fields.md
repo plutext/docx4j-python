@@ -99,7 +99,7 @@ So 12 of the 25 cases differ from docx4j's text model at `c3e9920e5` on the same
 
 **D6.** The parser: `FieldInstruction` is ported, with docx4j's accessors (`name`, `parameter_text`, `parameters`, `argument`, `has_switch`, `switch_value`, `switch_values`, `index_of_switch`, `value_at`, `unquote`), and `FldSimpleModel` becomes a subclass that keeps its one extra name, `parameter_string`. Its tokeniser is already the one docx4j moved into `FieldInstruction`, so nothing a caller reads changes; `FieldInstructionTest`'s 31 shapes hold both to it. `FldSimpleModel` is not deprecated with a warning: the suite turns a `DeprecationWarning` into an error, and the class is public in 0.2.0.
 
-**D7.** No language reaches the text model's evaluator, as none reaches docx4j's inspector (`FieldContext.of(pkg)`): month and day names are English, as `model/java_text.py` writes them. *Amended by CR-053 (2027-01-02): the language of the field's own runs reaches it, for capital and small letters and for numbers in words. Month and day names are English still.*
+**D7.** No language reaches the text model's evaluator, as none reaches docx4j's inspector (`FieldContext.of(pkg)`): month and day names are English, as `model/java_text.py` writes them. *Amended by CR-053 (2027-01-02): the language of the field's own runs reaches it, for capital and small letters and for numbers in words. Month and day names were English until later the same day: they are the language's since its section 3.7, and a date with no picture is in the document's language's short form.*
 
 ### 4.4 The fields (D8 to D14; Phase B)
 

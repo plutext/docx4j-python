@@ -65,7 +65,7 @@ def _switch(switches: str, value: str, language: str | None = None) -> str:
 
 def test_the_fixtures_are_the_rounds() -> None:
     lines = (FIXTURES / "SHA1SUMS").read_text().splitlines()
-    assert len(lines) == 17
+    assert len(lines) == 23
     for line in lines:
         digest, name = line.split()
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name
@@ -551,8 +551,14 @@ def _property_dates() -> tuple[list[tuple[str, str, str, str]], dict[str, int]]:
         ours = _read(f"property-dates/{name}")
         for case, language, code, word in [(r[1], r[3], r[4], r[5]) for r in rows if r[0] == name and "DOCPROPERTY" in r[4]]:
             if "\\@" not in code and not re.search(" T[0-3]", code):
-                # no picture: Word's own day/month/year, its computer's, where this has the month first (section 3.6)
-                word = re.sub(r"^(\d+)/(\d+)/", lambda m: f"{int(m[2])}/{m[1]}/", word)
+                # no picture: Word's own day/month/year, its computer's, where this has the document's language's (section 3.7)
+                day, *time = word.split(" ", 1)
+                if re.fullmatch(r"\d+/\d+/\d+", day):
+                    d, m, y = day.split("/")
+                    word = " ".join([f"{int(m)}/{d}/{y}", *time])
+                    if name == "q2-fields-de":
+                        clock = [{"4:04 PM": "16:04", "7:05 AM": "07:05", "12:02 PM": "12:02"}[t] for t in time]
+                        word = " ".join([f"{int(d):02d}.{m}.{y}", *clock])
             counts[name] += 1
             if ours[case] != word:
                 differs.append((language, code, word, ours[case]))
@@ -562,12 +568,12 @@ def _property_dates() -> tuple[list[tuple[str, str, str, str]], dict[str, int]]:
 def test_a_date_property_is_shown_as_word_shows_it() -> None:
     differs, counts = _property_dates()
     assert counts == {"q1-fields": 281, "q2-fields-de": 16, "q4-fields-odd": 6}
-    # a picture this can't write (Japanese, Chinese and Korean letters, one unquoted), or a name in another language than English
+    # a picture this can't write: Japanese, Chinese and Korean letters, one unquoted
     kept = [d for d in differs if d[3] == "stale"]
-    assert len(kept) == 190
-    for language, code, _, _ in kept:
+    assert len(kept) == 185
+    for _, code, _, _ in kept:
         picture = code.split("\\@ ", 1)[1].strip('"')
-        assert language not in ("en-US", "en-AU") or re.search("[^dMyHhms ':/,.-]", re.sub("'[^']*'", "", picture)), code
+        assert re.search("[A-Za-z]", re.sub("'[^']*'|[aA][mM]/[pP][mM]|[dMyHhms]", "", picture)), code
     others = [d for d in differs if d[3] != "stale"]
     # a number format, for which a date is 0 to Word, or its numbers added up: left as the date
     numbers = [d for d in others if re.search(r'CardText|# "0"', d[1])]
@@ -586,7 +592,7 @@ def test_a_date_property_is_shown_as_word_shows_it() -> None:
         ("DOCPROPERTY Total", "en-US", "12/9/2027"),  # 13:00 UTC on the 8th, in Sydney
         (r'DOCPROPERTY Total \@ "d MMMM yyyy, HH:mm"', "en-GB", "9 December 2027, 00:00"),
         (r'DOCPROPERTY Total \@ "d.MM.yyyy"', "de-DE", "9.12.2027"),
-        (r'DOCPROPERTY Total \@ "d MMMM yyyy"', "de-DE", "stored"),
+        (r'DOCPROPERTY Total \@ "d MMMM yyyy"', "de-DE", "9 Dezember 2027"),
         ('DOCPROPERTY Total \\@ "\u0e27 \u0e14\u0e14\u0e14\u0e14 \u0e1b\u0e1b\u0e1b\u0e1b"', "en-US", "stored"),  # no part of a date
         (r'DOCPROPERTY Total \@ "d MMMM yyyy" \* Upper', "en-US", "9 DECEMBER 2027"),
         (r"DOCPROPERTY total \* CardText", "en-US", "12/9/2027"),

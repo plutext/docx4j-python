@@ -20,7 +20,7 @@ import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-__all__ = ["DAYS", "MONTHS", "DecimalFormat", "UnsupportedFormat", "simple_date_format"]
+__all__ = ["DAYS", "MONTHS", "DecimalFormat", "UnsupportedFormat", "pattern_items", "simple_date_format"]
 
 
 class UnsupportedFormat(ValueError):
@@ -262,6 +262,34 @@ DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sun
 
 
 
+def pattern_items(pattern: str) -> list[tuple[str, int]]:
+    """A Java date pattern's items: a letter and how many of it, or a literal text and 0. Two literals together are one."""
+    items: list[tuple[str, int]] = []
+    i = 0
+    n = len(pattern)
+    while i < n:
+        c = pattern[i]
+        j = i
+        if "a" <= c <= "z" or "A" <= c <= "Z":
+            while j < n and pattern[j] == c:
+                j += 1
+            items.append((c, j - i))
+            i = j
+            continue
+        if c == "'":
+            end = pattern.find("'", i + 1)
+            end = n if end < 0 else end
+            text = "'" if end == i + 1 else pattern[i + 1 : end]
+            i = end + 1
+        else:
+            text = c
+            i += 1
+        if items and items[-1][1] == 0:
+            text = items.pop()[0] + text
+        items.append((text, 0))
+    return items
+
+
 def simple_date_format(pattern: str, when: datetime.datetime, names: Any = None) -> str:
     """``java.text.SimpleDateFormat`` for the letters POI's conversion writes, in the US locale.
 
@@ -270,26 +298,10 @@ def simple_date_format(pattern: str, when: datetime.datetime, names: Any = None)
     Anything but an ASCII letter is literal, as in Java.
     """
     out: list[str] = []
-    i = 0
-    n = len(pattern)
-    while i < n:
-        c = pattern[i]
-        if c == "'":
-            end = pattern.find("'", i + 1)
-            if end < 0:
-                end = n
-            out.append("'" if end == i + 1 else pattern[i + 1 : end])
-            i = end + 1
-            continue
-        if not ("a" <= c <= "z" or "A" <= c <= "Z"):
+    for c, count in pattern_items(pattern):
+        if count == 0:
             out.append(c)
-            i += 1
             continue
-        j = i
-        while j < n and pattern[j] == c:
-            j += 1
-        count = j - i
-        i = j
         if c == "y":
             out.append(f"{when.year % 100:02d}" if count == 2 else str(when.year).rjust(count, "0"))
         elif c == "M":

@@ -138,14 +138,14 @@ def test_the_date_fields_read_the_clock(zone):
     )
     # PRINTDATE is cp:lastPrinted, not the clock (docx4j's D14, CR-025 section 13.10): never printed, cached
     assert evaluate(' PRINTDATE \\@ "d MMMM yyyy" ', ctx) is None
-    # docx4j's fr-FR case ("4 mars 2026") has no counterpart: the names are English (CR-025 D7)
+    # docx4j's own case (CR-053 section 3.7; in English until then, CR-025 D7)
     assert evaluate(' DATE \\@ "d MMMM yyyy" ', FieldContext(pkg(), clock=lambda: fixed, language="fr-FR")) == (
-        "4 March 2026"
+        "4 mars 2026"
     )
     assert registry.formats_itself("DATE")
     assert not registry.formats_itself("DOCPROPERTY")
-    assert evaluate(" DATE ", ctx) == "3/4/26", "no picture: Java's short date"
-    assert evaluate(" TIME ", ctx) == "5:06 AM", "no picture: Java's short time"
+    assert evaluate(" DATE ", ctx) == "3/4/2026", "no picture: the language's short date"
+    assert evaluate(" TIME ", ctx) == "5:06 AM", "no picture: h:mm am/pm"
 
 
 def test_a_callers_own_evaluator():
@@ -322,7 +322,7 @@ def test_a_core_date_that_is_no_date_or_absent_keeps_the_cached_result():
 
 def test_an_empty_picture_is_the_short_date(zone):
     zone("UTC")
-    assert evaluate(" CREATEDATE \\@ ", FieldContext(dated_pkg())) == "2/3/24"
+    assert evaluate(" CREATEDATE \\@ ", FieldContext(dated_pkg())) == "2/3/2024"
 
 
 def test_info_evaluates_only_what_the_consumer_computes():

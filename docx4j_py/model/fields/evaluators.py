@@ -19,14 +19,16 @@ Registered here, as docx4j registers them:
   picture reads the instant as ``CREATEDATE`` reads its own, to the minute in
   the context's zone, the picture applied (section 11.4, Q9); since CR-053
   (section 3.6) with none it is ``12/8/2027 4:04 PM``, and a custom property
-  that is a date is its day there, ``12/8/2027`` or in its picture;
+  that is a date is its day there, ``12/8/2027`` or in its picture, each in the
+  document's language's own short form, ``08.12.2027`` (section 3.7);
 * the document-information fields ``AUTHOR``, ``COMMENTS``, ``KEYWORDS``,
   ``LASTSAVEDBY``, ``SUBJECT``, ``TITLE`` and ``REVNUM`` (one given a text
   argument shows that text, as Word sets the property from it);
 * ``CREATEDATE`` and ``SAVEDATE``: the core property's instant, to the
-  minute, in the context's zone; with ``\\@`` its picture, without one Word's
-  default, the short date and the long time (``2/3/2024 3:05:00 PM``,
-  measured in Word 365, docx4j CR-067 section 11.3); a date alone or a time
+  minute, in the context's zone; with ``\\@`` its picture, in the names of the
+  field's own language, without one Word's default, the short date and the long
+  time of the document's (``2/3/2024 3:05:00 PM``, ``03.02.2024 15:05:00``,
+  measured in Word 365, docx4j CR-067 section 11.3 and CR-089 phase 10); a date alone or a time
   with no offset UTC, as Word reads them (CR-025 D8, D9 as Phase B2 made it;
   docx4j's D13); the ``\\*`` switches of these and of the clock's fields are
   applied since CR-053, a number format only to a date with a picture;
@@ -58,7 +60,6 @@ result reaches only the text model, whose ``fields: update`` shows it.
 from __future__ import annotations
 
 import datetime
-import re
 import threading
 from collections.abc import Callable
 from typing import Any
@@ -69,14 +70,12 @@ from docx4j_py.model.fields.formatting import (
     PropertyAbsentError,
     apply_formatting_switch,
     apply_switches_to_date,
-    convert_date_pattern,
+    date_in_word_picture,
     find_first_switch_value,
     format_date,
-    uses_date_names,
 )
 from docx4j_py.model.fields.instruction import FieldInstruction
-from docx4j_py.model.java_text import simple_date_format
-from docx4j_py.model.letter_case import primary_language_of
+from docx4j_py.model.fields.word_dates import short_date, short_date_long_time
 
 __all__ = ["DOC_INFO", "Evaluator", "evaluate", "formats_itself", "get", "has", "names", "register"]
 
@@ -221,7 +220,7 @@ def _doc_property(instruction: FieldInstruction, context: Any) -> str | None:
         return _instant_shown(instruction, context, value)
     if built_in_date(key):
         clock = _property_clock(value, context)
-        return simple_date_format("M/d/yyyy h:mm a", clock) if clock is not None else value
+        return short_date(clock, context.document_language, timed=True) if clock is not None else value
     return _custom_date_shown(instruction, context, key) or value
 
 
@@ -240,12 +239,11 @@ def _custom_date_shown(instruction: FieldInstruction, context: Any, key: str) ->
     Word has no time in one: the day is the one it falls on where Word runs, here
     in the context's zone, and a picture's hours are 00 (docx4j-core-ts's round
     ``core-ts-japanese-2``). With a ``\\@`` picture it is given as ``yyyy-MM-dd``,
-    for the switches to write; with none as ``M/d/yyyy``, where Word goes by its
-    computer's own short date.
+    for the switches to write; with none it is the short date of the document's
+    language, where Word goes by its computer's own.
 
     Raises:
-        FieldValueError: a picture that names a month or a weekday where the field's language isn't English, or one with no
-            part of a date in it: the field keeps its stored result, as it does where the picture can't be written.
+        UnsupportedFormat, FieldValueError: the picture can't be written here: the field keeps its stored result.
     """
     from docx4j_py.model.fields.sources import parse_w3cdtf
 
@@ -258,12 +256,8 @@ def _custom_date_shown(instruction: FieldInstruction, context: Any, key: str) ->
     day = datetime.datetime(clock.year, clock.month, clock.day)  # noqa: DTZ001 - a day, in no zone
     picture = find_first_switch_value("\\@", instruction.parameters, True)
     if not picture:
-        return simple_date_format("M/d/yyyy", day)
-    if not re.search("[dDmMyYhHsS]", re.sub("'[^']*'", "", picture)):
-        raise FieldValueError(f"no part of a date in {picture!r}")
-    if uses_date_names(picture) and primary_language_of(context.language or "en") != "en":
-        raise FieldValueError(f"{picture!r} names a month or a day in {context.language}")
-    simple_date_format(convert_date_pattern(picture), day)  # one that can't be written raises here
+        return short_date(day, context.document_language)
+    date_in_word_picture(picture, day, context.language)  # one that can't be written raises here
     return f"{day:%Y-%m-%d}" if day.year > 999 else None
 
 
@@ -340,26 +334,22 @@ def _quote(instruction: FieldInstruction, context: Any) -> str | None:
 def _clock_date(instruction: FieldInstruction, context: Any) -> str | None:
     from docx4j_py.model.dates import wall_clock
 
-    shown = format_date(instruction, wall_clock(context.now(), context.zone))
+    shown = format_date(instruction, wall_clock(context.now(), context.zone), context.language)
     return apply_switches_to_date(context.package, instruction, shown, context.language)
-
-
-#: Word's default for ``CREATEDATE`` and ``SAVEDATE`` with no ``\\@``: the short date and the long time, US English.
-WORD_DEFAULT_DATE_TIME = "M/d/yyyy h:mm:ss a"
 
 
 def _instant_shown(instruction: FieldInstruction, context: Any, value: str | None) -> str | None:
     """A core property's instant (:func:`~docx4j_py.model.fields.sources.parse_w3cdtf`), cut to the minute and
-    shown in the context's zone: in the field's ``\\@`` picture, else Word's default, its ``\\*`` switches applied; None
-    where it is no date."""
+    shown in the context's zone: in the field's ``\\@`` picture, else as the document's language writes a date and time,
+    whatever the field's own is (docx4j's round ``cr089-at4``), its ``\\*`` switches applied; None where it is no date."""
     # to the minute, as Word reads a file's time (04:05:06Z shows as :05:00), then the zone (D12)
     clock = _property_clock(value, context)
     if clock is None:
         return None
     if instruction.has_switch("\\@"):
-        shown = format_date(instruction, clock)
+        shown = format_date(instruction, clock, context.language)
     else:
-        shown = simple_date_format(WORD_DEFAULT_DATE_TIME, clock)
+        shown = short_date_long_time(clock, context.document_language)
     return apply_switches_to_date(context.package, instruction, shown, context.language)
 
 

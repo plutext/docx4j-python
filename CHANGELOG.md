@@ -13,6 +13,7 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 - **A field's `\* ARABIC`, `\* Roman` or `\* roman` wrote `1` for any value but a whole number** ([CR-053](docs/change-requests/CR-053-a-fields-switches-as-word-applies-them.md)), when
   text is extracted with `fields="update"`: 2.5, `1,234` and `hello` alike. Now they are `3`, `1234` and `hello`, as in Word. 0.2.0 and 0.3.0 have the fault.
+- **A date picture lost its day where the same letter stood on both sides of a quoted text**: `dddd', den 'd. MMMM yyyy` gave `Montag, den . Februar 2027`. In a field and in a bound date control.
 
 ### Changed
 
@@ -28,6 +29,9 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - A `\#` number picture is written as Word writes it: one in sections such as `$#,##0.00;($#,##0.00)` is applied, a `#` with no digit is a space (`  14.55`), a half is rounded
     up, and the symbols are the document's. A text with no number is left as it is, where it gave `!Syntax Error`.
   - `DOCPROPERTY` shows a custom property that is a number or a yes or no (`14.5`, `Y`) or a date (`12/8/2027`, or in the field's own picture, `8 December 2027`), and works a text of several numbers out as the other fields do.
+  - A date has Word's own month and day names for the language of the field's text, in 630 languages and regions, where they were English: `8. Dezember 2027`, `1 lutego 2027`, `1er février`.
+  - A date with no picture is in the short form of the document's language, `08.12.2027 16:04:00`, or `8/12/2027 4:04:00 PM` in Australian English. It was always in the US form.
+  - `FieldContext.language` is the document's default language where none is given, and `FieldContext.document_language` is new.
   - Some of Word's mistakes aren't copied. CR-053 section 5 lists them.
 
 ## [0.3.0] --- 2027-01-01
