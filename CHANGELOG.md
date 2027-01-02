@@ -9,35 +9,7 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
 
 ## [Unreleased]
 
-### Fixed
-
-- **A field's `\* ARABIC`, `\* Roman` or `\* roman` wrote `1` for any value but a whole number** ([CR-053](docs/change-requests/CR-053-a-fields-switches-as-word-applies-them.md)), when
-  text is extracted with `fields="update"`: 2.5, `1,234` and `hello` alike. Now they are `3`, `1234` and `hello`, as in Word. 0.2.0 and 0.3.0 have the fault.
-- **A date picture lost its day where the same letter stood on both sides of a quoted text**: `dddd', den 'd. MMMM yyyy` gave `Montag, den . Februar 2027`. In a field and in a bound date control.
-
-### Changed
-
-- **A field's other switches are as Word 365 applies them** (CR-053), again with `fields="update"` only:
-  - `\* Caps` leaves a word in capitals alone wherever Word does (`the NASA's`, `the 1990S`).
-  - `\* Upper`, `Lower`, `Caps` and `FirstCap` go by the language of the field's text: Turkish, Azeri, Greek and German have their own rules.
-  - `\* CardText`, `OrdText`, `Ordinal`, `DollarText`, `Hex`, `Alphabetic` and `ArabicDash` are computed. Those in words are in English; in any other language the field keeps
-    its stored result.
-  - A text of several numbers in a number format is worked out as a formula, as Word does: `12-5` is 7. But a text that is wholly a date, `2027-12-08`, is left as it is, where
-    Word adds its numbers up.
-  - `CREATEDATE` and the other date fields apply their `\*` switches.
-  - A `\#` or `\@` picture after a `\*` gives Word's own error.
-  - A `\#` number picture is written as Word writes it: one in sections such as `$#,##0.00;($#,##0.00)` is applied, a `#` with no digit is a space (`  14.55`), a half is rounded
-    up, and the symbols are the document's. A text with no number is left as it is, where it gave `!Syntax Error`.
-  - `DOCPROPERTY` shows a custom property that is a number or a yes or no (`14.5`, `Y`) or a date (`12/8/2027`, or in the field's own picture, `8 December 2027`), and works a text of several numbers out as the other fields do.
-  - A date has Word's own month and day names for the language of the field's text, in 630 languages and regions, where they were English: `8. Dezember 2027`, `1 lutego 2027`, `1er février`.
-  - A date with no picture is in the short form of the document's language, `08.12.2027 16:04:00`, or `8/12/2027 4:04:00 PM` in Australian English. It was always in the US form.
-  - Some of Word's mistakes aren't copied. CR-053 section 5 lists them.
-- **A date control linked to a date shows Word's own month and day names for its language** (CR-053 section 3.8), in 630 languages and regions, when `apply_bindings()` fills it and when text is read. Any language but
-  English, German, French and Turkish was shown in English with the note `binding.date_language_missing`, which is now only for a language Word has no names for. German's `Sept` is `Sep`, as Word writes it.
-  `docx4j_py.model.fields.date_names` is gone.
-- `FieldContext.language` is the document's default language where none is given, and `FieldContext.document_language` is new.
-
-## [0.3.0] --- 2027-01-01
+## [0.3.0] --- 2027-01-02
 
 Still WordprocessingML only. This release reads damaged and unusual files as Word 365 reads them, refuses what Word can't open, and gives
 extracted text as Word shows it: list numbers, bound content controls, struck text and tracked equations among them.
@@ -50,6 +22,7 @@ extracted text as Word shows it: list numbers, bound content controls, struck te
 |---|---|
 | Extracted text and Markdown have their list numbers and bullets | `list_labels=False` |
 | Text struck through by hand has `~~` round it in extracted text | `struck="asis"`. Markdown marks it as before, with one pair round neighbouring runs |
+| `apply_bindings()` writes a linked date with Word's month and day names for the control's language, where it wrote English | Nothing |
 | Extracted text shows a bound date, list, check box, rich text or repeating section as Word fills it from the data | `bindings="surface"` |
 | Formatting read in a table cell counts its table style; a document that states no defaults reads as Word's 12 pt | A `direct=True` read is unchanged |
 | A load refuses two entries of one name, a second main part, and relationships that can't be read | `LoadOptions(repair="word")` reads them as Word's repair does |
@@ -112,9 +85,7 @@ It needs `lxml` 6.2.1 and `docx4j-xsdata` 26.2.5, which pip brings.
   `binding.date_language_missing`, `binding.date_picture_unsupported`. Each is a warning on the pass's report too.
 - **`XmlMapping.resolved_part` and `resolved_node`** ([CR-014](docs/change-requests/CR-014-content-control-data-binding.md) Phase 1c): the part and node a binding is
   evaluated against, as Word resolves a stale ID. `custom_xml_part` and `custom_xml_node` stay the part the ID names.
-- **`docx4j_py.model.fields.format_word_date(picture, when, lang)`**, docx4j's `formatDate(String, Date, String)`, and
-  `scripts/generate_date_names.py`, which writes `resources/date-names.json` from CLDR through Babel, a tool of the
-  checkout's and no dependency of the package.
+- **`docx4j_py.model.fields.format_word_date(picture, when, lang)`**, docx4j's `formatDate(String, Date, String)`.
 
 - **Two entries of one name read as Word reads them, under `LoadOptions(repair="word")`** ([CR-032](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md), section
   [10](docs/change-requests/CR-032-a-package-holding-two-entries-of-one-name-is-refused.md#10-phase-a-implementation-notes-2026-11-04); WD REQ-206): a container holding two entries of one name is
@@ -452,9 +423,9 @@ It needs `lxml` 6.2.1 and `docx4j-xsdata` 26.2.5, which pip brings.
   [10](docs/change-requests/CR-014-content-control-data-binding.md#10-phase-1b-implementation-notes-2026-11-05); docx4j CR-058 phase 1, held to its `BoundDateFormatTest` on
   Word 365's probes). `w:dateFormat` is a DATE field's picture language: `format_date` and `apply_bindings` go through
   the field code's converter, so `h:mm am/pm` is `2:05 PM`, where it was `2:05 a5/p5`. Month, weekday and AM/PM names are
-  the language's: `w:lid`, else the document's default language, else English (`22 Oktober 2026`, `Okt. 2026`), where they
-  were English. The names come from a committed CLDR table of `en`, `en-AU`, `de`, `fr` and `tr`; a language it lacks is
-  shown in English and the entry says so. A stored value is read as an `xs:dateTime` or `xs:date`, `Z` or offset read
+  the language's: `w:lid`, else the document's default language, else English (`22 Oktober 2026`, `1 lutego 2027`, `1er février 2027`), where they
+  were English. They are Word's own, in 630 languages and regions ([CR-053](docs/change-requests/CR-053-a-fields-switches-as-word-applies-them.md) section 3.8), from a table in the package; a
+  language it lacks is shown in English and the entry says so. A stored value is read as an `xs:dateTime` or `xs:date`, `Z` or offset read
   past: one with a space before its time is shown as stored, as anything else that is no date is.
 
 - **A DATE field's `h` and `hh` run 1 to 12** ([CR-014](docs/change-requests/CR-014-content-control-data-binding.md) Phase 1b; docx4j `9b9d053cb`, Word 365): `h:mm am/pm` at noon
@@ -497,10 +468,29 @@ It needs `lxml` 6.2.1 and `docx4j-xsdata` 26.2.5, which pip brings.
     (`left_indent`, `outline_level` and the rest), since the merge asks for the level's indent.
   - Needs docx4j-xsdata 26.2.5 (below).
 
+- **A field's other switches are as Word 365 applies them** (CR-053), with `fields="update"` only:
+  - `\* FirstCap` changes the first letter alone: `ONE TWO` stays as it is, where it was `One two`.
+  - `\* Caps` leaves a word in capitals as it is, unless it ends the text or the whole text is in capitals: `in the USA today` is `In The USA Today`, where it was `In The Usa Today`.
+    `the NASA's` is `The NASA's`, where it was `The Nasa's`.
+  - Every `\*` switch applies, in order (`\* Upper \* Caps`).
+  - `\* Upper`, `Lower`, `Caps` and `FirstCap` go by the language of the field's text: Turkish, Azeri, Greek and German have their own rules.
+  - `\* CardText`, `OrdText`, `Ordinal`, `DollarText`, `Hex`, `Alphabetic` and `ArabicDash` are computed. Those in words are in English; in any other language the field keeps
+    its stored result.
+  - A text of several numbers in a number format is worked out as a formula, as Word does: `12-5` is 7. But a text that is wholly a date, `2027-12-08`, is left as it is, where
+    Word adds its numbers up.
+  - `CREATEDATE` and the other date fields apply their `\*` switches.
+  - A `\#` or `\@` picture after a `\*` gives Word's own error.
+  - A `\#` number picture is written as Word writes it: one in sections such as `$#,##0.00;($#,##0.00)` is applied, a `#` with no digit is a space (`  14.55`), a half is rounded
+    up, and the symbols are the document's. A text with no number is left as it is, where it gave `!Syntax Error`.
+  - `DOCPROPERTY` shows a custom property that is a number or a yes or no (`14.5`, `Y`) or a date (`12/8/2027`, or in the field's own picture, `8 December 2027`), and works a text of several numbers out as the other fields do.
+  - A date has Word's own month and day names for the language of the field's text, in 630 languages and regions, whatever the computer's: `8. Dezember 2027`, `1 lutego 2027`, `1er février`.
+  - A date with no picture is in the short form of the document's language, `08.12.2027 16:04:00`, or `8/12/2027 4:04:00 PM` in Australian English.
+  - Some of Word's mistakes aren't copied. CR-053 section 5 lists them.
+- `FieldContext.language` is the document's default language where none is given, and `FieldContext.document_language` is new.
 - **`CREATEDATE` and `SAVEDATE` under `fields: update` show what Word shows** ([CR-025](docs/change-requests/CR-025-dates-in-the-packages-zone-and-tier-one-fields.md) Phases B and B2,
   sections 12 and [13](docs/change-requests/CR-025-dates-in-the-packages-zone-and-tier-one-fields.md#13-phase-b2-implementation-notes-2026-10-28)). They gave the core property's raw W3CDTF
   text (`2024-02-03T04:05:06Z`), with or without `\@`; now the instant, cut to the minute and shown in the package's
-  zone, in Word's default short date and long time where there is no `\@` (`2/3/2024 3:05:00 PM` in Sydney). A
+  zone, in the short date and long time of the document's language where there is no `\@` (`2/3/2024 3:05:00 PM` in US English, in Sydney). A
   core property's date alone or time with no offset is UTC, as Word 365 reads it (docx4j's date-forms probe,
   `tests/fixtures/date-forms-cr067/`). `QUOTE` with no argument gives an empty result, as Word's does.
 - **Dates Word does not write are read and saved as Word reads and saves them** ([CR-025](docs/change-requests/CR-025-dates-in-the-packages-zone-and-tier-one-fields.md) Phase B2). A
@@ -589,9 +579,9 @@ It needs `lxml` 6.2.1 and `docx4j-xsdata` 26.2.5, which pip brings.
   behind. `chineseCountingThousand` writes 10 as `十` and 101 as `一百〇一`; `russianLower` and `russianUpper` have the letter `ы`, so every number from 26 was one letter ahead; Roman numerals go on past
   3999. `lowerLetter`, `upperLetter` and `thaiLetters` start again once each letter has been repeated 30 times, `hebrew1` and `arabicAlpha` after 392, and `chicago` after 120. A legal-style
   number keeps the zero of a `01` it takes from the level above. 0.1.0 and 0.2.0 have the defects.
-- **A field's `\* FirstCap` changes the first letter alone**, as in Word (the same section; docx4j `f79d25de6`): `ONE TWO` stays as it is, where the text model's `fields: update` made it
-  `One two`. **`\* Caps` leaves a word in capitals as it is**, unless it ends the text or the whole text is in capitals: `in the USA today` is `In The USA Today`, where it was `In The Usa Today`.
-  And a second capitalisation switch is applied after the first (`\* Upper \* Caps`). 0.2.0 has the defects.
+- **A field's `\* ARABIC`, `\* Roman` or `\* roman` wrote `1` for any value but a whole number** ([CR-053](docs/change-requests/CR-053-a-fields-switches-as-word-applies-them.md)), when
+  text is extracted with `fields="update"`: 2.5, `1,234` and `hello` alike. Now they are `3`, `1234` and `hello`, as in Word. 0.2.0 has the fault.
+- **A date picture lost its day where the same letter stood on both sides of a quoted text**: `dddd', den 'd. MMMM yyyy` gave `Montag, den . Februar 2027`. 0.2.0 has the fault, in a field's picture.
 - **Three East Asian list formats are numbered** (the same section): `taiwaneseCountingThousand`, `ideographLegalTraditional` and `ideographDigital`, which were written in ordinary digits.
 - **An equation one author inserted and another deleted is read and resolved as such**
   ([CR-050](docs/change-requests/CR-050-a-deletion-inside-an-insertion-in-an-equations-run.md); docx4j `28b5a4e91` and `c8c09a13d`). Word writes the
@@ -1101,7 +1091,7 @@ It needs `lxml` 6.2.1 and `docx4j-xsdata` 26.2.5, which pip brings.
 - **The PyPI page's figures** ([`docs/pypi-readme.md`](docs/pypi-readme.md)): 0.2.0's page still
   described 0.1.0 ("What is and is not in 0.1", 45 parity goldens, a 1 MB wheel of 238 modules,
   6 MB installed, a 0.6 s import, and 148,000 lines of generated code, which was the whole
-  package's source at 0.1.0). It now gives 0.3.0's: 46 goldens, a 1.8 MB wheel of 340 modules,
+  package's source at 0.1.0). It now gives 0.3.0's: 46 goldens, a 1.8 MB wheel of 342 modules,
   8.6 MB installed, a 0.7 s import and 113,000 lines of generated code (the files outside
   `codegen/clean.py`'s `KEEP`), under "What is and is not in 0.x".
 

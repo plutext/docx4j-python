@@ -272,8 +272,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   Markdown table cell; the conformance adapter turns labels off until D. C (struck text, CR-029's Phase
   D with it) done 2027-01-01 (section 12): `TextRun.struck`, `~~` round it in plain text (`struck: asis` for none) and Markdown, never in a
   block's `text` or `get_text()`. D (the suite re-pinned at docx4j 17.3.10) is proposed, waiting for that tag.
-- **CR-053** (a field's `\*` switches as Word applies them, the port of docx4j-core-ts's CR-042 sections 13 and 14): done 2027-01-02, for the release
-  after 0.3.0. Every `\*` applies in order, a number format always to the field's own number (`formatting.worth_of` works a text out as a formula);
+- **CR-053** (a field's `\*` switches as Word applies them, the port of docx4j-core-ts's CR-042 sections 13 and 14): done 2027-01-02, for
+  0.3.0. Every `\*` applies in order, a number format always to the field's own number (`formatting.worth_of` works a text out as a formula);
   a `\#` picture is `_format_number`'s, docx4j's writer in the document's symbols (`NumberSymbols`), never `DecimalFormat`; a text that is wholly
   a date is no number (`date_texts.is_date_text`, the user's decision), and a custom date property is its day in the package's zone;
   a date's names, punctuation and AM/PM are `word_dates.date_in_picture`'s by the field's own language, and with no picture `short_date*` by the document's (`word-date-names.tsv`,

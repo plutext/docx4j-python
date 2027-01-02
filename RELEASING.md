@@ -112,7 +112,7 @@ jobs**; the tag and the release stay.
 ## What ships
 
 The wheel (`docx4j-<version>-py3-none-any.whl`, pure Python, about 1.8 MB compressed, 8.6 MB installed):
-`docx4j_py/` --- the 340 modules, `resources/` (the warm-up parts, `KnownStyles.xml`, docx4j's
+`docx4j_py/` --- the 342 modules, `resources/` (the warm-up parts, `KnownStyles.xml`, docx4j's
 default styles, numbering and font table, the three theme parts and the font tables), `py.typed`
 --- and `LICENSE` and `NOTICE` under `dist-info/licenses/`. Nothing from `codegen/`, `scripts/` or
 `baseline/`, and no `__pycache__`.

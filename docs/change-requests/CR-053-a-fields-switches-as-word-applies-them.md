@@ -1,6 +1,6 @@
 # CR-053: A field's `\*` switches as Word 365 applies them: words in capitals, letters by a language, numbers, and their order
 
-**Status:** Done 2027-01-02, on the branch `field-switches`, for the release after 0.3.0. Sections 1 to 7 change nothing written to a file. Section 3.8 does,
+**Status:** Done 2027-01-02, for 0.3.0 (the user, the same day: it was built on the branch `field-switches` for the release after, while 0.3.0 waited to be tagged). Sections 1 to 7 change nothing written to a file. Section 3.8 does,
 and its Word check, the round `cr053-c`, passed the same day.
 Approved by the user the same day: "yes" to fixing the number fault and porting the `\* Caps` rule with docx4j-core-ts's language and switch
 handling, as local commits after 0.3.0, "yes" to starting before that on a separate branch, "yes" to fixing the remaining `\#` number
@@ -17,7 +17,7 @@ controls, with a Word check, which they approved running (section 3.8).
 Under `fields: update` the text model computes a field and applies its switches. Word's rounds of 1 and 2 January 2027 showed nine things
 wrong with the switches.
 
-| | 0.3.0 | Word, and now here |
+| | Before (`0baefbc`) | Word, and now here |
 |---|---|---|
 | `\* ARABIC` or `\* Roman` on anything but a whole number | `1`, for 2.5, 12.75, `1,234` and `hello` alike | `3`, `13`, `1234`, `hello` |
 | `\* Caps` on a word in capitals beside an apostrophe or a digit | `The Nasa's`, `The 1990s` | `The NASA's`, `The 1990S` |
@@ -29,7 +29,7 @@ wrong with the switches.
 | `DOCPROPERTY` of a date property, with a `\@` picture | `2027-12-08T02:05:06Z` | `8 December 2027` |
 | Any date field in a German document, with a picture and without | `8. December 2027`, `12/8/2027 4:04:00 PM` | `8. Dezember 2027`, `08.12.2027 16:04:00` |
 
-The first is a fault in 0.2.0 and 0.3.0, and was docx4j's too (fixed there in `e50b3c88e`). `cached`, the default, is unchanged: it shows the
+The first is a fault in 0.2.0, and was docx4j's too (fixed there in `e50b3c88e`). `cached`, the default, is unchanged: it shows the
 result Word stored. So are files, but for date controls linked to a date (section 3.8): no field is written back by this package.
 
 ## 1. Where it is
@@ -61,7 +61,7 @@ letter.
   **The user decided on 2 January 2027 to keep this as Word has it**, in all three engines. It had been a departure for some hours.
 - A word with digits has more to it: `the 1990S` and `the A12B` stay, `the 1A2` is `The 1a2`, `the 12Abc` stays.
 
-It is Word's answer in all 267 texts of five rounds. docx4j's `93a28354a` gives 259, and 0.3.0 gave 231.
+It is Word's answer in all 267 texts of five rounds. docx4j's `93a28354a` gives 259, and this package gave 231 before.
 
 ### 3.2 `\* FirstCap`
 
@@ -94,7 +94,7 @@ Month and day names are in section 3.7.
 ### 3.5 Number pictures, and property values
 
 The picture is now docx4j's own writer (17.3.8 and `5bb246c52`), where it was Java's `DecimalFormat`. All 599 fields of docx4j's round `hash-w1` are
-Word's; 0.3.0 had 159 of them. But the 12 of them on `2027-12-08` were left as they are afterwards (section 3.6). Another 18 pictures from its rounds `cr089-at2` to `at4` are too.
+Word's; 159 were before. But the 12 of them on `2027-12-08` were left as they are afterwards (section 3.6). Another 18 pictures from its rounds `cr089-at2` to `at4` are too.
 
 - **Each `#` with no digit is a space:** `#,##0.00` of 14.55 is `  14.55`. After the point it is one only before another digit.
 - **Sections, `positive;negative;zero`:** the second is for a number below zero and writes it without a sign, the third for zero. `;` was refused.
@@ -150,7 +150,7 @@ Word's; 0.3.0 had 159 of them. But the 12 of them on `2027-12-08` were left as t
 - **A date property** is the same with its time to the minute, or with none (section 3.6).
 - **`DATE` and `TIME`** go by their own text's language, else the document's: `01.01.2027` and `7:14 `, `1/1/2027` and `7:14 AM`. They were Java's `1/1/27`. Only `evaluate` computes them, never the text model.
 
-**Two faults found in the picture reader**, both in 0.2.0 and 0.3.0:
+**Two faults found in the picture reader**, both in 0.2.0:
 
 - **A letter on both sides of a quoted text was lost the second time.** `dddd', den 'd. MMMM yyyy`, as German letters have it, gave `Montag, den . Februar 2027`. It gives `den 1. Februar` now, in a bound
   date control too. docx4j's `convertDatePattern` has the fault at `7f76463f4`.
