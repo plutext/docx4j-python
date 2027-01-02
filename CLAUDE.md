@@ -31,12 +31,12 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
 - **CR-004** (PresentationML, a python-pptx facade), **CR-005** (SpreadsheetML, an openpyxl
   facade) and **CR-006** (the MCP server's contract; code in `../docx4j-mcp-py`): proposed.
 - **CR-007** (PyPI): closed 2026-09-20. `docx4j` (import name `docx4j_py`) is on PyPI: 0.1.0 over
-  `docx4j-xsdata 26.2.1`, and 0.2.0 (2026-10-25) over `docx4j-xsdata 26.2.3`, each published by
+  `docx4j-xsdata 26.2.1`, 0.2.0 (2026-10-25) over `docx4j-xsdata 26.2.3`, and 0.3.0 (2027-01-02) over `docx4j-xsdata 26.2.5`, each published by
   trusted publishing from a GitHub release (`RELEASING.md`; the fork's is its `REBASING.md`
-  "Releasing"). 0.3.0 is prepared, not published: `scripts/release_check.sh` passed at `72ff602` and the wheel's artefacts went through Word 2027-01-02
-  (round `v030-w2`, `tests/README.md`). The gates are
+  "Releasing"). 0.3.0's tag `v0.3.0` is on `7984e12`, and PyPI's wheel is byte for byte the one
+  `scripts/release_check.sh` built at `72ff602`, Word-checked (round `v030-w2`, `tests/README.md`). The gates are
   `scripts/release_check.sh` plus the Word check. `pyproject.toml` depends on
-  `docx4j-xsdata[lxml]>=26.2.5,<26.3` (since CR-031 Phase A, unreleased here) and `lxml>=6.2.1` (its security releases,
+  `docx4j-xsdata[lxml]>=26.2.5,<26.3` (since CR-031 Phase A) and `lxml>=6.2.1` (its security releases,
   2026-12-22, CR-031 section 14.3); `CHANGELOG.md` is the record, and `docs/pypi-readme.md`
   the PyPI page, every fence executed by `tests/test_readme.py`.
 - **CR-008** (table conditional formatting; docx4j CR-030): complete 2026-12-30 (its section 11). `model/table/` says which conditional formats a cell is under, and the resolver's three

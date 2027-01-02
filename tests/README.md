@@ -993,6 +993,9 @@ markup that makes Word **hang** or quietly refuse an operation, also add an entr
 > 0 differ beyond the dates. The wheel `docx4j-0.3.0-py3-none-any.whl` is SHA-1 `3914170434f740f364d7c135ead4fbe91df2fbac`. The round's files are from the
 > build at `504ed82`, which differs from it in the PyPI page's text alone. Word's save of each has the text and the number of tracked changes ours has, and
 > its text saves are `v030-w1`'s, byte for byte. As then, nobody looked at what only Word's window shows.
+> **Published 2027-01-02** as `docx4j 0.3.0` (tag `v0.3.0` on `7984e12`; `publish.yml` run 53266881008, after the TestPyPI dry run 53266649861; the
+> user asked the session to do these steps): PyPI's wheel (SHA-256 `d69cacff1907ce71…`) is byte for byte the `dist/` wheel above, and it installs into a clean
+> CPython 3.12 virtual environment with `docx4j-xsdata 26.2.5` and `lxml 6.2.1` from PyPI, then saves and reloads a document.
 
 Saved output must open in Word **without a repair prompt**. After any change to
 marshalling, the prefix table, content types, the zip writer, `create_package`, the markdown
