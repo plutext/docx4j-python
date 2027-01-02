@@ -14,7 +14,8 @@ for updating fields (Word 16.0.20326.20440, 1 and 2 January 2027).
 - **`property-dates/`**: three documents of `DOCPROPERTY` fields whose property is a date, and what Word wrote (`answers-2.tsv`), copied unedited from
   docx4j-core-ts `6df76b8`, `test/language/japanese/`: the round `core-ts-japanese-2`. Word ran in Sydney, on an Australian Windows.
 - **`dates/`**: copied unedited from docx4j-core-ts `ce04fb5`. From `test/language/names/`, `names.tsv` and `names-2.tsv` (the month and day names Word wrote in 649 languages and
-  regions, for twelve dates in six pictures), `o1-pictures-fields.docx` and `e1-first-fields.docx`. From `test/language/`, `w3-fields.docx` and Word's text of it, the round `core-ts-language`.
+  regions, for twelve dates in six pictures), `o1-pictures-fields.docx`, `e1-first-fields.docx` and the same pictures in linked date controls, `o1-pictures-controls.docx` and
+  `e1-first-controls.docx`. From `test/language/`, `w3-fields.docx` and `w2-controls.docx` with Word's text of each, the round `core-ts-language`.
 
 `tests/text/test_field_dates.py` and `test_field_switches.py` read them. They name each place this package differs from Word on purpose.
 

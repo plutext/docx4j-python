@@ -1,11 +1,13 @@
 # CR-053: A field's `\*` switches as Word 365 applies them: words in capitals, letters by a language, numbers, and their order
 
-**Status:** Done 2027-01-02, on the branch `field-switches`, for the release after 0.3.0. No Word check: nothing written to a file changes.
+**Status:** Done 2027-01-02, on the branch `field-switches`, for the release after 0.3.0. Sections 1 to 7 change nothing written to a file. Section 3.8 does,
+and its Word check, the round `cr053-c`, is built and not yet run.
 Approved by the user the same day: "yes" to fixing the number fault and porting the `\* Caps` rule with docx4j-core-ts's language and switch
 handling, as local commits after 0.3.0, "yes" to starting before that on a separate branch, "yes" to fixing the remaining `\#` number
 pictures and document property values on the same branch (section 3.5), "yes" to showing date properties as Word shows them and leaving a
 text that is wholly a date as it is (section 3.6), and "yes" to Word's month and day names in every language, and the document's language's own short
-date where a field has no picture, with the same few differences from Word as they approved for docx4j-core-ts (section 3.7).
+date where a field has no picture, with the same few differences from Word as they approved for docx4j-core-ts (section 3.7), and "yes" to the same names in linked date
+controls, with a Word check prepared (section 3.8).
 
 **Depends on:** nothing. docx4j-core-ts's CR-042 sections 13 and 14 (`73b94e5`) are the reference, and Word's answers in its rounds
 `core-ts-names`, `core-ts-names-2` and `core-ts-japanese-2` the evidence.
@@ -28,7 +30,7 @@ wrong with the switches.
 | Any date field in a German document, with a picture and without | `8. December 2027`, `12/8/2027 4:04:00 PM` | `8. Dezember 2027`, `08.12.2027 16:04:00` |
 
 The first is a fault in 0.2.0 and 0.3.0, and was docx4j's too (fixed there in `e50b3c88e`). `cached`, the default, is unchanged: it shows the
-result Word stored. So are files: no field is written back by this package.
+result Word stored. So are files, but for date controls linked to a date (section 3.8): no field is written back by this package.
 
 ## 1. Where it is
 
@@ -114,7 +116,7 @@ Word's; 0.3.0 had 159 of them. But the 12 of them on `2027-12-08` were left as t
 - The rule is docx4j's `TextWorth.isDate` (`510ad47ef`, `7f76463f4`), here `model/fields/date_texts.py`. The year has four digits, first or last, with `-`, `/` or `.`; or there is a day, a month's name
   and a year, in any language; or the Chinese, Japanese or Korean form. A time and a zone may follow.
 - `8/12/27`, `10:30` and a date among other words are worked out as before, as Word does.
-- The months' names come from `resources/month-names.txt`, 3,598 of them, which `scripts/generate_date_names.py` writes. They are only for knowing a date, never for writing one.
+- The months' names come from `resources/month-names.txt`, 3,598 of them, which `scripts/generate_word_dates.py` writes. They are only for knowing a date, never for writing one.
 - It holds for what a date field's own picture writes too: `CREATEDATE \@ "d MMMM yyyy" \* CardText` is the date.
 
 **A property that is a date** is shown as Word shows it (docx4j-core-ts's round `core-ts-japanese-2`; its CR-042 section 14.7):
@@ -156,6 +158,26 @@ Word's; 0.3.0 had 159 of them. But the 12 of them on `2027-12-08` were left as t
 
 `FieldContext.language` is the document's default language where the caller gives none, as docx4j's is; it was None. `FieldContext.document_language` is new.
 
+### 3.8 Date controls
+
+**A date control linked to a date has the same names** (`format_word_date`), when `apply_bindings()` fills it and when text is read. It had them in English, German, French and Turkish only, CLDR's, and
+any other language was in English with a note (CR-014 Q10).
+
+- **A Spanish control is `22 octubre 2026`**, a Polish one `czwartek, 22 października 2026`. German's short September is `Sep`, Word's, where it was `Sept`.
+- **A control in Japanese, Korean, Chinese or Yi is in English**, as Word has it, though a field isn't.
+- **A picture that writes nothing in its language** shows the value as stored: `am/pm` alone in German.
+- **The note `binding.date_language_missing`** is now only for a language that neither Word nor Windows has names for.
+- `w:fullDate` is as it was.
+
+Word's answers are in its rounds `core-ts-language` and `core-ts-names`, in documents whose controls it filled itself: 838 controls, all as here but for section 5's. Each was filled by this package and read before
+it was filled, with the same text.
+
+`model/fields/date_names.py`, `resources/date-names.json` and `scripts/generate_date_names.py` are gone. `month-names.txt` is written by `scripts/generate_word_dates.py`.
+
+**The Word check** is the round `cr053-c`, in `out/cr053-c/`: five new documents with 215 controls that this package made and filled, each opened and saved twice. It asks whether Word opens them
+silently, whether it leaves the text as it is, and whether it keeps `w:fullDate`. In docx4j-core-ts's round of new documents Word dropped that from unlinked controls whose text it couldn't read back, such as a German
+date with its weekday. One document has such controls linked, and one has the same with their links taken off.
+
 ## 4. Letters
 
 One letter for one letter always, by the language in effect on the run the field begins in, or the first run of a `w:fldSimple`: its own
@@ -193,9 +215,8 @@ beside it.
 
 ## 6. Left
 
-- **A date control** bound to a date still has its names from `date-names.json`, which has English, German, French and Turkish; any other language is shown in English, with a note (CR-014 Q10). Word's names
-  for controls are in the same table, but for a few languages it writes in English there. Using them changes what `apply_bindings` writes into a file, so it needs the user's word and a Word check.
-- **Japanese, Chinese and Korean parts of a picture**, `ggge年M月d日` and the like, keep the field's stored result. docx4j-core-ts writes them (its CR-042 section 14.6).
+- **`tt` in a date control** is AM or PM here, .NET's reading, kept from before CR-014. Word writes the two letters as they are, `4:04 tt` (docx4j-core-ts's round `core-ts-japanese-2`). Not changed: nobody has been asked.
+- **Japanese, Chinese and Korean parts of a picture**, `ggge年M月d日` and the like, keep the field's stored result, and a linked date control shows its value as stored, with a note. docx4j-core-ts writes them (its CR-042 section 14.6).
 - **Twelve languages** that neither Word nor Windows has names for, but CLDR has (Abkhaz, Venetian, Silesian and others), are in English here. docx4j and docx4j-core-ts have CLDR's.
 - **`=` fields** aren't computed (CR-026), so the 28 of them in docx4j's round `caps-w1` keep their stored results. The other 224 of its 252 are
   Word's, where 213 were. The switches are ready for them: from the values of
@@ -215,7 +236,7 @@ beside it.
 - **`tests/text/test_field_switches.py`** holds all of it to Word's answers, each difference counted by its cause: 663 and 198 texts of letters,
   196 in 24 languages, 1,298 by language tag, 154 of `\* Caps` and `\* FirstCap`, 839 numbers, 89 sums, 123 of switch
   order, 617 number pictures and 303 property fields.
-- **`tests/text/test_field_dates.py`** holds 46,728 names in 649 languages and regions to Word's, 1,078 fields in its pictures and 90 in fifteen languages, each difference counted by its cause.
+- **`tests/text/test_field_dates.py`** holds 46,728 names in 649 languages and regions to Word's, 1,078 fields in its pictures and 90 in fifteen languages, each difference counted by its cause. It holds as many names, and 838 controls, for section 3.8.
 - **Against docx4j-core-ts's own code** (`ce04fb5`), 60,000 made-up dates in every language of the two tables: the three short forms are the same in all, and the pictures but for
   section 6's languages and made-up tags and letters.
 - **The letters are the same on Python 3.12, 3.13 and 3.14**, every character of Unicode compared. Python 3.14's tables have capitals for `ƛ` and `ɤ`, new in Unicode
@@ -229,6 +250,7 @@ beside it.
 - **The full suite, with section 3.6:** 17,050 passed, and the one known failure.
 - **The full suite, with section 3.7:** 17,101 passed, and the one known failure. One new test expected two-digit minutes of Yoruba, whose own pattern has one; it was put right during the run, and
   every test of the text model passes since.
+- **The full suite, with section 3.8:** 17,116 passed. Two failed: the known one, and the timing test again, on a busy machine; run alone it passed four times of four.
 - **The pictures (section 3.5)** were also compared with docx4j-core-ts's writer, a port of docx4j's 17.3.8, on 60,000 made-up pictures: they differ in the sign's place,
   the rounding of a half and an `x` before the point, and nothing else.
 - **Tests that changed with the behaviour:** `test_integer_readers.py`'s list of number conversions; and in `test_fields.py` docx4j's table of numeric cases, 13 of them

@@ -54,7 +54,6 @@ from docx4j_py.model.fields.word_dates import date_in_picture, short_date
 from docx4j_py.model.java_text import (
     MONTHS,
     UnsupportedFormat,
-    simple_date_format,
 )
 from docx4j_py.model.letter_case import (
     capitalised,
@@ -331,23 +330,24 @@ def _is_am_pm(text: str, i: int) -> bool:
     )
 
 
+#: The languages a date control is written in English for, where a field is written in their own.
+_ENGLISH_IN_A_CONTROL = frozenset({"ja", "ko", "zh", "ii"})
+
+
 def format_word_date(picture: str, when: datetime.datetime, lang: str | None = None) -> str:
-    """A date control's date, in Word's date picture language and a language's names. docx4j ``formatDate(String, Date, String)``.
+    """A date control's date in its ``w:dateFormat``, as Word writes it in a language. docx4j ``formatDate(String, Date, String)``.
 
     A DATE field's ``\\@`` switch and a date control's ``w:dateFormat`` are one
-    language (ECMA-376 17.16.4.1 and 17.5.2.9; docx4j CR-058 D1), read by one
-    converter (:func:`convert_date_pattern`); a field's names are
-    :func:`date_in_word_picture`'s. `lang` is a ``w:lid`` or
-    ``w:lang`` tag; a language with no names here (:func:`~.date_names.date_names`)
-    is written in English, where docx4j's would be the JVM's data for it.
+    language (ECMA-376 17.16.4.1 and 17.5.2.9; docx4j CR-058 D1), and so are
+    their names and punctuation (:func:`date_in_word_picture`), but that a
+    control in Japanese, Korean, Chinese or Yi is in English, as in Word
+    (docx4j-core-ts CR-042 section 13.1; CR-053 section 3.8). `lang` is a
+    ``w:lid`` or ``w:lang`` tag; none is US English.
 
     Raises:
-        UnsupportedFormat: a letter of the picture that Java's format takes and
-            this one does not, or that neither does.
+        UnsupportedFormat, FieldValueError: as :func:`date_in_word_picture`.
     """
-    from docx4j_py.model.fields.date_names import date_names
-
-    return simple_date_format(convert_date_pattern(picture), when, date_names(lang) if lang else None)
+    return date_in_word_picture(picture, when, "en-US" if primary_language_of(lang) in _ENGLISH_IN_A_CONTROL else lang)
 
 
 #: What of a Java pattern writes a name: a month's, a weekday's, AM or PM's, quoted text aside.
@@ -365,7 +365,7 @@ _WORDS_OWN = re.compile("[aA][mM]/[pP][mM]|[dDmMyYhHs]")
 
 
 def date_in_word_picture(picture: str, when: datetime.datetime, lang: str | None = None) -> str:
-    """A field's date in its ``\\@`` picture, in the names and punctuation Word has for a language. CR-053 section 3.7.
+    """A date in a field's ``\\@`` picture, in the names and punctuation Word has for a language. CR-053 section 3.7.
 
     `lang` is the language of the field's own runs; none is US English.
 

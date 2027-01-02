@@ -360,6 +360,7 @@ Commit `ce7f5c1`.
 
 - **`format_word_date(picture, when, lang)`** (`fields/formatting.py`), docx4j's `formatDate(String, Date, String)`, with `uses_date_names`. `kinds.format_date` keeps its name and signature, over it: one picture language for a control and a DATE field. The .NET token table is gone.
 - **`h` and `hh` are 1 to 12** in `_DATE_ITEMS`, for a DATE field too. `tests/text/test_fields.py`'s pinned `K:mm` changed with it.
+- *Superseded by CR-053 section 3.8 (2027-01-02): the names are Word's own in 630 languages and regions, from `resources/word-date-names.tsv`, and the table and its script below are gone.*
 - **`resources/date-names.json`**, written by `scripts/generate_date_names.py` through Babel 2.18.0, CLDR 47, and never hand-edited. Babel is the script's alone (`python3 scripts/generate_date_names.py`, `--check`): no dependency of the package, and not in `.venv-fork`. The names are CLDR's format names, as they stand; docx4j's two rules, a short month's trailing period off and AM and PM upper-cased, are `model/fields/date_names.py`'s reader. The table's strings were compared with `java.text.DateFormatSymbols` on OpenJDK 21: the same for every locale in it. `hatchling` packs everything git tracks under `docx4j_py/`, so it ships; the wheel built from this tree holds it (13.1).
 - **The languages** are Q10's, those docx4j's tests and Word's measurements name: `en`, `en-AU`, `de`, `fr`, `tr`. A tag is read whole, then by its language.
 - **`simple_date_format(pattern, when, names=None)`**: a language's names; and only an ASCII letter is a pattern letter now, as in Java, so `yyyy年M月d日` works.
@@ -409,7 +410,7 @@ From docx4j (`VERSION_17_3_6`):
 
 11. **No `w:lid` and no document default is English**, DF7, where docx4j takes the JVM's locale. A process's locale is no document's; `DEFAULT_DATE_LANGUAGE`, what this package always used.
 12. **A picture this can't write shows the stored text with a note**, where docx4j's traverser writes `[missing!]`.
-13. **A language the table lacks is English with a note**, where docx4j has the JVM's data. Q10.
+13. **A language the table lacks is English with a note**, where docx4j has the JVM's data. Q10. *Since CR-053 section 3.8 only for a language neither Word nor Windows has names for.*
 14. **`tt` and text in double quotes stay readable** through `kinds.format_date`, respelt to `am/pm` and single quotes before the converter: 0.2.0 read them, Java's formatter throws on them, and Word is unmeasured (O7). `h:mm tt` keeps `2:05 PM`.
 15. **`w:fullDate` is set from the value**, CR-003 section 4's departure, where docx4j's bind leaves it; a value that is no date leaves it, where Word's save drops it.
 16. **A stored value with a space before its time is no date now**, as in docx4j and `xs:dateTime`. `date_of` read it until phase 1b.

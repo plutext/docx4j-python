@@ -65,7 +65,7 @@ def _switch(switches: str, value: str, language: str | None = None) -> str:
 
 def test_the_fixtures_are_the_rounds() -> None:
     lines = (FIXTURES / "SHA1SUMS").read_text().splitlines()
-    assert len(lines) == 23
+    assert len(lines) == 27
     for line in lines:
         digest, name = line.split()
         assert hashlib.sha1((FIXTURES / name).read_bytes()).hexdigest() == digest, name

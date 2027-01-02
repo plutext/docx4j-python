@@ -31,8 +31,11 @@ CRs are under [`docs/change-requests/`](docs/change-requests/README.md).
   - `DOCPROPERTY` shows a custom property that is a number or a yes or no (`14.5`, `Y`) or a date (`12/8/2027`, or in the field's own picture, `8 December 2027`), and works a text of several numbers out as the other fields do.
   - A date has Word's own month and day names for the language of the field's text, in 630 languages and regions, where they were English: `8. Dezember 2027`, `1 lutego 2027`, `1er février`.
   - A date with no picture is in the short form of the document's language, `08.12.2027 16:04:00`, or `8/12/2027 4:04:00 PM` in Australian English. It was always in the US form.
-  - `FieldContext.language` is the document's default language where none is given, and `FieldContext.document_language` is new.
   - Some of Word's mistakes aren't copied. CR-053 section 5 lists them.
+- **A date control linked to a date shows Word's own month and day names for its language** (CR-053 section 3.8), in 630 languages and regions, when `apply_bindings()` fills it and when text is read. Any language but
+  English, German, French and Turkish was shown in English with the note `binding.date_language_missing`, which is now only for a language Word has no names for. German's `Sept` is `Sep`, as Word writes it.
+  `docx4j_py.model.fields.date_names` is gone.
+- `FieldContext.language` is the document's default language where none is given, and `FieldContext.document_language` is new.
 
 ## [0.3.0] --- 2027-01-01
 

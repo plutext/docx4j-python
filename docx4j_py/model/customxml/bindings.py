@@ -98,8 +98,8 @@ from docx4j_py.model.customxml.places import (
 )
 from docx4j_py.model.customxml.store_items import resolved_store_item_id
 from docx4j_py.model.dates import bound_date_zone, wall_clock
-from docx4j_py.model.fields.date_names import date_names
-from docx4j_py.model.fields.formatting import uses_date_names
+from docx4j_py.model.fields.formatting import FieldValueError, uses_date_names
+from docx4j_py.model.fields.word_dates import word_date_names
 from docx4j_py.model.java_text import UnsupportedFormat
 from docx4j_py.model.text.bound_values import holds_rich_content
 from docx4j_py.wml import R, el, t
@@ -592,8 +592,10 @@ def date_text(
     stored (D3); so is a date under a picture this can't write, where docx4j's
     gives ``[missing!]``, with a note, and one under no picture. The language is
     ``w:lid``, else the document default's (`language`), else English (D2
-    revised); one this has no names for is shown in English, with a note, where
-    the picture writes a name (Q10).
+    revised), in Word's own names for it (CR-053 section 3.8); one neither Word nor
+    Windows has names for is shown in English, with a note, where the picture
+    writes a name (Q10). A picture that writes nothing in the language, ``am/pm``
+    alone in German, shows the value as stored, as Word does.
 
     Args:
         date: the ``w:date`` element.
@@ -609,14 +611,14 @@ def date_text(
     lang = str(_value_of(getattr(date, "lid", None), "") or "").strip() or language() or DEFAULT_DATE_LANGUAGE
     try:
         display = format_date(picture, parsed, lang)
-    except UnsupportedFormat as error:
+    except (UnsupportedFormat, FieldValueError) as error:
         if notes is not None:
             text = f"w:dateFormat {picture!r} can't be written ({error}): shown as stored"
             notes.append(BindingNote("binding.date_picture_unsupported", text))
         return value
-    if notes is not None and date_names(lang) is None and uses_date_names(picture):
+    if notes is not None and word_date_names(lang) is None and uses_date_names(picture):
         notes.append(BindingNote("binding.date_language_missing", f"no month or weekday names for {lang!r}: shown in English"))
-    return display
+    return display or value
 
 
 def list_text(items: Any, value: str) -> str:

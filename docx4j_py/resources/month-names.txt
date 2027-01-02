@@ -1,4 +1,4 @@
-# The months' names in every language of CLDR 47 (Babel 2.18.0), by scripts/generate_date_names.py.
+# The months' names in every language of CLDR 47 (Babel 2.18.0), by scripts/generate_word_dates.py.
 aaktopaʼ
 aasaḍi
 ab

@@ -7,8 +7,8 @@ locale, for the patterns those callers write: :class:`DecimalFormat` (prefix
 and suffix, quotes, integer and fraction digits, grouping, ``%`` and ``‰``, a
 negative subpattern, scientific notation; Java's rule that ``#.##`` keeps a
 leading zero and ``.00`` does not, and its negative zero) and
-:func:`simple_date_format` (``y M d E H h K m s S a`` and quotes, English names
-unless it is given a language's, CR-014 phase 1b).
+:func:`simple_date_format` (``y M d E H h K m s S a`` and quotes, English
+names).
 What they do not take raises :class:`UnsupportedFormat`.
 
 Not imported by ``import docx4j_py``.
@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import datetime
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any
 
 __all__ = ["DAYS", "MONTHS", "DecimalFormat", "UnsupportedFormat", "pattern_items", "simple_date_format"]
 
@@ -290,12 +289,12 @@ def pattern_items(pattern: str) -> list[tuple[str, int]]:
     return items
 
 
-def simple_date_format(pattern: str, when: datetime.datetime, names: Any = None) -> str:
+def simple_date_format(pattern: str, when: datetime.datetime) -> str:
     """``java.text.SimpleDateFormat`` for the letters POI's conversion writes, in the US locale.
 
-    `names`, a :class:`~docx4j_py.model.fields.date_names.DateNames`, writes
-    another language's month, weekday and AM/PM names (CR-014 phase 1b).
-    Anything but an ASCII letter is literal, as in Java.
+    Anything but an ASCII letter is literal, as in Java. A field's date and a
+    date control's, in any language, are
+    :mod:`docx4j_py.model.fields.word_dates`'s.
     """
     out: list[str] = []
     for c, count in pattern_items(pattern):
@@ -306,19 +305,16 @@ def simple_date_format(pattern: str, when: datetime.datetime, names: Any = None)
             out.append(f"{when.year % 100:02d}" if count == 2 else str(when.year).rjust(count, "0"))
         elif c == "M":
             if count >= 4:
-                out.append((names.months if names else MONTHS)[when.month - 1])
+                out.append(MONTHS[when.month - 1])
             elif count == 3:
-                out.append(names.months_short[when.month - 1] if names else MONTHS[when.month - 1][:3])
+                out.append(MONTHS[when.month - 1][:3])
             else:
                 out.append(str(when.month).rjust(count, "0"))
         elif c == "d":
             out.append(str(when.day).rjust(count, "0"))
         elif c == "E":
-            if names:
-                out.append((names.days if count >= 4 else names.days_short)[when.weekday()])
-            else:
-                day = DAYS[when.weekday()]
-                out.append(day if count >= 4 else day[:3])
+            day = DAYS[when.weekday()]
+            out.append(day if count >= 4 else day[:3])
         elif c == "H":
             out.append(str(when.hour).rjust(count, "0"))
         elif c == "h":
@@ -332,7 +328,7 @@ def simple_date_format(pattern: str, when: datetime.datetime, names: Any = None)
         elif c == "S":
             out.append(str(when.microsecond // 1000).rjust(count, "0"))
         elif c == "a":
-            out.append((names.am_pm if names else ("AM", "PM"))[when.hour >= 12])
+            out.append(("AM", "PM")[when.hour >= 12])
         else:
             raise UnsupportedFormat(f"{pattern!r}: the letter {c!r}")
     return "".join(out)

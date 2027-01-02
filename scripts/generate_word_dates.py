@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Write the two tables a field's date is written by: ``word-date-names.tsv`` and ``windows-date-time-formats.tsv`` in ``docx4j_py/resources/``.
+"""Write the tables a date is written and known by: ``word-date-names.tsv``, ``windows-date-time-formats.tsv`` and ``month-names.txt`` in ``docx4j_py/resources/``.
 
-CR-053 section 3.7. Both are the sibling checkouts' own, read from what is
+CR-053 sections 3.6 and 3.7. The first two are the sibling checkouts' own, read from what is
 committed there, so that the three packages write one date alike:
 
 * the month and day names are docx4j-core-ts's ``WORD_DATE_NAMES``, which its
@@ -15,6 +15,10 @@ To the first is added the script each language is written in, CLDR's through
 Babel, by which a region the table hasn't finds its nearest relative. Babel is
 this script's alone. A language neither Word nor Windows has names for isn't in
 it, and is written in English.
+
+``month-names.txt`` is every month's name, long and short, in every language CLDR
+has, in small letters with no trailing period, one a line. No date is written
+from it: it is how ``8 décembre 2027`` is known for a date.
 
 Usage::
 
@@ -30,6 +34,7 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -81,12 +86,35 @@ def render_names() -> bytes:
     return (head + "\n".join([*rows, *scripts_of(languages)]) + "\n").encode("utf-8")
 
 
+def render_month_names() -> bytes:
+    """The months' names that are one word, of letters alone."""
+    from babel import Locale, dates
+    from babel import __version__ as babel_version
+    from babel.core import get_cldr_version
+    from babel.localedata import locale_identifiers
+
+    names = set()
+    for identifier in locale_identifiers():
+        locale = Locale.parse(identifier)
+        for width in ("wide", "abbreviated"):
+            for context in ("format", "stand-alone"):
+                names.update(n.lower().rstrip(".") for n in dates.get_month_names(width, context, locale).values())
+    words = [n for n in names if 2 <= len(n) <= 21 and all(unicodedata.category(c)[0] in "LM" for c in n)]
+    head = f"# The months' names in every language of CLDR {get_cldr_version()} (Babel {babel_version}), by scripts/generate_word_dates.py."
+    return ("\n".join([head, *sorted(words)]) + "\n").encode("utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare, write nothing")
     check = parser.parse_args().check
     differs = 0
-    for name, data in (("word-date-names.tsv", render_names()), ("windows-date-time-formats.tsv", committed(DOCX4J, FORMATS))):
+    tables = {
+        "word-date-names.tsv": render_names(),
+        "windows-date-time-formats.tsv": committed(DOCX4J, FORMATS),
+        "month-names.txt": render_month_names(),
+    }
+    for name, data in tables.items():
         path = OUT / name
         if not check:
             path.write_bytes(data)

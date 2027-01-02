@@ -13,7 +13,7 @@ from functools import cache
 
 __all__ = ["MONTH_NAMES_RESOURCE", "is_date_text"]
 
-#: The months' names in every language, in ``docx4j_py/resources/``, written by ``scripts/generate_date_names.py``.
+#: The months' names in every language, in ``docx4j_py/resources/``, written by ``scripts/generate_word_dates.py``.
 MONTH_NAMES_RESOURCE = "month-names.txt"
 
 _TIME = (

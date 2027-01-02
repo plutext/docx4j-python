@@ -28,7 +28,6 @@ from docx4j_py.model.customxml import format_date
 from docx4j_py.model.customxml.bindings import date_of, document_language
 from docx4j_py.model.dates import PROCESS_ZONE, bound_date_zone
 from docx4j_py.model.fields import format_word_date
-from docx4j_py.model.fields.date_names import date_names
 from docx4j_py.model.fields.formatting import uses_date_names
 from docx4j_py.model.java_text import UnsupportedFormat
 from docx4j_py.wml import el
@@ -286,39 +285,15 @@ def test_the_twelve_hour_clock_runs_one_to_twelve():
 
 
 def test_the_languages_docx4js_tests_name():
-    """``DateFieldLanguageTest``'s lines 58 and 70: ``6 Eylül 2026`` and CLDR's ``06 Sept 2026``, not Word's ``Sep``."""
+    """``DateFieldLanguageTest``'s lines 58 and 70: ``6 Eylül 2026``, and ``06 Sep 2026``, Word's, where docx4j has CLDR's ``Sept``."""
     day = datetime.datetime(2026, 9, 6)
     assert format_word_date("d MMMM yyyy", day, "tr-TR") == "6 Eylül 2026"
-    assert format_word_date("dd MMM yyyy", day, "de-DE") == "06 Sept 2026"
+    assert format_word_date("dd MMM yyyy", day, "de-DE") == "06 Sep 2026"
 
 
 # ---------------------------------------------------------------------------
-# the table, and a language it lacks
+# the names, Word's own in every language (CR-053 section 3.8), and a language with none
 # ---------------------------------------------------------------------------
-
-
-def test_the_table_is_read_by_tag_then_by_language():
-    assert date_names("de-DE").months[9] == "Oktober"
-    assert date_names("DE-at").months[9] == "Oktober"
-    assert date_names("en-AU").months_short[5] == "June", "en-AU's own"
-    assert date_names("en-GB").months_short[5] == "Jun", "the language's"
-    assert date_names("en_US").am_pm == ("AM", "PM")
-    assert date_names("zz-ZZ") is None
-    assert date_names(None) is None
-
-
-def test_docx4js_two_rules_are_the_tables_reader():
-    german = date_names("de")
-    assert german.months_short[9] == "Okt", "wordMonthAbbreviations: CLDR's Okt. loses its period"
-    assert german.days_short[3] == "Do.", "a weekday keeps it, as docx4j's does"
-    assert date_names("en-AU").am_pm == ("AM", "PM"), "wordAmPm: CLDR's am and pm, upper-cased"
-    assert date_names("tr").am_pm == ("ÖÖ", "ÖS")
-
-
-def test_the_table_ships_as_a_resource():
-    from importlib.resources import files
-
-    assert files("docx4j_py.resources").joinpath("date-names.json").is_file()
 
 
 def language_control(lid: str, picture: str = "d MMMM yyyy", value: str = "2026-10-22T00:00:00Z"):
@@ -332,18 +307,44 @@ def language_control(lid: str, picture: str = "d MMMM yyyy", value: str = "2026-
     return package
 
 
-def test_a_language_the_table_lacks_is_english_and_the_entry_says_so():
-    package = language_control("es-ES")
+@pytest.mark.parametrize(
+    ("lid", "picture", "shown"),
+    [
+        ("es-ES", "d MMMM yyyy", "22 octubre 2026"),
+        ("pl-PL", "dddd, d MMMM yyyy", "czwartek, 22 października 2026"),
+        ("fr-CA", "d MMM yyyy", "22 oct. 2026"),
+        ("de-DE", "dddd', den 'd. MMMM yyyy", "Donnerstag, den 22. Oktober 2026"),
+        ("ja-JP", "d MMMM yyyy", "22 October 2026"),  # as Word has it in a control
+    ],
+)
+def test_a_date_is_shown_in_the_controls_own_language(lid, picture, shown):
+    package = language_control(lid, picture)
+    (entry,) = package.custom_xml_parts.apply_bindings().applied
+    assert package.body.content_controls[0].text == shown
+    assert entry.notes == ()
+
+
+def test_a_picture_that_writes_nothing_shows_the_stored_value():
+    """German has no AM and PM (docx4j-core-ts's round ``core-ts-japanese-2``, q3 C055)."""
+    package = language_control("de-DE", "AM/PM", "2027-12-08T16")
+    assert package.custom_xml_parts.apply_bindings().applied[0].notes == ()
+    package = language_control("de-DE", "AM/PM", "2027-12-08T16:04:00")
+    package.custom_xml_parts.apply_bindings()
+    assert package.body.content_controls[0].text == "2027-12-08T16:04:00"
+
+
+def test_a_language_with_no_names_is_english_and_the_entry_says_so():
+    package = language_control("tlh-XX")
     result = package.custom_xml_parts.apply_bindings()
     assert package.body.content_controls[0].text == "22 October 2026"
     (entry,) = result.applied
     assert [note.code for note in entry.notes] == ["binding.date_language_missing"]
-    assert "es-ES" in entry.notes[0].message
-    assert any("es-ES" in warning for warning in package.changes[-1].warnings)
+    assert "tlh-XX" in entry.notes[0].message
+    assert any("tlh-XX" in warning for warning in package.changes[-1].warnings)
 
 
 def test_a_picture_of_numbers_needs_no_names_and_says_nothing():
-    package = language_control("es-ES", "yyyy-MM-dd")
+    package = language_control("tlh-XX", "yyyy-MM-dd")
     (entry,) = package.custom_xml_parts.apply_bindings().applied
     assert entry.notes == ()
 
@@ -432,6 +433,15 @@ def test_format_date_keeps_what_it_read_before_word_said_otherwise():
 def test_format_date_refuses_what_it_cant_write():
     with pytest.raises(UnsupportedFormat):
         format_date("d x", at(1))
+
+
+@pytest.mark.parametrize("picture", ["ggge", "aaa", "E", "\u0e27 \u0e14\u0e14\u0e14\u0e14"])
+def test_a_picture_of_another_kind_shows_the_stored_value_and_says_so(picture):
+    """``aaa`` and ``E`` were read as Java's AM and weekday (CR-053 section 3.7)."""
+    package = language_control("ja-JP", picture, "2026-10-22")
+    (entry,) = package.custom_xml_parts.apply_bindings().applied
+    assert package.body.content_controls[0].text == "2026-10-22"
+    assert [note.code for note in entry.notes] == ["binding.date_picture_unsupported"]
 
 
 def test_an_ascii_letter_alone_is_a_pattern_letter():

@@ -256,12 +256,13 @@ def format_date(pattern: str, when: datetime.datetime, locale: str = "en-US") ->
     ``samples/invoice2013.docx`` shows, ``h:mm am/pm`` gives ``2:05 PM`` and
     ``'on' d MMMM`` ``on 29 January``:
     :func:`~docx4j_py.model.fields.formatting.format_word_date`, a DATE field's
-    ``\\@`` language, in `locale`'s month, weekday and AM/PM names. A language with
-    no names is written in English. ``tt`` and text in double quotes, which this
+    ``\\@`` language, in Word's own month, weekday and AM/PM names for `locale`. A
+    language with no names is written in English. ``tt`` and text in double quotes, which this
     read as .NET does until then, are kept, each unmeasured in Word.
 
     Raises:
         UnsupportedFormat: a letter of the picture this can't write.
+        FieldValueError: a picture in another script with no part of a date in it.
     """
 
     def respell(match: re.Match[str]) -> str:

@@ -1,16 +1,15 @@
-"""A field's date as Word 365 writes it in a language. CR-053 section 3.7.
+"""A date as Word 365 writes it in a language, in a field and in a date control. CR-053 sections 3.7 and 3.8.
 
 A picture's month and day names, its AM or PM, and the punctuation between its
-parts go by the language of the field's own runs (:func:`date_in_picture`). A
-date with no picture is in a language's own short form
+parts go by the language of the field's own runs, or of the control
+(:func:`date_in_picture`). A date with no picture is in a language's own short form
 (:func:`short_date`, :func:`short_date_long_time`). docx4j-core-ts's ``dates.mts``
 at ``8b460e0`` and docx4j's ``WindowsDateFormats`` at ``7f76463f4``, measured in
 Word's rounds ``core-ts-names`` to ``-3`` and ``cr089-at3`` and ``-at4``.
 
 The names are Word's own, and Windows' where Word has none for the region; the
 short forms are Windows'. Both tables are in ``docx4j_py/resources/``, written by
-``scripts/generate_word_dates.py``. A date control's are another table's
-(:mod:`~docx4j_py.model.fields.date_names`).
+``scripts/generate_word_dates.py``.
 
 Not copied from Word (the portfolio's ``words_mistakes_across_ports.md``): a
 region it doesn't know (``de-BE``, ``el-CY``), and Thailand, in the language of

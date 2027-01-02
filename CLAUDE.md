@@ -78,8 +78,8 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   (`controls.refuse_second_block` under every block writer, `binding.one_paragraph`; `insert_paragraph` joins a
   single-line one; `set_mapping` refuses more; `apply_bindings` writes one, `BindingEntry.notes` saying so; such a control
   reads `PlainText`, and a `w:richText` one is bound as text); a bound date is formatted through the field code's
-  converter (`h` 1 to 12), in `resources/date-names.json`'s names (`scripts/generate_date_names.py`, Babel, no runtime
-  dependency), `pkg.bound_dates_converted_as_word` off by default; a stale `w:storeItemID` is resolved as Word repairs it
+  converter (`h` 1 to 12), in Word's own names since CR-053 (`format_word_date`, over
+  `word_dates.py`; English in Japanese, Korean, Chinese and Yi), `pkg.bound_dates_converted_as_word` off by default; a stale `w:storeItemID` is resolved as Word repairs it
   (`customxml/store_items.py`, `XmlMapping.resolved_part`; `custom_xml_part` stays strict). **CR-015** (Markdown output safety, the port of docx4j CR-056's Markdown half): complete 2026-11-07, for the next release; 0.2.0 has its defects. A link outside docx4j's allowlist is its text (`model/text/link_targets.py`, `link_schemes` on every reader, never a text option), a marker's detail is text, and an address comment, `Outline.to_markdown()` and a reader's picture destination write no document value raw.
   **CR-016** (core-ts's cell, font, placeholder and wildcard
   changes): decided 2026-10-24. Phase A (a table cell ends with a paragraph, as Word reads it:
@@ -277,7 +277,7 @@ departure; read them before changing the area they cover. Status, 2026-10-25:
   a `\#` picture is `_format_number`'s, docx4j's writer in the document's symbols (`NumberSymbols`), never `DecimalFormat`; a text that is wholly
   a date is no number (`date_texts.is_date_text`, the user's decision), and a custom date property is its day in the package's zone;
   a date's names, punctuation and AM/PM are `word_dates.date_in_picture`'s by the field's own language, and with no picture `short_date*` by the document's (`word-date-names.tsv`,
-  `windows-date-time-formats.tsv`, both by `scripts/generate_word_dates.py` from the sibling checkouts, never hand-edited; a bound date control still reads `date-names.json`);
+  `windows-date-time-formats.tsv`, both by `scripts/generate_word_dates.py` from the sibling checkouts, never hand-edited; a linked date control's are the same, its Word check `cr053-c` built, not run);
   capital and small letters go by the language of the field's own runs through `model/letter_case.py`, never `str.upper`. `\* Caps` keeps Word's rule for a text's
   last word (the user, 2027-01-02). Word's plain mistakes, and the accents it drops, aren't copied (the portfolio's `docs/words_mistakes_across_ports.md`; section 5
   lists ours): a new departure is the user's to decide, and goes on both lists.

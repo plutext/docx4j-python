@@ -1,4 +1,4 @@
-r"""A field's date in the names, the punctuation and the short form of a language, as Word 365 writes them. CR-053 section 3.7.
+r"""A field's date in the names, the punctuation and the short form of a language, as Word 365 writes them, and a date control's. CR-053 sections 3.7 and 3.8.
 
 Held to Word's answers in docx4j-core-ts's rounds (``tests/fixtures/field-switches/``), each place this package differs from
 Word on purpose named here (CR-053 section 5).
@@ -15,7 +15,12 @@ from pathlib import Path
 import pytest
 
 from docx4j_py import create_package, load
-from docx4j_py.model.fields import FieldContext, convert_date_pattern, evaluate
+from docx4j_py.model.fields import (
+    FieldContext,
+    convert_date_pattern,
+    evaluate,
+    format_word_date,
+)
 from docx4j_py.model.fields.formatting import (
     FieldValueError,
     UnsupportedFormat,
@@ -57,17 +62,20 @@ def test_the_tables() -> None:
 CORRECTED = {"be-BY": 4, "tk-TM": 8, "az-Cyrl-AZ": 2, "hr-HR": 12, "hr-BA": 12, "hr": 12, "ps-AF": 48}
 
 
-def test_every_name_in_every_language_is_words() -> None:
-    """All 46,728 that Word wrote in a field: 649 languages and regions, 12 dates, six pictures."""
+@pytest.mark.parametrize(
+    ("write", "other", "unknown"), [(date_in_word_picture, "control", 234), (format_word_date, "field", 231)], ids=["field", "control"]
+)
+def test_every_name_in_every_language_is_words(write, other: str, unknown: int) -> None:
+    """All 46,728 that Word wrote in a field, and as many in a date control: 649 languages and regions, 12 dates, six pictures."""
     asked, differs, english = 0, Counter(), set()
     for name in ("names.tsv", "names-2.tsv"):
         for line in (FIXTURES / "dates" / name).read_text("utf-8").splitlines():
             languages, kind, picture, *texts = line.split("\t")
-            if kind == "control":
+            if kind == other:
                 continue
-            as_english = [date_in_word_picture(picture, when) for when in DATES]
+            as_english = [write(picture, when) for when in DATES]
             for language in languages.split(" "):
-                ours = [date_in_word_picture(picture, when, language) for when in DATES]
+                ours = [write(picture, when, language) for when in DATES]
                 asked += 12
                 if ours != texts:
                     differs[language] += sum(a != b for a, b in zip(ours, texts, strict=True))
@@ -75,8 +83,9 @@ def test_every_name_in_every_language_is_words() -> None:
                         english.add(language)
     assert asked == 46728
     assert {language: n for language, n in differs.items() if language not in english} == CORRECTED
-    # a region Word doesn't know, which it writes in the language of whoever's Word it is, and Thailand
-    assert len(english) == 234 and {"th-TH", "de-BE", "el-CY", "fr-BF"} <= english
+    # a region Word doesn't know, which it writes in the language of whoever's Word it is, and Thailand; a control in Chinese is in
+    # English in any region
+    assert len(english) == unknown and {"th-TH", "de-BE", "el-CY", "fr-BF"} <= english
 
 
 @pytest.mark.parametrize(
@@ -95,12 +104,55 @@ def test_a_picture_is_written_as_word_writes_it(name: str, asked: int, differs: 
     assert Counter(language for case, language, _, word in rows if ours[case] != word) == differs
 
 
+#: Croatian's month alone, and Thai, which Word has in English.
+IN_FIFTEEN = ["C044", "C047", "C085", "C086", "C087", "C088", "C089"]
+
+
+def _word(name: str) -> dict[str, str]:
+    return dict(re.findall(r"^(C\d+) \[(.*)\]$", (FIXTURES / "dates" / f"{name}-word365.txt").read_text("utf-8-sig"), re.MULTILINE))
+
+
 def test_a_month_a_day_and_the_half_day_in_fifteen_languages_are_words() -> None:
-    word = dict(re.findall(r"^(C\d+) \[(.*)\]$", (FIXTURES / "dates" / "w3-fields-word365.txt").read_text("utf-8-sig"), re.MULTILINE))
-    ours = _read("dates/w3-fields")
+    word, ours = _word("w3-fields"), _read("dates/w3-fields")
     assert len(word) == 90
-    # Croatian's month alone, and Thai, which Word has in English
-    assert [case for case in word if ours[case] != word[case]] == ["C044", "C047", "C085", "C086", "C087", "C088", "C089"]
+    assert [case for case in word if ours[case] != word[case]] == IN_FIFTEEN
+
+
+def _controls(name: str) -> tuple[dict[str, str], dict[str, str]]:
+    """What a document's date controls show as they are read, and as the binding pass fills them."""
+    package = load(FIXTURES / "dates" / f"{name}.docx")
+    shown = []
+    for _ in range(2):
+        shown.append(dict(re.findall(r"^(C\d+) \[(.*)\]$", plain_text(extract(package)), re.MULTILINE)))
+        package.custom_xml_parts.apply_bindings()
+        shown.append({c: t for c, t in re.findall(r"^(C\d+) \[(.*)\]$", package.body.text.replace("\r", "\n"), re.MULTILINE)})
+    assert shown[1] == shown[3], "a second pass changes nothing"
+    return shown[0], shown[1]
+
+
+@pytest.mark.parametrize(
+    ("name", "asked", "differs"),
+    [("o1-pictures-controls", 280, {"hr-HR": 9, "be-BY": 7}), ("e1-first-controls", 468, {})],
+)
+def test_a_date_control_is_read_and_filled_as_word_fills_it(name: str, asked: int, differs: dict[str, int]) -> None:
+    """Section 3.8: in its own language, where any but English, German, French and Turkish was in English."""
+    read, filled = _controls(name)
+    rows = _rows(name)
+    assert len(rows) == asked and read == filled
+    assert Counter(language for case, language, _, word in rows if filled[case] != word) == differs
+
+
+def test_a_date_control_in_fifteen_languages_is_words() -> None:
+    word = _word("w2-controls")
+    read, filled = _controls("w2-controls")
+    assert len(word) == 90 and read == filled
+    assert [case for case in word if filled[case] != word[case]] == IN_FIFTEEN
+
+
+@pytest.mark.parametrize("language", ["ja-JP", "ko", "zh-TW", "ii-CN"])
+def test_a_date_control_in_an_east_asian_language_is_in_english(language: str) -> None:
+    assert format_word_date("dddd d MMMM, h:mm am/pm", FIRST, language) == "Monday 1 February, 3:05 PM"
+    assert date_in_word_picture("d MMMM", FIRST, language) != "1 February"
 
 
 @pytest.mark.parametrize(
